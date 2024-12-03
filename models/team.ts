@@ -253,6 +253,7 @@ export const getTeamMembers = async (slug: string) => {
     include: {
       user: {
         select: {
+          id: true,
           name: true,
           email: true,
           image: true,

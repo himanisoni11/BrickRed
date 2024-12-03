@@ -78,8 +78,8 @@ const TeamTab = ({ activeTab, team, heading, teamFeatures }: TeamTabProps) => {
   }
 
   if (
-    teamFeatures.payments &&
-    canAccess('team_payments', ['create', 'update', 'read', 'delete'])
+    teamFeatures.payments 
+    && canAccess('team_payments', ['create', 'update', 'read', 'delete'])
   ) {
     navigations.push({
       name: 'Billing',
@@ -109,6 +109,18 @@ const TeamTab = ({ activeTab, team, heading, teamFeatures }: TeamTabProps) => {
       name: 'API Keys',
       href: `/teams/${team.slug}/api-keys`,
       active: activeTab === 'api-keys',
+      icon: KeyIcon,
+    });
+  }
+
+  if (
+    teamFeatures.licenses 
+    && canAccess('team_licenses', ['create', 'update', 'read', 'delete'])
+  ) {
+    navigations.push({
+      name: 'Licenses',
+      href: `/teams/${team.slug}/licenses`,
+      active: activeTab === 'licenses',
       icon: KeyIcon,
     });
   }

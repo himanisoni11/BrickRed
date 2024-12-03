@@ -20,6 +20,9 @@ const sync = async () => {
       stripe.prices.list({ active: true }),
     ]);
 
+    // console.log("PRICES:::: ",prices.data)
+    // console.log("PRODUCTS:::: ",products.data)
+
     if (prices.data.length > 0 && products.data.length > 0) {
       const operations = [
         ...cleanup(prisma),

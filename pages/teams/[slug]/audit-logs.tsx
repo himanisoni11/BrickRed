@@ -38,6 +38,8 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
   const { canAccess } = useCanAccess();
   const { isLoading, isError, team } = useTeam();
 
+  // console.log("AUDIT LOG TOKEN", retracedHost)
+
   if (isLoading) {
     return <Loading />;
   }
@@ -55,6 +57,7 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
       <TeamTab activeTab="audit-logs" team={team} teamFeatures={teamFeatures} />
       <Card>
         <Card.Body>
+          {/* <h1>{auditLogToken.length}</h1> */}
           {canAccess('team_audit_log', ['read']) && auditLogToken && (
             <RetracedEventsBrowser
               host={`${retracedHost}/viewer/v1`}
@@ -83,13 +86,19 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     query.slug as string
   );
 
+  // console.log("TEAM MEMBER ",teamMember)
+
   try {
+    
     throwIfNotAllowed(teamMember, 'team_audit_log', 'read');
+    
 
     const auditLogToken = await getViewerToken(
       teamMember.team.id,
       session?.user.id as string
     );
+    
+    // console.log("audit-logs line 100", auditLogToken)
 
     return {
       props: {
@@ -97,11 +106,15 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         error: null,
         auditLogToken: auditLogToken ?? '',
         retracedHost: env.retraced.url ?? '',
+        // retracedHost: "http://localhost:3000/auditlog/publisher/v1/project/6b1e2ad9cd0542bd8f7420a7534d4a03",
         teamFeatures: env.teamFeatures,
       },
     };
   } catch (error: unknown) {
     const { message } = error as { message: string };
+
+    // console.log("audit-logs line 111")
+
     return {
       props: {
         ...(locale ? await serverSideTranslations(locale, ['common']) : {}),

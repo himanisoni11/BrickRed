@@ -44,6 +44,7 @@ const env = {
     url: process.env.RETRACED_URL
       ? `${process.env.RETRACED_URL}/auditlog`
       : undefined,
+    // url: "http://localhost:3000/auditlog/publisher/v1/project/6b1e2ad9cd0542bd8f7420a7534d4a03" ,
     apiKey: process.env.RETRACED_API_KEY,
     projectId: process.env.RETRACED_PROJECT_ID,
   },
@@ -81,7 +82,7 @@ const env = {
   disableNonBusinessEmailSignup:
     process.env.DISABLE_NON_BUSINESS_EMAIL_SIGNUP === 'true',
 
-  authProviders: process.env.AUTH_PROVIDERS || 'github,credentials',
+  authProviders: process.env.AUTH_PROVIDERS || 'github,credentials,saml',
 
   otel: {
     prefix: process.env.OTEL_PREFIX || 'boxyhq.saas',
@@ -97,6 +98,7 @@ const env = {
     webhook: process.env.FEATURE_TEAM_WEBHOOK !== 'false',
     apiKey: process.env.FEATURE_TEAM_API_KEY !== 'false',
     auditLog: process.env.FEATURE_TEAM_AUDIT_LOG !== 'false',
+    licenses: process.env.FEATURE_TEAM_LICENSES !== 'false',
     payments:
       process.env.FEATURE_TEAM_PAYMENTS === 'false'
         ? false

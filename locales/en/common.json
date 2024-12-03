@@ -246,5 +246,20 @@
   "internal-server-error": "Internal Server Error !",
   "unable-to-find": "We're unable to find out what's happening! We suggest you to",
   "try-again-later": "or visit here later.",
-  "multiple-sso-teams": "User belongs to multiple teams with SSO enabled. Please enter your team slug to get started."
+  "multiple-sso-teams": "User belongs to multiple teams with SSO enabled. Please enter your team slug to get started.",
+  "buy-license": "Buy License",
+  "isAssigned": "Is Assigned",
+  "assign-user": "Assign User",
+  "assign-user-description": "Assign a user to this license.",
+  "confirm-assign-user": "Are you sure you want to assign this user to the license?",
+  "assign-user-warning": "This action cannot be undone.",
+  "buy-multiple-licenses": "Buy Multiple Licenses",
+  "bui-shared-price": "Price",
+  "bui-shared-quantity": "Quantity",
+  "existing-licenses": "Existing Licenses",
+  "buy-more-licenses": "Buy More Licenses",
+  "assign-license": "Assign License",
+  "no-bought-licenses": "You haven't bought any licenses yet.",
+  "bought-licenses": "Bought Licenses",
+  "locations": "Locations"
 }

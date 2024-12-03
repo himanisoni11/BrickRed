@@ -34,10 +34,12 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     checkoutSessionSchema,
     req.body
   );
-
+  
   const teamMember = await throwIfNoTeamAccess(req, res);
   const session = await getSession(req, res);
   const customer = await getStripeCustomerId(teamMember, session);
+  
+  
 
   const checkoutSession = await stripe.checkout.sessions.create({
     customer,
@@ -48,14 +50,16 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
         quantity,
       },
     ],
-
+    
     // {CHECKOUT_SESSION_ID} is a string literal; do not change it!
     // the actual Session ID is returned in the query parameter when your customer
     // is redirected to the success page.
-
+    
     success_url: `${env.appUrl}/teams/${teamMember.team.slug}/billing`,
     cancel_url: `${env.appUrl}/teams/${teamMember.team.slug}/billing`,
   });
+  
+
 
   res.json({ data: checkoutSession });
 };

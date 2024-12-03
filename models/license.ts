@@ -1,0 +1,65 @@
+import { useState, useEffect } from 'react';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+export const useLicenses = (userId: string) => {
+  const [licenses, setLicenses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    const fetchLicenses = async () => {
+      try {
+        const userLicenses = await prisma.userLicense.findMany({
+          where: { userId },
+          include: { license: true },
+        });
+        setLicenses(userLicenses);
+      } catch (err) {
+        setError(err as Error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLicenses();
+  }, [userId]);
+
+  return { licenses, loading, error };
+};
+
+export const getLicensesByTeamId = async (teamId: string) => {
+  return await prisma.license.findMany({
+    where: {
+      teamId,
+    },
+  });
+}
+
+export const assignLicense = async (userId: string, licenseId: string) => {
+  try {
+    const newLicense = await prisma.userLicense.create({
+      data: {
+        userId,
+        licenseId,
+      },
+    });
+    return newLicense;
+  } catch (err) {
+    throw new Error(`Failed to assign license: ${(err as Error).message}`);
+  }
+};
+
+export const removeLicense = async (userId: string, licenseId: string) => {
+  try {
+    await prisma.userLicense.deleteMany({
+      where: {
+        userId,
+        licenseId,
+      },
+    });
+  } catch (err) {
+    throw new Error(`Failed to remove license: ${(err as Error).message}`);
+  }
+};

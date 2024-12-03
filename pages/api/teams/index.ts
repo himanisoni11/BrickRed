@@ -17,27 +17,30 @@ export default async function handler(
       case 'GET':
         await handleGET(req, res);
         break;
-      case 'POST':
-        await handlePOST(req, res);
-        break;
-      default:
-        res.setHeader('Allow', 'GET, POST');
-        res.status(405).json({
-          error: { message: `Method ${method} Not Allowed` },
-        });
-    }
-  } catch (error: any) {
-    const message = error.message || 'Something went wrong';
-    const status = error.status || 500;
-
-    res.status(status).json({ error: { message } });
-  }
-}
-
+        case 'POST':
+          await handlePOST(req, res);
+          break;
+          default:
+            res.setHeader('Allow', 'GET, POST');
+            res.status(405).json({
+              error: { message: `Method ${method} Not Allowed` },
+            });
+          }
+        } catch (error: any) {
+          const message = error.message || 'Something went wrong';
+          const status = error.status || 500;
+          
+          res.status(status).json({ error: { message } });
+        }
+      }
+      
 // Get teams
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+
   const user = await getCurrentUser(req, res);
   const teams = await getTeams(user.id);
+  // console.log("teams", teams);
+  
 
   recordMetric('team.fetched');
 

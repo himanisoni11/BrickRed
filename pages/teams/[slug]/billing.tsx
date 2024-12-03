@@ -40,7 +40,10 @@ const Payments = ({ teamFeatures }) => {
 
   return (
     <>
-      {canAccess('team_payments', ['read']) && (
+      {
+      canAccess('team_payments', ['read'])
+// true       
+&& (
         <>
           <TeamTab
             activeTab="payments"
