@@ -17,9 +17,12 @@ export const normalizeUser = (user) => {
 
 export const createUser = async (data: {
   name: string;
+  firstName?: string | '';
+  lastName?: string | '';
   email: string;
   password?: string;
   emailVerified?: Date | null;
+  phone?: string | '';
 }) => {
   return await prisma.user.create({
     data: normalizeUser(data),

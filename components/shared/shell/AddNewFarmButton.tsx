@@ -2,13 +2,14 @@ import { PlusIcon } from '@heroicons/react/24/outline';
 import React from 'react';
 import { Button } from 'react-daisyui';
 import { useRouter } from 'next/router';
-//create a button to add a new farm
 
 const AddNewFarmButton = () => {
   const router = useRouter();
 
+  const{slug}= router.query;
+
   const handleAddFarm = () => {
-    router.push('/teams/testteam/locations/new');
+    router.push(`/teams/${slug}/locations/new`);
   };
 
   return (

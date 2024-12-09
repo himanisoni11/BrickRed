@@ -1,0 +1,338 @@
+import useLocations, {
+  useLocationDetails,
+  useLocationUsers,
+} from 'hooks/useLocationHooks';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useRouter } from 'next/router';
+import { Error, LetterAvatar, Loading } from '@/components/shared';
+import { Table } from '@/components/shared/table/Table';
+import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
+import { useSession } from 'next-auth/react';
+import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
+import { defaultHeaders } from '@/lib/common';
+import { ApiResponse } from 'types';
+import { User } from '@prisma/client';
+import toast from 'react-hot-toast';
+import bulls from 'assets/icons/bulls.svg';
+import calves from 'assets/icons/calves.svg';
+import cows from 'assets/icons/cows.svg';
+import { IoIosArrowBack } from 'react-icons/io';
+import AssignUserModal from '@/components/locations/AssignUser';
+import { ImPencil } from 'react-icons/im';
+import Switch from '@/components/shared/Switch';
+import { BsThreeDots } from 'react-icons/bs';
+
+const LocationSettings = () => {
+  const router = useRouter();
+
+  const { slug: teamSlug, id: locationId } = router.query;
+  const [assignedUsers, setAssignedUsers] = useState([]);
+
+  const { isLoading, isError, locationDetails } = useLocationDetails(
+    teamSlug as string,
+    locationId as string
+  );
+
+  const { locationUsers } = useLocationUsers(
+    teamSlug as string,
+    locationId as string
+  );
+
+  const { t } = useTranslation('common');
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
+  const assignUser = async (userId, isChecked) => {
+    // console.log(userId);
+
+    const values = {
+      userId,
+      teamSlug,
+      locationId,
+      isChecked,
+    };
+
+    const response = await fetch(
+      `/api/teams/${teamSlug}/locations/${locationId}/users`,
+      {
+        method: 'PUT',
+        headers: defaultHeaders,
+        body: JSON.stringify(values),
+      }
+    );
+
+    const json = (await response.json()) as ApiResponse<User>;
+
+    if (!response.ok) {
+      toast.error(json.error.message);
+      return;
+    }
+  };
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  if (isError) {
+    return <Error message={isError.message} />;
+  }
+
+  if (!locationDetails || !locationUsers) {
+    return <Error message={t('location-not-found')} />;
+  }
+
+  const animals = locationDetails.Animal || [];
+
+  const activeAnimal = animals.reduce(
+    (total, animal) => total + animal.activeAnimal,
+    0
+  );
+  const inactiveAnimal = animals.reduce(
+    (total, animal) => total + animal.inactiveAnimal,
+    0
+  );
+
+  const totalAnimals = activeAnimal + inactiveAnimal;
+
+  const animalIcon = (name) => {
+    switch (name) {
+      case 'Bulls':
+        return bulls.src;
+      case 'Cows':
+        return cows.src;
+      case 'Calves':
+        return calves.src;
+      default:
+        return bulls.src;
+    }
+  };
+
+  // console.log('Animals', animals);
+  return (
+    <div className="bg-[#f6f6fa]">
+      <div className="flex flex-col gap-4">
+        <header className="flex justify-between mb-8">
+          <div className="flex items-start">
+            <button
+              onClick={() => router.back()}
+              className="text-3xl mt-1 text-[#5E6C84]"
+            >
+              <IoIosArrowBack />
+            </button>
+            <div className="ml-2">
+              <h1 className="text-4xl font-semibold font-montserrat">
+                {locationDetails.name}
+              </h1>
+              <p className="text-[#5E6C84]">Farm Location Details</p>
+            </div>
+          </div>
+          <button
+            className="border border-solid border-[#17355D] bg-[#17355D] text-white rounded-md my-2.5 px-10 hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
+            onClick={() => router.back()}
+           >
+            Edit
+          </button>
+        </header>
+
+        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+          <h2 className="font-bold">Farm Location Information</h2>
+          <div className="flex flex-col w-1/2 gap-2">
+            <div className="flex flex-col">
+              <p>Farm Name</p>
+              <p className="text-[#464A53] font-[600]">
+                {' '}
+                {locationDetails.name}
+              </p>
+            </div>
+            <div className="flex flex-col">
+              <p>Address</p>
+              <p className="text-[#464A53] font-[600]">
+                {locationDetails.addressL1}, {locationDetails.addressL2} <br />{' '}
+                {locationDetails.city}, {locationDetails.state} <br />{' '}
+                {locationDetails.zip}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact Information */}
+        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+          <h2 className="text-poppins font-semibold">Contact Information</h2>
+          <div className="flex flex-1 gap-2">
+            <div className="flex-1">
+              <p>Phone Number</p>
+              <p className="text-[#464A53] font-[600]">
+                {locationDetails.phone}
+              </p>
+            </div>
+            <div className="flex-1">
+              <p>Email</p>
+              <p className="text-[#464A53] font-[600]">
+                {locationDetails.email}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Animal Information */}
+        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+          <div>
+            <h2 className="text-poppins font-semibold">Animal Information</h2>
+            <p className="text-poppins font-normal">
+              Please Enter number of Active Animals
+            </p>
+          </div>
+          <div className="flex gap-6">
+            {animals.map((animal, index) => (
+              <div
+                key={index}
+                className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6"
+              >
+                <div className="flex gap-6 items-center justify-start">
+                  <img
+                    src={animalIcon(animal.name)}
+                    alt={animal.name}
+                    className="w-30 h-30"
+                  />
+                  <p className="text-poppins font-semibold text-[#17355D] text-2xl">
+                    {animal.name}
+                  </p>
+                </div>
+                <div className="flex">
+                  <div className="flex-1">
+                    <p>Active</p>
+                    <p className="text-[#17355D] font-semibold text-2xl">
+                      {animal.activeAnimal}
+                    </p>
+                  </div>
+                  <div className="flex-1">
+                    <p>Inactive</p>
+                    <p className="text-[#17355D] font-semibold text-2xl">
+                      {animal.inactiveAnimal}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-6 font-medium text-left">
+                  {`Total ${animal.name}: ${animal.activeAnimal + animal.inactiveAnimal}`}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col">
+            <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
+            <div className="flex gap-2">
+              <p>{`Total Active Animals: ${activeAnimal}`}</p>
+              <p> | </p>
+              <p>{`Total Inactive Animals: ${inactiveAnimal}`}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Users Section */}
+        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+          <div className="flex justify-between border-b pb-3 items-center">
+            <h2 className="font-semibold">Users</h2>
+            <button
+              className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
+              onClick={handleOpenModal}
+              type="button"
+            >
+              Assign User
+            </button>
+          </div>
+          {locationUsers.length === 0 ? (
+            <p className="text-black mt-4 text-center">
+              There is no assigned user yet.
+            </p>
+          ) : (
+            <ul className="mt-4">
+                <Table cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
+                body={locationUsers.map((user) => {
+                  return {
+                    id: user.id,
+                    cells: [
+                      {
+                        wrap: true,
+                        text: user.name,
+                      },
+                      { wrap: true, text: user.email },
+                      { wrap: true, text: "Member"}, // Hardcoded role
+                      { wrap: true, element: <Switch setCheckedUser={assignUser} userId={user.id} isActive={user.UserLocation.isActive}/>},
+                      {
+                        actions: [
+                          {
+                            text: 'Edit',
+                            icon: <ImPencil className="text-[#606060]" />,
+                            onClick: () => {
+                              // Edit action
+                            },
+                          },
+                          {
+                            text: 'Options',
+                            icon: <BsThreeDots className="text-[#606060]" />,
+                            onClick: () => {
+                              // Options action
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                  };
+                })}
+                
+                />
+            </ul>
+          )}
+        </div>
+
+        {/* License Section */}
+        {/* <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+          <div className="flex justify-between border-b pb-3 items-center">
+            <h2 className="font-semibold">License</h2>
+            <button className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white">
+              Manage or Buy New License
+            </button>
+          </div>
+          {teamLicenses.length === 0 ? (
+            <p className="text-black mt-4 text-center">
+              You don't have any active License,{' '}
+              <span className="text-[#1A79F8]">Buy Now</span>.
+            </p>
+          ) : (
+            <ul className="mt-4">
+              {teamLicenses.map((license, index) => (
+                <li key={index} className="text-[#17355D]">{license}</li>
+              ))}
+            </ul>
+          )}
+        </div> */}
+      </div>
+      <AssignUserModal
+      setAssignedUsers={setAssignedUsers}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        teamSlug={teamSlug}
+        locationName={locationDetails.name}
+        locationId={locationId}
+      />
+    </div>
+  );
+};
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
+}
+
+export default LocationSettings;

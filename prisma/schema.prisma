@@ -71,9 +71,23 @@ model License {
   teamId         String
   renewalPeriod  String
   userLocationId String?
-  Team           Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  UserLocation   UserLocation? @relation(fields: [userLocationId], references: [id])
-  UserLicense    UserLicense[]
+  teamLicenses   TeamLicense[]
+}
+
+model TeamLicense {
+  id          String        @id @default(uuid())
+  teamId      String
+  licenseId   String
+  purchasedAt DateTime      @default(now())
+  expiresAt   DateTime?
+  metadata    Json?
+  License     License       @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  Team        Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userLicense UserLicense[]
+
+  @@unique([teamId, licenseId])
+  @@index([teamId])
+  @@index([licenseId])
 }
 
 model Location {
@@ -82,6 +96,14 @@ model Location {
   teamId       String
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @default(now())
+  addressL1    String
+  addressL2    String?
+  city         String
+  email        String?
+  phone        String
+  state        String
+  zip          String
+  Animal       Animal[]
   Team         Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
   UserLocation UserLocation[]
 }
@@ -144,19 +166,19 @@ model Subscription {
 }
 
 model Team {
-  id              String       @id @default(uuid())
+  id              String        @id @default(uuid())
   name            String
-  slug            String       @unique
-  domain          String?      @unique
-  defaultRole     Role         @default(MEMBER)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @default(now())
+  slug            String        @unique
+  domain          String?       @unique
+  defaultRole     Role          @default(MEMBER)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @default(now())
   billingId       String?
   billingProvider String?
   apiKeys         ApiKey[]
   invitations     Invitation[]
-  License         License[]
   Location        Location[]
+  teamLicenses    TeamLicense[]
   members         TeamMember[]
 
   @@index([billingId])
@@ -179,6 +201,9 @@ model TeamMember {
 model User {
   id                     String         @id @default(uuid())
   name                   String
+  firstName              String
+  lastName               String         @default("")
+  phone                  String         @default("")
   email                  String         @unique
   emailVerified          DateTime?
   password               String?
@@ -196,28 +221,28 @@ model User {
 }
 
 model UserLicense {
-  id         String    @id @default(uuid())
-  userId     String
-  licenseId  String
-  assignedAt DateTime  @default(now())
-  expiresAt  DateTime?
-  License    License   @relation(fields: [licenseId], references: [id], onDelete: Cascade)
-  User       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String      @id @default(uuid())
+  userId        String
+  assignedAt    DateTime    @default(now())
+  expiresAt     DateTime?
+  teamLicenseId String
+  license       TeamLicense @relation(fields: [teamLicenseId], references: [id], onDelete: Cascade)
+  User          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, licenseId])
-  @@index([licenseId])
+  @@unique([userId, teamLicenseId])
+  @@index([teamLicenseId])
   @@index([userId])
 }
 
 model UserLocation {
-  id         String    @id @default(uuid())
+  id         String   @id @default(uuid())
   userId     String
   locationId String
-  assignedAt DateTime  @default(now())
-  role       Role      @default(MEMBER)
-  license    License[]
-  Location   Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
-  User       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+  isActive   Boolean  @default(true)
+  role       Role     @default(MEMBER)
+  Location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, locationId])
   @@index([locationId])
@@ -263,6 +288,20 @@ model jackson_ttl {
 
   @@index([expiresAt], map: "_jackson_ttl_expires_at")
   @@ignore
+}
+
+model Animal {
+  id             String   @id @default(uuid())
+  name           String
+  icon           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  locationId     String
+  activeAnimal   Int      @default(0)
+  inactiveAnimal Int      @default(0)
+  Location       Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId])
 }
 
 enum Role {

@@ -5,7 +5,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
 import { createTeamSchema, validateWithSchema } from '@/lib/zod';
 import { getCurrentUser } from 'models/user';
-import { createLocation, getAllLocations } from 'models/locations';
+import { addUserLocation, createLocation, getAllLocations } from 'models/locations';
+import { Role } from '@prisma/client';
 
 export default async function handler(
   req: NextApiRequest,
@@ -45,23 +46,37 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Create a location
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { name } = validateWithSchema(createTeamSchema, req.body);
+  const { farmName, address1, address2, zip, state, city, phoneNumber, email, bullsActive, bullsInactive, cowsActive, cowsInactive, calvesActive, calvesInactive } = req.body;
   const user = await getCurrentUser(req, res);
-  const teams =  await getTeams(user.id);
+  const teams = await getTeams(user.id);
   const teamId = teams[0].id;
-  const slug = slugify(name);
 
-  if (await isTeamExists(slug)) {
-    throw new ApiError(400, 'A team with the slug already exists.');
-  }
+  const animals = [
+    { name: 'Bulls', activeAnimal: bullsActive, inactiveAnimal: bullsInactive, icon: "bulls.svg" },
+    { name: 'Cows', activeAnimal: cowsActive, inactiveAnimal: cowsInactive, icon: "cows.svg" },
+    { name: 'Calves', activeAnimal: calvesActive, inactiveAnimal: calvesInactive, icon: "calves.svg" },
+  ];
 
-  const team = await createLocation({
-    userId: user.id,
-    name,
+
+
+
+  const location = await createLocation({
+    name: farmName,
+    addressL1: address1,
+    addressL2: address2,
+    zip,
+    state,
+    city,
+    phone: phoneNumber,
+    email,
     teamId,
+    animals: {
+      create: animals,
+    },
   });
 
-  recordMetric('team.created');
+  await addUserLocation(location.id, user.id, Role.OWNER);
 
-  res.status(200).json({ data: team });
+
+  res.status(200).json({ data: location });
 };

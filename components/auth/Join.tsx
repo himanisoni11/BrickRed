@@ -41,6 +41,8 @@ const Join = ({ recaptchaSiteKey }: JoinProps) => {
 
   const formik = useFormik({
     initialValues: {
+      firstName:'',
+      lastName: '',
       name: '',
       email: '',
       password: '',

@@ -5,7 +5,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
 import { createTeamSchema, validateWithSchema } from '@/lib/zod';
 import { getCurrentUser } from 'models/user';
-import { addUserLocation, getAllLocations, getLocationDetails, getUsersByLocation } from 'models/locations';
+import { addUserLocation, getAllLocations, getLocationDetails, getUsersByLocation, updateUserLocation } from 'models/locations';
 import { Role } from '@prisma/client';
 
 export default async function handler(
@@ -22,8 +22,10 @@ export default async function handler(
         case 'POST':
           await handlePOST(req, res);
           break;
+          case 'PUT':
+            await handlePUT(req, res);
           default:
-            res.setHeader('Allow', 'GET, POST');
+            res.setHeader('Allow', 'GET, POST, PUT',);
             res.status(405).json({
               error: { message: `Method ${method} Not Allowed` },
             });
@@ -39,7 +41,7 @@ export default async function handler(
 // Get locationUsers
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
-  console.log('Req Query', req.query.id);
+  // console.log('Req Query', req.query.id);
   const locationUsers = await getUsersByLocation(req.query.id as string);
   // console.log("locationUsers:: ", locationUsers);
   
@@ -50,7 +52,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 // Create a location
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   // const { name } = validateWithSchema(createTeamSchema, req.body);
-  const {userId, teamSlug, locationId} = req.body;
+  const {userId, teamSlug, locationId,} = req.body;
   console.log('Req Body', req.body);
 
   const userLocation = await addUserLocation(
@@ -59,7 +61,21 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     Role.MEMBER,
   );
 
-  recordMetric('team.created');
+  // recordMetric('team.created');
 
   res.status(200).json({ data: userLocation });
 };
+
+const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
+ const {userId, locationId, isChecked} = req.body;
+
+  const userLocation = await updateUserLocation(
+    locationId,
+    userId,
+   isChecked
+  );
+
+  // recordMetric('team.created');
+
+  res.status(200).json({ data: userLocation });
+}

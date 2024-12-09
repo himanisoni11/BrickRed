@@ -7,6 +7,7 @@ import { useRouter } from 'next/router';
 import React from 'react';
 import { maxLengthPolicies } from '@/lib/common';
 import useLocations from 'hooks/useLocationHooks';
+import useCanAccess from 'hooks/useCanAccess';
 
 const TeamDropdown = () => {
   const router = useRouter();
@@ -14,15 +15,31 @@ const TeamDropdown = () => {
   const { data } = useSession();
   const { t } = useTranslation('common');
   const { asPath } = useRouter();
+  const {canAccess} = useCanAccess();
 
   const currentTeam = (teams || []).find(
     (team) => team.slug === router.query.slug
   );
 
   const farmItems = [
-    { name: 'All Farms', id: 1, slug: 'all-farms', href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#' },
-    { name: 'All Animals', id: 2, slug: 'all-animals', href: currentTeam ? `/teams/${currentTeam.slug}/animals` : '#' },
-    { id: 3, slug: 'locations', name: 'Locations', href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#' },
+    {
+      name: 'All Farms',
+      id: 1,
+      slug: 'all-farms',
+      href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
+    },
+    {
+      name: 'All Animals',
+      id: 2,
+      slug: 'all-animals',
+      href: currentTeam ? `/teams/${currentTeam.slug}/animals` : '#',
+    },
+    {
+      id: 3,
+      slug: 'locations',
+      name: 'Locations',
+      href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
+    },
   ];
 
   //add locations
@@ -35,9 +52,24 @@ const TeamDropdown = () => {
   ];
 
   const userSettingItems = [
-    { name: 'User List', id: 1, slug: 'user-list' },
-    { name: 'Add New User', id: 2, slug: 'add-new-user' },
-    { name: 'ERP', id: 3, slug: 'user-erp' },
+    {
+      name: 'User List',
+      id: 1,
+      slug: 'user-list',
+      href: currentTeam ? `/teams/${currentTeam.slug}/members` : '#',
+    },
+    {
+      name: 'Add New User',
+      id: 2,
+      slug: 'add-new-user',
+      href: currentTeam ? `/teams/${currentTeam.slug}/members/new` : '#',
+    },
+    {
+      name: 'ERP',
+      id: 3,
+      slug: 'user-erp',
+      href: currentTeam ? `/teams/${currentTeam.slug}/members/erp` : '#',
+    },
   ];
 
   const menus = [
@@ -48,36 +80,6 @@ const TeamDropdown = () => {
         id: farm.id,
         name: farm.name,
         href: farm.href,
-        icon: Squares2X2Icon,
-      })),
-    },
-    {
-      id: 4,
-      name: 'billing & licensing',
-      items: (billingItems || []).map((location) => ({
-        id: location.id,
-        name: location.name,
-        href: currentTeam
-          ? `/teams/${currentTeam.slug}/locations/${location.id}/settings`
-          : '#',
-        icon: Squares2X2Icon,
-      })),
-    },
-    {
-      id: 1,
-      name: 'User Settings',
-      // items: [
-      //   {
-      //     id: data?.user.id,
-      //     name: data?.user?.name,
-      //     href: '/settings/account',
-      //     icon: UserCircleIcon,
-      //   },
-      // ],
-      items: (userSettingItems || []).map((userSetting) => ({
-        id: userSetting.id,
-        name: userSetting.name,
-        href: `/teams/${currentTeam?.slug}/settings/${userSetting.slug}`,
         icon: Squares2X2Icon,
       })),
     },
@@ -119,6 +121,48 @@ const TeamDropdown = () => {
     // },
   ];
 
+  const bilingTile = {
+    id: 4,
+    name: 'billing & licensing',
+    items: (billingItems || []).map((location) => ({
+      id: location.id,
+      name: location.name,
+      href: currentTeam
+        ? `/teams/${currentTeam.slug}/locations/${location.id}/settings`
+        : '#',
+      icon: Squares2X2Icon,
+    })),
+  }
+
+  const userSettingTile={
+    id: 1,
+    name: 'User Settings',
+    // items: [
+    //   {
+    //     id: data?.user.id,
+    //     name: data?.user?.name,
+    //     href: '/settings/account',
+    //     icon: UserCircleIcon,
+    //   },
+    // ],
+    items: (userSettingItems || []).map((userSetting) => ({
+      id: userSetting.id,
+      name: userSetting.name,
+      href: userSetting.href,
+      icon: Squares2X2Icon,
+    })),
+  }
+
+  if (canAccess('team_payments', ['create', 'update', 'read', 'delete'])) {
+    menus.push(bilingTile);
+  }
+
+  if (canAccess('team_member', ['create', 'update', 'read', 'delete'])) {
+    menus.push(userSettingTile);
+  }
+
+
+
   return (
     <div className="w-full">
       <ul className="bg-base-100 w-full rounded">
@@ -134,7 +178,7 @@ const TeamDropdown = () => {
                 </li>
               )}
               {items.map((item) => {
-                const isActive = asPath === item.href;
+                const isActive = asPath === item.href + '';
                 // console.log(isActive, asPath, item.href);
                 return (
                   <li key={`${id}-${item.id}`} className="pl-3">

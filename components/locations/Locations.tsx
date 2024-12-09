@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'next-i18next';
-import { Button } from 'react-daisyui';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
-import ConfirmationDialog from '../shared/ConfirmationDialog';
-import toast from 'react-hot-toast';
-import type { ApiResponse } from 'types';
 import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
+import { ImPencil } from "react-icons/im";
+import { BsThreeDots } from "react-icons/bs";
+
 
 interface Location {
   name: string;
@@ -18,8 +17,8 @@ interface Location {
   teamId: string;
 }
 import useTeams from 'hooks/useTeams';
-import CreateLocation from './CreateLocation';
-import { MagnifyingGlassIcon, PencilIcon, PlayCircleIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon, } from '@heroicons/react/24/outline';
+import useCanAccess from 'hooks/useCanAccess';
 
 const Locations = () => {
   const router = useRouter();
@@ -31,17 +30,17 @@ const Locations = () => {
   const [createLocationVisible, setCreateLocationVisible] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { newLocation } = router.query as { newLocation: string };
+  const {canAccess} = useCanAccess();
+
+  const isAccessible = canAccess('location', ['create']);
+
+  const { slug } = router.query;
+
+  const currentTeamSlug = slug as string;
     
   function handleNewLocation(){
-    router.push('/teams/testteam/locations/new');
+    router.push(`/teams/${currentTeamSlug}/locations/new`);
   }
-
-  useEffect(() => {
-    if (newLocation) {
-      setCreateLocationVisible(true);
-    }
-  }, [newLocation]);
 
   const filteredLocations = locations
     ? locations.filter((location) =>
@@ -89,13 +88,15 @@ const Locations = () => {
                 className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm focus:border-0 active:border-0 focus:outline-none w-60"
               />
             </div>
-
-            <button
+            {isAccessible && (
+              <button
               className='bg-[#16355D] rounded-md text-white font-normal px-11 h-10 flex items-center'
               onClick={() => handleNewLocation()}
             >
               + Add New Farm
             </button>
+            )}
+            
           </div>
         </div>
 
@@ -106,7 +107,6 @@ const Locations = () => {
             t('Location (City)'),
             t('Address'),
             t('bulls'),
-            t('cattles'),
             t('cows'),
             t('calves'),
             t('total'),
@@ -114,40 +114,46 @@ const Locations = () => {
             
           ]}
           body={filteredLocations.map((location) => {
+            const totalAnimals = location.Animal.reduce(
+              (sum, animal) => sum + animal.activeAnimal + animal.inactiveAnimal,
+              0
+            );
+
+            // console.log('animals', location.Animal.filter(a => a.name === "Bulls")[0].activeAnimal);
+          
             return {
               id: location.id,
               cells: [
                 {
                   wrap: true,
                   element: (
-                    <Link href={`/locations/${location.id}`}>
+                    <Link href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}>
                       <div className="flex items-center justify-start space-x-2">
                         <span className="underline">{location.name}</span>
                       </div>
                     </Link>
                   ),
                 },
-                { wrap: true, text: location.teamId },
-                { wrap: true, text: 'Address' }, // Placeholder for Address
-                { wrap: true, text: 'Bulls' }, // Placeholder for Bulls
-                { wrap: true, text: 'Cattles' }, // Placeholder for Cattles
-                { wrap: true, text: 'Cows' }, // Placeholder for Cows
-                { wrap: true, text: 'Calves' }, // Placeholder for Calves
-                { wrap: true, text: 'Total' }, // Placeholder for Total
+                { wrap: true, text: location.city },
+                { wrap: true, text: location.addressL1 }, // Address
+                { wrap: true, text: location.Animal.filter(a => a.name === "Bulls")[0]?.activeAnimal  || '0'}, // Bulls
+                { wrap: true, text: location.Animal.filter(a => a.name === "Cows")[0]?.activeAnimal || '0'}, // Cows
+                { wrap: true, text: location.Animal.filter(a => a.name === "Calves")[0]?.activeAnimal || '0'}, // Calves
+                { wrap: true, text: totalAnimals }, // Total Animals
                 {
                   actions: [
                     {
                       text: t('Edit'),
-                      icon: <PencilIcon className='text-black bg-black'/>, // Placeholder for Edit icon
+                      icon: <ImPencil className="text-[#606060]" />,
                       onClick: () => {
                         // Edit action
                       },
                     },
                     {
-                      text: t('Add'),
-                      icon: <PlayCircleIcon />, // Placeholder for Plus icon
+                      text: t('Options'),
+                      icon: <BsThreeDots className="text-[#606060]" />,
                       onClick: () => {
-                        // Add action
+                        // Options action
                       },
                     },
                   ],
@@ -170,10 +176,10 @@ const Locations = () => {
         >
           {t('delete-location-confirmation')}
         </ConfirmationDialog> */}
-        <CreateLocation
+        {/* <CreateLocation
           visible={createLocationVisible}
           setVisible={setCreateLocationVisible}
-        />
+        /> */}
       </div>
     </WithLoadingAndError>
   );

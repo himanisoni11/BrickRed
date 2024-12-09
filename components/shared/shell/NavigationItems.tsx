@@ -8,6 +8,7 @@ export interface MenuItem {
   active?: boolean;
   items?: Omit<MenuItem, 'icon' | 'items'>[];
   className?: string;
+  action?: () => void;
 }
 
 export interface NavigationProps {
@@ -45,13 +46,8 @@ const NavigationItems = ({ menus }: NavigationItemsProps) => {
 };
 
 const NavigationItem = ({ menu, className }: NavigationItemProps) => {
-  return (
-    <Link
-      href={menu.href}
-      className={`group mb-4 flex items-center rounded text-sm text-[#8A8A8F] hover:bg-[#BC2023] hover:text-white dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${
-        menu.active ? 'text-white bg-[#BC2023] font-semibold' : ''
-      }${className}`}
-    >
+  const content = (
+    <>
       {menu.icon && (
         <menu.icon
           className={classNames({
@@ -63,6 +59,26 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
         />
       )}
       {menu.name}
+    </>
+  );
+
+  return menu.action ? (
+    <div
+      onClick={menu.action}
+      className={` cursor-pointer group mb-4 flex items-center rounded text-sm text-[#8A8A8F] hover:bg-[#BC2023] hover:text-white dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${
+        menu.active ? 'text-white bg-[#BC2023] font-semibold' : ''
+      }${className}`}
+    >
+      {content}
+    </div>
+  ) : (
+    <Link
+      href={menu.href}
+      className={`group mb-4 flex items-center rounded text-sm text-[#8A8A8F] hover:bg-[#BC2023] hover:text-white dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${
+        menu.active ? 'text-white bg-[#BC2023] font-semibold' : ''
+      }${className}`}
+    >
+      {content}
     </Link>
   );
 };

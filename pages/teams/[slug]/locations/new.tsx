@@ -5,18 +5,41 @@ import bulls from 'assets/icons/bulls.svg';
 import calves from 'assets/icons/calves.svg';
 import cows from 'assets/icons/cows.svg';
 import AddUser from 'components/users/AddUser';
+import { defaultHeaders } from '@/lib/common';
+import toast from 'react-hot-toast';
+import * as Yup from 'yup';
+import { IoIosArrowBack, IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
+import AssignUserModal from '@/components/locations/AssignUser';
+import { ApiResponse } from 'types';
+import { User } from '@prisma/client';
+import { Loading } from '@/components/shared';
+import { Table } from '@/components/shared/table/Table';
+import { ImPencil } from 'react-icons/im';
+import { BsThreeDots } from 'react-icons/bs';
+import Switch from '@/components/shared/Switch';
+import useCanAccess from 'hooks/useCanAccess';
 
 const NewLocation = () => {
-
-  const [teamUsers, setTeamUsers] = useState([]);
+  const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [teamLicenses, setTeamLicenses] = useState([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const {canAccess} = useCanAccess();
+
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
 
   const groupFieldClass =
     'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
   const router = useRouter();
+  const { slug } = router.query;
+
   const formik = useFormik({
     initialValues: {
       farmName: '',
@@ -27,12 +50,6 @@ const NewLocation = () => {
       city: '',
       phoneNumber: '',
       email: '',
-      group3Field1: '',
-      group3Field2: '',
-      group4Field1: '',
-      group4Field2: '',
-      group5Field1: '',
-      group5Field2: '',
       bullsActive: 0,
       bullsInactive: 0,
       cowsActive: 0,
@@ -40,11 +57,84 @@ const NewLocation = () => {
       calvesActive: 0,
       calvesInactive: 0,
     },
-    onSubmit: (values) => {
-      // handle form submission
-      console.log(values);
+    validationSchema: Yup.object().shape({
+      farmName: Yup.string().required('Farm name is required'),
+      address1: Yup.string().required('Address Line 1 is required'),
+      zip: Yup.string().required('Zip code is required'),
+      state: Yup.string().required('State is required'),
+      city: Yup.string().required('City is required'),
+      phoneNumber: Yup.string().required('Phone number is required'),
+      email: Yup.string().email('Invalid email format'),
+    }),
+    onSubmit: async (values) => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(`/api/teams/${slug}/locations`, {
+          method: 'POST',
+          headers: defaultHeaders,
+          body: JSON.stringify(values),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          toast.error(error.message);
+          return;
+        }
+
+        const { id } = await response.json();
+
+        console.log('teamUsers', id);
+
+        await usersToBeAssigned(teamUsers, id);
+        setIsLoading(false);
+        toast.success('Location created successfully');
+        router.push(`/teams/${slug}/locations`);
+      } catch (error) {
+        toast.error('Failed to create location');
+      }
     },
   });
+
+  async function usersToBeAssigned(teamUsers, locationId) {
+    if (!Array.isArray(teamUsers) || teamUsers.length === 0) {
+      // console.error("teamUsers must be a non-empty array of user IDs.");
+      return;
+    }
+
+    for (const userId of teamUsers) {
+      const values = {
+        userId,
+        slug,
+        locationId,
+        isChecked: true, // Default to true when assigning
+      };
+
+      try {
+        const response = await fetch(
+          `/api/teams/${slug}/locations/${locationId}/users`,
+          {
+            method: 'POST',
+            headers: defaultHeaders,
+            body: JSON.stringify(values),
+          }
+        );
+
+        const json = (await response.json()) as ApiResponse<User>;
+
+        if (!response.ok) {
+          toast.error(
+            `Failed to assign user ID ${userId}: ${json.error.message}`
+          );
+          continue;
+        }
+
+        toast.success(`User ID ${userId} assigned successfully!`);
+      } catch (error) {
+        console.error(`Error assigning user ID ${userId}:`, error);
+        toast.error(`Unexpected error while assigning user ID ${userId}.`);
+      }
+    }
+  }
 
   const getTotalAnimals = () => {
     const totalBulls = formik.values.bullsActive + formik.values.bullsInactive;
@@ -88,7 +178,7 @@ const NewLocation = () => {
           <input
             type="number"
             value={value}
-            readOnly
+            // readOnly
             onChange={(e) => {
               const newValue = Number(e.target.value);
               setValue(newValue);
@@ -101,13 +191,13 @@ const NewLocation = () => {
               onClick={handleIncrement}
               className="px-2 bg-gray-200 hover:bg-gray-300 text-sm flex justify-center items-center border rounded-tr"
             >
-              ▲
+              <IoIosArrowUp />
             </button>
             <button
               onClick={handleDecrement}
               className="px-2 bg-gray-200 hover:bg-gray-300 text-sm flex justify-center items-center"
             >
-              ▼
+              <IoIosArrowDown />
             </button>
           </div>
         </div>
@@ -139,13 +229,28 @@ const NewLocation = () => {
     </div>
   );
 
+  const isAccessible = canAccess('location', ['create']);
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  if (!isAccessible) {
+    return <p>You do not have access to create a new location.</p>;
+  }
+
   return (
     <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa]">
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
-            <button onClick={() => router.back()}>{`<`}</button>
-            <div className="ml-2">
+            <button
+              onClick={() => router.back()}
+              className="text-3xl mt-1 text-[#5E6C84]"
+            >
+              <IoIosArrowBack />
+            </button>
+            <div className=" flex flex-col ml-2">
               <h1 className="text-4xl font-semibold font-montserrat">
                 New Farm
               </h1>
@@ -281,25 +386,64 @@ const NewLocation = () => {
               >
                 Add New User
               </button>
-              <button className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white">
+              <button
+                onClick={() => {
+                  setIsModalOpen(true);
+                }}
+                className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
+              >
                 Add Existing User
               </button>
             </div>
           </div>
           {teamUsers.length === 0 ? (
-            <p className="text-black mt-4 text-center">There is no assigned user yet.</p>
+            <p className="text-black mt-4 text-center">
+              There is no assigned user yet.
+            </p>
           ) : (
             <ul className="mt-4">
               {teamUsers.map((user, index) => (
-                <li key={index} className="text-[#17355D]">
-                  {user}
-                </li>
+                <Table cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
+                body={teamUsers.map((user) => {
+                  return {
+                    id: user.id,
+                    cells: [
+                      {
+                        wrap: true,
+                        text: user.name,
+                      },
+                      { wrap: true, text: user.email },
+                      { wrap: true, text: "Member"}, // Hardcoded role
+                      { wrap: true, element: <Switch setCheckedUser={()=>{}} userId={user.id}/>},
+                      {
+                        actions: [
+                          {
+                            text: 'Edit',
+                            icon: <ImPencil className="text-[#606060]" />,
+                            onClick: () => {
+                              // Edit action
+                            },
+                          },
+                          {
+                            text: 'Options',
+                            icon: <BsThreeDots className="text-[#606060]" />,
+                            onClick: () => {
+                              // Options action
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                  };
+                })}
+                
+                />
               ))}
             </ul>
           )}
         </div>
         <div className={groupFieldClass}>
-        <div className="flex justify-between border-b pb-3 items-center">
+          <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">License</h2>
             <div className="flex gap-4">
               <button className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white">
@@ -308,7 +452,10 @@ const NewLocation = () => {
             </div>
           </div>
           {teamLicenses.length === 0 ? (
-            <p className="text-black mt-4 text-center">You don't have any active License, <span className='text-[#1A79F8]'>Buy Now</span>.</p>
+            <p className="text-black mt-4 text-center">
+              You don't have any active License,{' '}
+              <span className="text-[#1A79F8]">Buy Now</span>.
+            </p>
           ) : (
             <ul className="mt-4">
               {teamLicenses.map((license, index) => (
@@ -319,12 +466,33 @@ const NewLocation = () => {
             </ul>
           )}
         </div>
-        <div className='flex gap-4 px-4'>
-        <button type="submit" className='text-white py-2 px-8 bg-[#16355D] rounded-md hover:bg-[#BA2025]'>Save Farm</button>
-        <button type="submit" className='rounded-md py-2 px-8 border text-[#17355D] hover:border-[#BA2025] border-[#16355D] hover:bg-[#BA2025] hover:text-white' onClick={()=>router.back()}>Cancel</button>
+        <div className="flex gap-4 px-4">
+          <input
+            type="submit"
+            value="Save Farm"
+            className="hover:cursor-pointer text-white py-2 px-8 bg-[#16355D] rounded-md hover:bg-[#BA2025]"
+          />
+          <button
+            type="button"
+            className="rounded-md py-2 px-8 border text-[#17355D] hover:border-[#BA2025] border-[#16355D] hover:bg-[#BA2025] hover:text-white"
+            onClick={() => router.back()}
+          >
+            Cancel
+          </button>
         </div>
       </div>
-      {showAddUserModal && <AddUser onClose={() => setShowAddUserModal(false)} />}
+      {showAddUserModal && (
+        <AddUser onClose={() => setShowAddUserModal(false)} />
+      )}
+
+      <AssignUserModal
+        locationId={0}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        teamSlug={slug}
+        locationName="New Farm"
+        setAssignedUsers={setTeamUsers}
+      />
     </form>
   );
 };

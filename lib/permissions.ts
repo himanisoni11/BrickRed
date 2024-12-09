@@ -12,7 +12,9 @@ export type Resource =
   | 'team_webhook'
   | 'team_payments'
   | 'team_licenses'
-  | 'team_api_key';
+  | 'team_api_key'
+  | 'location'
+  | 'license';
 
 type RolePermissions = {
   [role in RoleType]: Permission[];
@@ -80,6 +82,14 @@ export const permissions: RolePermissions = {
       resource: 'team_licenses',
       actions: '*',
     },
+    {
+      resource: 'location',
+      actions: '*',
+    },
+    {
+      resource: 'license',
+      actions: '*',
+    },
   ],
   ADMIN: [
     {
@@ -118,10 +128,22 @@ export const permissions: RolePermissions = {
       resource: 'team_licenses',
       actions: '*',
     },
+    {
+      resource: 'location',
+      actions: '*',
+    },
+    {
+      resource: 'license',
+      actions: '*',
+    },
   ],
   MEMBER: [
     {
       resource: 'team',
+      actions: ['read', 'leave'],
+    },
+    {
+      resource: 'location',
       actions: ['read', 'leave'],
     },
   ],

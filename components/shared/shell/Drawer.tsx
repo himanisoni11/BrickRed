@@ -5,6 +5,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import Navigation from './Navigation';
 import { useTranslation } from 'next-i18next';
 import AddNewFarmButton from './AddNewFarmButton';
+import useCanAccess from 'hooks/useCanAccess';
 
 interface DrawerProps {
   sidebarOpen: boolean;
@@ -13,6 +14,8 @@ interface DrawerProps {
 
 const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
   const { t } = useTranslation('common');
+  const { canAccess } = useCanAccess();
+
 
   return (
     <>
@@ -47,7 +50,8 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
       <div className="hidden mt-20 z-0 pt-4 bg-white shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         <div className="flex grow flex-col gap-y-2 overflow-y-auto border-r border-gray-200 px-6">
           {/* <Brand /> */}
-          <AddNewFarmButton/>
+
+          {canAccess('location', ['create']) && <AddNewFarmButton/>}
           <TeamDropdown />
           <Navigation />
         </div>

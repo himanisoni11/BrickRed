@@ -3,6 +3,7 @@ import { Cog6ToothIcon } from '@heroicons/react/24/solid';
 import { useTranslation } from 'next-i18next';
 import NavigationItems from './NavigationItems';
 import { NavigationProps, MenuItem } from './NavigationItems';
+import { signOut } from 'next-auth/react';
 
 interface NavigationItemsProps extends NavigationProps {
   slug: string;
@@ -22,7 +23,8 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       name: "Logout",
       href: `/teams/${slug}/settings`,
       icon: ArrowRightStartOnRectangleIcon,
-      active: activePathname === `/org/${slug}/logout`
+      active: activePathname === `/org/${slug}/logout`,
+      action: () => {signOut();}
         // activePathname?.startsWith(`/teams/${slug}`) &&
         // !activePathname.includes('products'),
     },

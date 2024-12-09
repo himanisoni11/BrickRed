@@ -62,13 +62,13 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     throw new ApiError(400, 'A team with the slug already exists.');
   }
 
-  const team = await createLocation({
-    userId: user.id,
-    name,
-    teamId,
-  });
+  // const team = await createLocation({
+  //   userId: user.id,
+  //   name,
+  //   teamId,
+  // });
 
   recordMetric('team.created');
 
-  res.status(200).json({ data: team });
+  res.status(200).json({ data: "team" });
 };
