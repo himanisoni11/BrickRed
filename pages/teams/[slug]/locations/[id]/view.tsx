@@ -24,6 +24,7 @@ import AssignUserModal from '@/components/locations/AssignUser';
 import { ImPencil } from 'react-icons/im';
 import Switch from '@/components/shared/Switch';
 import { BsThreeDots } from 'react-icons/bs';
+import { useLicense } from 'hooks/useLicenseHooks';
 
 const LocationSettings = () => {
   const router = useRouter();
@@ -40,6 +41,9 @@ const LocationSettings = () => {
     teamSlug as string,
     locationId as string
   );
+
+  const { licenses } = useLicense(teamSlug as string);
+  console.log('Licenses', licenses);
 
   const { t } = useTranslation('common');
 
@@ -135,7 +139,7 @@ const LocationSettings = () => {
           <button
             className="border border-solid border-[#17355D] bg-[#17355D] text-white rounded-md my-2.5 px-10 hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
             onClick={() => router.back()}
-           >
+          >
             Edit
           </button>
         </header>
@@ -252,7 +256,8 @@ const LocationSettings = () => {
             </p>
           ) : (
             <ul className="mt-4">
-                <Table cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
+              <Table
+                cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
                 body={locationUsers.map((user) => {
                   return {
                     id: user.id,
@@ -262,8 +267,17 @@ const LocationSettings = () => {
                         text: user.name,
                       },
                       { wrap: true, text: user.email },
-                      { wrap: true, text: "Member"}, // Hardcoded role
-                      { wrap: true, element: <Switch setCheckedUser={assignUser} userId={user.id} isActive={user.UserLocation.isActive}/>},
+                      { wrap: true, text: 'Member' }, // Hardcoded role
+                      {
+                        wrap: true,
+                        element: (
+                          <Switch
+                            setCheckedUser={assignUser}
+                            userId={user.id}
+                            isActive={user.UserLocation.isActive}
+                          />
+                        ),
+                      },
                       {
                         actions: [
                           {
@@ -285,36 +299,61 @@ const LocationSettings = () => {
                     ],
                   };
                 })}
-                
-                />
+              />
             </ul>
           )}
         </div>
 
         {/* License Section */}
-        {/* <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">License</h2>
             <button className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white">
               Manage or Buy New License
             </button>
           </div>
-          {teamLicenses.length === 0 ? (
+          {licenses && licenses.length === 0 ? (
             <p className="text-black mt-4 text-center">
               You don't have any active License,{' '}
               <span className="text-[#1A79F8]">Buy Now</span>.
             </p>
           ) : (
-            <ul className="mt-4">
-              {teamLicenses.map((license, index) => (
-                <li key={index} className="text-[#17355D]">{license}</li>
-              ))}
+            <ul className="mt-6 flex gap-2">
+              {licenses &&
+                licenses.map((license, index) => (
+                  <li
+                    key={index}
+                    className="text-[#17355D] border rounded-xl bg-[#F6F6F6] flex flex-col items-start p-4 flex-1"
+                  >
+                    <div className='flex justify-between w-full mb-6 text-poppins font-normal'>
+                      <div className='flex-1'>
+                        <input type="checkbox" className="mr-2 accent-white" />
+                        <span className="overflow-hidden text-ellipsis">
+                          {license.name}
+                        </span>
+                      </div>
+                      <span className="overflow-hidden text-ellipsis text-right">
+                        ${license.price}
+                      </span>
+                    </div>
+                    <span
+                      className="overflow-hidden text-ellipsis w-full"
+                      style={{
+                        display: '-webkit-box',
+                        WebkitLineClamp: 5,
+                        WebkitBoxOrient: 'vertical',
+                      }}
+                    >
+                      {license.description}
+                    </span>
+                  </li>
+                ))}
             </ul>
           )}
-        </div> */}
+        </div>
       </div>
       <AssignUserModal
-      setAssignedUsers={setAssignedUsers}
+        setAssignedUsers={setAssignedUsers}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         teamSlug={teamSlug}

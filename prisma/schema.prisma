@@ -71,6 +71,7 @@ model License {
   teamId         String
   renewalPeriod  String
   userLocationId String?
+  team           Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
   teamLicenses   TeamLicense[]
 }
 
@@ -78,9 +79,10 @@ model TeamLicense {
   id          String        @id @default(uuid())
   teamId      String
   licenseId   String
-  purchasedAt DateTime      @default(now())
+  purchasedAt DateTime?
   expiresAt   DateTime?
   metadata    Json?
+  isActive    Boolean       @default(true)
   License     License       @relation(fields: [licenseId], references: [id], onDelete: Cascade)
   Team        Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
   userLicense UserLicense[]
@@ -177,22 +179,26 @@ model Team {
   billingProvider String?
   apiKeys         ApiKey[]
   invitations     Invitation[]
+  licenses        License[]
   Location        Location[]
   teamLicenses    TeamLicense[]
   members         TeamMember[]
+  teamRoles       TeamRole[]
 
   @@index([billingId])
 }
 
 model TeamMember {
-  id        String   @id @default(uuid())
-  teamId    String
-  userId    String
-  role      Role     @default(MEMBER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
-  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  teamId     String
+  userId     String
+  role       Role     @default(MEMBER)
+  teamRoleId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamRole   TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([teamId, userId])
   @@index([userId])
@@ -302,6 +308,51 @@ model Animal {
   Location       Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@index([locationId])
+}
+
+model TeamRole {
+  id          String           @id @default(uuid())
+  name        String
+  teamId      String
+  permissions RolePermission[]
+  teamMembers TeamMember[]
+  team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+}
+
+model RolePermission {
+  id         Int      @id @default(autoincrement())
+  resource   Resource
+  teamRoleId String
+  action     Int      @default(0)
+  role       TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
+
+  @@index([teamRoleId])
+}
+
+enum Action {
+  CREATE
+  READ
+  UPDATE
+  DELETE
+  LEAVE
+}
+
+enum Resource {
+  TEAM
+  TEAM_MEMBER
+  TEAM_INVITATION
+  TEAM_SSO
+  TEAM_DSYNC
+  TEAM_AUDIT_LOG
+  TEAM_WEBHOOK
+  TEAM_PAYMENTS
+  TEAM_LICENSES
+  TEAM_API_KEY
+  LOCATION
+  LICENSE
+  ALL
 }
 
 enum Role {

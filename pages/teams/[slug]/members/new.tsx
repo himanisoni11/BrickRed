@@ -1,28 +1,20 @@
 import React, { useState } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
-import bulls from 'assets/icons/bulls.svg';
-import calves from 'assets/icons/calves.svg';
-import cows from 'assets/icons/cows.svg';
-import AddUser from 'components/users/AddUser';
 import { defaultHeaders } from '@/lib/common';
 import toast from 'react-hot-toast';
 import * as Yup from 'yup';
-import { IoIosArrowBack, IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
-import AssignUserModal from '@/components/locations/AssignUser';
+import { IoIosArrowBack } from 'react-icons/io';
 import { ApiResponse } from 'types';
 import { User } from '@prisma/client';
 import { Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
-import { text } from 'stream/consumers';
-import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import Switch from '@/components/shared/Switch';
 import { signIn } from 'next-auth/react';
-import { from } from 'svix/dist/openapi/rxjsStub';
 
-const NewLocation = () => {
+const NewUser = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [teamLicenses, setTeamLicenses] = useState([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -374,7 +366,7 @@ const NewLocation = () => {
           </button>
         </div>
       </div>
-      {showAddUserModal && (
+      {/* {showAddUserModal && (
         <AddUser onClose={() => setShowAddUserModal(false)} />
       )}
 
@@ -385,9 +377,9 @@ const NewLocation = () => {
         teamSlug={slug}
         locationName="New Farm"
         setAssignedUsers={setTeamUsers}
-      />
+      /> */}
     </form>
   );
 };
 
-export default NewLocation;
+export default NewUser;

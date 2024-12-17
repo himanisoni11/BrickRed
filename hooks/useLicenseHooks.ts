@@ -1,40 +1,24 @@
 import { useState, useEffect } from 'react';
-import { PrismaClient } from '@prisma/client';
-import { mutate } from 'swr';
+import { License, PrismaClient } from '@prisma/client';
+import useSWR, { mutate } from 'swr';
+import { ApiResponse } from 'types';
+import fetcher from '@/lib/fetcher';
 
 const prisma = new PrismaClient();
 
-export const useLicenses = (slug: string, teamId: string) => {
-  const [licenses, setLicenses] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+export const useLicense = (teamSlug:string) => {
+  const url = `/api/teams/${teamSlug}/licenses`;
 
-  useEffect(() => {
-    const fetchLicenses = async () => {
-      try {
-        const teamLicenses = await prisma.license.findMany({
-          where: { teamId },
-        });
-        setLicenses(teamLicenses);
-      } catch (err) {
-        setError(err as Error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const { data, error } = useSWR<ApiResponse<License[]>>(url, fetcher);
 
-    fetchLicenses();
-  }, [teamId]);
-
-  const mutateLicenses = async () => {
-    mutate(`/api/teams/${slug}/licenses`);
+  const mutateLicense = async () => {
+    mutate(url);
   };
-
   return {
-    licenses,
-    isLoading: loading,
+    licenses: data?.data,
+    isLoading: !error && !data,
     isError: error,
-    mutateLicenses,
+    mutateLicense,
   };
 };
 

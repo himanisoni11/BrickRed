@@ -1,4 +1,5 @@
 import { Role } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 
 type RoleType = (typeof Role)[keyof typeof Role];
 export type Action = 'create' | 'update' | 'read' | 'delete' | 'leave';
@@ -39,6 +40,46 @@ export const availableRoles = [
     name: 'Owner',
   },
 ];
+
+export enum ActionEnum {
+  CREATE = 1, // 2^0
+  READ = 2, // 2^1
+  UPDATE = 4, // 2^2
+  DELETE = 8, // 2^3
+  LEAVE = 16, // 2^4
+  ALL = CREATE | READ | UPDATE | DELETE | LEAVE, // ALL OF THE ACTIONS WITH SINGLE OR
+}
+
+function hasAction(actions: number, action: ActionEnum): boolean {
+  return (actions & action) !== 0; // Check a flag
+}
+
+export const getPermissions = async (teamRoleId) => {
+  const rolePermissions = await prisma.rolePermission.findMany({
+    where: { teamRoleId },
+    select: {
+      resource: true,
+      action: true,
+    },
+  });
+
+  if (rolePermissions.some((perm) => perm.resource.toLowerCase() === 'all')) {
+    return permissions.OWNER;
+  }
+
+  return rolePermissions.map((permission) => {
+    const actions: Action[] = [];
+    if (hasAction(permission.action, ActionEnum.CREATE)) actions.push('create');
+    if (hasAction(permission.action, ActionEnum.READ)) actions.push('read');
+    if (hasAction(permission.action, ActionEnum.UPDATE)) actions.push('update');
+    if (hasAction(permission.action, ActionEnum.DELETE)) actions.push('delete');
+    if (hasAction(permission.action, ActionEnum.LEAVE)) actions.push('leave');
+    return {
+      resource: permission.resource.toLowerCase() as Resource,
+      actions: actions.length === 5 ? '*' : actions,
+    };
+  });
+};
 
 export const permissions: RolePermissions = {
   OWNER: [

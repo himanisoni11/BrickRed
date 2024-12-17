@@ -31,8 +31,6 @@ const ProductPricing = ({ plans, subscriptions }: ProductPricingProps) => {
     
     const data = await res.json();
 
-    console.log("DATA::::: ",data)
-
     if (data?.data?.url) {
       window.open(data.data.url, '_blank', 'noopener,noreferrer');
     } else {

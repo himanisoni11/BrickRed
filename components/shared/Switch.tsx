@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { set } from 'zod'
 
 const Switch = ({ setCheckedUser, userId }) => {
   const [isChecked, setIsChecked] = useState(false)

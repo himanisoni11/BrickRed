@@ -56,10 +56,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     { name: 'Cows', activeAnimal: cowsActive, inactiveAnimal: cowsInactive, icon: "cows.svg" },
     { name: 'Calves', activeAnimal: calvesActive, inactiveAnimal: calvesInactive, icon: "calves.svg" },
   ];
-
-
-
-
+  
   const location = await createLocation({
     name: farmName,
     addressL1: address1,
