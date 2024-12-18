@@ -174,7 +174,6 @@ const NewLocation = () => {
           <input
             type="number"
             value={value}
-            // readOnly
             onChange={(e) => {
               const newValue = Number(e.target.value);
               setValue(newValue);

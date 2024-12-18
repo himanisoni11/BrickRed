@@ -1,9 +1,13 @@
 import fetcher from '@/lib/fetcher';
-import type { Location, UserLocation, User } from '@prisma/client';
+import type { Location, UserLocation, User, Animal } from '@prisma/client';
 import useSWR, { mutate } from 'swr';
 import type { ApiResponse } from 'types';
 
 export type UserLocationWithDetails = UserLocation & { user: User };
+
+export type UserWithUserLocations = User & { UserLocation: UserLocation[] };
+
+export type LocationWithAnimals = Location & { Animal: Animal[] };
 
 const useLocations = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/locations`;
@@ -45,7 +49,10 @@ export const useUserLocations = (teamSlug: string, locationId: string) => {
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
 
-  const { data, error } = useSWR<ApiResponse<Location>>(url, fetcher);
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimals>>(
+    url,
+    fetcher
+  );
 
   const mutateLocationDetails = async () => {
     mutate(url);
@@ -62,7 +69,10 @@ export const useLocationDetails = (teamSlug: string, locationId: string) => {
 export const useLocationUsers = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}/users`;
 
-  const { data, error } = useSWR<ApiResponse<User[]>>(url, fetcher);
+  const { data, error } = useSWR<ApiResponse<UserWithUserLocations[]>>(
+    url,
+    fetcher
+  );
 
   const mutateLocationUsers = async () => {
     mutate(url);

@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from 'next-auth/react';
 import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
-import { Error, LetterAvatar, Loading } from '@/components/shared';
+import { Error, Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import { IoMdClose } from 'react-icons/io';
 import { useLocationUsers } from 'hooks/useLocationHooks';
+import { defaultHeaders } from '@/lib/common';
+import toast from 'react-hot-toast';
 
 const AssignUserModal = ({
   isOpen,
@@ -15,6 +17,13 @@ const AssignUserModal = ({
   locationName,
   locationId,
   setAssignedUsers,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  teamSlug: string;
+  locationName: string;
+  locationId: string;
+  setAssignedUsers: (users: any[]) => void;
 }) => {
   const { data: session } = useSession();
   const { t } = useTranslation('common');
@@ -24,18 +33,62 @@ const AssignUserModal = ({
   const [selectedMember, setSelectedMember] =
     useState<TeamMemberWithUser | null>(null);
 
-  const { locationUsers } =
-    locationId === 0
-      ? useLocationUsers(teamSlug as string, locationId as string)
-      : { locationUsers: [] };
+  const { locationUsers } = useLocationUsers(
+    teamSlug as string,
+    locationId as string
+  );
   const [localAssignedUsers, setLocalAssignedUsers] = useState(
     locationUsers || []
   );
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
-  const assignUser = (abc) => {
-    setAssignedUsers(abc);
+  const assignUser = async (userId: string) => {
+    const response = await fetch(
+      `/api/teams/${teamSlug}/locations/${locationId}/users`,
+      {
+        method: 'POST',
+        headers: defaultHeaders,
+        body: JSON.stringify({ userId, locationId }),
+      }
+    );
+
+    if (response.ok) {
+      const newUser = await response.json();
+      setAssignedUsers([...localAssignedUsers, newUser.data]);
+      setLocalAssignedUsers((prev) => [...prev, newUser.data]);
+    } else {
+      const error = await response.json();
+      toast.error(error.message);
+    }
+  };
+
+  const assignUsers = async (users: any[]) => {
+    const newUsers = users.filter(
+      (user) =>
+        !localAssignedUsers.some((assignedUser) => assignedUser.id === user.id)
+    );
+    for (const user of newUsers) {
+      await assignUser(user.id);
+    }
+  };
+
+  const handleCheckboxChange = (userId: string) => {
+    setSelectedUsers((prev) =>
+      prev.includes(userId)
+        ? prev.filter((id) => id !== userId)
+        : [...prev, userId]
+    );
+  };
+
+  const handleAddSelected = async () => {
+    await assignUsers(selectedUsers.map((userId) => ({ id: userId })));
     onClose();
   };
+
+  const filteredMembers =
+    members?.filter(
+      (member) => !localAssignedUsers.some((user) => user.id === member.user.id)
+    ) || [];
 
   if (!isOpen) return null;
 
@@ -52,20 +105,6 @@ const AssignUserModal = ({
   }
 
   const cols = ['Display Name', 'User name', 'role'];
-
-  const handleAssign = (memberId) => {
-    setLocalAssignedUsers((prevState) => {
-      const isAlreadyAssigned = prevState.some((user) => user.id === memberId);
-      if (isAlreadyAssigned) {
-        return prevState.filter((user) => user.id !== memberId);
-      } else {
-        const assignedMember = members.find(
-          (member) => member.user.id === memberId
-        );
-        return assignedMember ? [...prevState, assignedMember.user] : prevState;
-      }
-    });
-  };
 
   return (
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-end">
@@ -93,10 +132,7 @@ const AssignUserModal = ({
 
             <Table
               cols={cols}
-              body={members.map((member) => {
-                const isAssigned = localAssignedUsers.some(
-                  (user) => user.id === member.user.id
-                );
+              body={filteredMembers.map((member) => {
                 return {
                   id: member.id,
                   cells: [
@@ -104,12 +140,12 @@ const AssignUserModal = ({
                       wrap: true,
                       element: (
                         <div className="flex items-center justify-start space-x-2">
-                          {/* <LetterAvatar name={member.user.name} /> */}
                           <input
                             type="checkbox"
                             className="form-checkbox"
-                            checked={isAssigned}
-                            onChange={() => handleAssign(member.user.id)}
+                            onChange={() =>
+                              handleCheckboxChange(member.user.id)
+                            }
                           />
                           <span>{member.user.name}</span>
                         </div>
@@ -118,20 +154,10 @@ const AssignUserModal = ({
                     },
                     { wrap: true, text: member.user.email, minWidth: 250 },
                     { text: member.role },
-                    //   {
-                    //     element: (
-                    //       <input
-                    //         type="checkbox"
-                    //         className="form-checkbox"
-                    //         checked={isAssigned}
-                    //         onChange={() => handleAssign(member.user.id)}
-                    //       />
-                    //     ),
-                    //   },
                   ],
                 };
               })}
-            ></Table>
+            />
 
             <ConfirmationDialog
               visible={confirmationDialogVisible}
@@ -150,7 +176,7 @@ const AssignUserModal = ({
         <div className="flex gap-4">
           <button
             type="button"
-            onClick={() => assignUser(localAssignedUsers)}
+            onClick={handleAddSelected}
             className="px-14 py-2 rounded-md bg-[#16355D] hover:bg-[#BA2025] text-white text-lg"
           >
             Add Selected

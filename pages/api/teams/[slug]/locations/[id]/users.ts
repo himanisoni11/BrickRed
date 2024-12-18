@@ -4,7 +4,6 @@ import {
   getUsersByLocation,
   updateUserLocation,
 } from 'models/locations';
-import { Role } from '@prisma/client';
 
 export default async function handler(
   req: NextApiRequest,
@@ -45,7 +44,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Create UserLocations
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { userId, teamSlug, locationId } = req.body;
+  const { userId, locationId } = req.body;
 
   const userLocation = await addUserLocation(locationId, userId);
 

@@ -5,9 +5,8 @@ import useLocations, {
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
-import { Error, LetterAvatar, Loading } from '@/components/shared';
+import { Error, Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { defaultHeaders } from '@/lib/common';
 import { ApiResponse } from 'types';
@@ -27,7 +26,7 @@ const LocationSettings = () => {
   const router = useRouter();
 
   const { slug: teamSlug, id: locationId } = router.query;
-  const [assignedUsers, setAssignedUsers] = useState([]);
+  const [assignedUsers, setAssignedUsers] = useState<User[]>([]);
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
     teamSlug as string,
@@ -41,14 +40,27 @@ const LocationSettings = () => {
 
   const { licenses } = useLicense(teamSlug as string);
 
-  const { t } = useTranslation('common');
-
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
 
-  const assignUser = async (userId, isChecked) => {
+  const fetchLocationUsers = async () => {
+    const response = await fetch(
+      `/api/teams/${teamSlug}/locations/${locationId}/users`,
+      {
+        headers: defaultHeaders,
+      }
+    );
+    const data = await response.json();
+    setAssignedUsers(data);
+  };
+
+  const handleCloseModal = () => {
+    fetchLocationUsers();
+    setIsModalOpen(false);
+  };
+
+  const assignUser = async (userId: string, isChecked: boolean) => {
     const values = {
       userId,
       teamSlug,
@@ -71,6 +83,14 @@ const LocationSettings = () => {
       toast.error(json.error.message);
       return;
     }
+
+    setAssignedUsers((prev) => {
+      if (isChecked) {
+        return [...prev, json.data];
+      } else {
+        return prev.filter((user) => user.id !== userId);
+      }
+    });
   };
 
   if (isLoading) {
@@ -82,7 +102,7 @@ const LocationSettings = () => {
   }
 
   if (!locationDetails || !locationUsers) {
-    return <Error message={t('location-not-found')} />;
+    return <Error message={'Location Not Found'} />;
   }
 
   const animals = locationDetails.Animal || [];
@@ -266,7 +286,7 @@ const LocationSettings = () => {
                           <Switch
                             setCheckedUser={assignUser}
                             userId={user.id}
-                            isActive={user.UserLocation.isActive}
+                            isActive={user.UserLocation[0].isActive}
                           />
                         ),
                       },
@@ -348,9 +368,9 @@ const LocationSettings = () => {
         setAssignedUsers={setAssignedUsers}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        teamSlug={teamSlug}
+        teamSlug={`${teamSlug}`}
         locationName={locationDetails.name}
-        locationId={locationId}
+        locationId={`${locationId}`}
       />
     </div>
   );

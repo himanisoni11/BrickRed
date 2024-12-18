@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { Role } from '@prisma/client';
 
 export const createAnimals = async (
   locationId: string,
@@ -33,7 +32,6 @@ export const createLocation = async (param: {
   phone: string;
   email?: string;
   teamId: string;
-  // userId: string
   animals: {
     create: {
       icon: string;
@@ -75,10 +73,7 @@ export const createLocation = async (param: {
   return location;
 };
 
-export const addUserLocation = async (
-  locationId: string,
-  userId: string,
-) => {
+export const addUserLocation = async (locationId: string, userId: string) => {
   return await prisma.userLocation.upsert({
     create: {
       locationId,

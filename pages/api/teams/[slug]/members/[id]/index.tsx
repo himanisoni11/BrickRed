@@ -43,6 +43,5 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Update a user
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
-
   res.status(200).json({ data: 'team' });
 };
