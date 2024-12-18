@@ -78,13 +78,11 @@ export const createLocation = async (param: {
 export const addUserLocation = async (
   locationId: string,
   userId: string,
-  role: Role
 ) => {
   return await prisma.userLocation.upsert({
     create: {
       locationId,
       userId,
-      role,
     },
     update: {
       locationId,

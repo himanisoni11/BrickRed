@@ -43,11 +43,11 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   res.status(200).json({ data: locationUsers });
 };
 
-// Create a location
+// Create UserLocations
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const { userId, teamSlug, locationId } = req.body;
 
-  const userLocation = await addUserLocation(locationId, userId, Role.MEMBER);
+  const userLocation = await addUserLocation(locationId, userId);
 
   res.status(200).json({ data: userLocation });
 };

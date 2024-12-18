@@ -180,7 +180,7 @@ model Team {
   apiKeys           ApiKey[]
   invitations       Invitation[]
   availableLicenses License[]
-  location          Location[]
+  locations         Location[]
   purchasedLicenses PurchasedLicense[]
   members           TeamMember[]
   teamRoles         TeamRole[]
@@ -246,7 +246,6 @@ model UserLocation {
   locationId String
   assignedAt DateTime @default(now())
   isActive   Boolean  @default(true)
-  role       Role     @default(MEMBER)
   Location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
   User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

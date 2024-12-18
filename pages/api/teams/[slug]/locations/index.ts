@@ -105,7 +105,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     },
   });
 
-  await addUserLocation(location.id, user.id, Role.OWNER);
+  await addUserLocation(location.id, user.id);
 
   res.status(200).json({ data: location });
 };
