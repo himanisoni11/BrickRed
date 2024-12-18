@@ -38,9 +38,6 @@ export default async function handler(
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const user = await getCurrentUser(req, res);
   const teams = await getTeams(user.id);
-  // console.log("teams", teams);
-
-  recordMetric('team.fetched');
 
   res.status(200).json({ data: teams });
 };

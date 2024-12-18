@@ -38,13 +38,6 @@ a {
   box-sizing: border-box;
 }
 
-/* @layer base {
-  input:not([type='checkbox']):not([type='radio']),
-  textarea {
-    @apply rounded !important;
-  }
-} */
-
 @layer base {
   input[type='checkbox'],
   input[type='radio'] {

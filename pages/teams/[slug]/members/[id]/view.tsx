@@ -21,7 +21,6 @@ const UserView = () => {
           throw Error({ message: 'Failed to Fetch User' });
         }
         const data = await res.json();
-        console.log('User: ', data);
         setUser(data.data);
       } catch (error) {
         setIsError(true);

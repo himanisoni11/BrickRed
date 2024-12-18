@@ -40,7 +40,6 @@ const LocationSettings = () => {
   );
 
   const { licenses } = useLicense(teamSlug as string);
-  console.log('Licenses', licenses);
 
   const { t } = useTranslation('common');
 
@@ -50,7 +49,6 @@ const LocationSettings = () => {
   const handleCloseModal = () => setIsModalOpen(false);
 
   const assignUser = async (userId, isChecked) => {
-    // console.log(userId);
 
     const values = {
       userId,
@@ -113,8 +111,6 @@ const LocationSettings = () => {
         return bulls.src;
     }
   };
-
-  // console.log('Animals', animals);
   return (
     <div className="bg-[#f6f6fa]">
       <div className="flex flex-col gap-4">

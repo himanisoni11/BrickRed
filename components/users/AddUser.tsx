@@ -14,7 +14,6 @@ const AddUser = ({ onClose }) => {
     },
     onSubmit: (values) => {
       // handle form submission
-      console.log(values);
       onClose();
     },
   });

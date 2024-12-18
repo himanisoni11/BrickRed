@@ -5,11 +5,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
 import { createTeamSchema, validateWithSchema } from '@/lib/zod';
 import { getCurrentUser, getUser } from 'models/user';
-import {
-  createLocation,
-  getAllLocations,
-  getLocationDetails,
-} from 'models/locations';
+
 
 export default async function handler(
   req: NextApiRequest,
@@ -41,15 +37,8 @@ export default async function handler(
 
 // Get locationDetails
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
-  // console.log("Req Query", req.query.id);
 
-  //   const user = await getCurrentUser(req, res);
-  //   const teams = await getTeams(user.id);
-  // console.log('Req Query', req.query.id);
   const user = await getUser({ id: req.query.id as string });
-  //   console.log("user:: ", user);
-
-  //   recordMetric('team.fetched');
 
   res.status(200).json({ data: user });
 };

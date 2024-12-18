@@ -33,7 +33,6 @@ const AssignUserModal = ({
   );
 
   const assignUser = (abc) => {
-    // console.log("added users",abc)
     setAssignedUsers(abc);
     onClose();
   };
@@ -98,7 +97,6 @@ const AssignUserModal = ({
                 const isAssigned = localAssignedUsers.some(
                   (user) => user.id === member.user.id
                 );
-                //   console.log('isAssigned', localAssignedUsers);
                 return {
                   id: member.id,
                   cells: [

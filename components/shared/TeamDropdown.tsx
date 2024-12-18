@@ -5,7 +5,6 @@ import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
-import { maxLengthPolicies } from '@/lib/common';
 import useLocations from 'hooks/useLocationHooks';
 import useCanAccess from 'hooks/useCanAccess';
 
@@ -35,9 +34,9 @@ const TeamDropdown = () => {
       href: currentTeam ? `/teams/${currentTeam.slug}/animals` : '#',
     },
     {
+      name: 'Locations',
       id: 3,
       slug: 'locations',
-      name: 'Locations',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
     },
   ];
@@ -48,7 +47,7 @@ const TeamDropdown = () => {
   const billingItems = [
     { name: 'Billing Information', id: 1, slug: 'billing' },
     { name: 'Licensing', id: 2, slug: 'licensing' },
-    { id: 3, slug: 'billing-erp', name: 'ERP' },
+    { name: 'ERP', id: 3, slug: 'billing-erp' },
   ];
 
   const userSettingItems = [
@@ -83,42 +82,6 @@ const TeamDropdown = () => {
         icon: Squares2X2Icon,
       })),
     },
-    // {
-    //   id: 3,
-    //   name: 'Teams',
-    //   items: [
-    //     {
-    //       id: 'all-teams',
-    //       name: t('all-teams'),
-    //       href: '/teams',
-    //       icon: Squares2X2Icon,
-    //     },
-    //     {
-    //       id: 'new-team',
-    //       name: t('new-team'),
-    //       href: '/teams?newTeam=true',
-    //       icon: Squares2X2Icon,
-    //     },
-    //   ],
-    // },
-    // {
-    //   id: 5,
-    //   name: 'Locations',
-    //   items: [
-    //     {
-    //       id: 'all-locations',
-    //       name: t('all-locations'),
-    //       href: `/teams/${currentTeam?.slug}/locations`,
-    //       icon: Squares2X2Icon,
-    //     },
-    //     {
-    //       id: 'new-location',
-    //       name: t('new-location'),
-    //       href: `/teams/${currentTeam?.slug}/locations/?newTeam=true`,
-    //       icon: Squares2X2Icon,
-    //     },
-    //   ],
-    // },
   ];
 
   const bilingTile = {
@@ -177,7 +140,6 @@ const TeamDropdown = () => {
               )}
               {items.map((item) => {
                 const isActive = asPath === item.href + '';
-                // console.log(isActive, asPath, item.href);
                 return (
                   <li key={`${id}-${item.id}`} className="pl-3">
                     <Link href={item.href || '#'}>

@@ -31,7 +31,5 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const userPermissions = await getPermissions(teamRole.teamRoleId);
 
-  console.log('REQ.Query.slug ', userPermissions);
-
   res.json({ data: userPermissions });
 };

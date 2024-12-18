@@ -50,7 +50,6 @@ const NewUser = () => {
       dislplayName: Yup.string().required('Display Name is required'),
       phoneNumber: Yup.string().required('Phone is required'),
       email: Yup.string().required('Email is required'),
-      //   sendInvite: Yup.bool().required('Phone number is required'),
     }),
     onSubmit: async (values) => {
       try {
@@ -79,7 +78,6 @@ const NewUser = () => {
         }
 
         const data = await res.json();
-        console.log('data from join:::: ', data);
         setIsLoading(false);
         toast.success('User created successfully');
         router.push(`/teams/${slug}/members/${data.data.userId}/view`);

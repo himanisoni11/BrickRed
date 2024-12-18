@@ -27,8 +27,6 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       action: () => {
         signOut();
       },
-      // activePathname?.startsWith(`/teams/${slug}`) &&
-      // !activePathname.includes('products'),
     },
   ];
 

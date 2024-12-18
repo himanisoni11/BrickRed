@@ -81,8 +81,6 @@ export const getViewerToken = async (groupId: string, actorId: string) => {
     return;
   }
 
-  // console.log(retracedClient)
-
   try {
     return await retracedClient.getViewerToken(groupId, actorId, true);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

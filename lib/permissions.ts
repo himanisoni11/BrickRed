@@ -47,7 +47,7 @@ export enum ActionEnumFlags {
   UPDATE = 4, // 2^2
   DELETE = 8, // 2^3
   LEAVE = 16, // 2^4
-  ALL = CREATE | READ | UPDATE | DELETE | LEAVE, // ALL OF THE ACTIONS WITH SINGLE OR
+  ALL = CREATE | READ | UPDATE | DELETE | LEAVE, // All of the actions OR'd
 }
 
 // Helper Functions

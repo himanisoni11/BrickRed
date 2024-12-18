@@ -82,8 +82,6 @@ const NewLocation = () => {
 
         const { id } = await response.json();
 
-        console.log('teamUsers', id);
-
         await usersToBeAssigned(teamUsers, id);
         setIsLoading(false);
         toast.success('Location created successfully');

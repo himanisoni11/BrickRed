@@ -120,9 +120,6 @@ const Locations = () => {
                 sum + animal.activeAnimal + animal.inactiveAnimal,
               0
             );
-
-            // console.log('animals', location.Animal.filter(a => a.name === "Bulls")[0].activeAnimal);
-
             return {
               id: location.id,
               cells: [
