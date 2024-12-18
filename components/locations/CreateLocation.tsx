@@ -27,7 +27,7 @@ const CreateLocation = ({ visible, setVisible }: CreateLocationProps) => {
   const formik = useFormik({
     initialValues: {
       name: '',
-      teamId: teams ? teams[0].slug : ''
+      teamId: teams ? teams[0].slug : '',
     },
     validationSchema: Yup.object().shape({
       name: Yup.string().required().max(maxLengthPolicies.team),

@@ -44,7 +44,6 @@ const AcceptTeamInvitation: NextPageWithLayout = () => {
 
   const acceptInvite = invitation.sentViaEmail ? emailMatch : emailDomainMatch;
 
-
   return (
     <>
       <Head>

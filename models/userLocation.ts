@@ -16,7 +16,10 @@ export const createUserLocation = async ({
   });
 };
 
-export const deleteUserLocation = async (userId: string, locationId: string) => {
+export const deleteUserLocation = async (
+  userId: string,
+  locationId: string
+) => {
   return await prisma.userLocation.deleteMany({
     where: {
       userId,
@@ -40,18 +43,20 @@ export const getUserLocationsByUserId = async (userId: string) => {
       userId,
     },
     include: {
-      location: true,
+      Location: true,
     },
   });
 };
 
-export const getUserLocationById = async (id: string): Promise<UserLocation | null> => {
+export const getUserLocationById = async (
+  id: string
+): Promise<UserLocation | null> => {
   return await prisma.userLocation.findUnique({
     where: {
       id,
     },
     include: {
-      location: true,
+      Location: true,
     },
   });
 };

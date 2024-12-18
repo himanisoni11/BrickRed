@@ -41,7 +41,7 @@ export const availableRoles = [
   },
 ];
 
-export enum ActionEnum {
+export enum ActionEnumFlags {
   CREATE = 1, // 2^0
   READ = 2, // 2^1
   UPDATE = 4, // 2^2
@@ -50,7 +50,16 @@ export enum ActionEnum {
   ALL = CREATE | READ | UPDATE | DELETE | LEAVE, // ALL OF THE ACTIONS WITH SINGLE OR
 }
 
-function hasAction(actions: number, action: ActionEnum): boolean {
+// Helper Functions
+export function addAction(actions: number, action: ActionEnumFlags): number {
+  return actions | action; // Add a flag
+}
+
+function removeAction(actions: number, action: ActionEnumFlags): number {
+  return actions & ~action; // Remove a flag
+}
+
+function hasAction(actions: number, action: ActionEnumFlags): boolean {
   return (actions & action) !== 0; // Check a flag
 }
 
@@ -69,11 +78,16 @@ export const getPermissions = async (teamRoleId) => {
 
   return rolePermissions.map((permission) => {
     const actions: Action[] = [];
-    if (hasAction(permission.action, ActionEnum.CREATE)) actions.push('create');
-    if (hasAction(permission.action, ActionEnum.READ)) actions.push('read');
-    if (hasAction(permission.action, ActionEnum.UPDATE)) actions.push('update');
-    if (hasAction(permission.action, ActionEnum.DELETE)) actions.push('delete');
-    if (hasAction(permission.action, ActionEnum.LEAVE)) actions.push('leave');
+    if (hasAction(permission.action, ActionEnumFlags.CREATE))
+      actions.push('create');
+    if (hasAction(permission.action, ActionEnumFlags.READ))
+      actions.push('read');
+    if (hasAction(permission.action, ActionEnumFlags.UPDATE))
+      actions.push('update');
+    if (hasAction(permission.action, ActionEnumFlags.DELETE))
+      actions.push('delete');
+    if (hasAction(permission.action, ActionEnumFlags.LEAVE))
+      actions.push('leave');
     return {
       resource: permission.resource.toLowerCase() as Resource,
       actions: actions.length === 5 ? '*' : actions,

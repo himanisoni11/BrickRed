@@ -11,8 +11,10 @@ const AssignUser = ({ team, onAssign }) => {
   const { data: session } = useSession();
   const { t } = useTranslation('common');
   const { isLoading, isError, members } = useTeamMembers(team.slug);
-  const [confirmationDialogVisible, setConfirmationDialogVisible] = useState(false);
-  const [selectedMember, setSelectedMember] = useState<TeamMemberWithUser | null>(null);
+  const [confirmationDialogVisible, setConfirmationDialogVisible] =
+    useState(false);
+  const [selectedMember, setSelectedMember] =
+    useState<TeamMemberWithUser | null>(null);
 
   if (isLoading) {
     return <Loading />;

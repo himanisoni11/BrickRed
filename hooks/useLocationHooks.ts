@@ -22,10 +22,13 @@ const useLocations = (teamSlug: string) => {
   };
 };
 
-export const useUserLocations = (teamSlug:string, locationId: string) => {
+export const useUserLocations = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}/users`;
 
-  const { data, error } = useSWR<ApiResponse<UserLocationWithDetails[]>>(url, fetcher);
+  const { data, error } = useSWR<ApiResponse<UserLocationWithDetails[]>>(
+    url,
+    fetcher
+  );
 
   const mutateUserLocations = async () => {
     mutate(url);
@@ -39,7 +42,7 @@ export const useUserLocations = (teamSlug:string, locationId: string) => {
   };
 };
 
-export const useLocationDetails = (teamSlug:string, locationId: string) => {
+export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
 
   const { data, error } = useSWR<ApiResponse<Location>>(url, fetcher);

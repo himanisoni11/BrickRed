@@ -3,27 +3,30 @@ import { UserLicense } from '@prisma/client';
 
 export const createUserLicense = async ({
   userId,
-  licenseId,
+  purchasedLicenseId,
   expiresAt,
 }: {
   userId: string;
-  licenseId: string;
+  purchasedLicenseId: string;
   expiresAt: Date;
 }) => {
   return await prisma.userLicense.create({
     data: {
       userId,
-      licenseId,
+      purchasedLicenseId,
       expiresAt,
     },
   });
 };
 
-export const deleteUserLicense = async (userId: string, licenseId: string) => {
+export const deleteUserLicense = async (
+  userId: string,
+  purchasedLicenseId: string
+) => {
   return await prisma.userLicense.deleteMany({
     where: {
       userId,
-      licenseId,
+      purchasedLicenseId,
     },
   });
 };
@@ -48,7 +51,9 @@ export const getUserLicensesByUserId = async (userId: string) => {
   });
 };
 
-export const getUserLicenseById = async (id: string): Promise<UserLicense | null> => {
+export const getUserLicenseById = async (
+  id: string
+): Promise<UserLicense | null> => {
   return await prisma.userLicense.findUnique({
     where: {
       id,
@@ -59,12 +64,16 @@ export const getUserLicenseById = async (id: string): Promise<UserLicense | null
   });
 };
 
-export const assignLicense = async (userId: string, licenseId: string, expiresAt: Date) => {
+export const assignLicense = async (
+  userId: string,
+  purchasedLicenseId: string,
+  expiresAt: Date
+) => {
   try {
     const newLicense = await prisma.userLicense.create({
       data: {
         userId,
-        licenseId,
+        purchasedLicenseId,
         expiresAt,
       },
     });
@@ -74,12 +83,15 @@ export const assignLicense = async (userId: string, licenseId: string, expiresAt
   }
 };
 
-export const removeLicense = async (userId: string, licenseId: string) => {
+export const removeLicense = async (
+  userId: string,
+  purchasedLicenseId: string
+) => {
   try {
     await prisma.userLicense.deleteMany({
       where: {
         userId,
-        licenseId,
+        purchasedLicenseId,
       },
     });
   } catch (err) {

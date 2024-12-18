@@ -29,11 +29,9 @@ export default async function handler(
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamRole = await throwIfNoTeamAccess(req, res);
 
-  
-  
   const userPermissions = await getPermissions(teamRole.teamRoleId);
 
-  console.log("REQ.Query.slug ", userPermissions);
+  console.log('REQ.Query.slug ', userPermissions);
 
   res.json({ data: userPermissions });
 };

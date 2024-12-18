@@ -29,20 +29,33 @@ export const useLicenses = (userId: string) => {
   return { licenses, loading, error };
 };
 
+export const getAllLicenses = async (teamSlug: string) => {
+  return await prisma.license.findMany({
+    where: {
+      team: {
+        slug: teamSlug,
+      },
+    },
+  });
+};
+
 export const getLicensesByTeamId = async (teamId: string) => {
   return await prisma.license.findMany({
     where: {
       teamId,
     },
   });
-}
+};
 
-export const assignLicense = async (userId: string, licenseId: string) => {
+export const assignLicense = async (
+  userId: string,
+  purchasedLicenseId: string
+) => {
   try {
     const newLicense = await prisma.userLicense.create({
       data: {
         userId,
-        licenseId,
+        purchasedLicenseId,
       },
     });
     return newLicense;
@@ -51,12 +64,15 @@ export const assignLicense = async (userId: string, licenseId: string) => {
   }
 };
 
-export const removeLicense = async (userId: string, licenseId: string) => {
+export const removeLicense = async (
+  userId: string,
+  purchasedLicenseId: string
+) => {
   try {
     await prisma.userLicense.deleteMany({
       where: {
         userId,
-        licenseId,
+        purchasedLicenseId,
       },
     });
   } catch (err) {

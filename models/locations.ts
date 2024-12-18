@@ -1,9 +1,17 @@
 import { prisma } from '@/lib/prisma';
 import { Role } from '@prisma/client';
 
-export const createAnimals = async (locationId: string, animals: { name: string; activeAnimal: number; inactiveAnimal: number; icon:string}[]) => {
+export const createAnimals = async (
+  locationId: string,
+  animals: {
+    name: string;
+    activeAnimal: number;
+    inactiveAnimal: number;
+    icon: string;
+  }[]
+) => {
   const createdAnimals = await prisma.animal.createMany({
-    data: animals.map(animal => ({
+    data: animals.map((animal) => ({
       name: animal.name,
       icon: '',
       activeAnimal: animal.activeAnimal,
@@ -35,7 +43,18 @@ export const createLocation = async (param: {
     }[];
   };
 }) => {
-  const { name, addressL1, addressL2, zip, state, city, phone, email, teamId, animals } = param;
+  const {
+    name,
+    addressL1,
+    addressL2,
+    zip,
+    state,
+    city,
+    phone,
+    email,
+    teamId,
+    animals,
+  } = param;
 
   const location = await prisma.location.create({
     data: {
@@ -59,7 +78,7 @@ export const createLocation = async (param: {
 export const addUserLocation = async (
   locationId: string,
   userId: string,
-  role: Role,
+  role: Role
 ) => {
   return await prisma.userLocation.upsert({
     create: {
@@ -78,16 +97,16 @@ export const addUserLocation = async (
       },
     },
   });
-}
+};
 
 export const updateUserLocation = async (
   locationId: string,
   userId: string,
-  isChecked: Boolean,
-)=>{
+  isChecked: Boolean
+) => {
   return await prisma.userLocation.update({
     data: {
-      isActive: isChecked,
+      isActive: isChecked.valueOf(),
     },
     where: {
       userId_locationId: {
@@ -96,7 +115,7 @@ export const updateUserLocation = async (
       },
     },
   });
-}
+};
 
 export const getAllLocations = async (teamSlug: string) => {
   return await prisma.location.findMany({
@@ -109,7 +128,7 @@ export const getAllLocations = async (teamSlug: string) => {
       Animal: true, // Include the related animals data
     },
   });
-}
+};
 
 export const getLocationDetails = async (locationId: string) => {
   return await prisma.location.findUnique({
@@ -118,9 +137,9 @@ export const getLocationDetails = async (locationId: string) => {
     },
     include: {
       Animal: true,
-     }
+    },
   });
-}
+};
 
 export const getUsersByLocation = async (locationId: string) => {
   return await prisma.user.findMany({
@@ -131,9 +150,8 @@ export const getUsersByLocation = async (locationId: string) => {
         },
       },
     },
-    include:{
+    include: {
       UserLocation: true,
-    }
+    },
   });
-}
-
+};

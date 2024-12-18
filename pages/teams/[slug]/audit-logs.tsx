@@ -89,15 +89,13 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   // console.log("TEAM MEMBER ",teamMember)
 
   try {
-    
     throwIfNotAllowed(teamMember, 'team_audit_log', 'read');
-    
 
     const auditLogToken = await getViewerToken(
       teamMember.team.id,
       session?.user.id as string
     );
-    
+
     // console.log("audit-logs line 100", auditLogToken)
 
     return {

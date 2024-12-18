@@ -13,8 +13,18 @@ import { getLicensesByTeamId } from '@/../models/license';
 
 const mockLicenses = [
   { id: 1, type: 'Basic', price: 10, features: ['Feature 1', 'Feature 2'] },
-  { id: 2, type: 'Pro', price: 20, features: ['Feature 1', 'Feature 2', 'Feature 3'] },
-  { id: 3, type: 'Enterprise', price: 30, features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4'] },
+  {
+    id: 2,
+    type: 'Pro',
+    price: 20,
+    features: ['Feature 1', 'Feature 2', 'Feature 3'],
+  },
+  {
+    id: 3,
+    type: 'Enterprise',
+    price: 30,
+    features: ['Feature 1', 'Feature 2', 'Feature 3', 'Feature 4'],
+  },
 ];
 
 const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
@@ -60,7 +70,7 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
       });
 
       if (!response.ok) {
-        throw Error({ message: "Failed to assign license" });
+        throw Error({ message: 'Failed to assign license' });
       }
 
       const updatedLicenses = boughtLicenses.map((l) => {
@@ -80,7 +90,10 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
     if (existingLicense) {
       existingLicense.quantity += quantity;
     } else {
-      setBoughtLicenses([...boughtLicenses, { ...license, quantity, assigned: 0 }]);
+      setBoughtLicenses([
+        ...boughtLicenses,
+        { ...license, quantity, assigned: 0 },
+      ]);
     }
     setIsModalOpen(false);
   };
@@ -121,19 +134,33 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
           {boughtLicenses.length > 0 ? (
             <ul>
               {boughtLicenses.map((license) => (
-                <li key={license.id} className="p-4 border rounded mb-2 flex items-center justify-between">
+                <li
+                  key={license.id}
+                  className="p-4 border rounded mb-2 flex items-center justify-between"
+                >
                   <div className="flex items-center">
                     <span className="mr-4">{license.type}</span>
                     <div className="w-32 bg-gray-200 rounded-full h-2.5 mr-4">
-                      <div className="bg-blue-500 h-2.5 rounded-full" style={{ width: `${(license.assigned / license.quantity) * 100}%` }}></div>
+                      <div
+                        className="bg-blue-500 h-2.5 rounded-full"
+                        style={{
+                          width: `${(license.assigned / license.quantity) * 100}%`,
+                        }}
+                      ></div>
                     </div>
                     <span className="mr-4">{`${license.assigned}/${license.quantity}`}</span>
                   </div>
                   <div className="flex items-center">
-                    <button onClick={() => assignLicenseDialog(license)} className="btn btn-secondary mr-2">
+                    <button
+                      onClick={() => assignLicenseDialog(license)}
+                      className="btn btn-secondary mr-2"
+                    >
                       {t('assign-license')}
                     </button>
-                    <button onClick={() => setActiveTab('buy')} className="btn btn-primary">
+                    <button
+                      onClick={() => setActiveTab('buy')}
+                      className="btn btn-primary"
+                    >
                       {t('buy-more-licenses')}
                     </button>
                   </div>
@@ -148,15 +175,25 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
       {activeTab === 'buy' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {mockLicenses.map((license) => {
-            const boughtLicense = boughtLicenses.find((l) => l.type === license.type);
+            const boughtLicense = boughtLicenses.find(
+              (l) => l.type === license.type
+            );
             return (
-              <div key={license.id} className="relative p-4 border rounded h-full flex flex-col justify-between items-center text-center">
+              <div
+                key={license.id}
+                className="relative p-4 border rounded h-full flex flex-col justify-between items-center text-center"
+              >
                 <div>
                   <h3 className="text-lg font-bold mb-2">{license.type}</h3>
-                  <p>{t('price')}: ${license.price}</p>
+                  <p>
+                    {t('price')}: ${license.price}
+                  </p>
                   <ul className="mt-2 mb-4">
                     {license.features?.map((feature, index) => (
-                      <li key={index} className="flex items-center justify-center">
+                      <li
+                        key={index}
+                        className="flex items-center justify-center"
+                      >
                         <CheckBadgeIcon className="text-green-500 mr-2 h-5 w-5" />
                         {feature}
                       </li>
@@ -168,7 +205,10 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
                     </p>
                   )}
                 </div>
-                <button onClick={() => openModal(license)} className="btn btn-primary text-white w-full mt-4">
+                <button
+                  onClick={() => openModal(license)}
+                  className="btn btn-primary text-white w-full mt-4"
+                >
                   {t('buy-license')}
                 </button>
               </div>
@@ -207,7 +247,10 @@ export async function getServerSideProps({
   locale,
   params,
 }: GetServerSidePropsContext) {
-  const licenses = params?.slug && typeof params.slug === 'string' ? await getLicensesByTeamId(params.slug) : [];
+  const licenses =
+    params?.slug && typeof params.slug === 'string'
+      ? await getLicensesByTeamId(params.slug)
+      : [];
 
   return {
     props: {

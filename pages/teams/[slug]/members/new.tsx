@@ -53,43 +53,43 @@ const NewUser = () => {
       //   sendInvite: Yup.bool().required('Phone number is required'),
     }),
     onSubmit: async (values) => {
-        try {
-            setIsLoading(true);
-            const res = await fetch('/api/auth/join', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                firstName: values.firstName,
-                lastName: values.lastName,
-                name: values.dislplayName,
-                phoneNumber: values.phoneNumber,
-                email: values.email,
-                password: values.password,
-                from: 'admin',
-                teamSlug: slug,
-              }),
-            });
-    
-            if (!res.ok) {
-              const error = await res.json();
-              toast.error(error.message);
-              return;
-            }
-    
-            const data = await res.json();
-            console.log("data from join:::: ",data);
-            setIsLoading(false);
-            toast.success('User created successfully');
-            router.push(`/teams/${slug}/members/${data.data.userId}/view`);
-    
-            if (values.sendInvite) {
-              await signIn('email', { email: values.email });
-            }
-          } catch (error) {
-            toast.error('Failed to create user');
-          }
+      try {
+        setIsLoading(true);
+        const res = await fetch('/api/auth/join', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            firstName: values.firstName,
+            lastName: values.lastName,
+            name: values.dislplayName,
+            phoneNumber: values.phoneNumber,
+            email: values.email,
+            password: values.password,
+            from: 'admin',
+            teamSlug: slug,
+          }),
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          toast.error(error.message);
+          return;
+        }
+
+        const data = await res.json();
+        console.log('data from join:::: ', data);
+        setIsLoading(false);
+        toast.success('User created successfully');
+        router.push(`/teams/${slug}/members/${data.data.userId}/view`);
+
+        if (values.sendInvite) {
+          await signIn('email', { email: values.email });
+        }
+      } catch (error) {
+        toast.error('Failed to create user');
+      }
     },
   });
 
@@ -98,7 +98,6 @@ const NewUser = () => {
       // console.error("teamUsers must be a non-empty array of user IDs.");
       return;
     }
-
 
     for (const userId of teamUsers) {
       const values = {
@@ -322,6 +321,7 @@ const NewUser = () => {
                             <Switch
                               setCheckedUser={() => {}}
                               userId={user.id}
+                              isActive={true}
                             />
                           ),
                         },

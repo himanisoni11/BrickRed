@@ -45,7 +45,19 @@ export default async function handler(
 
 // Signup the user
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  var { firstName, lastName, name, password, team, teamSlug, inviteToken, recaptchaToken, from, phone } = req.body;
+  var {
+    firstName,
+    lastName,
+    name,
+    password,
+    team,
+    teamSlug,
+    inviteToken,
+    recaptchaToken,
+    from,
+    phone,
+    teamRoleId,
+  } = req.body;
 
   await validateRecaptcha(recaptchaToken);
 
@@ -83,28 +95,25 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     throw new ApiError(400, 'An user with this email already exists.');
   }
 
-  
   // Check if team name is available
-  if(from !== 'admin') {
+  if (from !== 'admin') {
     if (!invitation) {
       if (!team) {
         throw new ApiError(400, 'A team name is required.');
       }
-      
+
       const slug = slugify(team);
-      
+
       validateWithSchema(userJoinSchema, { team, slug });
-      
+
       const slugCollisions = await isTeamExists(slug);
-      
+
       if (slugCollisions > 0) {
         throw new ApiError(400, 'A team with this slug already exists.');
       }
     }
   }
-  
-  console.log('Name: ', name,":", firstName, ":", lastName);
-  
+
   const user = await createUser({
     firstName,
     lastName,
@@ -114,33 +123,29 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     password: await hashPassword(password),
     emailVerified: invitation ? new Date() : null,
   });
-  // console.log('Created User: ', user);
-  
+
   let userTeam: Team | null = null;
-  
+
   // Create team if user is not invited
   // So we can create the team with the user as the owner
-  if(from === 'admin') {
-    // console.log('From: ', from);
-    // console.log('Team Slug: ', teamSlug);
-    userTeam = await getTeam({ slug: teamSlug});
+  if (from === 'admin') {
+    userTeam = await getTeam({ slug: teamSlug });
     const teamMember = await addTeamMember(
       userTeam.id,
       user.id as string,
-      Role.MEMBER //HARDCODED ROLE HERE
+      Role.MEMBER, //HARDCODED ROLE HERE
+      teamRoleId
     );
-
-    // console.log('Team Member: ', teamMember);
-  } 
-  else if (!invitation) {
+  } else if (!invitation) {
     userTeam = await createTeam({
       userId: user.id,
       name: team,
       slug: slugify(team),
     });
-  } 
-  else {
-    userTeam = await getTeam({ slug: invitation.team.slug});
+
+    await addTeamMember(team.id, user.id, Role.OWNER, teamRoleId);
+  } else {
+    userTeam = await getTeam({ slug: invitation.team.slug });
   }
 
   // Send account verification email

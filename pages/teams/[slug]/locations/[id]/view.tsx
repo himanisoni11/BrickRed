@@ -9,9 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/router';
 import { Error, LetterAvatar, Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
-import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
-import { useSession } from 'next-auth/react';
-import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
 import { defaultHeaders } from '@/lib/common';
 import { ApiResponse } from 'types';
 import { User } from '@prisma/client';
@@ -325,8 +322,8 @@ const LocationSettings = () => {
                     key={index}
                     className="text-[#17355D] border rounded-xl bg-[#F6F6F6] flex flex-col items-start p-4 flex-1"
                   >
-                    <div className='flex justify-between w-full mb-6 text-poppins font-normal'>
-                      <div className='flex-1'>
+                    <div className="flex justify-between w-full mb-6 text-poppins font-normal">
+                      <div className="flex-1">
                         <input type="checkbox" className="mr-2 accent-white" />
                         <span className="overflow-hidden text-ellipsis">
                           {license.name}

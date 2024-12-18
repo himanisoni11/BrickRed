@@ -5,9 +5,8 @@ import { WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
-import { ImPencil } from "react-icons/im";
-import { BsThreeDots } from "react-icons/bs";
-
+import { ImPencil } from 'react-icons/im';
+import { BsThreeDots } from 'react-icons/bs';
 
 interface Location {
   name: string;
@@ -17,7 +16,7 @@ interface Location {
   teamId: string;
 }
 import useTeams from 'hooks/useTeams';
-import { MagnifyingGlassIcon, } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
 
 const Locations = () => {
@@ -25,20 +24,22 @@ const Locations = () => {
   const { t } = useTranslation('common');
   const [location, setLocation] = useState<Location | null>(null);
   const { teams, mutateTeams } = useTeams();
-  const { isLoading, isError, locations, mutateLocations } = useLocations(teams ? teams[0].slug : '');
+  const { isLoading, isError, locations, mutateLocations } = useLocations(
+    teams ? teams[0].slug : ''
+  );
   const [askConfirmation, setAskConfirmation] = useState(false);
   const [createLocationVisible, setCreateLocationVisible] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const {canAccess} = useCanAccess();
+  const { canAccess } = useCanAccess();
 
   const isAccessible = canAccess('location', ['create']);
 
   const { slug } = router.query;
 
   const currentTeamSlug = slug as string;
-    
-  function handleNewLocation(){
+
+  function handleNewLocation() {
     router.push(`/teams/${currentTeamSlug}/locations/new`);
   }
 
@@ -48,22 +49,22 @@ const Locations = () => {
       )
     : [];
 
-//   const deleteLocation = async (location: Location) => {
-//     const response = await fetch(`/api/locations/${location.id}`, {
-//       method: 'DELETE',
-//       headers: defaultHeaders,
-//     });
+  //   const deleteLocation = async (location: Location) => {
+  //     const response = await fetch(`/api/locations/${location.id}`, {
+  //       method: 'DELETE',
+  //       headers: defaultHeaders,
+  //     });
 
-//     const json = (await response.json()) as ApiResponse;
+  //     const json = (await response.json()) as ApiResponse;
 
-//     if (!response.ok) {
-//       toast.error(json.error.message);
-//       return;
-//     }
+  //     if (!response.ok) {
+  //       toast.error(json.error.message);
+  //       return;
+  //     }
 
-//     toast.success(t('delete-location-success'));
-//     mutateLocations();
-//   };
+  //     toast.success(t('delete-location-success'));
+  //     mutateLocations();
+  //   };
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={isError}>
@@ -77,8 +78,10 @@ const Locations = () => {
               {t('location-listed')}
             </p> */}
           </div>
-          <div className='flex gap-10'>
-            <div className="flex justify-center items-center h-10 bg-white rounded-md"> {/* Changed items-start to items-center */}
+          <div className="flex gap-10">
+            <div className="flex justify-center items-center h-10 bg-white rounded-md">
+              {' '}
+              {/* Changed items-start to items-center */}
               <MagnifyingGlassIcon className="h-5 text-center text-gray-400 ml-3" />
               <input
                 type="search"
@@ -90,20 +93,19 @@ const Locations = () => {
             </div>
             {isAccessible && (
               <button
-              className='bg-[#16355D] rounded-md text-white font-normal px-11 h-10 flex items-center'
-              onClick={() => handleNewLocation()}
-            >
-              + Add New Farm
-            </button>
+                className="bg-[#16355D] rounded-md text-white font-normal px-11 h-10 flex items-center"
+                onClick={() => handleNewLocation()}
+              >
+                + Add New Farm
+              </button>
             )}
-            
           </div>
         </div>
 
         <Table
-        heading='Active Farms'
+          heading="Active Farms"
           cols={[
-            "Farm Name",
+            'Farm Name',
             t('Location (City)'),
             t('Address'),
             t('bulls'),
@@ -111,23 +113,25 @@ const Locations = () => {
             t('calves'),
             t('total'),
             t('actions'),
-            
           ]}
           body={filteredLocations.map((location) => {
             const totalAnimals = location.Animal.reduce(
-              (sum, animal) => sum + animal.activeAnimal + animal.inactiveAnimal,
+              (sum, animal) =>
+                sum + animal.activeAnimal + animal.inactiveAnimal,
               0
             );
 
             // console.log('animals', location.Animal.filter(a => a.name === "Bulls")[0].activeAnimal);
-          
+
             return {
               id: location.id,
               cells: [
                 {
                   wrap: true,
                   element: (
-                    <Link href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}>
+                    <Link
+                      href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}
+                    >
                       <div className="flex items-center justify-start space-x-2">
                         <span className="underline">{location.name}</span>
                       </div>
@@ -136,9 +140,24 @@ const Locations = () => {
                 },
                 { wrap: true, text: location.city },
                 { wrap: true, text: location.addressL1 }, // Address
-                { wrap: true, text: location.Animal.filter(a => a.name === "Bulls")[0]?.activeAnimal  || '0'}, // Bulls
-                { wrap: true, text: location.Animal.filter(a => a.name === "Cows")[0]?.activeAnimal || '0'}, // Cows
-                { wrap: true, text: location.Animal.filter(a => a.name === "Calves")[0]?.activeAnimal || '0'}, // Calves
+                {
+                  wrap: true,
+                  text:
+                    location.Animal.filter((a) => a.name === 'Bulls')[0]
+                      ?.activeAnimal || '0',
+                }, // Bulls
+                {
+                  wrap: true,
+                  text:
+                    location.Animal.filter((a) => a.name === 'Cows')[0]
+                      ?.activeAnimal || '0',
+                }, // Cows
+                {
+                  wrap: true,
+                  text:
+                    location.Animal.filter((a) => a.name === 'Calves')[0]
+                      ?.activeAnimal || '0',
+                }, // Calves
                 { wrap: true, text: totalAnimals }, // Total Animals
                 {
                   actions: [

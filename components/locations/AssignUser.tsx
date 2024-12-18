@@ -15,7 +15,7 @@ const AssignUserModal = ({
   locationName,
   locationId,
   setAssignedUsers,
-})=> {
+}) => {
   const { data: session } = useSession();
   const { t } = useTranslation('common');
   const { isLoading, isError, members } = useTeamMembers(teamSlug);
@@ -23,12 +23,14 @@ const AssignUserModal = ({
     React.useState(false);
   const [selectedMember, setSelectedMember] =
     useState<TeamMemberWithUser | null>(null);
-    
-    const { locationUsers } = locationId===0 ? useLocationUsers(
-        teamSlug as string,
-        locationId as string
-    ): {locationUsers: []};
-    const [localAssignedUsers, setLocalAssignedUsers] = useState(locationUsers || []);
+
+  const { locationUsers } =
+    locationId === 0
+      ? useLocationUsers(teamSlug as string, locationId as string)
+      : { locationUsers: [] };
+  const [localAssignedUsers, setLocalAssignedUsers] = useState(
+    locationUsers || []
+  );
 
   const assignUser = (abc) => {
     // console.log("added users",abc)
@@ -148,10 +150,19 @@ const AssignUserModal = ({
         </div>
 
         <div className="flex gap-4">
-          <button type='button' onClick={()=>assignUser(localAssignedUsers)} className='px-14 py-2 rounded-md bg-[#16355D] hover:bg-[#BA2025] text-white text-lg'>Add Selected</button>
-          <button 
+          <button
+            type="button"
+            onClick={() => assignUser(localAssignedUsers)}
+            className="px-14 py-2 rounded-md bg-[#16355D] hover:bg-[#BA2025] text-white text-lg"
+          >
+            Add Selected
+          </button>
+          <button
             onClick={onClose}
-           className='px-14 py-2 rounded-md border text-[#17355D] border-[#16355D] hover:border-[#BA2025] hover:text-white hover:bg-[#BA2025]'>Cancel</button>
+            className="px-14 py-2 rounded-md border text-[#17355D] border-[#16355D] hover:border-[#BA2025] hover:text-white hover:bg-[#BA2025]"
+          >
+            Cancel
+          </button>
         </div>
       </div>
     </div>

@@ -14,19 +14,21 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
 
   const menus: MenuItem[] = [
     {
-      name: "My Settings",
+      name: 'My Settings',
       href: `/teams/${slug}/products`,
       icon: Cog6ToothIcon,
       active: activePathname === `/org/${slug}/products`,
     },
     {
-      name: "Logout",
+      name: 'Logout',
       href: `/teams/${slug}/settings`,
       icon: ArrowRightStartOnRectangleIcon,
       active: activePathname === `/org/${slug}/logout`,
-      action: () => {signOut();}
-        // activePathname?.startsWith(`/teams/${slug}`) &&
-        // !activePathname.includes('products'),
+      action: () => {
+        signOut();
+      },
+      // activePathname?.startsWith(`/teams/${slug}`) &&
+      // !activePathname.includes('products'),
     },
   ];
 

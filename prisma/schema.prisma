@@ -60,22 +60,22 @@ model Invitation {
 }
 
 model License {
-  id             String        @id @default(uuid())
-  name           String
-  description    String?
-  price          Float
-  type           String
-  metadata       Json
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @default(now())
-  teamId         String
-  renewalPeriod  String
-  userLocationId String?
-  team           Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  teamLicenses   TeamLicense[]
+  id                String             @id @default(uuid())
+  name              String
+  description       String?
+  price             Float
+  type              String
+  metadata          Json
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  teamId            String
+  renewalPeriod     String
+  userLocationId    String?
+  team              Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  purchasedLicenses PurchasedLicense[]
 }
 
-model TeamLicense {
+model PurchasedLicense {
   id          String        @id @default(uuid())
   teamId      String
   licenseId   String
@@ -168,22 +168,22 @@ model Subscription {
 }
 
 model Team {
-  id              String        @id @default(uuid())
-  name            String
-  slug            String        @unique
-  domain          String?       @unique
-  defaultRole     Role          @default(MEMBER)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @default(now())
-  billingId       String?
-  billingProvider String?
-  apiKeys         ApiKey[]
-  invitations     Invitation[]
-  licenses        License[]
-  location        Location[]
-  teamLicenses    TeamLicense[]
-  members         TeamMember[]
-  teamRoles       TeamRole[]
+  id                String             @id @default(uuid())
+  name              String
+  slug              String             @unique
+  domain            String?            @unique
+  defaultRole       Role               @default(MEMBER)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  billingId         String?
+  billingProvider   String?
+  apiKeys           ApiKey[]
+  invitations       Invitation[]
+  availableLicenses License[]
+  location          Location[]
+  purchasedLicenses PurchasedLicense[]
+  members           TeamMember[]
+  teamRoles         TeamRole[]
 
   @@index([billingId])
 }
@@ -227,16 +227,16 @@ model User {
 }
 
 model UserLicense {
-  id            String      @id @default(uuid())
-  userId        String
-  assignedAt    DateTime    @default(now())
-  expiresAt     DateTime?
-  teamLicenseId String
-  license       TeamLicense @relation(fields: [teamLicenseId], references: [id], onDelete: Cascade)
-  User          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String           @id @default(uuid())
+  userId             String
+  assignedAt         DateTime         @default(now())
+  expiresAt          DateTime?
+  purchasedLicenseId String
+  license            PurchasedLicense @relation(fields: [purchasedLicenseId], references: [id], onDelete: Cascade)
+  User               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, teamLicenseId])
-  @@index([teamLicenseId])
+  @@unique([userId, purchasedLicenseId])
+  @@index([purchasedLicenseId])
   @@index([userId])
 }
 

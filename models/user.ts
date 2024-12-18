@@ -1,11 +1,17 @@
 import { ApiError } from '@/lib/errors';
-import { Action, Resource, permissions } from '@/lib/permissions';
+import {
+  Action,
+  ActionEnumFlags,
+  addAction,
+  permissions,
+} from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
-import { Role, TeamMember } from '@prisma/client';
+import { Resource, Role, TeamMember } from '@prisma/client';
 import type { Session } from 'next-auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { maxLengthPolicies } from '@/lib/common';
+import { randomUUID } from 'crypto';
 
 export const normalizeUser = (user) => {
   if (user?.name) {
@@ -131,4 +137,52 @@ export const getCurrentUser = async (
   }
 
   return session.user;
+};
+
+export const createAdminRole = async (teamId) => {
+  // Create Admin Role linked to existing Team
+  const adminRole = await prisma.teamRole.create({
+    data: {
+      id: randomUUID(),
+      name: 'Admin',
+      teamId: teamId,
+    },
+  });
+
+  //created a default member role with each team
+  const memberRole = await prisma.teamRole.create({
+    data: {
+      id: randomUUID(),
+      name: 'Member',
+      teamId: teamId,
+    },
+  });
+
+  // Assign some Permissions to Admin Role
+  const adminRolePermissions = await prisma.rolePermission.create({
+    data: {
+      teamRoleId: adminRole.id,
+      resource: Resource.ALL,
+      action: addAction(0, ActionEnumFlags.ALL),
+    },
+  });
+
+  //added some default permissions to member role
+  const memberRolePermission1 = await prisma.rolePermission.create({
+    data: {
+      teamRoleId: memberRole.id,
+      resource: Resource.TEAM,
+      action: addAction(0, ActionEnumFlags.READ | ActionEnumFlags.LEAVE),
+    },
+  });
+
+  const memberRolePermission2 = await prisma.rolePermission.create({
+    data: {
+      teamRoleId: memberRole.id,
+      resource: Resource.LOCATION,
+      action: addAction(0, ActionEnumFlags.READ),
+    },
+  });
+
+  return adminRole;
 };

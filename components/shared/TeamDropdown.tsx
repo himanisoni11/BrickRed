@@ -15,7 +15,7 @@ const TeamDropdown = () => {
   const { data } = useSession();
   const { t } = useTranslation('common');
   const { asPath } = useRouter();
-  const {canAccess} = useCanAccess();
+  const { canAccess } = useCanAccess();
 
   const currentTeam = (teams || []).find(
     (team) => team.slug === router.query.slug
@@ -132,9 +132,9 @@ const TeamDropdown = () => {
         : '#',
       icon: Squares2X2Icon,
     })),
-  }
+  };
 
-  const userSettingTile={
+  const userSettingTile = {
     id: 1,
     name: 'User Settings',
     // items: [
@@ -151,7 +151,7 @@ const TeamDropdown = () => {
       href: userSetting.href,
       icon: Squares2X2Icon,
     })),
-  }
+  };
 
   if (canAccess('team_payments', ['create', 'update', 'read', 'delete'])) {
     menus.push(bilingTile);
@@ -160,8 +160,6 @@ const TeamDropdown = () => {
   if (canAccess('team_member', ['create', 'update', 'read', 'delete'])) {
     menus.push(userSettingTile);
   }
-
-
 
   return (
     <div className="w-full">

@@ -1,10 +1,12 @@
-
 import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
   if (req.method === 'POST') {
     const { userId, licenseId } = req.body;
 
@@ -17,7 +19,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
       res.status(200).json(newLicense);
     } catch (err) {
-      res.status(500).json({ error: `Failed to assign license: ${(err as Error).message}` });
+      res
+        .status(500)
+        .json({ error: `Failed to assign license: ${(err as Error).message}` });
     }
   } else {
     res.setHeader('Allow', ['POST']);

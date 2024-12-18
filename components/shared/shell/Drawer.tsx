@@ -16,7 +16,6 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess();
 
-
   return (
     <>
       {sidebarOpen && (
@@ -51,7 +50,7 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
         <div className="flex grow flex-col gap-y-2 overflow-y-auto border-r border-gray-200 px-6">
           {/* <Brand /> */}
 
-          {canAccess('location', ['create']) && <AddNewFarmButton/>}
+          {canAccess('location', ['create']) && <AddNewFarmButton />}
           <TeamDropdown />
           <Navigation />
         </div>

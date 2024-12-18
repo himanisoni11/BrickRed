@@ -21,8 +21,6 @@ export const createTeam = async (param: {
     },
   });
 
-  await addTeamMember(team.id, userId, Role.OWNER);
-
   await findOrCreateApp(team.name, team.id);
 
   return team;
@@ -53,13 +51,15 @@ export const deleteTeam = async (key: { id: string } | { slug: string }) => {
 export const addTeamMember = async (
   teamId: string,
   userId: string,
-  role: Role
+  role: Role,
+  teamRoleId: string
 ) => {
   return await prisma.teamMember.upsert({
     create: {
       teamId,
       userId,
       role,
+      teamRoleId,
     },
     update: {
       role,

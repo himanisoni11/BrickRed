@@ -5,7 +5,11 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
 import { createTeamSchema, validateWithSchema } from '@/lib/zod';
 import { getCurrentUser } from 'models/user';
-import { addUserLocation, createLocation, getAllLocations } from 'models/locations';
+import {
+  addUserLocation,
+  createLocation,
+  getAllLocations,
+} from 'models/locations';
 import { Role } from '@prisma/client';
 
 export default async function handler(
@@ -19,26 +23,25 @@ export default async function handler(
       case 'GET':
         await handleGET(req, res);
         break;
-        case 'POST':
-          await handlePOST(req, res);
-          break;
-          default:
-            res.setHeader('Allow', 'GET, POST');
-            res.status(405).json({
-              error: { message: `Method ${method} Not Allowed` },
-            });
-          }
-        } catch (error: any) {
-          const message = error.message || 'Something went wrong';
-          const status = error.status || 500;
-          
-          res.status(status).json({ error: { message } });
-        }
-      }
-      
+      case 'POST':
+        await handlePOST(req, res);
+        break;
+      default:
+        res.setHeader('Allow', 'GET, POST');
+        res.status(405).json({
+          error: { message: `Method ${method} Not Allowed` },
+        });
+    }
+  } catch (error: any) {
+    const message = error.message || 'Something went wrong';
+    const status = error.status || 500;
+
+    res.status(status).json({ error: { message } });
+  }
+}
+
 // Get locations
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
-
   const locations = await getAllLocations(req.query.slug as string);
 
   res.status(200).json({ data: locations });
@@ -46,17 +49,47 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Create a location
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { farmName, address1, address2, zip, state, city, phoneNumber, email, bullsActive, bullsInactive, cowsActive, cowsInactive, calvesActive, calvesInactive } = req.body;
+  const {
+    farmName,
+    address1,
+    address2,
+    zip,
+    state,
+    city,
+    phoneNumber,
+    email,
+    bullsActive,
+    bullsInactive,
+    cowsActive,
+    cowsInactive,
+    calvesActive,
+    calvesInactive,
+  } = req.body;
   const user = await getCurrentUser(req, res);
   const teams = await getTeams(user.id);
   const teamId = teams[0].id;
 
   const animals = [
-    { name: 'Bulls', activeAnimal: bullsActive, inactiveAnimal: bullsInactive, icon: "bulls.svg" },
-    { name: 'Cows', activeAnimal: cowsActive, inactiveAnimal: cowsInactive, icon: "cows.svg" },
-    { name: 'Calves', activeAnimal: calvesActive, inactiveAnimal: calvesInactive, icon: "calves.svg" },
+    {
+      name: 'Bulls',
+      activeAnimal: bullsActive,
+      inactiveAnimal: bullsInactive,
+      icon: 'bulls.svg',
+    },
+    {
+      name: 'Cows',
+      activeAnimal: cowsActive,
+      inactiveAnimal: cowsInactive,
+      icon: 'cows.svg',
+    },
+    {
+      name: 'Calves',
+      activeAnimal: calvesActive,
+      inactiveAnimal: calvesInactive,
+      icon: 'calves.svg',
+    },
   ];
-  
+
   const location = await createLocation({
     name: farmName,
     addressL1: address1,
@@ -73,7 +106,6 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   });
 
   await addUserLocation(location.id, user.id, Role.OWNER);
-
 
   res.status(200).json({ data: location });
 };

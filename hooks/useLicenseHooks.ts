@@ -6,7 +6,7 @@ import fetcher from '@/lib/fetcher';
 
 const prisma = new PrismaClient();
 
-export const useLicense = (teamSlug:string) => {
+export const useLicense = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/licenses`;
 
   const { data, error } = useSWR<ApiResponse<License[]>>(url, fetcher);
@@ -22,12 +22,16 @@ export const useLicense = (teamSlug:string) => {
   };
 };
 
-export const assignLicense = async (userId: string, licenseId: string, expiresAt: Date) => {
+export const assignLicense = async (
+  userId: string,
+  purchasedLicenseId: string,
+  expiresAt: Date
+) => {
   try {
     const newLicense = await prisma.userLicense.create({
       data: {
         userId,
-        licenseId,
+        purchasedLicenseId,
         expiresAt,
       },
     });
@@ -37,12 +41,15 @@ export const assignLicense = async (userId: string, licenseId: string, expiresAt
   }
 };
 
-export const removeLicense = async (userId: string, licenseId: string) => {
+export const removeLicense = async (
+  userId: string,
+  purchasedLicenseId: string
+) => {
   try {
     await prisma.userLicense.deleteMany({
       where: {
         userId,
-        licenseId,
+        purchasedLicenseId,
       },
     });
   } catch (err) {

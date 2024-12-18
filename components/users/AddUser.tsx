@@ -57,19 +57,19 @@ const AddUser = ({ onClose }) => {
                   />
                 </label>
               </div>
-              <div className='flex gap-4'>
-              <label className="flex-1 flex flex-col w-1/2 font-thin gap-1">
-                <p>Display Name</p>
-                <input
-                  type="name"
-                  name="name"
-                  placeholder="Display Name"
-                  onChange={formik.handleChange}
-                  value={formik.values.displayName}
-                  className="border border-[#949494] p-2 bg-white"
-                />
-              </label>
-              <div className='flex-1'></div>
+              <div className="flex gap-4">
+                <label className="flex-1 flex flex-col w-1/2 font-thin gap-1">
+                  <p>Display Name</p>
+                  <input
+                    type="name"
+                    name="name"
+                    placeholder="Display Name"
+                    onChange={formik.handleChange}
+                    value={formik.values.displayName}
+                    className="border border-[#949494] p-2 bg-white"
+                  />
+                </label>
+                <div className="flex-1"></div>
               </div>
             </div>
 
@@ -87,7 +87,7 @@ const AddUser = ({ onClose }) => {
                   <p className="font-thin">Set Default Password</p>
                 </label>
               </div>
-              <div className='flex gap-4'>
+              <div className="flex gap-4">
                 <label className="font-thin flex flex-col flex-1 gap-1">
                   <p>User Email*</p>
                   <input

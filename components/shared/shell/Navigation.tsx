@@ -27,7 +27,7 @@ const Navigation = () => {
 
   return (
     <nav className="flex flex-1 flex-col">
-      <MainNavigation activePathname={activePathname} slug={slug}/>
+      <MainNavigation activePathname={activePathname} slug={slug} />
       {/* <Navigation /> */}
     </nav>
   );

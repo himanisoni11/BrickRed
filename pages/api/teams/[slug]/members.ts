@@ -59,7 +59,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const members = await getTeamMembers(teamMember.team.slug);
 
-
   recordMetric('member.fetched');
 
   res.status(200).json({ data: members });

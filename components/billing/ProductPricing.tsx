@@ -28,7 +28,6 @@ const ProductPricing = ({ plans, subscriptions }: ProductPricingProps) => {
       }
     );
 
-    
     const data = await res.json();
 
     if (data?.data?.url) {

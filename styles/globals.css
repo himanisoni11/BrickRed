@@ -45,33 +45,32 @@ a {
   }
 } */
 
+@layer base {
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: white !important;
+    background-color: white !important;
+  }
+
+  input[type='checkbox']:not(:checked):not(:disabled),
+  input[type='radio']:not(:checked):not(:disabled) {
+    accent-color: white !important;
+    background-color: white !important;
+  }
+}
 
 @layer base {
-  input[type="checkbox"],
-input[type="radio"] {
-  accent-color: white !important;
-  background-color: white !important;
-}
-
-input[type="checkbox"]:not(:checked):not(:disabled),
-input[type="radio"]:not(:checked):not(:disabled) {
-  accent-color: white !important;
-  background-color: white !important;
-}
-}
-
-@layer base{
   /* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 
-/* Firefox */
-input[type=number] {
-  -moz-appearance: textfield;
-}
+  /* Firefox */
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
 }
 
 @layer components {

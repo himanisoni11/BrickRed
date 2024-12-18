@@ -23,8 +23,7 @@ const NewLocation = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [teamLicenses, setTeamLicenses] = useState([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
-  const {canAccess} = useCanAccess();
-
+  const { canAccess } = useCanAccess();
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -97,7 +96,6 @@ const NewLocation = () => {
 
   async function usersToBeAssigned(teamUsers, locationId) {
     if (!Array.isArray(teamUsers) || teamUsers.length === 0) {
-      // console.error("teamUsers must be a non-empty array of user IDs.");
       return;
     }
 
@@ -403,40 +401,49 @@ const NewLocation = () => {
           ) : (
             <ul className="mt-4">
               {teamUsers.map((user, index) => (
-                <Table cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
-                body={teamUsers.map((user) => {
-                  return {
-                    id: user.id,
-                    cells: [
-                      {
-                        wrap: true,
-                        text: user.name,
-                      },
-                      { wrap: true, text: user.email },
-                      { wrap: true, text: "Member"}, // Hardcoded role
-                      { wrap: true, element: <Switch setCheckedUser={()=>{}} userId={user.id}/>},
-                      {
-                        actions: [
-                          {
-                            text: 'Edit',
-                            icon: <ImPencil className="text-[#606060]" />,
-                            onClick: () => {
-                              // Edit action
+                <Table
+                  cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
+                  body={teamUsers.map((user) => {
+                    return {
+                      id: user.id,
+                      cells: [
+                        {
+                          wrap: true,
+                          text: user.name,
+                        },
+                        { wrap: true, text: user.email },
+                        { wrap: true, text: 'Member' }, // Hardcoded role
+                        {
+                          wrap: true,
+                          element: (
+                            <Switch
+                              setCheckedUser={() => {}}
+                              userId={user.id}
+                              isActive={true}
+                            />
+                          ),
+                        },
+                        {
+                          actions: [
+                            {
+                              text: 'Edit',
+                              icon: <ImPencil className="text-[#606060]" />,
+                              onClick: () => {
+                                // Edit action
+                              },
                             },
-                          },
-                          {
-                            text: 'Options',
-                            icon: <BsThreeDots className="text-[#606060]" />,
-                            onClick: () => {
-                              // Options action
+                            {
+                              text: 'Options',
+                              icon: <BsThreeDots className="text-[#606060]" />,
+                              onClick: () => {
+                                // Options action
+                              },
                             },
-                          },
-                        ],
-                      },
-                    ],
-                  };
-                })}
-                
+                          ],
+                        },
+                      ],
+                    };
+                  })}
                 />
               ))}
             </ul>

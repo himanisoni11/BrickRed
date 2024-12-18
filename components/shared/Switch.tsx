@@ -1,22 +1,22 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 
-const Switch = ({ setCheckedUser, userId }) => {
-  const [isChecked, setIsChecked] = useState(false)
+const Switch = ({ setCheckedUser, userId, isActive }) => {
+  const [isChecked, setIsChecked] = useState(isActive);
 
   const handleCheckboxChange = () => {
     setCheckedUser(userId, !isChecked);
-    setIsChecked(!isChecked)
-  }
+    setIsChecked(!isChecked);
+  };
 
   return (
     <>
-      <label className='flex cursor-pointer select-none items-center'>
-        <div className='relative'>
+      <label className="flex cursor-pointer select-none items-center">
+        <div className="relative">
           <input
-            type='checkbox'
+            type="checkbox"
             checked={isChecked}
             onChange={handleCheckboxChange}
-            className='sr-only'
+            className="sr-only"
           />
           <div
             className={`box block h-8 w-14 rounded-full ${
@@ -31,7 +31,7 @@ const Switch = ({ setCheckedUser, userId }) => {
         </div>
       </label>
     </>
-  )
-}
+  );
+};
 
-export default Switch
+export default Switch;

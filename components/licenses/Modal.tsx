@@ -21,7 +21,9 @@ const BuyingLicenseModal = ({ isOpen, onClose, license, onPurchase }) => {
         <h2 className="text-xl font-bold mb-4">{t('buy-multiple-licenses')}</h2>
         <div className="mb-4">
           <h3 className="text-lg font-bold">{license.type}</h3>
-          <p>{t('price')}: ${license.price}</p>
+          <p>
+            {t('price')}: ${license.price}
+          </p>
           <ul className="mt-2 mb-4">
             {license.features.map((feature, index) => (
               <li key={index} className="flex items-center">
@@ -34,14 +36,18 @@ const BuyingLicenseModal = ({ isOpen, onClose, license, onPurchase }) => {
         <div className="mt-4">
           <label>{t('quantity')}</label>
           <div className="flex items-center space-x-2">
-            <button onClick={decrementQuantity} className="btn btn-secondary">-</button>
+            <button onClick={decrementQuantity} className="btn btn-secondary">
+              -
+            </button>
             <input
               type="number"
               value={quantity}
               readOnly
               className="border p-2 rounded w-16 text-center bg-white text-black"
             />
-            <button onClick={incrementQuantity} className="btn btn-secondary">+</button>
+            <button onClick={incrementQuantity} className="btn btn-secondary">
+              +
+            </button>
           </div>
         </div>
         <div className="mt-6 flex justify-end space-x-4">
