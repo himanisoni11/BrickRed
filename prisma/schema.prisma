@@ -180,7 +180,7 @@ model Team {
   apiKeys         ApiKey[]
   invitations     Invitation[]
   licenses        License[]
-  Location        Location[]
+  location        Location[]
   teamLicenses    TeamLicense[]
   members         TeamMember[]
   teamRoles       TeamRole[]
