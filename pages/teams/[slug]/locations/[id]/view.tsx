@@ -49,7 +49,6 @@ const LocationSettings = () => {
   const handleCloseModal = () => setIsModalOpen(false);
 
   const assignUser = async (userId, isChecked) => {
-
     const values = {
       userId,
       teamSlug,

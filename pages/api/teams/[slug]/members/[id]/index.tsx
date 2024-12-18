@@ -6,7 +6,6 @@ import { recordMetric } from '@/lib/metrics';
 import { createTeamSchema, validateWithSchema } from '@/lib/zod';
 import { getCurrentUser, getUser } from 'models/user';
 
-
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -37,7 +36,6 @@ export default async function handler(
 
 // Get locationDetails
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
-
   const user = await getUser({ id: req.query.id as string });
 
   res.status(200).json({ data: user });
