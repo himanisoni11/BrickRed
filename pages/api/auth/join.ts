@@ -15,9 +15,6 @@ import { Role, Team } from '@prisma/client';
 import { createVerificationToken } from 'models/verificationToken';
 import { userJoinSchema, validateWithSchema } from '@/lib/zod';
 
-// TODO:
-// Add zod schema validation
-
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse

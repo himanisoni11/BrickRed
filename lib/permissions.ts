@@ -55,11 +55,11 @@ export function addAction(actions: number, action: ActionEnumFlags): number {
   return actions | action; // Add a flag
 }
 
-function removeAction(actions: number, action: ActionEnumFlags): number {
+export function removeAction(actions: number, action: ActionEnumFlags): number {
   return actions & ~action; // Remove a flag
 }
 
-function hasAction(actions: number, action: ActionEnumFlags): boolean {
+export function hasAction(actions: number, action: ActionEnumFlags): boolean {
   return (actions & action) !== 0; // Check a flag
 }
 

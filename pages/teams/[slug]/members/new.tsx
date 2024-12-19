@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import { defaultHeaders } from '@/lib/common';
@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import * as Yup from 'yup';
 import { IoIosArrowBack } from 'react-icons/io';
 import { ApiResponse } from 'types';
-import { User } from '@prisma/client';
+import { TeamRole, User } from '@prisma/client';
 import { Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { ImPencil } from 'react-icons/im';
@@ -16,8 +16,8 @@ import { signIn } from 'next-auth/react';
 
 const NewUser = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
-  const [teamLicenses, setTeamLicenses] = useState([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [roles, setRoles] = useState<TeamRole[]>([]);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -33,6 +33,28 @@ const NewUser = () => {
   const router = useRouter();
   const { slug } = router.query;
 
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const res = await fetch(`/api/teams/${slug}/roles`);
+
+        if (!res.ok) {
+          throw new Error('Failed to fetch roles');
+        }
+
+        const data: { data: TeamRole[] } = await res.json();
+        setRoles(data.data);
+      } catch (error: unknown) {
+        console.error('Error fetching roles:', error);
+        toast.error('Failed to fetch roles');
+      }
+    };
+
+    if (slug) {
+      fetchRoles();
+    }
+  }, [slug]);
+
   const formik = useFormik({
     initialValues: {
       firstName: '',
@@ -43,6 +65,7 @@ const NewUser = () => {
       emailOfManager: '',
       password: '',
       sendInvite: false,
+      role: '',
     },
     validationSchema: Yup.object().shape({
       firstName: Yup.string().required('First name is required'),
@@ -50,15 +73,15 @@ const NewUser = () => {
       dislplayName: Yup.string().required('Display Name is required'),
       phoneNumber: Yup.string().required('Phone is required'),
       email: Yup.string().required('Email is required'),
+      role: Yup.string().required('Role is required'),
     }),
     onSubmit: async (values) => {
       try {
         setIsLoading(true);
+        const selectedRole = roles.find((role) => role.name === values.role);
         const res = await fetch('/api/auth/join', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: defaultHeaders,
           body: JSON.stringify({
             firstName: values.firstName,
             lastName: values.lastName,
@@ -68,6 +91,7 @@ const NewUser = () => {
             password: values.password,
             from: 'admin',
             teamSlug: slug,
+            teamRoleId: selectedRole?.id,
           }),
         });
 
@@ -93,7 +117,6 @@ const NewUser = () => {
 
   async function usersToBeAssigned(teamUsers, locationId) {
     if (!Array.isArray(teamUsers) || teamUsers.length === 0) {
-      // console.error("teamUsers must be a non-empty array of user IDs.");
       return;
     }
 
@@ -270,6 +293,28 @@ const NewUser = () => {
                 value={formik.values.password}
                 placeholder="Password"
               />
+            </label>
+          </div>
+        </div>
+        <div className={groupFieldClass}>
+          <h2 className="font-bold">Role</h2>
+          <div className="flex gap-10 mr-10">
+            <label className="flex flex-1 flex-col w-1/2 gap-2">
+              Select Role
+              <select
+                name="role"
+                className={inputClass}
+                onChange={formik.handleChange}
+                value={formik.values.role}
+                required
+              >
+                <option value="" label="Select role" />
+                {roles.map((role) => (
+                  <option key={role.id} value={role.name}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
         </div>

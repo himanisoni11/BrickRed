@@ -1,4 +1,6 @@
 import { getAllLicenses } from 'models/license';
+import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 export default async function handler(
@@ -28,6 +30,9 @@ export default async function handler(
 
 // Get Liceneses for a team
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LICENSE', 'read');
+
   const licenses = await getAllLicenses(req.query.slug as string);
 
   res.status(200).json({ data: licenses });

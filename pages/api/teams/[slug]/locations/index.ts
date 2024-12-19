@@ -1,10 +1,7 @@
-import { slugify } from '@/lib/server-common';
-import { ApiError } from '@/lib/errors';
-import { createTeam, getTeams, isTeamExists } from 'models/team';
+import { getTeams } from 'models/team';
+import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed, getCurrentUser } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { recordMetric } from '@/lib/metrics';
-import { createTeamSchema, validateWithSchema } from '@/lib/zod';
-import { getCurrentUser } from 'models/user';
 import {
   addUserLocation,
   createLocation,
@@ -42,6 +39,9 @@ export default async function handler(
 
 // Get locations
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LOCATION', 'read');
+
   const locations = await getAllLocations(req.query.slug as string);
 
   res.status(200).json({ data: locations });
@@ -49,6 +49,9 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Create a location
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LOCATION', 'create');
+
   const {
     farmName,
     address1,

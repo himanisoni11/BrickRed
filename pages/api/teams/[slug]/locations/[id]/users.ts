@@ -1,4 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed } from 'models/user';
 import {
   addUserLocation,
   getUsersByLocation,
@@ -21,6 +23,7 @@ export default async function handler(
         break;
       case 'PUT':
         await handlePUT(req, res);
+        break;
       default:
         res.setHeader('Allow', 'GET, POST, PUT');
         res.status(405).json({
@@ -37,6 +40,9 @@ export default async function handler(
 
 // Get locationUsers
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'read');
+
   const locationUsers = await getUsersByLocation(req.query.id as string);
 
   res.status(200).json({ data: locationUsers });
@@ -44,6 +50,9 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Create UserLocations
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'create');
+
   const { userId, locationId } = req.body;
 
   const userLocation = await addUserLocation(locationId, userId);
@@ -52,6 +61,9 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 };
 
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'update');
+
   const { userId, locationId, isChecked } = req.body;
 
   const userLocation = await updateUserLocation(locationId, userId, isChecked);

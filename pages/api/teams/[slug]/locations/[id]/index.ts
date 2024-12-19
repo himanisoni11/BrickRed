@@ -1,5 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getLocationDetails } from 'models/locations';
+import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed } from 'models/user';
 
 export default async function handler(
   req: NextApiRequest,
@@ -28,6 +30,9 @@ export default async function handler(
 
 // Get locationDetails
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LOCATION', 'read');
+
   const locations = await getLocationDetails(req.query.id as string);
 
   res.status(200).json({ data: locations });

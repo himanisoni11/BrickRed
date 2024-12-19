@@ -1,10 +1,7 @@
-import { slugify } from '@/lib/server-common';
-import { ApiError } from '@/lib/errors';
-import { createTeam, getTeams, isTeamExists } from 'models/team';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { recordMetric } from '@/lib/metrics';
-import { createTeamSchema, validateWithSchema } from '@/lib/zod';
-import { getCurrentUser, getUser } from 'models/user';
+import { getUser } from 'models/user';
+import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed } from 'models/user';
 
 export default async function handler(
   req: NextApiRequest,
@@ -36,6 +33,9 @@ export default async function handler(
 
 // Get user
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'read');
+
   const user = await getUser({ id: req.query.id as string });
 
   res.status(200).json({ data: user });
@@ -43,5 +43,8 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Update a user
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'update');
+
   res.status(200).json({ data: 'team' });
 };
