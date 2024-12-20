@@ -23,9 +23,6 @@ const NewUser = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
-
   const groupFieldClass =
     'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
@@ -114,46 +111,6 @@ const NewUser = () => {
       }
     },
   });
-
-  async function usersToBeAssigned(teamUsers, locationId) {
-    if (!Array.isArray(teamUsers) || teamUsers.length === 0) {
-      return;
-    }
-
-    for (const userId of teamUsers) {
-      const values = {
-        userId,
-        slug,
-        locationId,
-        isChecked: true, // Default to true when assigning
-      };
-
-      try {
-        const response = await fetch(
-          `/api/teams/${slug}/locations/${locationId}/users`,
-          {
-            method: 'POST',
-            headers: defaultHeaders,
-            body: JSON.stringify(values),
-          }
-        );
-
-        const json = (await response.json()) as ApiResponse<User>;
-
-        if (!response.ok) {
-          toast.error(
-            `Failed to assign user ID ${userId}: ${json.error.message}`
-          );
-          continue;
-        }
-
-        toast.success(`User ID ${userId} assigned successfully!`);
-      } catch (error) {
-        console.error(`Error assigning user ID ${userId}:`, error);
-        toast.error(`Unexpected error while assigning user ID ${userId}.`);
-      }
-    }
-  }
 
   if (isLoading) {
     return <Loading />;
@@ -409,18 +366,6 @@ const NewUser = () => {
           </button>
         </div>
       </div>
-      {/* {showAddUserModal && (
-        <AddUser onClose={() => setShowAddUserModal(false)} />
-      )}
-
-      <AssignUserModal
-        locationId={0}
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        teamSlug={slug}
-        locationName="New Farm"
-        setAssignedUsers={setTeamUsers}
-      /> */}
     </form>
   );
 };
