@@ -5,7 +5,6 @@ import { defaultHeaders } from '@/lib/common';
 import toast from 'react-hot-toast';
 import * as Yup from 'yup';
 import { IoIosArrowBack } from 'react-icons/io';
-// import { ApiResponse } from 'types';
 import { TeamRole, User } from '@prisma/client';
 import { Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';

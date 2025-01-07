@@ -113,18 +113,6 @@ const TeamTab = ({ activeTab, team, heading, teamFeatures }: TeamTabProps) => {
     });
   }
 
-  if (
-    teamFeatures.licenses &&
-    canAccess('team_licenses', ['create', 'update', 'read', 'delete'])
-  ) {
-    navigations.push({
-      name: 'Licenses',
-      href: `/teams/${team.slug}/licenses`,
-      active: activeTab === 'licenses',
-      icon: KeyIcon,
-    });
-  }
-
   return (
     <div className="flex flex-col pb-6">
       <h2 className="text-xl font-semibold mb-2">

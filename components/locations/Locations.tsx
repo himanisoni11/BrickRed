@@ -7,14 +7,6 @@ import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
 import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
-
-// interface Location {
-//   name: string;
-//   id: string;
-//   createdAt: Date;
-//   updatedAt: Date;
-//   teamId: string;
-// }
 import useTeams from 'hooks/useTeams';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
@@ -22,13 +14,11 @@ import useCanAccess from 'hooks/useCanAccess';
 const Locations = () => {
   const router = useRouter();
   const { t } = useTranslation('common');
-  // const [location, setLocation] = useState<Location | null>(null);
   const { teams } = useTeams();
   const { isLoading, isError, locations } = useLocations(
     teams ? teams[0].slug : ''
   );
-  // const [askConfirmation, setAskConfirmation] = useState(false);
-  // const [createLocationVisible, setCreateLocationVisible] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState('');
 
   const { canAccess } = useCanAccess();
@@ -49,23 +39,6 @@ const Locations = () => {
       )
     : [];
 
-  //   const deleteLocation = async (location: Location) => {
-  //     const response = await fetch(`/api/locations/${location.id}`, {
-  //       method: 'DELETE',
-  //       headers: defaultHeaders,
-  //     });
-
-  //     const json = (await response.json()) as ApiResponse;
-
-  //     if (!response.ok) {
-  //       toast.error(json.error.message);
-  //       return;
-  //     }
-
-  //     toast.success(t('delete-location-success'));
-  //     mutateLocations();
-  //   };
-
   return (
     /* eslint-disable i18next/no-literal-string */
 
@@ -76,14 +49,10 @@ const Locations = () => {
             <h2 className="text-xl font-semibold leading-none tracking-tight font-montserrat">
               Farms
             </h2>
-            {/* <p className="text-sm text-gray-500 dark:text-gray-400">
-              {t('location-listed')}
-            </p> */}
           </div>
           <div className="flex gap-10">
             <div className="flex justify-center items-center h-10 bg-white rounded-md">
               {' '}
-              {/* Changed items-start to items-center */}
               <MagnifyingGlassIcon className="h-5 text-center text-gray-400 ml-3" />
               <input
                 type="search"
@@ -183,24 +152,6 @@ const Locations = () => {
             };
           })}
         />
-
-        {/* <ConfirmationDialog
-          visible={askConfirmation}
-          title={`${t('delete-location')} ${location?.name}`}
-          onCancel={() => setAskConfirmation(false)}
-          onConfirm={() => {
-            if (location) {
-              deleteLocation(location);
-            }
-          }}
-          confirmText={t('delete-location')}
-        >
-          {t('delete-location-confirmation')}
-        </ConfirmationDialog> */}
-        {/* <CreateLocation
-          visible={createLocationVisible}
-          setVisible={setCreateLocationVisible}
-        /> */}
       </div>
     </WithLoadingAndError>
   );
