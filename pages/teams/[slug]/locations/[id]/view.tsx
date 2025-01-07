@@ -214,8 +214,10 @@ const LocationSettings = () => {
                 <div className="flex gap-6 items-center justify-start">
                   <Image
                     src={animalIcon(animal.name)}
+                    width={15}
+                    height={15}
                     alt={animal.name}
-                    className="w-30 h-30"
+                    className="w-20 h-20"
                   />
                   <p className="text-poppins font-semibold text-[#17355D] text-2xl">
                     {animal.name}

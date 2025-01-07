@@ -94,14 +94,6 @@ const TeamDropdown = () => {
   const userSettingTile = {
     id: 1,
     name: 'User Settings',
-    // items: [
-    //   {
-    //     id: data?.user.id,
-    //     name: data?.user?.name,
-    //     href: '/settings/account',
-    //     icon: UserCircleIcon,
-    //   },
-    // ],
     items: (userSettingItems || []).map((userSetting) => ({
       id: userSetting.id,
       name: userSetting.name,
