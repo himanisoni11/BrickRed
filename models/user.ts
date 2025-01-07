@@ -29,26 +29,6 @@ export const createUser = async (data: {
   });
 };
 
-export const updateUser = async ({ where, data }) => {
-  data = normalizeUser(data);
-
-  return await prisma.user.update({
-    where,
-    data,
-  });
-};
-
-export const upsertUser = async ({ where, update, create }) => {
-  update = normalizeUser(update);
-  create = normalizeUser(create);
-
-  return await prisma.user.upsert({
-    where,
-    update,
-    create,
-  });
-};
-
 export const getUser = async (key: { id: string } | { email: string }) => {
   const user = await prisma.user.findUnique({
     where: key,
@@ -69,6 +49,26 @@ export const getUserBySession = async (session: Session | null) => {
   }
 
   return await getUser({ id });
+};
+
+export const updateUser = async ({ where, data }) => {
+  data = normalizeUser(data);
+
+  return await prisma.user.update({
+    where,
+    data,
+  });
+};
+
+export const upsertUser = async ({ where, update, create }) => {
+  update = normalizeUser(update);
+  create = normalizeUser(create);
+
+  return await prisma.user.upsert({
+    where,
+    update,
+    create,
+  });
 };
 
 export const deleteUser = async (key: { id: string } | { email: string }) => {

@@ -10,7 +10,6 @@ import { defaultHeaders } from '@/lib/common';
 import toast from 'react-hot-toast';
 import * as Yup from 'yup';
 import { IoIosArrowBack, IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
-// import AssignUserModal from '@/components/locations/AssignUser';
 import { ApiResponse } from 'types';
 import { User } from '@prisma/client';
 import { Loading } from '@/components/shared';
@@ -19,7 +18,6 @@ import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
 import Switch from '@/components/shared/Switch';
 import useCanAccess from 'hooks/useCanAccess';
-// import { set } from 'zod';
 import Image from 'next/image';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -35,9 +33,6 @@ const NewLocation = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   console.log(setTeamUsers, setTeamLicenses, isModalOpen);
-
-  // const handleOpenModal = () => setIsModalOpen(true);
-  // const handleCloseModal = () => setIsModalOpen(false);
 
   const groupFieldClass =
     'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
@@ -210,7 +205,13 @@ const NewLocation = () => {
   const animalInputField = ({ name, icon, formik }) => (
     <div className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1">
       <div className="flex gap-4 items-center justify-start">
-        <Image src={icon} alt="icon" width={15} height={15} className="w-20 h-20" />
+        <Image
+          src={icon}
+          alt="icon"
+          width={15}
+          height={15}
+          className="w-20 h-20"
+        />
         <p className="text-poppins font-semibold text-[#17355D]">{name}</p>
       </div>
       <div className="flex mt-4">
@@ -493,15 +494,6 @@ const NewLocation = () => {
       {showAddUserModal && (
         <AddUser onClose={() => setShowAddUserModal(false)} />
       )}
-
-      {/* <AssignUserModal
-        locationId={0}
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        teamSlug={slug}
-        locationName="New Farm"
-        setAssignedUsers={setTeamUsers}
-      /> */}
     </form>
   );
 };

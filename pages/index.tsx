@@ -12,7 +12,6 @@ const Home1: NextPageWithLayout = () => {
   const { toggleTheme, selectedTheme } = useTheme();
   const { t } = useTranslation('common');
 
-
   return (
     <>
       <Head>
@@ -20,7 +19,7 @@ const Home1: NextPageWithLayout = () => {
       </Head>
 
       <div className="container mx-auto">
-      <div className="navbar bg-base-100 px-0 sm:px-1">
+        <div className="navbar bg-base-100 px-0 sm:px-1">
           <div className="flex-1">
             <Link href="/" className="btn btn-ghost text-xl normal-case">
               CattleUSA Vision
@@ -51,13 +50,19 @@ const Home1: NextPageWithLayout = () => {
                   href="/auth/login"
                   className="btn btn-primary dark:border-zinc-600 dark:border-2 dark:text-zinc-200 btn-outline py-3 px-2 sm:px-4 btn-md"
                 >
-                 Sign in
+                  Sign in
                 </Link>
               </li>
             </ul>
           </div>
         </div>
-        <iframe id="dashIframe" src="https://plainsight.ai/" width="100%" height={'798px'} style={{ border: 'none' }}></iframe>
+        <iframe
+          id="dashIframe"
+          src="https://plainsight.ai/"
+          width="100%"
+          height={'798px'}
+          style={{ border: 'none' }}
+        ></iframe>
       </div>
     </>
   );
