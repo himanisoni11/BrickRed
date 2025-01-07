@@ -17,6 +17,7 @@ export const Table = ({
   noMoreResults?: boolean;
 }) => {
   return (
+    /* eslint-disable i18next/no-literal-string */
     <div className={tableWrapperClass}>
       {heading && (
         <div className="flex justify-between items-center p-4 border-b">
@@ -50,4 +51,5 @@ export const Table = ({
       </table>
     </div>
   );
+  /* eslint-disable i18next/no-literal-string */
 };

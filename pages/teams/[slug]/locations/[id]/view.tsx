@@ -1,7 +1,4 @@
-import useLocations, {
-  useLocationDetails,
-  useLocationUsers,
-} from 'hooks/useLocationHooks';
+import { useLocationDetails, useLocationUsers } from 'hooks/useLocationHooks';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState } from 'react';
@@ -21,12 +18,15 @@ import { ImPencil } from 'react-icons/im';
 import Switch from '@/components/shared/Switch';
 import { BsThreeDots } from 'react-icons/bs';
 import { useLicense } from 'hooks/useLicenseHooks';
+import Image from 'next/image';
 
 const LocationSettings = () => {
   const router = useRouter();
 
   const { slug: teamSlug, id: locationId } = router.query;
   const [assignedUsers, setAssignedUsers] = useState<User[]>([]);
+
+  console.log(assignedUsers);
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
     teamSlug as string,
@@ -131,6 +131,7 @@ const LocationSettings = () => {
     }
   };
   return (
+    /* eslint-disable i18next/no-literal-string */
     <div className="bg-[#f6f6fa]">
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
@@ -211,7 +212,7 @@ const LocationSettings = () => {
                 className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6"
               >
                 <div className="flex gap-6 items-center justify-start">
-                  <img
+                  <Image
                     src={animalIcon(animal.name)}
                     alt={animal.name}
                     className="w-30 h-30"
@@ -326,7 +327,7 @@ const LocationSettings = () => {
           </div>
           {licenses && licenses.length === 0 ? (
             <p className="text-black mt-4 text-center">
-              You don't have any active License,{' '}
+              You don&quot;t have any active License,{' '}
               <span className="text-[#1A79F8]">Buy Now</span>.
             </p>
           ) : (
@@ -373,6 +374,7 @@ const LocationSettings = () => {
         locationId={`${locationId}`}
       />
     </div>
+    /* eslint-enable i18next/no-literal-string */
   );
 };
 

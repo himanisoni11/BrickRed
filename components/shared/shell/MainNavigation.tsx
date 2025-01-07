@@ -14,7 +14,7 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
 
   const menus: MenuItem[] = [
     {
-      name: 'My Settings',
+      name: t('my-settings'),
       href: `/teams/${slug}/products`,
       icon: Cog6ToothIcon,
       active: activePathname === `/org/${slug}/products`,
@@ -25,7 +25,7 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       icon: ArrowRightStartOnRectangleIcon,
       active: activePathname === `/org/${slug}/logout`,
       action: () => {
-        signOut();
+        signOut({ redirect: false });
       },
     },
   ];

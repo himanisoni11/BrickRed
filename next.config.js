@@ -47,6 +47,17 @@ const nextConfig = {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
           },
+          {
+            key: 'X-Forwarded-Host',
+            value: '2democattleusa.azurewebsites.net',
+          },
+        ],
+        source: '/api/login/signin',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, max-age=0',
+          },
         ],
       },
     ];

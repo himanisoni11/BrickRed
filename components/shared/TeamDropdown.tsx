@@ -1,17 +1,14 @@
 import { Squares2X2Icon } from '@heroicons/react/24/solid';
 import useTeams from 'hooks/useTeams';
-import { useSession } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
-import useLocations from 'hooks/useLocationHooks';
 import useCanAccess from 'hooks/useCanAccess';
 
 const TeamDropdown = () => {
   const router = useRouter();
   const { teams } = useTeams();
-  const { data } = useSession();
   const { t } = useTranslation('common');
   const { asPath } = useRouter();
   const { canAccess } = useCanAccess();
@@ -40,9 +37,6 @@ const TeamDropdown = () => {
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
     },
   ];
-
-  //add locations
-  const { locations } = useLocations(currentTeam ? currentTeam.slug : '');
 
   const billingItems = [
     { name: 'Billing Information', id: 1, slug: 'billing' },

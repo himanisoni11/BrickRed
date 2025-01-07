@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string */
 import React, { useState } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
@@ -9,7 +10,7 @@ import { defaultHeaders } from '@/lib/common';
 import toast from 'react-hot-toast';
 import * as Yup from 'yup';
 import { IoIosArrowBack, IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
-import AssignUserModal from '@/components/locations/AssignUser';
+// import AssignUserModal from '@/components/locations/AssignUser';
 import { ApiResponse } from 'types';
 import { User } from '@prisma/client';
 import { Loading } from '@/components/shared';
@@ -18,6 +19,10 @@ import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
 import Switch from '@/components/shared/Switch';
 import useCanAccess from 'hooks/useCanAccess';
+// import { set } from 'zod';
+import Image from 'next/image';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 const NewLocation = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
@@ -29,8 +34,10 @@ const NewLocation = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
+  console.log(setTeamUsers, setTeamLicenses, isModalOpen);
+
+  // const handleOpenModal = () => setIsModalOpen(true);
+  // const handleCloseModal = () => setIsModalOpen(false);
 
   const groupFieldClass =
     'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
@@ -87,7 +94,7 @@ const NewLocation = () => {
         toast.success('Location created successfully');
         router.push(`/teams/${slug}/locations`);
       } catch (error) {
-        toast.error('Failed to create location');
+        toast.error(`Failed to create location, ${error}`);
       }
     },
   });
@@ -203,7 +210,7 @@ const NewLocation = () => {
   const animalInputField = ({ name, icon, formik }) => (
     <div className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1">
       <div className="flex gap-4 items-center justify-start">
-        <img src={icon} alt="icon" className="w-30 h-30" />
+        <Image src={icon} alt="icon" width={15} height={15} className="w-20 h-20" />
         <p className="text-poppins font-semibold text-[#17355D]">{name}</p>
       </div>
       <div className="flex mt-4">
@@ -397,52 +404,50 @@ const NewLocation = () => {
             </p>
           ) : (
             <ul className="mt-4">
-              {teamUsers.map((user, index) => (
-                <Table
-                  cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
-                  body={teamUsers.map((user) => {
-                    return {
-                      id: user.id,
-                      cells: [
-                        {
-                          wrap: true,
-                          text: user.name,
-                        },
-                        { wrap: true, text: user.email },
-                        { wrap: true, text: 'Member' }, // Hardcoded role
-                        {
-                          wrap: true,
-                          element: (
-                            <Switch
-                              setCheckedUser={() => {}}
-                              userId={user.id}
-                              isActive={true}
-                            />
-                          ),
-                        },
-                        {
-                          actions: [
-                            {
-                              text: 'Edit',
-                              icon: <ImPencil className="text-[#606060]" />,
-                              onClick: () => {
-                                // Edit action
-                              },
+              <Table
+                cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
+                body={teamUsers.map((user) => {
+                  return {
+                    id: user.id,
+                    cells: [
+                      {
+                        wrap: true,
+                        text: user.name,
+                      },
+                      { wrap: true, text: user.email },
+                      { wrap: true, text: 'Member' }, // Hardcoded role
+                      {
+                        wrap: true,
+                        element: (
+                          <Switch
+                            setCheckedUser={() => {}}
+                            userId={user.id}
+                            isActive={true}
+                          />
+                        ),
+                      },
+                      {
+                        actions: [
+                          {
+                            text: 'Edit',
+                            icon: <ImPencil className="text-[#606060]" />,
+                            onClick: () => {
+                              // Edit action
                             },
-                            {
-                              text: 'Options',
-                              icon: <BsThreeDots className="text-[#606060]" />,
-                              onClick: () => {
-                                // Options action
-                              },
+                          },
+                          {
+                            text: 'Options',
+                            icon: <BsThreeDots className="text-[#606060]" />,
+                            onClick: () => {
+                              // Options action
                             },
-                          ],
-                        },
-                      ],
-                    };
-                  })}
-                />
-              ))}
+                          },
+                        ],
+                      },
+                    ],
+                  };
+                })}
+              />
             </ul>
           )}
         </div>
@@ -457,7 +462,7 @@ const NewLocation = () => {
           </div>
           {teamLicenses.length === 0 ? (
             <p className="text-black mt-4 text-center">
-              You don't have any active License,{' '}
+              You don&quot;t have any active License,{' '}
               <span className="text-[#1A79F8]">Buy Now</span>.
             </p>
           ) : (
@@ -489,16 +494,27 @@ const NewLocation = () => {
         <AddUser onClose={() => setShowAddUserModal(false)} />
       )}
 
-      <AssignUserModal
+      {/* <AssignUserModal
         locationId={0}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         teamSlug={slug}
         locationName="New Farm"
         setAssignedUsers={setTeamUsers}
-      />
+      /> */}
     </form>
   );
 };
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
+}
 
 export default NewLocation;
+
+/* eslint-disable i18next/no-literal-string */

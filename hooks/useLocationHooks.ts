@@ -12,7 +12,10 @@ export type LocationWithAnimals = Location & { Animal: Animal[] };
 const useLocations = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/locations`;
 
-  const { data, error } = useSWR<ApiResponse<Location[]>>(url, fetcher);
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimals[]>>(
+    url,
+    fetcher
+  );
 
   const mutateLocations = async () => {
     mutate(url);

@@ -193,9 +193,9 @@ model TeamMember {
   teamId     String
   userId     String
   role       Role     @default(MEMBER)
-  teamRoleId String
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now())
+  teamRoleId String
   team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   teamRole   TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -207,9 +207,6 @@ model TeamMember {
 model User {
   id                     String         @id @default(uuid())
   name                   String
-  firstName              String
-  lastName               String         @default("")
-  phone                  String         @default("")
   email                  String         @unique
   emailVerified          DateTime?
   password               String?
@@ -218,6 +215,9 @@ model User {
   updatedAt              DateTime       @default(now())
   invalid_login_attempts Int            @default(0)
   lockedAt               DateTime?
+  firstName              String
+  lastName               String         @default("")
+  phone                  String         @default("")
   Account                Account[]
   Invitation             Invitation[]
   Session                Session[]

@@ -4,7 +4,13 @@ import { sendVerificationEmail } from '@/lib/email/sendVerificationEmail';
 import { isEmailAllowed } from '@/lib/email/utils';
 import env from '@/lib/env';
 import { ApiError } from '@/lib/errors';
-import { addTeamMember, createTeam, getTeam, isTeamExists } from 'models/team';
+import {
+  addTeamMember,
+  createAdminRole,
+  createTeam,
+  getTeam,
+  isTeamExists,
+} from 'models/team';
 import { createUser, getUser } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
@@ -42,7 +48,7 @@ export default async function handler(
 
 // Signup the user
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  var {
+  const {
     firstName,
     lastName,
     name,
@@ -127,7 +133,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   // So we can create the team with the user as the owner
   if (from === 'admin') {
     userTeam = await getTeam({ slug: teamSlug });
-    const teamMember = await addTeamMember(
+    await addTeamMember(
       userTeam.id,
       user.id as string,
       Role.MEMBER, //HARDCODED ROLE HERE
@@ -140,7 +146,9 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       slug: slugify(team),
     });
 
-    await addTeamMember(team.id, user.id, Role.OWNER, teamRoleId);
+    const teamRoleAdminId = await createAdminRole(userTeam.id);
+
+    await addTeamMember(userTeam.id, user.id, Role.OWNER, teamRoleAdminId.id);
   } else {
     userTeam = await getTeam({ slug: invitation.team.slug });
   }

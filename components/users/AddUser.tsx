@@ -14,10 +14,11 @@ const AddUser = ({ onClose }) => {
     },
     onSubmit: (values) => {
       // handle form submission
+      console.debug(values);
       onClose();
     },
   });
-
+  /* eslint-disable i18next/no-literal-string */
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
       <div className="bg-white p-10 w-3/4">
@@ -158,6 +159,7 @@ const AddUser = ({ onClose }) => {
       </div>
     </div>
   );
+  /* eslint-disable i18next/no-literal-string */
 };
 
 export default AddUser;

@@ -3,12 +3,12 @@ import {
   Body,
   Container,
   Hr,
-  Img,
   Section,
   Tailwind,
   Text,
 } from '@react-email/components';
 import app from '@/lib/app';
+import Image from 'next/image';
 
 interface EmailLayoutProps {
   children: ReactNode;
@@ -29,7 +29,7 @@ const EmailLayout = ({ children }: EmailLayoutProps) => {
     >
       <Body className="bg-white my-auto mx-auto font-sans">
         <Container className="border border-solid bg-white border-[#f0f0f0] rounded my-[40px] mx-auto p-[20px] w-[465px]">
-          <Img
+          <Image
             src={app.logoUrl}
             width="50"
             height="50"

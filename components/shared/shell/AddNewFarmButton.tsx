@@ -13,6 +13,7 @@ const AddNewFarmButton = () => {
   };
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <Button
       onClick={handleAddFarm}
       className="flex justify-start items-center shadow-inner border-radius-6 opacity-100 bg-[#6E00FF] hover:bg-[#BC2023] hover:text-white hover:shadow-[inset_0px_1px_2px_#0000000F] group"
@@ -25,6 +26,7 @@ const AddNewFarmButton = () => {
       </span>
     </Button>
   );
+  /* eslint-disable i18next/no-literal-string */
 };
 
 export default AddNewFarmButton;

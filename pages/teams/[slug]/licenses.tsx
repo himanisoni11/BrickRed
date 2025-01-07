@@ -113,6 +113,7 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
   };
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <>
       <TeamTab activeTab="licenses" team={team} teamFeatures={teamFeatures} />
       <div className="tabs mb-4">
@@ -242,7 +243,7 @@ const TeamLicenses = ({ teamFeatures, initialLicenses }) => {
     </>
   );
 };
-
+/* eslint-enable i18next/no-literal-string */
 export async function getServerSideProps({
   locale,
   params,

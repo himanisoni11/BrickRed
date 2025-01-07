@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
@@ -8,13 +8,13 @@ import useLocations from 'hooks/useLocationHooks';
 import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
 
-interface Location {
-  name: string;
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  teamId: string;
-}
+// interface Location {
+//   name: string;
+//   id: string;
+//   createdAt: Date;
+//   updatedAt: Date;
+//   teamId: string;
+// }
 import useTeams from 'hooks/useTeams';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
@@ -22,13 +22,13 @@ import useCanAccess from 'hooks/useCanAccess';
 const Locations = () => {
   const router = useRouter();
   const { t } = useTranslation('common');
-  const [location, setLocation] = useState<Location | null>(null);
-  const { teams, mutateTeams } = useTeams();
-  const { isLoading, isError, locations, mutateLocations } = useLocations(
+  // const [location, setLocation] = useState<Location | null>(null);
+  const { teams } = useTeams();
+  const { isLoading, isError, locations } = useLocations(
     teams ? teams[0].slug : ''
   );
-  const [askConfirmation, setAskConfirmation] = useState(false);
-  const [createLocationVisible, setCreateLocationVisible] = useState(false);
+  // const [askConfirmation, setAskConfirmation] = useState(false);
+  // const [createLocationVisible, setCreateLocationVisible] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const { canAccess } = useCanAccess();
@@ -67,6 +67,8 @@ const Locations = () => {
   //   };
 
   return (
+    /* eslint-disable i18next/no-literal-string */
+
     <WithLoadingAndError isLoading={isLoading} error={isError}>
       <div className="space-y-3">
         <div className="flex justify-between items-center">
@@ -139,23 +141,26 @@ const Locations = () => {
                 { wrap: true, text: location.addressL1 }, // Address
                 {
                   wrap: true,
-                  text:
+                  text: String(
                     location.Animal.filter((a) => a.name === 'Bulls')[0]
-                      ?.activeAnimal || '0',
+                      ?.activeAnimal || '0'
+                  ),
                 }, // Bulls
                 {
                   wrap: true,
-                  text:
+                  text: String(
                     location.Animal.filter((a) => a.name === 'Cows')[0]
-                      ?.activeAnimal || '0',
+                      ?.activeAnimal || '0'
+                  ),
                 }, // Cows
                 {
                   wrap: true,
-                  text:
+                  text: String(
                     location.Animal.filter((a) => a.name === 'Calves')[0]
-                      ?.activeAnimal || '0',
+                      ?.activeAnimal || '0'
+                  ),
                 }, // Calves
-                { wrap: true, text: totalAnimals }, // Total Animals
+                { wrap: true, text: String(totalAnimals) }, // Total Animals
                 {
                   actions: [
                     {
@@ -199,6 +204,7 @@ const Locations = () => {
       </div>
     </WithLoadingAndError>
   );
+  /* eslint-disable i18next/no-literal-string */
 };
 
 export default Locations;

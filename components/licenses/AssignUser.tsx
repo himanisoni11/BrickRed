@@ -1,14 +1,14 @@
 import { Error, LetterAvatar, Loading } from '@/components/shared';
-import { Team, TeamMember } from '@prisma/client';
+// import { Team, TeamMember } from '@prisma/client';
 import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
-import { useSession } from 'next-auth/react';
+// import { useSession } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
 
 const AssignUser = ({ team, onAssign }) => {
-  const { data: session } = useSession();
+  // const { data: session } = useSession();
   const { t } = useTranslation('common');
   const { isLoading, isError, members } = useTeamMembers(team.slug);
   const [confirmationDialogVisible, setConfirmationDialogVisible] =

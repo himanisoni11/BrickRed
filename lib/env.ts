@@ -19,6 +19,7 @@ const env = {
     secret: process.env.NEXTAUTH_SECRET,
     sessionStrategy: (process.env.NEXTAUTH_SESSION_STRATEGY ||
       'jwt') as SessionStrategy,
+    debug: process.env.NEXTAUTH_DEBUG === 'true',
   },
 
   // Svix
@@ -44,7 +45,6 @@ const env = {
     url: process.env.RETRACED_URL
       ? `${process.env.RETRACED_URL}/auditlog`
       : undefined,
-    // url: "http://localhost:3000/auditlog/publisher/v1/project/6b1e2ad9cd0542bd8f7420a7534d4a03" ,
     apiKey: process.env.RETRACED_API_KEY,
     projectId: process.env.RETRACED_PROJECT_ID,
   },

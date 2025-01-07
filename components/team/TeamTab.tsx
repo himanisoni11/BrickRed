@@ -34,7 +34,7 @@ const TeamTab = ({ activeTab, team, heading, teamFeatures }: TeamTabProps) => {
 
   if (canAccess('team_member', ['create', 'update', 'read', 'delete'])) {
     navigations.push({
-      name: 'Members',
+      name: 'Users',
       href: `/teams/${team.slug}/members`,
       active: activeTab === 'members',
       icon: UserPlusIcon,

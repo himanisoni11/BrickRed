@@ -16,6 +16,7 @@ const BuyingLicenseModal = ({ isOpen, onClose, license, onPurchase }) => {
   const decrementQuantity = () => setQuantity(quantity > 1 ? quantity - 1 : 1);
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
       <div className="bg-white p-6 rounded shadow-lg w-1/2 h-1/2 overflow-auto">
         <h2 className="text-xl font-bold mb-4">{t('buy-multiple-licenses')}</h2>
@@ -61,6 +62,7 @@ const BuyingLicenseModal = ({ isOpen, onClose, license, onPurchase }) => {
       </div>
     </div>
   );
+  /* eslint-disable i18next/no-literal-string */
 };
 
 export default BuyingLicenseModal;

@@ -2,7 +2,6 @@ import type {
   GetServerSidePropsContext,
   InferGetServerSidePropsType,
 } from 'next';
-
 import * as Yup from 'yup';
 import Link from 'next/link';
 import { useFormik } from 'formik';
@@ -13,7 +12,6 @@ import React, { type ReactElement, useEffect, useState, useRef } from 'react';
 import type { ComponentStatus } from 'react-daisyui/dist/types';
 import { getCsrfToken, signIn, useSession } from 'next-auth/react';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-
 import env from '@/lib/env';
 import type { NextPageWithLayout } from 'types';
 import { AuthLayout } from '@/components/layouts';
@@ -77,7 +75,8 @@ const Login: NextPageWithLayout<
       email: Yup.string().required().email().max(maxLengthPolicies.email),
       password: Yup.string().required().max(maxLengthPolicies.password),
     }),
-    onSubmit: async (values) => {
+    onSubmit: async (values, { setSubmitting }) => {
+      setSubmitting(true);
       const { email, password } = values;
 
       setMessage({ text: null, status: null });
@@ -96,8 +95,9 @@ const Login: NextPageWithLayout<
 
       if (response && !response.ok) {
         setMessage({ text: response.error, status: 'error' });
-        return;
       }
+
+      setSubmitting(false);
     },
   });
 
@@ -131,7 +131,12 @@ const Login: NextPageWithLayout<
           authProviders.credentials && <div className="divider">{t('or')}</div>}
 
         {authProviders.credentials && (
-          <form onSubmit={formik.handleSubmit}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              formik.handleSubmit(e);
+            }}
+          >
             <div className="space-y-3">
               <InputWithLabel
                 type="email"
@@ -242,10 +247,10 @@ export const getServerSideProps = async (
 
   return {
     props: {
-      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
       csrfToken: await getCsrfToken(context),
       authProviders: authProviderEnabled(),
       recaptchaSiteKey: env.recaptcha.siteKey,
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
     },
   };
 };

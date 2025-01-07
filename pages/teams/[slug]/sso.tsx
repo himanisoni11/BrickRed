@@ -8,11 +8,26 @@ import toast from 'react-hot-toast';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import env from '@/lib/env';
 import { BOXYHQ_UI_CSS } from '@/components/styles';
+import { useEffect, useState } from 'react';
 
 const TeamSSO = ({ teamFeatures, SPConfigURL }) => {
   const { t } = useTranslation('common');
-
   const { isLoading, isError, team } = useTeam();
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (isLoading) {
+        setLoadingTimeout(true);
+      }
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
+  if (isLoading && loadingTimeout) {
+    return <Error message={t('loading-timeout')} />;
+  }
 
   if (isLoading) {
     return <Loading />;

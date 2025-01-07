@@ -20,7 +20,7 @@ interface CreateLocationProps {
 
 const CreateLocation = ({ visible, setVisible }: CreateLocationProps) => {
   const { t } = useTranslation('common');
-  const { teams, mutateTeams } = useTeams();
+  const { teams } = useTeams();
   const { mutateLocations } = useLocations(teams ? teams[0].slug : '');
   const router = useRouter();
 

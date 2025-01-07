@@ -2,7 +2,7 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { Error, LetterAvatar, Loading } from '@/components/shared';
+import { Error, Loading } from '@/components/shared';
 import { User } from '@prisma/client';
 import { IoIosArrowBack } from 'react-icons/io';
 
@@ -23,6 +23,7 @@ const UserView = () => {
         const data = await res.json();
         setUser(data.data);
       } catch (error) {
+        console.error('Failed to fetch user:', error);
         setIsError(true);
       } finally {
         setIsLoading(false);
@@ -43,6 +44,8 @@ const UserView = () => {
   }
 
   return (
+    /* eslint-disable i18next/no-literal-string */
+
     <div className="bg-[#f6f6fa]">
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
@@ -183,6 +186,7 @@ const UserView = () => {
       </div>
     </div>
   );
+  /* eslint-disable i18next/no-literal-string */
 };
 
 export async function getServerSideProps({

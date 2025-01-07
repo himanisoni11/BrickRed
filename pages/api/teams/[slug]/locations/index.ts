@@ -7,7 +7,6 @@ import {
   createLocation,
   getAllLocations,
 } from 'models/locations';
-import { Role } from '@prisma/client';
 
 export default async function handler(
   req: NextApiRequest,

@@ -297,7 +297,8 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await addTeamMember(
     invitation.team.id,
     session?.user?.id as string,
-    invitation.role
+    invitation.role,
+    ''
   );
 
   await sendEvent(invitation.team.id, 'member.created', teamMember);

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useSession } from 'next-auth/react';
-import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
+// import { useTranslation } from 'react-i18next';
+// import { useSession } from 'next-auth/react';
+import useTeamMembers from 'hooks/useTeamMembers';
 import { Error, Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
-import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
+// import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import { IoMdClose } from 'react-icons/io';
 import { useLocationUsers } from 'hooks/useLocationHooks';
 import { defaultHeaders } from '@/lib/common';
@@ -25,13 +25,13 @@ const AssignUserModal = ({
   locationId: string;
   setAssignedUsers: (users: any[]) => void;
 }) => {
-  const { data: session } = useSession();
-  const { t } = useTranslation('common');
+  // const { data: session } = useSession();
+  // const { t } = useTranslation('common');
   const { isLoading, isError, members } = useTeamMembers(teamSlug);
-  const [confirmationDialogVisible, setConfirmationDialogVisible] =
-    React.useState(false);
-  const [selectedMember, setSelectedMember] =
-    useState<TeamMemberWithUser | null>(null);
+  // const [confirmationDialogVisible, setConfirmationDialogVisible] =
+  //   React.useState(false);
+  // const [selectedMember, setSelectedMember] =
+  //   useState<TeamMemberWithUser | null>(null);
 
   const { locationUsers } = useLocationUsers(
     teamSlug as string,
@@ -107,6 +107,7 @@ const AssignUserModal = ({
   const cols = ['Display Name', 'User name', 'role'];
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-end">
       <div className="bg-white w-1/2 h-full p-4 rounded-l-lg relative flex flex-col justify-between">
         <div>
@@ -125,7 +126,9 @@ const AssignUserModal = ({
                 </p>
                 <h2 className="text-2xl font-bold leading-none tracking-tight">
                   Add Users to{' '}
-                  <span className="text-[#DB282E]">'{locationName}'</span>
+                  <span className="text-[#DB282E]">
+                    &quot;{locationName}&quot;
+                  </span>
                 </h2>
               </div>
             </div>
@@ -159,7 +162,7 @@ const AssignUserModal = ({
               })}
             />
 
-            <ConfirmationDialog
+            {/* <ConfirmationDialog
               visible={confirmationDialogVisible}
               onCancel={() => setConfirmationDialogVisible(false)}
               onConfirm={() => {}}
@@ -169,7 +172,7 @@ const AssignUserModal = ({
                 name: selectedMember?.user.name,
                 email: selectedMember?.user.email,
               })}
-            </ConfirmationDialog>
+            </ConfirmationDialog> */}
           </div>
         </div>
 
@@ -190,6 +193,7 @@ const AssignUserModal = ({
         </div>
       </div>
     </div>
+    /* eslint-disable i18next/no-literal-string */
   );
 };
 

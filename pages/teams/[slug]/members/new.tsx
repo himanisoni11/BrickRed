@@ -5,7 +5,7 @@ import { defaultHeaders } from '@/lib/common';
 import toast from 'react-hot-toast';
 import * as Yup from 'yup';
 import { IoIosArrowBack } from 'react-icons/io';
-import { ApiResponse } from 'types';
+// import { ApiResponse } from 'types';
 import { TeamRole, User } from '@prisma/client';
 import { Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
@@ -13,6 +13,8 @@ import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
 import Switch from '@/components/shared/Switch';
 import { signIn } from 'next-auth/react';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 const NewUser = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
@@ -29,6 +31,8 @@ const NewUser = () => {
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
   const router = useRouter();
   const { slug } = router.query;
+
+  console.log(showAddUserModal, setTeamUsers, isModalOpen);
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -107,7 +111,7 @@ const NewUser = () => {
           await signIn('email', { email: values.email });
         }
       } catch (error) {
-        toast.error('Failed to create user');
+        toast.error(`Failed to create user ${error}`);
       }
     },
   });
@@ -117,6 +121,7 @@ const NewUser = () => {
   }
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa]">
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
@@ -132,8 +137,8 @@ const NewUser = () => {
                 New User
               </h1>
               <p className="text-[#5E6C84]">
-                Fill out some basic information about who you're adding as a
-                user
+                Fill out some basic information about who you&quot;re adding as
+                a user
               </p>
             </div>
           </div>
@@ -302,52 +307,50 @@ const NewUser = () => {
             </p>
           ) : (
             <ul className="mt-4">
-              {teamUsers.map((user, index) => (
-                <Table
-                  cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
-                  body={teamUsers.map((user) => {
-                    return {
-                      id: user.id,
-                      cells: [
-                        {
-                          wrap: true,
-                          text: user.name,
-                        },
-                        { wrap: true, text: user.email },
-                        { wrap: true, text: 'Member' }, // Hardcoded role
-                        {
-                          wrap: true,
-                          element: (
-                            <Switch
-                              setCheckedUser={() => {}}
-                              userId={user.id}
-                              isActive={true}
-                            />
-                          ),
-                        },
-                        {
-                          actions: [
-                            {
-                              text: 'Edit',
-                              icon: <ImPencil className="text-[#606060]" />,
-                              onClick: () => {
-                                // Edit action
-                              },
+              <Table
+                cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
+                body={teamUsers.map((user) => {
+                  return {
+                    id: user.id,
+                    cells: [
+                      {
+                        wrap: true,
+                        text: user.name,
+                      },
+                      { wrap: true, text: user.email },
+                      { wrap: true, text: 'Member' }, // Hardcoded role
+                      {
+                        wrap: true,
+                        element: (
+                          <Switch
+                            setCheckedUser={() => {}}
+                            userId={user.id}
+                            isActive={true}
+                          />
+                        ),
+                      },
+                      {
+                        actions: [
+                          {
+                            text: 'Edit',
+                            icon: <ImPencil className="text-[#606060]" />,
+                            onClick: () => {
+                              // Edit action
                             },
-                            {
-                              text: 'Options',
-                              icon: <BsThreeDots className="text-[#606060]" />,
-                              onClick: () => {
-                                // Options action
-                              },
+                          },
+                          {
+                            text: 'Options',
+                            icon: <BsThreeDots className="text-[#606060]" />,
+                            onClick: () => {
+                              // Options action
                             },
-                          ],
-                        },
-                      ],
-                    };
-                  })}
-                />
-              ))}
+                          },
+                        ],
+                      },
+                    ],
+                  };
+                })}
+              />
             </ul>
           )}
         </div>
@@ -368,6 +371,17 @@ const NewUser = () => {
       </div>
     </form>
   );
+  /* eslint-disable i18next/no-literal-string */
 };
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
+}
 
 export default NewUser;

@@ -14,7 +14,7 @@ export default async function handler(
       const newLicense = await prisma.userLicense.create({
         data: {
           userId,
-          licenseId,
+          purchasedLicenseId: licenseId,
         },
       });
       res.status(200).json(newLicense);

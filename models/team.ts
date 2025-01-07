@@ -1,11 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { findOrCreateApp } from '@/lib/svix';
-import { Role, Team } from '@prisma/client';
+import { Resource, Role, Team } from '@prisma/client';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getCurrentUser } from './user';
 import { normalizeUser } from './user';
 import { validateWithSchema, teamSlugSchema } from '@/lib/zod';
+import { ActionEnumFlags, addAction } from '@/lib/permissions';
 
 export const createTeam = async (param: {
   userId: string;
@@ -54,6 +55,15 @@ export const addTeamMember = async (
   role: Role,
   teamRoleId: string
 ) => {
+  if (teamRoleId === '') {
+    const teamMemberRoleId = await getMemberRoleID(teamId);
+    if (teamMemberRoleId) {
+      teamRoleId = teamMemberRoleId.id;
+    } else {
+      throw new Error('Team member role ID not found');
+    }
+  }
+
   return await prisma.teamMember.upsert({
     create: {
       teamId,
@@ -71,6 +81,52 @@ export const addTeamMember = async (
       },
     },
   });
+};
+
+export const createAdminRole = async (teamId) => {
+  // Create Admin Role linked to existing Team
+  const adminRole = await prisma.teamRole.create({
+    data: {
+      name: 'Admin',
+      teamId: teamId,
+    },
+  });
+
+  //created a default member role with each team
+  const memberRole = await prisma.teamRole.create({
+    data: {
+      name: 'Member',
+      teamId: teamId,
+    },
+  });
+
+  // Assign some Permissions to Admin Role
+  await prisma.rolePermission.create({
+    data: {
+      teamRoleId: adminRole.id,
+      resource: Resource.ALL,
+      action: addAction(0, ActionEnumFlags.ALL),
+    },
+  });
+
+  //added some default permissions to member role
+  await prisma.rolePermission.create({
+    data: {
+      teamRoleId: memberRole.id,
+      resource: Resource.TEAM,
+      action: addAction(0, ActionEnumFlags.READ | ActionEnumFlags.LEAVE),
+    },
+  });
+
+  await prisma.rolePermission.create({
+    data: {
+      teamRoleId: memberRole.id,
+      resource: Resource.LOCATION,
+      action: addAction(0, ActionEnumFlags.READ),
+    },
+  });
+
+  return adminRole;
 };
 
 export const removeTeamMember = async (teamId: string, userId: string) => {
@@ -172,6 +228,22 @@ export async function getTeamRoles(userId: string) {
     select: {
       teamId: true,
       role: true,
+    },
+  });
+}
+
+export async function getMemberRoleID(teamId: string) {
+  if (!teamId) {
+    throw new Error('Team ID is required to create roles');
+  }
+
+  return await prisma.teamRole.findFirst({
+    where: {
+      teamId,
+      name: 'Member',
+    },
+    select: {
+      id: true,
     },
   });
 }
