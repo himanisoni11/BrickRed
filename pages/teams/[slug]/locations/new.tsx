@@ -12,7 +12,7 @@ import * as Yup from 'yup';
 import { IoIosArrowBack, IoIosArrowDown, IoIosArrowUp } from 'react-icons/io';
 import { ApiResponse } from 'types';
 import { User } from '@prisma/client';
-import { Loading } from '@/components/shared';
+import { Error, Loading } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
@@ -21,25 +21,35 @@ import useCanAccess from 'hooks/useCanAccess';
 import Image from 'next/image';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
+import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 
 const NewLocation = () => {
+  const router = useRouter();
+  const { slug } = router.query;
+
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
-  const [teamLicenses, setTeamLicenses] = useState([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const { canAccess } = useCanAccess();
+  const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
+
+  const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);
+  const handleCloseLicenseModal = () => setIsLicenseModalOpen(false);
 
   const [isLoading, setIsLoading] = useState(false);
-
+  const {
+    isPurchasedLicenseLoading,
+    isPurchasedLicenseError,
+    purchasedLicenses,
+  } = usePurchasedLicense(slug as string);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  console.log(setTeamUsers, setTeamLicenses, isModalOpen);
+  console.log(setTeamUsers, isModalOpen);
 
   const groupFieldClass =
     'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
-  const router = useRouter();
-  const { slug } = router.query;
 
   const formik = useFormik({
     initialValues: {
@@ -456,23 +466,54 @@ const NewLocation = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">License</h2>
             <div className="flex gap-4">
-              <button className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white">
+              <button
+                className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white"
+                onClick={handleOpenLicenseModal}
+              >
                 Manage or Buy New License
               </button>
             </div>
           </div>
-          {teamLicenses.length === 0 ? (
+          {isPurchasedLicenseLoading ? (
+            <Loading />
+          ) : isPurchasedLicenseError ? (
+            <Error message={isPurchasedLicenseError.message} />
+          ) : purchasedLicenses && purchasedLicenses.length === 0 ? (
             <p className="text-black mt-4 text-center">
-              You don&quot;t have any active License,{' '}
+              You don&#x2019;t have any active License,{' '}
               <span className="text-[#1A79F8]">Buy Now</span>.
             </p>
           ) : (
-            <ul className="mt-4">
-              {teamLicenses.map((license, index) => (
-                <li key={index} className="text-[#17355D]">
-                  {license}
-                </li>
-              ))}
+            <ul className="mt-6 flex gap-2">
+              {purchasedLicenses &&
+                purchasedLicenses.map((purchasedLicense, index) => (
+                  <li
+                    key={index}
+                    className="text-[#17355D] border rounded-xl bg-[#F6F6F6] flex flex-col items-start p-4 flex-1"
+                  >
+                    <div className="flex justify-between w-full mb-6 text-poppins font-normal">
+                      <div className="flex-1">
+                        <input type="checkbox" className="mr-2 accent-white" />
+                        <span className="overflow-hidden text-ellipsis">
+                          {purchasedLicense.License.name}
+                        </span>
+                      </div>
+                      <span className="overflow-hidden text-ellipsis text-right">
+                        ${purchasedLicense.License.price}
+                      </span>
+                    </div>
+                    <span
+                      className="overflow-hidden text-ellipsis w-full"
+                      style={{
+                        display: '-webkit-box',
+                        WebkitLineClamp: 5,
+                        WebkitBoxOrient: 'vertical',
+                      }}
+                    >
+                      {purchasedLicense.License.description}
+                    </span>
+                  </li>
+                ))}
             </ul>
           )}
         </div>
@@ -494,6 +535,12 @@ const NewLocation = () => {
       {showAddUserModal && (
         <AddUser onClose={() => setShowAddUserModal(false)} />
       )}
+
+      <ManageOrBuyLicenses
+        isOpen={isLicenseModalOpen}
+        onClose={handleCloseLicenseModal}
+        purchasedLicenses={purchasedLicenses}
+      />
     </form>
   );
 };

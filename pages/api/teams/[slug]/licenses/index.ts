@@ -1,4 +1,4 @@
-import { getAllLicenses } from 'models/license';
+import { getAllLicenses, createPurchasedLicense } from 'models/license';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
@@ -14,8 +14,11 @@ export default async function handler(
       case 'GET':
         await handleGET(req, res);
         break;
+      case 'POST':
+        await handlePOST(req, res);
+        break;
       default:
-        res.setHeader('Allow', 'GET');
+        res.setHeader('Allow', ['GET', 'POST']);
         res.status(405).json({
           error: { message: `Method ${method} Not Allowed` },
         });
@@ -28,7 +31,7 @@ export default async function handler(
   }
 }
 
-// Get Liceneses for a team
+// Get Licenses for a team
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'LICENSE', 'read');
@@ -36,4 +39,15 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const licenses = await getAllLicenses(req.query.slug as string);
 
   res.status(200).json({ data: licenses });
+};
+
+// Create a new purchased license for the team
+const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LICENSE', 'create');
+
+  const { licenses } = req.body;
+  const purchasedLicenses = await createPurchasedLicense(req.query.slug as string, licenses);
+
+  res.status(201).json({ data: purchasedLicenses });
 };
