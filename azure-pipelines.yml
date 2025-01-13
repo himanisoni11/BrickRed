@@ -1,0 +1,67 @@
+# Node.js
+# Build a general Node.js project with npm.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+# trigger:
+# - main
+# - akshat
+
+trigger:
+  branches:
+    include:
+      - main
+      - akshat
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  NODE_VERSION: '20'
+
+steps:
+# Install Node.js
+- task: NodeTool@0
+  inputs:
+    version: $(NODE_VERSION)
+  displayName: 'Use Node.js $(NODE_VERSION)'
+
+# Checkout Code
+- task: Checkout@1
+  displayName: 'Checkout Code'
+
+# Install Dependencies
+- script: |
+    npm install
+  displayName: 'Install Dependencies'
+
+# Build the Application
+- script: |
+    npm run build
+  displayName: 'Build Application'
+
+# Publish Artifacts
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: './.next'
+    artifactName: 'next-app'
+  displayName: 'Publish Build Artifacts'
+
+# Deploy to Azure App Service
+- task: AzureWebApp@1
+  inputs:
+    azureSubscription: 'CUSADevSC2'
+    appType: 'webAppLinux'
+    appName: 'CUSADev'
+    resourceGroupName: 'cattleUSADev'
+    package: '$(Pipeline.Workspace)/next-app'
+  displayName: 'Deploy to Azure App Service'
+
+- task: AzureRmWebAppDeployment@4
+  inputs:
+    ConnectionType: 'AzureRM'
+    azureSubscription: 'Jason''s Team - Dev(bd92cdf7-e76f-4ad3-ab9e-a1b5aaabe093)'
+    appType: 'webAppLinux'
+    WebAppName: 'CUSADev'
+    packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
+    RuntimeStack: 'NODE|20-lts'
