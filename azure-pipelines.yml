@@ -45,7 +45,7 @@ steps:
 - task: AzureRmWebAppDeployment@4
   inputs:
     ConnectionType: 'AzureRM'
-    azureSubscription: 'CUSADevSC2'
+    azureSubscription: 'Jason''s Team - Dev(bd92cdf7-e76f-4ad3-ab9e-a1b5aaabe093)'
     appType: 'webAppLinux'
     WebAppName: 'CUSADev'
     packageForLinux: '$(System.DefaultWorkingDirectory)/app.zip'
