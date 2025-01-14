@@ -4,6 +4,48 @@ trigger:
 pool:
   vmImage: 'ubuntu-latest'
 
+variables:
+  NODE_VERSION: '20'
+  system.debug: true # Enable debug logs for detailed troubleshooting
+
 steps:
-- task: Checkout@1
+
+# Install Node.js
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: 'Use Node.js $(NODE_VERSION)'
+
+- checkout: self
   displayName: 'Checkout Code'
+
+# Install Dependencies (Optional, only for local build validation)
+- script: |
+    npm install
+  displayName: 'Install Dependencies'
+
+# Build the Application (Optional, only for local build validation)
+- script: |
+    npm run build
+  displayName: 'Build Application'
+
+# Archive Artifacts into a ZIP File
+- task: ArchiveFiles@2
+  inputs:
+    rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(System.DefaultWorkingDirectory)/app.zip'
+    replaceExistingArchive: true
+  displayName: 'Archive Build Artifacts'
+
+# Deploy to Azure App Service
+- task: AzureRmWebAppDeployment@4
+  inputs:
+    ConnectionType: 'AzureRM'
+    azureSubscription: 'CUSADevSC2'
+    appType: 'webAppLinux'
+    WebAppName: 'CUSADev'
+    packageForLinux: '$(System.DefaultWorkingDirectory)/app.zip'
+    RuntimeStack: 'NODE|20-lts'
+  displayName: 'Deploy to Azure App Service'
