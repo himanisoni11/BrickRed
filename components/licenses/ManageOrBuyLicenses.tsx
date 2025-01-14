@@ -34,7 +34,7 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
 
   const handleBuySelected = async () => {
     try {
-      const response = await axios.post(`/api/teams/${teamSlug}/licenses`, {
+      await axios.post(`/api/teams/${teamSlug}/licenses`, {
         licenses: selectedLicenses,
       });
       toast.success(`License Purchased`, { duration: 5000 });
@@ -47,6 +47,7 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
   };
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <div
       className={`fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full ${
         isOpen ? 'block' : 'hidden'
@@ -117,6 +118,7 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
         </div>
       </div>
     </div>
+    /* eslint-disable i18next/no-literal-string */
   );
 };
 

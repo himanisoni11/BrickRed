@@ -6,11 +6,9 @@ import env from '@/lib/env';
 import Head from 'next/head';
 import Link from 'next/link';
 import useTheme from 'hooks/useTheme';
-import { useTranslation } from 'react-i18next';
 
 const Home1: NextPageWithLayout = () => {
   const { toggleTheme, selectedTheme } = useTheme();
-  const { t } = useTranslation('common');
 
   return (
     <>
