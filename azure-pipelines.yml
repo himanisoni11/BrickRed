@@ -31,21 +31,22 @@ steps:
   env:
     DATABASE_URL: $(DATABASE_URL)
 
-# Publish Build Artifacts as ZIP
-- task: PublishBuildArtifacts@1
+# Archive Artifacts into a ZIP File
+- task: ArchiveFiles@2
   inputs:
-    pathToPublish: '$(System.DefaultWorkingDirectory)/app.zip' # Path to the ZIP file created during the pipeline
-    artifactName: 'next-app' # Name of the artifact
-    targetPath: '$(Build.ArtifactStagingDirectory)' # Location to save the artifact
-    publishLocation: 'FilePath' # Use FilePath to avoid publishing to Azure DevOps artifact container
-  displayName: 'Publish Build Artifacts as ZIP'
+    rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(System.DefaultWorkingDirectory)/app.zip'
+    replaceExistingArchive: true
+  displayName: 'Archive Build Artifacts'
 
 # Deploy to Azure App Service
 - task: AzureWebApp@1
   inputs:
-    azureSubscription: 'CUSADevSC2' # Replace with your Azure service connection
-    appType: 'webAppLinux' # Specify the app type (Linux Web App)
+    azureSubscription: 'CUSADevSC2'
+    appType: 'webAppLinux' # Specify the app type
     appName: 'CUSADev' # Name of your Azure App Service
     resourceGroupName: 'cattleUSADev' # Resource group containing the App Service
-    package: '$(Build.ArtifactStagingDirectory)/app.zip' # Use the ZIP file saved in the Artifact Staging Directory
+    package: '$(Build.ArtifactStagingDirectory)/app.zip' # Use the ZIP file saved
   displayName: 'Deploy to Azure App Service'
