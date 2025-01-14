@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-// import TeamNavigation from './TeamNavigation';
-// import UserNavigation from './UserNavigation';
 import MainNavigation from './MainNavigation';
 
 const Navigation = () => {
@@ -17,18 +15,9 @@ const Navigation = () => {
     }
   }, [asPath, isReady]);
 
-  // const Navigation = () => {
-  //   if (slug) {
-  //     return <TeamNavigation activePathname={activePathname} slug={slug} />;
-  //   } else {
-  //     return <UserNavigation activePathname={activePathname} />;
-  //   }
-  // };
-
   return (
     <nav className="flex flex-1 flex-col">
       <MainNavigation activePathname={activePathname} slug={slug} />
-      {/* <Navigation /> */}
     </nav>
   );
 };

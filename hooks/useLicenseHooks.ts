@@ -22,25 +22,6 @@ export const useLicense = (teamSlug: string) => {
   };
 };
 
-export const assignLicense = async (
-  userId: string,
-  purchasedLicenseId: string,
-  expiresAt: Date
-) => {
-  try {
-    const newLicense = await prisma.userLicense.create({
-      data: {
-        userId,
-        purchasedLicenseId,
-        expiresAt,
-      },
-    });
-    return newLicense;
-  } catch (err) {
-    throw new Error(`Failed to assign license: ${(err as Error).message}`);
-  }
-};
-
 export const removeLicense = async (
   userId: string,
   purchasedLicenseId: string

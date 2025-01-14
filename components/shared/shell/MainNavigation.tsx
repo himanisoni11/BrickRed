@@ -15,15 +15,14 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
   const menus: MenuItem[] = [
     {
       name: t('my-settings'),
-      href: `/teams/${slug}/products`,
+      href: `/teams/${slug}/account`,
       icon: Cog6ToothIcon,
-      active: activePathname === `/org/${slug}/products`,
+      active: activePathname === `/teams/${slug}/account`,
     },
     {
       name: 'Logout',
       href: `/teams/${slug}/settings`,
       icon: ArrowRightStartOnRectangleIcon,
-      active: activePathname === `/org/${slug}/logout`,
       action: () => {
         signOut({ redirect: false });
       },
