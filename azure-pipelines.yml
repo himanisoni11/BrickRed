@@ -19,15 +19,17 @@ steps:
 - checkout: self
   displayName: 'Checkout Code'
 
-# Install Dependencies (Optional, only for local build validation)
+# Install Dependencies
 - script: |
     npm install
   displayName: 'Install Dependencies'
 
-# Build the Application (Optional, only for local build validation)
+# Build the Application
 - script: |
     npm run build
   displayName: 'Build Application'
+  env:
+    DATABASE_URL: $(DATABASE_URL)
 
 # Archive Artifacts into a ZIP File
 - task: ArchiveFiles@2
