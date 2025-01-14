@@ -128,60 +128,6 @@ const UserView = () => {
               Add New Farms
             </button>
           </div>
-          {/* {user.farms.length === 0 ? (
-            <p className="text-black mt-4 text-center">
-              There is no assigned Farms to this user yet.
-            </p>
-          ) : (
-            <ul className="mt-4">
-              {user.farms.map((farm, index) => (
-                <Table
-                  key={index}
-                  cols={['Display Name', 'Email', 'Role', 'Active', 'Action']}
-                  body={user.farms.map((farm) => {
-                    return {
-                      id: farm.id,
-                      cells: [
-                        {
-                          wrap: true,
-                          text: farm.name,
-                        },
-                        { wrap: true, text: farm.email },
-                        { wrap: true, text: 'Member' }, // Hardcoded role
-                        {
-                          wrap: true,
-                          element: (
-                            <Switch
-                              setCheckedUser={() => {}}
-                              userId={farm.id}
-                            />
-                          ),
-                        },
-                        {
-                          actions: [
-                            {
-                              text: 'Edit',
-                              icon: <ImPencil className="text-[#606060]" />,
-                              onClick: () => {
-                                // Edit action
-                              },
-                            },
-                            {
-                              text: 'Options',
-                              icon: <BsThreeDots className="text-[#606060]" />,
-                              onClick: () => {
-                                // Options action
-                              },
-                            },
-                          ],
-                        },
-                      ],
-                    };
-                  })}
-                />
-              ))}
-            </ul>
-          )} */}
         </div>
       </div>
     </div>
