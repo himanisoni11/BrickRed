@@ -287,7 +287,7 @@ const LocationSettings = () => {
                         text: user.name,
                       },
                       { wrap: true, text: user.email },
-                      { wrap: true, text: 'Member' }, // Hardcoded role
+                      { wrap: true, text: user.TeamMember[0].teamRole.name },
                       {
                         wrap: true,
                         element: (

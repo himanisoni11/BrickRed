@@ -123,6 +123,11 @@ export const getUsersByLocation = async (locationId: string) => {
     },
     include: {
       UserLocation: true,
+      TeamMember:{
+        select:{
+          teamRole: true,
+        }
+      }
     },
   });
 };
