@@ -42,14 +42,17 @@ steps:
   displayName: 'Archive Build Artifacts'
 
 # Set App Service to Run From Package
-- task: AzureAppServiceSettings@1
+- task: AzureCLI@2
   inputs:
     azureSubscription: 'CUSADevSC2'
-    appName: 'CUSADev'
-    resourceGroupName: 'cattleUSADev'
-    appSettings: |
-      -WEBSITE_RUN_FROM_PACKAGE 1
-  displayName: 'Set App Service to Run From Package (Azure App Service Settings)'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      az webapp config appsettings set --name CUSADev \
+                                       --resource-group cattleUSADev \
+                                       --settings WEBSITE_RUN_FROM_PACKAGE=1
+  displayName: 'Set App Service to Run From Package (Azure CLI)'
+
 
 # Deploy to Azure App Service
 - task: AzureWebApp@1
