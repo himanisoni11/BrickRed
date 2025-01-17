@@ -63,3 +63,15 @@ steps:
     resourceGroupName: 'cattleUSADev' # Resource group containing the App Service
     package: '$(Build.ArtifactStagingDirectory)/app.zip' # Use the ZIP file saved
   displayName: 'Deploy to Azure App Service'
+
+# Set Startup Command
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'CUSADevSC2'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      az webapp config set --name CUSADev \
+                           --resource-group cattleUSADev \
+                           --startup-file "npm start"
+  displayName: 'Set Startup Command for App Service'
