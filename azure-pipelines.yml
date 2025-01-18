@@ -31,17 +31,24 @@ steps:
   env:
     DATABASE_URL: $(DATABASE_URL)
 
-# Archive Artifacts into a ZIP File
-- task: ArchiveFiles@2
-  inputs:
-    rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: '$(Build.ArtifactStagingDirectory)/app.zip'
-    replaceExistingArchive: true
-  displayName: 'Archive Build Artifacts'
+# # Archive Artifacts into a ZIP File
+# - task: ArchiveFiles@2
+#   inputs:
+#     rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+#     includeRootFolder: false
+#     #excludePatterns: 'node_modules' # Exclude node_modules
+#     archiveType: 'zip'
+#     archiveFile: '$(Build.ArtifactStagingDirectory)/app.zip'
+#     replaceExistingArchive: true
+#     verbose: true
+#   displayName: 'Archive Build Artifacts'
 
-# Set App Service to Run From Package
+# Archive Artifacts into a ZIP File
+- script: |
+    zip -r $(Build.ArtifactStagingDirectory)/app.zip . -x "node_modules/*"
+  displayName: 'Archive Build Artifacts Excluding node_modules'
+
+# Enable Build During Deployment
 - task: AzureCLI@2
   inputs:
     azureSubscription: 'CUSADevSC2'
@@ -50,8 +57,20 @@ steps:
     inlineScript: |
       az webapp config appsettings set --name CUSADev \
                                        --resource-group cattleUSADev \
-                                       --settings WEBSITE_RUN_FROM_PACKAGE=1
-  displayName: 'Set App Service to Run From Package (Azure CLI)'
+                                       --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true
+  displayName: 'Enable Build During Deployment'
+
+# # Set App Service to Run From Package
+# - task: AzureCLI@2
+#   inputs:
+#     azureSubscription: 'CUSADevSC2'
+#     scriptType: 'bash'
+#     scriptLocation: 'inlineScript'
+#     inlineScript: |
+#       az webapp config appsettings set --name CUSADev \
+#                                        --resource-group cattleUSADev \
+#                                        --settings WEBSITE_RUN_FROM_PACKAGE=1
+#   displayName: 'Set App Service to Run From Package (Azure CLI)'
 
 
 # Deploy to Azure App Service
