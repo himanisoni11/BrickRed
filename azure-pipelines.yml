@@ -9,7 +9,6 @@ variables:
   system.debug: true # Enable debug logs for detailed troubleshooting
 
 steps:
-
 # Install Node.js
 - task: NodeTool@0
   inputs:
@@ -21,7 +20,7 @@ steps:
 
 # Install Dependencies
 - script: |
-    npm install
+    npm install 
   displayName: 'Install Dependencies'
 
 # Build the Application
@@ -45,22 +44,17 @@ steps:
 
 # Archive Artifacts into a ZIP File
 - script: |
-    zip -r $(Build.ArtifactStagingDirectory)/app.zip . -x "node_modules/*"
+    zip -r $(Build.ArtifactStagingDirectory)/app.zip . -x ".git/*"
   displayName: 'Archive Build Artifacts Excluding node_modules'
 
-# Enable Build During Deployment
-- task: AzureCLI@2
-  inputs:
-    azureSubscription: 'CUSADevSC2'
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
-    inlineScript: |
-      az webapp config appsettings set --name CUSADev \
-                                       --resource-group cattleUSADev \
-                                       --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true
-  displayName: 'Enable Build During Deployment'
+# Verify ZIP File Contents and Location
+- script: |
+    echo "Checking ZIP file location and contents:"
+    echo "ZIP File Location: $(Build.ArtifactStagingDirectory)/app.zip"
+    unzip -l $(Build.ArtifactStagingDirectory)/app.zip
+  displayName: 'Verify ZIP File Contents'
 
-# # Set App Service to Run From Package
+# # Enable Build During Deployment
 # - task: AzureCLI@2
 #   inputs:
 #     azureSubscription: 'CUSADevSC2'
@@ -69,9 +63,20 @@ steps:
 #     inlineScript: |
 #       az webapp config appsettings set --name CUSADev \
 #                                        --resource-group cattleUSADev \
-#                                        --settings WEBSITE_RUN_FROM_PACKAGE=1
-#   displayName: 'Set App Service to Run From Package (Azure CLI)'
+#                                        --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true
+#   displayName: 'Enable Build During Deployment'
 
+# Set App Service to Run From Package
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'CUSADevSC2'
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      az webapp config appsettings set --name CUSADev \
+                                       --resource-group cattleUSADev \
+                                       --settings WEBSITE_RUN_FROM_PACKAGE=1
+  displayName: 'Set App Service to Run From Package (Azure CLI)'
 
 # Deploy to Azure App Service
 - task: AzureWebApp@1
