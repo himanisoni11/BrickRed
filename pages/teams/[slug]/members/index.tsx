@@ -6,10 +6,12 @@ import useTeam from 'hooks/useTeam';
 import { GetServerSidePropsContext } from 'next';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { useSession } from 'next-auth/react';
 
 const TeamMembers = ({ teamFeatures }) => {
   const { t } = useTranslation('common');
   const { isLoading, isError, team } = useTeam();
+  const { data: session } = useSession();
 
   if (isLoading) {
     return <Loading />;
@@ -27,7 +29,7 @@ const TeamMembers = ({ teamFeatures }) => {
     <>
       <TeamTab activeTab="members" team={team} teamFeatures={teamFeatures} />
       <div className="space-y-6">
-        <Members team={team} />
+        <Members team={team} currentUserEmail={session?.user?.email || ''} />
         <PendingInvitations team={team} />
       </div>
     </>

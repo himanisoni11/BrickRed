@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 
-const Members = ({ team }: { team: Team }) => {
+const Members = ({ team, currentUserEmail }: { team: Team, currentUserEmail: string }) => {
   const { data: session } = useSession();
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess();
@@ -115,7 +115,10 @@ const Members = ({ team }: { team: Team }) => {
                   >
                     <div className="flex items-center justify-start space-x-2">
                       <LetterAvatar name={member.user.name} />
-                      <span>{member.user.name}</span>
+                      <span>
+                        {member.user.name}{' '}
+                        {member.user.email === currentUserEmail ? '(Me)' : ''}
+                      </span>
                     </div>
                   </Link>
                 ),
