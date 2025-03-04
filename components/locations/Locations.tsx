@@ -5,8 +5,8 @@ import { WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
-import { ImPencil } from 'react-icons/im';
-import { BsThreeDots } from 'react-icons/bs';
+import { BsCameraVideo } from "react-icons/bs";
+import { VscHistory } from "react-icons/vsc";
 import useTeams from 'hooks/useTeams';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
@@ -35,8 +35,8 @@ const Locations = () => {
 
   const filteredLocations = locations
     ? locations.filter((location) =>
-        location.name.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+      location.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
     : [];
 
   return (
@@ -131,19 +131,20 @@ const Locations = () => {
                 }, // Calves
                 { wrap: true, text: String(totalAnimals) }, // Total Animals
                 {
+                  wrap: true,
                   actions: [
                     {
-                      text: t('Edit'),
-                      icon: <ImPencil className="text-[#606060]" />,
+                      text: t('Watch Stream'),
+                      icon: <BsCameraVideo className="text-[#606060] text-xl" />,
                       onClick: () => {
-                        // Edit action
+                        router.push(`/teams/${currentTeamSlug}/locations/${location.id}/stream`);
                       },
                     },
                     {
-                      text: t('Options'),
-                      icon: <BsThreeDots className="text-[#606060]" />,
+                      text: t('Count History'),
+                      icon: <VscHistory className="text-[#606060] text-xl ml-1" />,
                       onClick: () => {
-                        // Options action
+                        router.push(`/teams/${currentTeamSlug}/locations/${location.id}/history`);
                       },
                     },
                   ],

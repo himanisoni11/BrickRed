@@ -6,7 +6,7 @@ import { useRouter } from 'next/router';
 import React from 'react';
 import useCanAccess from 'hooks/useCanAccess';
 
-const TeamDropdown = () => {
+const DrawerMenuList = () => {
   const router = useRouter();
   const { teams } = useTeams();
   const { t } = useTranslation('common');
@@ -125,7 +125,7 @@ const TeamDropdown = () => {
                 </li>
               )}
               {items.map((item) => {
-                const isActive = asPath === item.href + '';
+                const isActive = asPath.startsWith(item.href + '');
                 return (
                   <li key={`${id}-${item.id}`} className="pl-3">
                     <Link href={item.href || '#'}>
@@ -151,4 +151,4 @@ const TeamDropdown = () => {
   );
 };
 
-export default TeamDropdown;
+export default DrawerMenuList;

@@ -1,5 +1,6 @@
 import { TableHeader } from './TableHeader';
 import { TableBody, TableBodyType } from './TableBody';
+import { useState } from 'react';
 
 const tableWrapperClass =
   'relative overflow-x-auto scrollbar bg-white rounded-[20px] bg-white border border-[#EFEFF4] opacity-100';
@@ -10,12 +11,25 @@ export const Table = ({
   cols,
   body,
   noMoreResults,
+  onPageChange,
+  totalPages,
 }: {
   heading?: string;
   cols: string[];
   body: TableBodyType[];
   noMoreResults?: boolean;
+  onPageChange?: (page: number) => void;
+  totalPages?: number;
 }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    if (onPageChange) {
+      onPageChange(newPage);
+    }
+  };
+
   return (
     /* eslint-disable i18next/no-literal-string */
     <div className={tableWrapperClass}>
@@ -49,7 +63,28 @@ export const Table = ({
         <TableHeader cols={cols} />
         <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />
       </table>
+      {onPageChange && totalPages && (
+        <div className="flex justify-between items-center p-4 border-t">
+          <button
+            className="btn btn-primary"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            Previous
+          </button>
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            className="btn btn-primary"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
+    /* eslint-disable i18next/no-literal-string */
   );
-  /* eslint-disable i18next/no-literal-string */
 };

@@ -1,0 +1,39 @@
+import { prepareFormData } from '@/lib/stream/streamHelper';
+import { useState } from 'react';
+
+interface FilterDataForm {
+  start: Date;
+  end: Date;
+  // Add other filter fields as needed
+}
+
+export const useDownloadCSV = ({ params }: { params: FilterDataForm }) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  const downloadCSV = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const queryParams = new URLSearchParams(prepareFormData(params)).toString();
+      const response = await fetch(`http://132.145.163.159:8002/download-csv/?${queryParams}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      const blob = await response.blob();
+      setIsLoading(false);
+      return blob;
+    } catch (err) {
+      setError(err as Error);
+      setIsLoading(false);
+      throw err;
+    }
+  };
+
+  return { downloadCSV, isLoading, error };
+};

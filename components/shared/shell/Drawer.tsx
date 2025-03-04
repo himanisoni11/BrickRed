@@ -1,5 +1,5 @@
 import React from 'react';
-import TeamDropdown from '../TeamDropdown';
+import DrawerMenuList from '../DrawerMenuList';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import Navigation from './Navigation';
 import { useTranslation } from 'next-i18next';
@@ -36,7 +36,7 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
                 </button>
               </div>
               <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-white dark:bg-black px-6 pb-4">
-                <TeamDropdown />
+                <DrawerMenuList />
                 <Navigation />
               </div>
             </div>
@@ -47,7 +47,7 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
       <div className="hidden mt-20 z-0 pt-4 bg-white shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         <div className="flex grow flex-col gap-y-2 overflow-y-auto border-r border-gray-200 px-6">
           {canAccess('location', ['create']) && <AddNewFarmButton />}
-          <TeamDropdown />
+          <DrawerMenuList />
           <Navigation />
         </div>
       </div>
