@@ -13,7 +13,7 @@ const Home1: NextPageWithLayout = () => {
   return (
     <>
       <Head>
-        <title>Focus on Your Vision | Plainsight</title>
+        <title>Focus on Your Vision | BrickRed Systems</title>
       </Head>
 
       <div className="container mx-auto">
@@ -56,7 +56,7 @@ const Home1: NextPageWithLayout = () => {
         </div>
         <iframe
           id="dashIframe"
-          src="https://plainsight.ai/"
+          src="https://brickredsys.com/"
           width="100%"
           height={'798px'}
           style={{ border: 'none' }}
