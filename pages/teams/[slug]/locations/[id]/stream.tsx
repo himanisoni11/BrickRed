@@ -5,7 +5,8 @@ import { WebvisStream } from "@/components/locations/WebvisStream";
 import { useFormik } from "formik";
 import * as yup from "yup";
 import streamInputSchema from "@/lib/stream/streamInputSchema.json";
-import { getFixedDate, prepareFormData } from "@/lib/stream/streamHelper";
+import { prepareFormData } from "@/lib/stream/streamHelper";
+import { useState, useEffect } from "react";
 
 // Validation schema configuration
 const getValidationSchemas: Record<string, yup.AnySchema> = {
@@ -42,17 +43,23 @@ const useCounting = () => {
   const startStopCounting = async (isCounting: boolean, formData: any) => {
     const preparedData = prepareFormData(formData);
     const endpoint = isCounting ? '/stop' : '/start';
-    const response = await fetch(`http://132.145.163.159:8003${endpoint}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(preparedData),
-    });
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
+    try {
+      const response = await fetch(`http://132.145.163.159:8003${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(preparedData),
+      });
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error('Failed to fetch');
+      }
+      throw error;
     }
-    // return response.json();
   };
 
   return { startStopCounting };
@@ -62,6 +69,7 @@ const StreamViewer = () => {
   const WEBVIS_URL = "http://132.145.163.159:8001";
   const metadata = useWebvisData(WEBVIS_URL);
   const { data: latestEntry, isLoading, isError } = useGetLatestEntry();
+  const [connectionError, setConnectionError] = useState(false);
   const isCounting = metadata?.is_counting ?? false;
   const { startStopCounting } = useCounting();
 
@@ -79,25 +87,28 @@ const StreamViewer = () => {
     onSubmit: async (values) => {
       try {
         await startStopCounting(isCounting, values);
+        setConnectionError(false);
       } catch (error) {
         console.error("Error starting/stopping counting:", error);
+        setConnectionError(true);
       }
     },
   });
 
-  if (isLoading) return <Loading />;
-
-  if (isError) {
-    return (
-      <div className="w-4/5 mx-auto p-6 text-center">
-        <p className="text-red-600 text-lg">Error fetching metadata.</p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (isLoading) return;
+    if (isError || connectionError) {
+      console.error("Error fetching metadata or not connected to the stream.");
+    }
+  }, [isLoading, isError, connectionError]);
 
   return (
     <div className="w-4/5 mx-auto p-6 z-0">
       <h1 className="text-2xl font-bold">Stream Viewer</h1>
+      {isLoading && <Loading />}
+      {isError || connectionError ? (
+        <div className="text-red-600 text-lg">Error fetching metadata or not connected to the stream.</div>
+      ) : null}
       <form onSubmit={formik.handleSubmit}>
         <div className="flex flex-wrap -mx-3 mb-6 mt-6">
           {streamInputSchema.stream.inputFields.map((field) => (

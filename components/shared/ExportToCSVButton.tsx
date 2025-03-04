@@ -1,5 +1,6 @@
 import React from 'react';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
+import { exportToCSV } from '@/lib/exportToCSV'; // Import the new utility function
 
 interface ExportToCSVButtonProps {
   filters: any;
@@ -8,16 +9,9 @@ interface ExportToCSVButtonProps {
 const ExportToCSVButton: React.FC<ExportToCSVButtonProps> = ({ filters }) => {
   const { downloadCSV, isLoading, error } = useDownloadCSV({ params: filters });
 
-  const exportToCSV = async () => {
+  const handleExport = async () => {
     try {
-      const blob = await downloadCSV();
-      const url = window.URL.createObjectURL(new Blob([blob]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'history_data.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await exportToCSV(downloadCSV);
     } catch (error) {
       console.error('Error downloading CSV:', error);
     }
@@ -25,7 +19,7 @@ const ExportToCSVButton: React.FC<ExportToCSVButtonProps> = ({ filters }) => {
 
   return (
     <>
-      <button onClick={exportToCSV} className="btn btn-secondary" disabled={isLoading}>
+      <button onClick={handleExport} className="btn btn-secondary" disabled={isLoading}>
         {isLoading ? 'Exporting...' : 'Export to CSV'}
       </button>
       {error && <div className="text-red-500">Error downloading CSV: {error.message}</div>}

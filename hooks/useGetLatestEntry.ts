@@ -11,6 +11,9 @@ export const useGetLatestEntry = () => {
     const fetchLatestEntry = async () => {
       try {
         const response = await fetch(`${baseUrl}/latest-entry`);
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
         const result = await response.json();
 
         if (result.end === null) {
@@ -21,10 +24,13 @@ export const useGetLatestEntry = () => {
         } else {
           setData(null);
         }
-        setIsLoading(false);
       } catch (error) {
         console.error("Error fetching latest entry:", error);
+        if (error instanceof TypeError) {
+          console.error("Failed to fetch");
+        }
         setIsError(true);
+      } finally {
         setIsLoading(false);
       }
     };

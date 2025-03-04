@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
-import { WithLoadingAndError } from '@/components/shared';
+import { Loading, WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
 import { BsCameraVideo } from "react-icons/bs";
 import { VscHistory } from "react-icons/vsc";
 import useTeams from 'hooks/useTeams';
+import { FaFileCsv } from "react-icons/fa6";
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
+import { exportToCSV } from '@/lib/exportToCSV';
+import { useDownloadCSV } from 'hooks/useDownloadCSV';
 
 const Locations = () => {
   const router = useRouter();
@@ -29,9 +32,19 @@ const Locations = () => {
 
   const currentTeamSlug = slug as string;
 
+  const { downloadCSV, isLoading: isCSVLoading, error: csvError } = useDownloadCSV({ params: { start: new Date('2022-01-01'), end: new Date(Date.now()) } });
+
   function handleNewLocation() {
     router.push(`/teams/${currentTeamSlug}/locations/new`);
   }
+
+  const handleExport = async () => {
+    try {
+      await exportToCSV(downloadCSV);
+    } catch (error) {
+      console.error('Error downloading CSV:', error);
+    }
+  };
 
   const filteredLocations = locations
     ? locations.filter((location) =>
@@ -135,17 +148,23 @@ const Locations = () => {
                   actions: [
                     {
                       text: t('Watch Stream'),
-                      icon: <BsCameraVideo className="text-[#606060] text-xl" />,
+                      icon: <BsCameraVideo className="text-[#606060] text-l" />,
                       onClick: () => {
                         router.push(`/teams/${currentTeamSlug}/locations/${location.id}/stream`);
                       },
                     },
                     {
                       text: t('Count History'),
-                      icon: <VscHistory className="text-[#606060] text-xl ml-1" />,
+                      icon: <VscHistory className="text-[#606060] text-l ml-1" />,
                       onClick: () => {
                         router.push(`/teams/${currentTeamSlug}/locations/${location.id}/history`);
                       },
+                    },
+                    {
+                      text: isCSVLoading ? t('Exporting...') : t('Export to CSV'),
+                      icon: isCSVLoading ? <span className="text-[#606060] text-l ml-1"><Loading /></span> : <FaFileCsv className="text-[#606060] text-l ml-1" />,
+                      onClick: handleExport,
+                      disabled: isCSVLoading,
                     },
                   ],
                 },
@@ -153,6 +172,7 @@ const Locations = () => {
             };
           })}
         />
+        {csvError && <div className="text-red-500">Error downloading CSV: {csvError.message}</div>}
       </div>
     </WithLoadingAndError>
   );

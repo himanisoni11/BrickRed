@@ -1,13 +1,13 @@
 import { prepareFormData } from '@/lib/stream/streamHelper';
 import { useState } from 'react';
 
-interface FilterDataForm {
+interface CSVDataParams {
   start: Date;
   end: Date;
   // Add other filter fields as needed
 }
 
-export const useDownloadCSV = ({ params }: { params: FilterDataForm }) => {
+export const useDownloadCSV = ({ params }: { params: CSVDataParams }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
