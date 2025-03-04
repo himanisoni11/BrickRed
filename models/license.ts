@@ -80,7 +80,10 @@ export const removeLicense = async (
   }
 };
 
-export const createPurchasedLicense = async (teamSlug: string, licenses: any[]) => {
+export const createPurchasedLicense = async (
+  teamSlug: string,
+  licenses: any[]
+) => {
   try {
     const team = await prisma.team.findUnique({
       where: { slug: teamSlug },
@@ -103,6 +106,8 @@ export const createPurchasedLicense = async (teamSlug: string, licenses: any[]) 
 
     return purchasedLicenses;
   } catch (err) {
-    throw new Error(`Failed to create purchased licenses: ${(err as Error).message}`);
+    throw new Error(
+      `Failed to create purchased licenses: ${(err as Error).message}`
+    );
   }
 };

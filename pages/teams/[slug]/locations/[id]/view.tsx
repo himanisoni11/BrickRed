@@ -39,8 +39,11 @@ const LocationSettings = () => {
     locationId as string
   );
 
-  const { isPurchasedLicenseLoading, isPurchasedLicenseError, purchasedLicenses } = usePurchasedLicense(teamSlug as string);
-
+  const {
+    isPurchasedLicenseLoading,
+    isPurchasedLicenseError,
+    purchasedLicenses,
+  } = usePurchasedLicense(teamSlug as string);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);

@@ -65,7 +65,9 @@ const UserView = () => {
           </div>
           <button
             className="border border-solid border-[#17355D] bg-[#17355D] text-white rounded-md my-2.5 px-10 hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
-            onClick={() => router.push(`/teams/${teamSlug}/members/${userId}/edit`)}
+            onClick={() =>
+              router.push(`/teams/${teamSlug}/members/${userId}/edit`)
+            }
           >
             Edit
           </button>

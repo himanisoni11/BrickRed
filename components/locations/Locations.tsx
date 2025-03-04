@@ -5,10 +5,10 @@ import { Loading, WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
-import { BsCameraVideo } from "react-icons/bs";
-import { VscHistory } from "react-icons/vsc";
+import { BsCameraVideo } from 'react-icons/bs';
+import { VscHistory } from 'react-icons/vsc';
 import useTeams from 'hooks/useTeams';
-import { FaFileCsv } from "react-icons/fa6";
+import { FaFileCsv } from 'react-icons/fa6';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
 import { exportToCSV } from '@/lib/exportToCSV';
@@ -32,7 +32,13 @@ const Locations = () => {
 
   const currentTeamSlug = slug as string;
 
-  const { downloadCSV, isLoading: isCSVLoading, error: csvError } = useDownloadCSV({ params: { start: new Date('2022-01-01'), end: new Date(Date.now()) } });
+  const {
+    downloadCSV,
+    isLoading: isCSVLoading,
+    error: csvError,
+  } = useDownloadCSV({
+    params: { start: new Date('2022-01-01'), end: new Date(Date.now()) },
+  });
 
   function handleNewLocation() {
     router.push(`/teams/${currentTeamSlug}/locations/new`);
@@ -48,8 +54,8 @@ const Locations = () => {
 
   const filteredLocations = locations
     ? locations.filter((location) =>
-      location.name.toLowerCase().includes(searchTerm.toLowerCase())
-    )
+        location.name.toLowerCase().includes(searchTerm.toLowerCase())
+      )
     : [];
 
   return (
@@ -150,19 +156,33 @@ const Locations = () => {
                       text: t('Watch Stream'),
                       icon: <BsCameraVideo className="text-[#606060] text-l" />,
                       onClick: () => {
-                        router.push(`/teams/${currentTeamSlug}/locations/${location.id}/stream`);
+                        router.push(
+                          `/teams/${currentTeamSlug}/locations/${location.id}/stream`
+                        );
                       },
                     },
                     {
                       text: t('Count History'),
-                      icon: <VscHistory className="text-[#606060] text-l ml-1" />,
+                      icon: (
+                        <VscHistory className="text-[#606060] text-l ml-1" />
+                      ),
                       onClick: () => {
-                        router.push(`/teams/${currentTeamSlug}/locations/${location.id}/history`);
+                        router.push(
+                          `/teams/${currentTeamSlug}/locations/${location.id}/history`
+                        );
                       },
                     },
                     {
-                      text: isCSVLoading ? t('Exporting...') : t('Export to CSV'),
-                      icon: isCSVLoading ? <span className="text-[#606060] text-l ml-1"><Loading /></span> : <FaFileCsv className="text-[#606060] text-l ml-1" />,
+                      text: isCSVLoading
+                        ? t('Exporting...')
+                        : t('Export to CSV'),
+                      icon: isCSVLoading ? (
+                        <span className="text-[#606060] text-l ml-1">
+                          <Loading />
+                        </span>
+                      ) : (
+                        <FaFileCsv className="text-[#606060] text-l ml-1" />
+                      ),
                       onClick: handleExport,
                       disabled: isCSVLoading,
                     },
@@ -172,7 +192,11 @@ const Locations = () => {
             };
           })}
         />
-        {csvError && <div className="text-red-500">Error downloading CSV: {csvError.message}</div>}
+        {csvError && (
+          <div className="text-red-500">
+            Error downloading CSV: {csvError.message}
+          </div>
+        )}
       </div>
     </WithLoadingAndError>
   );

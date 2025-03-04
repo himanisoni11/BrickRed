@@ -1,11 +1,19 @@
 import fetcher from '@/lib/fetcher';
-import type { Location, UserLocation, User, Animal, TeamMember } from '@prisma/client';
+import type {
+  Location,
+  UserLocation,
+  User,
+  Animal,
+  TeamMember,
+} from '@prisma/client';
 import useSWR, { mutate } from 'swr';
 import type { ApiResponse } from 'types';
 
 export type UserLocationWithDetails = UserLocation & { user: User };
 
-export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {TeamMember: TeamMember};
+export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
+  TeamMember: TeamMember;
+};
 
 export type LocationWithAnimals = Location & { Animal: Animal[] };
 

@@ -7,7 +7,6 @@ const prisma = new PrismaClient();
 
 type Response = ApiResponse<PurchasedLicense & { License: License }[]>;
 
-
 export const usePurchasedLicense = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/purchasedLicenses`;
 

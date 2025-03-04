@@ -16,7 +16,13 @@ import { useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 
-const Members = ({ team, currentUserEmail }: { team: Team, currentUserEmail: string }) => {
+const Members = ({
+  team,
+  currentUserEmail,
+}: {
+  team: Team;
+  currentUserEmail: string;
+}) => {
   const { data: session } = useSession();
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess();

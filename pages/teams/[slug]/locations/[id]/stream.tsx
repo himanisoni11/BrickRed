@@ -1,12 +1,12 @@
-import { Loading } from "@/components/shared";
-import { useWebvisData } from "hooks/useWebvisData";
-import { useGetLatestEntry } from "hooks/useGetLatestEntry";
-import { WebvisStream } from "@/components/locations/WebvisStream";
-import { useFormik } from "formik";
-import * as yup from "yup";
-import streamInputSchema from "@/lib/stream/streamInputSchema.json";
-import { prepareFormData } from "@/lib/stream/streamHelper";
-import { useState, useEffect } from "react";
+import { Loading } from '@/components/shared';
+import { useWebvisData } from 'hooks/useWebvisData';
+import { useGetLatestEntry } from 'hooks/useGetLatestEntry';
+import { WebvisStream } from '@/components/locations/WebvisStream';
+import { useFormik } from 'formik';
+import * as yup from 'yup';
+import streamInputSchema from '@/lib/stream/streamInputSchema.json';
+import { prepareFormData } from '@/lib/stream/streamHelper';
+import { useState, useEffect } from 'react';
 
 // Validation schema configuration
 const getValidationSchemas: Record<string, yup.AnySchema> = {
@@ -22,8 +22,8 @@ const getValidationSchemas: Record<string, yup.AnySchema> = {
     .required()
     .transform((value) => (Number.isNaN(value) ? null : value))
     .nullable()
-    .typeError("Invalid date")
-    .min(new Date("2023-09-01"), ''),
+    .typeError('Invalid date')
+    .min(new Date('2023-09-01'), ''),
   boolean: yup.boolean().required(),
   select: yup.mixed().required(),
 };
@@ -66,20 +66,26 @@ const useCounting = () => {
 };
 
 const StreamViewer = () => {
-  const WEBVIS_URL = "http://132.145.163.159:8001";
+  const WEBVIS_URL = 'http://132.145.163.159:8001';
   const metadata = useWebvisData(WEBVIS_URL);
   const { data: latestEntry, isLoading, isError } = useGetLatestEntry();
   const [connectionError, setConnectionError] = useState(false);
   const isCounting = metadata?.is_counting ?? false;
   const { startStopCounting } = useCounting();
 
-  const validationSchema = generateValidationSchema(streamInputSchema.stream.inputFields);
+  const validationSchema = generateValidationSchema(
+    streamInputSchema.stream.inputFields
+  );
 
   const formik = useFormik({
     initialValues: streamInputSchema.stream.inputFields.reduce(
       (values, field) => ({
         ...values,
-        [field.name]: latestEntry ? latestEntry[field.name] : (field.name === "vendor_date" ? new Date().toISOString().slice(0, 10) : ""),
+        [field.name]: latestEntry
+          ? latestEntry[field.name]
+          : field.name === 'vendor_date'
+            ? new Date().toISOString().slice(0, 10)
+            : '',
       }),
       {}
     ),
@@ -89,7 +95,7 @@ const StreamViewer = () => {
         await startStopCounting(isCounting, values);
         setConnectionError(false);
       } catch (error) {
-        console.error("Error starting/stopping counting:", error);
+        console.error('Error starting/stopping counting:', error);
         setConnectionError(true);
       }
     },
@@ -98,16 +104,19 @@ const StreamViewer = () => {
   useEffect(() => {
     if (isLoading) return;
     if (isError || connectionError) {
-      console.error("Error fetching metadata or not connected to the stream.");
+      console.error('Error fetching metadata or not connected to the stream.');
     }
   }, [isLoading, isError, connectionError]);
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <div className="w-4/5 mx-auto p-6 z-0">
       <h1 className="text-2xl font-bold">Stream Viewer</h1>
       {isLoading && <Loading />}
       {isError || connectionError ? (
-        <div className="text-red-600 text-lg">Error fetching metadata or not connected to the stream.</div>
+        <div className="text-red-600 text-lg">
+          Error fetching metadata or not connected to the stream.
+        </div>
       ) : null}
       <form onSubmit={formik.handleSubmit}>
         <div className="flex flex-wrap -mx-3 mb-6 mt-6">
@@ -119,7 +128,7 @@ const StreamViewer = () => {
           type="submit"
           className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mt-4"
         >
-          {isCounting ? "Stop" : "Start"} Counting
+          {isCounting ? 'Stop' : 'Start'} Counting
         </button>
       </form>
       <WebvisStream url={WEBVIS_URL} status={Boolean(metadata)} />
@@ -130,11 +139,14 @@ const StreamViewer = () => {
 // Reusable InputField Component
 const InputField = ({ field, formik }: { field: any; formik: any }) => (
   <div className="mb-4">
-    <label className="block text-gray-700 text-sm font-bold" htmlFor={field.name}>
+    <label
+      className="block text-gray-700 text-sm font-bold"
+      htmlFor={field.name}
+    >
       {field.label}
     </label>
     <input
-      type={field.type === "date" ? "date" : field.type}
+      type={field.type === 'date' ? 'date' : field.type}
       name={field.name}
       id={field.name}
       value={formik.values[field.name]}

@@ -1,12 +1,11 @@
-import { format } from "date-fns-tz";
-
+import { format } from 'date-fns-tz';
 
 export const convertToUserLocalDate = (dateString: string): Date => {
   // Ensure the input is treated as UTC
-  const utcDate = new Date(dateString + "Z");
+  const utcDate = new Date(dateString + 'Z');
 
   if (isNaN(utcDate.getTime())) {
-    throw new Error("Invalid Date");
+    throw new Error('Invalid Date');
   }
 
   const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -28,15 +27,15 @@ export const getFixedDate = (date: Date | null) => {
     const userTZ: string = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return format(date, "yyyy-MM-dd'T'HH:mmXXX", { timeZone: userTZ });
   }
-  return "Invalid Date";
+  return 'Invalid Date';
 };
 
 export const prepareFormData = (formData) => {
-  const preparedData = {...formData};
+  const preparedData = { ...formData };
   for (const key in preparedData) {
-      if (preparedData[key] instanceof Date) {
-          preparedData[key] = getFixedDate(preparedData[key] as Date);
-      }
+    if (preparedData[key] instanceof Date) {
+      preparedData[key] = getFixedDate(preparedData[key] as Date);
+    }
   }
   return preparedData;
 };

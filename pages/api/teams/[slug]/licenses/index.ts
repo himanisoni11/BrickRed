@@ -47,7 +47,10 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   throwIfNotAllowed(teamMember, 'LICENSE', 'create');
 
   const { licenses } = req.body;
-  const purchasedLicenses = await createPurchasedLicense(req.query.slug as string, licenses);
+  const purchasedLicenses = await createPurchasedLicense(
+    req.query.slug as string,
+    licenses
+  );
 
   res.status(201).json({ data: purchasedLicenses });
 };

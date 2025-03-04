@@ -16,11 +16,14 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 const EditUser = () => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [roles, setRoles] = useState<TeamRole[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isError, setIsError] = useState(false);
 
@@ -55,7 +58,7 @@ const EditUser = () => {
           throw new Error('Failed to fetch user');
         }
         const data = await res.json();
-        console.log("User Data: ",data);
+        console.log('User Data: ', data);
         setUser(data.data);
       } catch (error) {
         console.error('Failed to fetch user:', error);
@@ -391,8 +394,8 @@ const EditUser = () => {
         </div>
       </div>
     </form>
+    /* eslint-disable i18next/no-literal-string */
   );
-  /* eslint-disable i18next/no-literal-string */
 };
 
 export async function getServerSideProps({

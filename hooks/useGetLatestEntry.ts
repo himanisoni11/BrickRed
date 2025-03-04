@@ -1,5 +1,5 @@
-import { convertToUserLocalDate } from "@/lib/stream/streamHelper";
-import { useEffect, useState } from "react";
+import { convertToUserLocalDate } from '@/lib/stream/streamHelper';
+import { useEffect, useState } from 'react';
 
 export const useGetLatestEntry = () => {
   const baseUrl = `http://132.145.163.159:8002`;
@@ -25,9 +25,9 @@ export const useGetLatestEntry = () => {
           setData(null);
         }
       } catch (error) {
-        console.error("Error fetching latest entry:", error);
+        console.error('Error fetching latest entry:', error);
         if (error instanceof TypeError) {
-          console.error("Failed to fetch");
+          console.error('Failed to fetch');
         }
         setIsError(true);
       } finally {

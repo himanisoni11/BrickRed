@@ -15,13 +15,18 @@ export const useDownloadCSV = ({ params }: { params: CSVDataParams }) => {
     setIsLoading(true);
     setError(null);
     try {
-      const queryParams = new URLSearchParams(prepareFormData(params)).toString();
-      const response = await fetch(`http://132.145.163.159:8002/download-csv/?${queryParams}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const queryParams = new URLSearchParams(
+        prepareFormData(params)
+      ).toString();
+      const response = await fetch(
+        `http://132.145.163.159:8002/download-csv/?${queryParams}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }

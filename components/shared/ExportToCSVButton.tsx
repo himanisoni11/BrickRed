@@ -18,11 +18,20 @@ const ExportToCSVButton: React.FC<ExportToCSVButtonProps> = ({ filters }) => {
   };
 
   return (
+    /* eslint-disable i18next/no-literal-string */
     <>
-      <button onClick={handleExport} className="btn btn-secondary" disabled={isLoading}>
+      <button
+        onClick={handleExport}
+        className="btn btn-secondary"
+        disabled={isLoading}
+      >
         {isLoading ? 'Exporting...' : 'Export to CSV'}
       </button>
-      {error && <div className="text-red-500">Error downloading CSV: {error.message}</div>}
+      {error && (
+        <div className="text-red-500">
+          Error downloading CSV: {error.message}
+        </div>
+      )}
     </>
   );
 };

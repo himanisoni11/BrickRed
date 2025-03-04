@@ -11,6 +11,6 @@ export const getAllPurchasedLicenses = async (teamSlug: string) => {
     },
     include: {
       License: true,
-    }
+    },
   });
 };
