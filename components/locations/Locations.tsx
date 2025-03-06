@@ -7,28 +7,32 @@ import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
 import { BsCameraVideo } from 'react-icons/bs';
 import { VscHistory } from 'react-icons/vsc';
-import useTeams from 'hooks/useTeams';
 import { FaFileCsv } from 'react-icons/fa6';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
 import { exportToCSV } from '@/lib/exportToCSV';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
+import useTeam from 'hooks/useTeam';
+import useOrgTheme from 'hooks/useOrgTheme';
 
 const Locations = () => {
   const router = useRouter();
   const { t } = useTranslation('common');
-  const { teams } = useTeams();
+  const { slug } = router.query;
+  const { team } = useTeam(slug as string);
   const { isLoading, isError, locations } = useLocations(
-    teams ? teams[0].slug : ''
+    team?.slug as string
   );
+
+  const { theme } = useOrgTheme(team?.slug as string);
+  const primaryColor = theme.primaryColor;
+  const secondaryColor = theme.secondaryColor;
 
   const [searchTerm, setSearchTerm] = useState('');
 
   const { canAccess } = useCanAccess();
 
   const isAccessible = canAccess('location', ['create']);
-
-  const { slug } = router.query;
 
   const currentTeamSlug = slug as string;
 
@@ -54,8 +58,8 @@ const Locations = () => {
 
   const filteredLocations = locations
     ? locations.filter((location) =>
-        location.name.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+      location.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
     : [];
 
   return (
@@ -83,7 +87,7 @@ const Locations = () => {
             </div>
             {isAccessible && (
               <button
-                className="bg-[#16355D] rounded-md text-white font-normal px-11 h-10 flex items-center"
+                className={`bg-[${primaryColor}] rounded-md text-white font-normal px-11 h-10 flex items-center hover:bg-[${secondaryColor}]`}
                 onClick={() => handleNewLocation()}
               >
                 + Add New Farm

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
 import useCanAccess from 'hooks/useCanAccess';
+import useOrgTheme from 'hooks/useOrgTheme';
 
 const DrawerMenuList = () => {
   const router = useRouter();
@@ -13,9 +14,14 @@ const DrawerMenuList = () => {
   const { asPath } = useRouter();
   const { canAccess } = useCanAccess();
 
+  const teamSlug = router.query.slug as string;
+
   const currentTeam = (teams || []).find(
-    (team) => team.slug === router.query.slug
+    (team) => team.slug === teamSlug
   );
+  const { theme } = useOrgTheme(teamSlug);
+
+  const secondaryColor = theme?.secondaryColor;
 
   const farmItems = [
     {
@@ -130,11 +136,22 @@ const DrawerMenuList = () => {
                   <li key={`${id}-${item.id}`} className="pl-3">
                     <Link href={item.href || '#'}>
                       <div
-                        className={`flex ${
-                          isActive
-                            ? 'text-[#BC2023] bg-gray-100 dark:text-black border-r-4 border-[#BC2023] shadow-[inset_0px_1px_2px_#0000000F]'
-                            : 'text-[#4F5D74] hover:text-[#BC2023] hover:bg-gray-100 hover:dark:text-black hover:border-r-4 hover:border-[#BC2023] hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                        } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                        className={`flex ${isActive
+                            ? 'text-black bg-gray-100 border-r-4 shadow-[inset_0px_1px_2px_#0000000F]'
+                            : 'text-[#4F5D74] hover:text-black hover:bg-gray-100 hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+                          } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                        style={{
+                          color: isActive ? secondaryColor : undefined,
+                          borderColor: isActive ? secondaryColor : 'transparent',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = secondaryColor;
+                          e.currentTarget.style.borderColor = secondaryColor;
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = isActive ? secondaryColor : '';
+                          e.currentTarget.style.borderColor = isActive ? secondaryColor : 'transparent';
+                        }}
                       >
                         <item.icon className="w-5 h-5" /> {item.name}
                       </div>

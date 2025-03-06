@@ -23,10 +23,15 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
+import useOrgTheme from 'hooks/useOrgTheme';
 
 const NewLocation = () => {
   const router = useRouter();
   const { slug } = router.query;
+
+  const { theme } = useOrgTheme(slug as string);
+  const primaryColor = theme.primaryColor;
+  const secondaryColor = theme.secondaryColor;
 
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -273,7 +278,7 @@ const NewLocation = () => {
             </div>
           </div>
           <button
-            className="border border-solid border-[#17355D] rounded-md my-2.5 px-10 text-[#17355D] hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
+            className={`border border-solid border-[${primaryColor}] rounded-md my-2.5 px-10 text-[${primaryColor}] hover:border-[${secondaryColor}] hover:bg-[${secondaryColor}] hover:text-white`}
             onClick={() => router.back()}
           >
             Cancel
@@ -393,7 +398,7 @@ const NewLocation = () => {
             <h2 className="font-semibold">Users</h2>
             <div className="flex gap-4">
               <button
-                className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
+                className={`font-[${primaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:border-[${secondaryColor}] hover:text-white`}
                 onClick={() => setShowAddUserModal(true)}
                 type="button"
               >
@@ -403,7 +408,7 @@ const NewLocation = () => {
                 onClick={() => {
                   setIsModalOpen(true);
                 }}
-                className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
+                className={`font-[${primaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:border-[${secondaryColor}] hover:text-white`}
               >
                 Add Existing User
               </button>
@@ -431,7 +436,7 @@ const NewLocation = () => {
                         wrap: true,
                         element: (
                           <Switch
-                            setCheckedUser={() => {}}
+                            setCheckedUser={() => { }}
                             userId={user.id}
                             isActive={true}
                           />
@@ -467,7 +472,7 @@ const NewLocation = () => {
             <h2 className="font-semibold">License</h2>
             <div className="flex gap-4">
               <button
-                className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white"
+                className={`font-[${primaryColor}] hover:border-[${secondaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:text-white`}
                 onClick={handleOpenLicenseModal}
               >
                 Manage or Buy New License
@@ -521,11 +526,11 @@ const NewLocation = () => {
           <input
             type="submit"
             value="Save Farm"
-            className="hover:cursor-pointer text-white py-2 px-8 bg-[#16355D] rounded-md hover:bg-[#BA2025]"
+            className={`hover:cursor-pointer text-white py-2 px-8 bg-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}]`}
           />
           <button
             type="button"
-            className="rounded-md py-2 px-8 border text-[#17355D] hover:border-[#BA2025] border-[#16355D] hover:bg-[#BA2025] hover:text-white"
+            className={`rounded-md py-2 px-8 border text-[${primaryColor}] hover:border-[${secondaryColor}] border-[${primaryColor}] hover:bg-[${secondaryColor}] hover:text-white`}
             onClick={() => router.back()}
           >
             Cancel

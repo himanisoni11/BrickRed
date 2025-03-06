@@ -19,6 +19,9 @@ export const createTeam = async (param: {
     data: {
       name,
       slug,
+      theme: {
+        create: true
+      },
     },
   });
 

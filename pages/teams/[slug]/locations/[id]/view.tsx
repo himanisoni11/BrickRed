@@ -20,6 +20,7 @@ import { BsThreeDots } from 'react-icons/bs';
 import Image from 'next/image';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
+import useOrgTheme from 'hooks/useOrgTheme';
 
 const LocationSettings = () => {
   const router = useRouter();
@@ -27,7 +28,9 @@ const LocationSettings = () => {
   const { slug: teamSlug, id: locationId } = router.query;
   const [assignedUsers, setAssignedUsers] = useState<User[]>([]);
 
-  console.log(assignedUsers);
+  const { theme } = useOrgTheme(teamSlug as string);
+  const primaryColor = theme.primaryColor;
+  const secondaryColor = theme.secondaryColor;
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
     teamSlug as string,
@@ -158,7 +161,7 @@ const LocationSettings = () => {
             </div>
           </div>
           <button
-            className="border border-solid border-[#17355D] bg-[#17355D] text-white rounded-md my-2.5 px-10 hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
+            className={`border border-solid border-[${primaryColor}] bg-[${primaryColor}] text-white rounded-md my-2.5 px-10 hover:border-[${secondaryColor}] hover:bg-[${secondaryColor}] hover:text-white`}
             onClick={() => router.back()}
           >
             Edit
@@ -266,7 +269,7 @@ const LocationSettings = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">Users</h2>
             <button
-              className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
+              className={`font-[${primaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:border-[${secondaryColor}] hover:text-white`}
               onClick={handleOpenModal}
               type="button"
             >
@@ -332,7 +335,7 @@ const LocationSettings = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">License</h2>
             <button
-              className="font-[#17355D] hover:border-[#BA2025] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:text-white"
+              className={`font-[${primaryColor}] hover:border-[${secondaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:text-white`}
               onClick={handleOpenLicenseModal}
             >
               Manage or Buy New License

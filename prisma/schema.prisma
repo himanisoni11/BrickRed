@@ -184,6 +184,7 @@ model Team {
   purchasedLicenses PurchasedLicense[]
   members           TeamMember[]
   teamRoles         TeamRole[]
+  theme             Theme?
 
   @@index([billingId])
 }
@@ -328,6 +329,15 @@ model RolePermission {
   role       TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
 
   @@index([teamRoleId])
+}
+
+model Theme {
+  primaryColor   String @default("#16355D")
+  secondaryColor String @default("#BA2025")
+  logo           String @default("https://placehold.co/30/png")
+  teamId         String @unique
+  id             Int    @id @default(autoincrement())
+  team           Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
 enum Action {
