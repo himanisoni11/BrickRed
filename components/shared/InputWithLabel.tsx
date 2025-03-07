@@ -9,8 +9,7 @@ interface InputWithLabelProps extends InputProps {
 const InputWithLabel = (props: InputWithLabelProps) => {
   const { label, error, descriptionText, ...rest } = props;
 
-  const classes = ['text-sm'];
-
+  const classes = ['text-sm', 'dark:bg-surfaceColor', 'dark:border-borderColor dark:border'];
   if (error) {
     classes.push('input-error');
   }
@@ -19,7 +18,7 @@ const InputWithLabel = (props: InputWithLabelProps) => {
     <div className="form-control w-full">
       {typeof label === 'string' ? (
         <label className="label">
-          <span className="label-text">{label}</span>
+          <span className="label-text dark:text-textColor ">{label}</span>
         </label>
       ) : (
         label

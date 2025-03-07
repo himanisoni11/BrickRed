@@ -8,7 +8,7 @@ import { NextPageWithLayout } from 'types';
 const Custom404: NextPageWithLayout = () => {
   return (
     /* eslint-disable i18next/no-literal-string */
-    <div className="w-full items-center justify-center lg:px-2 xl:px-0 text-center dark:bg-black">
+    <div className="w-full items-center justify-center lg:px-2 xl:px-0 text-center dark:bg-backgroundColor">
       <p className="text-7xl md:text-8xl lg:text-9xl font-bold tracking-wider dark:text-gray-300">
         404
       </p>

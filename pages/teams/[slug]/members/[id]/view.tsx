@@ -5,6 +5,8 @@ import { useRouter } from 'next/router';
 import { Error, Loading } from '@/components/shared';
 import { User } from '@prisma/client';
 import { IoIosArrowBack } from 'react-icons/io';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
+import useCanAccess from 'hooks/useCanAccess';
 
 const UserView = () => {
   const router = useRouter();
@@ -12,6 +14,10 @@ const UserView = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
+
+  const { canAccess } = useCanAccess();
+
+  const isAccessible = canAccess('team_member', ['update']);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -46,7 +52,7 @@ const UserView = () => {
   return (
     /* eslint-disable i18next/no-literal-string */
 
-    <div className="bg-[#f6f6fa]">
+    <div>
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
@@ -63,17 +69,19 @@ const UserView = () => {
               <p className="text-[#5E6C84]">User Details</p>
             </div>
           </div>
-          <button
-            className="border border-solid border-[#17355D] bg-[#17355D] text-white rounded-md my-2.5 px-10 hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
+          {isAccessible && (
+            <ButtonFromTheme
+            className="rounded-md my-2.5 px-10 "
             onClick={() =>
               router.push(`/teams/${teamSlug}/members/${userId}/edit`)
             }
           >
             Edit
-          </button>
+          </ButtonFromTheme>
+          )}
         </header>
 
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <h2 className="font-bold">User Information</h2>
           <div className="flex flex-col w-1/2 gap-2">
             <div className="flex flex-col">
@@ -91,7 +99,7 @@ const UserView = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <h2 className="text-poppins font-semibold">Contact Information</h2>
           <div className="flex flex-1 gap-2">
             <div className="flex-1">
@@ -105,7 +113,7 @@ const UserView = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <h2 className="text-poppins font-semibold">Login Details</h2>
           <div className="flex flex-1 gap-2">
             <div className="flex-1">
@@ -119,16 +127,16 @@ const UserView = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">Farms</h2>
-            <button
+            <ButtonFromTheme
+              outline={true}
               className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
-              onClick={() => {}}
-              type="button"
+              onClick={() => { }}
             >
               Add New Farms
-            </button>
+            </ButtonFromTheme>
           </div>
         </div>
       </div>

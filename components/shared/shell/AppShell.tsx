@@ -25,7 +25,7 @@ export default function AppShell({ children }) {
       <Header setSidebarOpen={setSidebarOpen} />
       <Drawer sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <div className="lg:pl-64">
-        <main className="py-5 bg-[#f6f6fa]">
+        <main className="py-5 bg-backgroundColor dark:bg-backgroundColor">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-full w-full">
             {children}
           </div>

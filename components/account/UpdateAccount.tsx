@@ -17,6 +17,7 @@ const UpdateAccount = ({ user, allowEmailChange }: UpdateAccountProps) => {
       <UpdateEmail user={user} allowEmailChange={allowEmailChange} />
       <UploadAvatar user={user} />
       {env.darkModeEnabled && <UpdateTheme />}
+
     </div>
   );
 };

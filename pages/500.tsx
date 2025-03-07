@@ -8,7 +8,7 @@ import router from 'next/router';
 const Custom500 = () => {
   const { t } = useTranslation('common');
   return (
-    <div className="w-full items-center justify-center lg:px-2 xl:px-0 text-center dark:bg-black">
+    <div className="w-full items-center justify-center lg:px-2 xl:px-0 text-center dark:bg-backgroundColor">
       <p className="text-7xl md:text-8xl lg:text-9xl font-bold tracking-wider dark:text-gray-300">
         {t('error-500')}
       </p>

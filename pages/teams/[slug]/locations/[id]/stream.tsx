@@ -7,6 +7,7 @@ import * as yup from 'yup';
 import streamInputSchema from '@/lib/stream/streamInputSchema.json';
 import { prepareFormData } from '@/lib/stream/streamHelper';
 import { useState, useEffect } from 'react';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 // Validation schema configuration
 const getValidationSchemas: Record<string, yup.AnySchema> = {
@@ -124,12 +125,12 @@ const StreamViewer = () => {
             <InputField key={field.name} field={field} formik={formik} />
           ))}
         </div>
-        <button
-          type="submit"
+        <ButtonFromTheme
+          onClick={formik.handleSubmit}
           className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline mt-4"
         >
           {isCounting ? 'Stop' : 'Start'} Counting
-        </button>
+        </ButtonFromTheme>
       </form>
       <WebvisStream url={WEBVIS_URL} status={Boolean(metadata)} />
     </div>

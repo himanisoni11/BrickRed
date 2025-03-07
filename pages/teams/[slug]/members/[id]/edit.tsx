@@ -14,6 +14,9 @@ import Switch from '@/components/shared/Switch';
 import { signIn } from 'next-auth/react';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import useCanAccess from 'hooks/useCanAccess';
+import Custom404 from 'pages/404';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const EditUser = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -26,9 +29,11 @@ const EditUser = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isError, setIsError] = useState(false);
+  const { canAccess } = useCanAccess();
+  const isAccessible = canAccess('team_member', ['update']);
 
   const groupFieldClass =
-    'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white dark:bg-surfaceColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
   const router = useRouter();
@@ -137,6 +142,7 @@ const EditUser = () => {
     },
   });
 
+
   if (isLoading) {
     return <Loading />;
   }
@@ -144,10 +150,13 @@ const EditUser = () => {
   if (isError || !user) {
     return <ErrorComponent message={`User Not Found`} />;
   }
+  if (!isAccessible) {
+    return <Custom404 />
+  }
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa]">
+    <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa] dark:bg-backgroundColor">
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
@@ -166,12 +175,12 @@ const EditUser = () => {
               </p>
             </div>
           </div>
-          <button
-            className="border border-solid border-[#17355D] rounded-md my-2.5 px-10 text-[#17355D] hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
+          <ButtonFromTheme
+            className="border border-solid rounded-md my-2.5 px-10"
             onClick={() => router.back()}
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </header>
         <div className={groupFieldClass}>
           <h2 className="font-bold">User Details</h2>
@@ -308,25 +317,26 @@ const EditUser = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">Farms</h2>
             <div className="flex gap-4">
-              <button
+              <ButtonFromTheme
+                outline={true}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
                 onClick={() => setShowAddUserModal(true)}
-                type="button"
               >
                 Add New Farms
-              </button>
-              <button
+              </ButtonFromTheme>
+              <ButtonFromTheme
+                outline={true}
                 onClick={() => {
                   setIsModalOpen(true);
                 }}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
               >
                 Add Existing Farm
-              </button>
+              </ButtonFromTheme>
             </div>
           </div>
           {teamUsers.length === 0 ? (
-            <p className="text-black mt-4 text-center">
+            <p className="text-black dark:text-textColor mt-4 text-center">
               There is no assigned Farms to this user yet.
             </p>
           ) : (
@@ -347,7 +357,7 @@ const EditUser = () => {
                         wrap: true,
                         element: (
                           <Switch
-                            setCheckedUser={() => {}}
+                            setCheckedUser={() => { }}
                             userId={user.id}
                             isActive={true}
                           />
@@ -379,18 +389,18 @@ const EditUser = () => {
           )}
         </div>
         <div className="flex gap-4 px-4">
-          <input
-            type="submit"
-            value="Save Changes"
+          <ButtonFromTheme
+            onClick={formik.handleSubmit}
+
             className="hover:cursor-pointer text-white py-2 px-8 bg-[#16355D] rounded-md hover:bg-[#BA2025]"
-          />
-          <button
-            type="button"
+          >Save Changes</ButtonFromTheme>
+          <ButtonFromTheme
+            outline={true}
             className="rounded-md py-2 px-8 border text-[#17355D] hover:border-[#BA2025] border-[#16355D] hover:bg-[#BA2025] hover:text-white"
             onClick={() => router.back()}
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </div>
       </div>
     </form>

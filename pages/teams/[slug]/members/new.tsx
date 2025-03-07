@@ -14,6 +14,7 @@ import Switch from '@/components/shared/Switch';
 import { signIn } from 'next-auth/react';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const NewUser = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
@@ -25,7 +26,7 @@ const NewUser = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const groupFieldClass =
-    'bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
   const router = useRouter();
@@ -121,7 +122,7 @@ const NewUser = () => {
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa]">
+    <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa] dark:bg-backgroundColor">
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
@@ -141,12 +142,12 @@ const NewUser = () => {
               </p>
             </div>
           </div>
-          <button
+          <ButtonFromTheme
             className="border border-solid border-[#17355D] rounded-md my-2.5 px-10 text-[#17355D] hover:border-[#BA2025] hover:bg-[#BA2025] hover:text-white"
             onClick={() => router.back()}
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </header>
         <div className={groupFieldClass}>
           <h2 className="font-bold">New User Details</h2>
@@ -283,21 +284,22 @@ const NewUser = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">Farms</h2>
             <div className="flex gap-4">
-              <button
+              <ButtonFromTheme
+                outline={true}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
                 onClick={() => setShowAddUserModal(true)}
-                type="button"
               >
                 Add New Farms
-              </button>
-              <button
+              </ButtonFromTheme>
+              <ButtonFromTheme
+                outline={true}
                 onClick={() => {
                   setIsModalOpen(true);
                 }}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
               >
                 Add Existing Farm
-              </button>
+              </ButtonFromTheme>
             </div>
           </div>
           {teamUsers.length === 0 ? (
@@ -322,7 +324,7 @@ const NewUser = () => {
                         wrap: true,
                         element: (
                           <Switch
-                            setCheckedUser={() => {}}
+                            setCheckedUser={() => { }}
                             userId={user.id}
                             isActive={true}
                           />
@@ -354,21 +356,21 @@ const NewUser = () => {
           )}
         </div>
         <div className="flex gap-4 px-4">
-          <input
-            type="submit"
-            value="Create User"
-            className="hover:cursor-pointer text-white py-2 px-8 bg-[#16355D] rounded-md hover:bg-[#BA2025]"
-          />
-          <button
-            type="button"
+          <ButtonFromTheme
+            onClick={formik.handleSubmit}
+            className="hover:cursor-pointer text-white py-2 px-8 rounded-md"
+          >Create User
+          </ButtonFromTheme>
+          <ButtonFromTheme
+            outline={true}
             className="rounded-md py-2 px-8 border text-[#17355D] hover:border-[#BA2025] border-[#16355D] hover:bg-[#BA2025] hover:text-white"
             onClick={() => router.back()}
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </div>
       </div>
-    </form>
+    </form >
   );
   /* eslint-disable i18next/no-literal-string */
 };

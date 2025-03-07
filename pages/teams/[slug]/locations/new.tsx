@@ -24,14 +24,11 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import useOrgTheme from 'hooks/useOrgTheme';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const NewLocation = () => {
   const router = useRouter();
   const { slug } = router.query;
-
-  const { theme } = useOrgTheme(slug as string);
-  const primaryColor = theme.primaryColor;
-  const secondaryColor = theme.secondaryColor;
 
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -277,12 +274,13 @@ const NewLocation = () => {
               </p>
             </div>
           </div>
-          <button
-            className={`border border-solid border-[${primaryColor}] rounded-md my-2.5 px-10 text-[${primaryColor}] hover:border-[${secondaryColor}] hover:bg-[${secondaryColor}] hover:text-white`}
+          <ButtonFromTheme
+          outline={true}
+            className={`border border-solid rounded-md my-2.5 px-10 hover:text-white`}
             onClick={() => router.back()}
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </header>
         <div className={groupFieldClass}>
           <h2 className="font-bold">Farm Location Information</h2>
@@ -397,21 +395,22 @@ const NewLocation = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">Users</h2>
             <div className="flex gap-4">
-              <button
-                className={`font-[${primaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:border-[${secondaryColor}] hover:text-white`}
+              <ButtonFromTheme
+              outline={true}
+                className={`py-2 px-10 border rounded-md hover:text-white`}
                 onClick={() => setShowAddUserModal(true)}
-                type="button"
               >
                 Add New User
-              </button>
-              <button
+              </ButtonFromTheme>
+              <ButtonFromTheme
+              outline={true}
                 onClick={() => {
                   setIsModalOpen(true);
                 }}
-                className={`font-[${primaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:border-[${secondaryColor}] hover:text-white`}
+                className={`py-2 px-10 border  rounded-md hover:text-white`}
               >
                 Add Existing User
-              </button>
+              </ButtonFromTheme>
             </div>
           </div>
           {teamUsers.length === 0 ? (
@@ -471,12 +470,12 @@ const NewLocation = () => {
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">License</h2>
             <div className="flex gap-4">
-              <button
-                className={`font-[${primaryColor}] hover:border-[${secondaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:text-white`}
+              <ButtonFromTheme
+                className={`py-2 px-10 border rounded-md hover:text-white`}
                 onClick={handleOpenLicenseModal}
               >
                 Manage or Buy New License
-              </button>
+              </ButtonFromTheme>
             </div>
           </div>
           {isPurchasedLicenseLoading ? (
@@ -523,18 +522,17 @@ const NewLocation = () => {
           )}
         </div>
         <div className="flex gap-4 px-4">
-          <input
-            type="submit"
-            value="Save Farm"
-            className={`hover:cursor-pointer text-white py-2 px-8 bg-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}]`}
-          />
-          <button
-            type="button"
-            className={`rounded-md py-2 px-8 border text-[${primaryColor}] hover:border-[${secondaryColor}] border-[${primaryColor}] hover:bg-[${secondaryColor}] hover:text-white`}
+          <ButtonFromTheme
+          onClick={formik.handleSubmit}
+          className={`rounded-md hover:cursor-pointer text-white py-2 px-8`}
+          >Save Farm</ButtonFromTheme>
+          <ButtonFromTheme
+          outline={true}
+            className={`rounded-md py-2 px-8 border hover:text-white`}
             onClick={() => router.back()}
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </div>
       </div>
       {showAddUserModal && (

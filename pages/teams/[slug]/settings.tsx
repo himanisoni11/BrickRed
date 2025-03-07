@@ -1,3 +1,4 @@
+import UpdateColors from '@/components/account/UpdateColors';
 import { Error, Loading } from '@/components/shared';
 import { AccessControl } from '@/components/shared/AccessControl';
 import { RemoveTeam, TeamSettings, TeamTab } from '@/components/team';
@@ -26,9 +27,13 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
 
   return (
     <>
-      <TeamTab activeTab="settings" team={team} teamFeatures={teamFeatures} />
+      {/* <TeamTab activeTab="settings" team={team} teamFeatures={teamFeatures} /> */}
       <div className="space-y-6">
         <TeamSettings team={team} />
+        <AccessControl resource="team" actions={['update']}>
+          <UpdateColors />
+        </AccessControl>
+
         <AccessControl resource="team" actions={['delete']}>
           <RemoveTeam team={team} allowDelete={teamFeatures.deleteTeam} />
         </AccessControl>

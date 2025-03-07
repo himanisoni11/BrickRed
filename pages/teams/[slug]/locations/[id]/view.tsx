@@ -21,16 +21,13 @@ import Image from 'next/image';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import useOrgTheme from 'hooks/useOrgTheme';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const LocationSettings = () => {
   const router = useRouter();
 
   const { slug: teamSlug, id: locationId } = router.query;
   const [assignedUsers, setAssignedUsers] = useState<User[]>([]);
-
-  const { theme } = useOrgTheme(teamSlug as string);
-  const primaryColor = theme.primaryColor;
-  const secondaryColor = theme.secondaryColor;
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
     teamSlug as string,
@@ -143,7 +140,7 @@ const LocationSettings = () => {
   };
   return (
     /* eslint-disable i18next/no-literal-string */
-    <div className="bg-[#f6f6fa]">
+    <div>
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
@@ -160,15 +157,15 @@ const LocationSettings = () => {
               <p className="text-[#5E6C84]">Farm Location Details</p>
             </div>
           </div>
-          <button
-            className={`border border-solid border-[${primaryColor}] bg-[${primaryColor}] text-white rounded-md my-2.5 px-10 hover:border-[${secondaryColor}] hover:bg-[${secondaryColor}] hover:text-white`}
+          <ButtonFromTheme
+            className={`border border-solid text-white rounded-md my-2.5 px-10 hover:text-white`}
             onClick={() => router.back()}
           >
             Edit
-          </button>
+          </ButtonFromTheme>
         </header>
 
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className= "bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <h2 className="font-bold">Farm Location Information</h2>
           <div className="flex flex-col w-1/2 gap-2">
             <div className="flex flex-col">
@@ -190,7 +187,7 @@ const LocationSettings = () => {
         </div>
 
         {/* Contact Information */}
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <h2 className="text-poppins font-semibold">Contact Information</h2>
           <div className="flex flex-1 gap-2">
             <div className="flex-1">
@@ -209,7 +206,7 @@ const LocationSettings = () => {
         </div>
 
         {/* Animal Information */}
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
           <div>
             <h2 className="text-poppins font-semibold">Animal Information</h2>
             <p className="text-poppins font-normal">
@@ -220,7 +217,7 @@ const LocationSettings = () => {
             {animals.map((animal, index) => (
               <div
                 key={index}
-                className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6"
+                className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6 dark:bg-surfaceColor"
               >
                 <div className="flex gap-6 items-center justify-start">
                   <Image
@@ -254,7 +251,7 @@ const LocationSettings = () => {
               </div>
             ))}
           </div>
-          <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col">
+          <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col dark:bg-backgroundColor">
             <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
             <div className="flex gap-2">
               <p>{`Total Active Animals: ${activeAnimal}`}</p>
@@ -265,16 +262,16 @@ const LocationSettings = () => {
         </div>
 
         {/* Users Section */}
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">Users</h2>
-            <button
-              className={`font-[${primaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:border-[${secondaryColor}] hover:text-white`}
+            <ButtonFromTheme
+              outline={true}
+              className={`py-2 px-10 border rounded-md hover:text-white`}
               onClick={handleOpenModal}
-              type="button"
             >
               Assign User
-            </button>
+            </ButtonFromTheme>
           </div>
           {locationUsers.length === 0 ? (
             <p className="text-black mt-4 text-center">
@@ -308,14 +305,14 @@ const LocationSettings = () => {
                         actions: [
                           {
                             text: 'Edit',
-                            icon: <ImPencil className="text-[#606060]" />,
+                            icon: <ImPencil className="text-[#606060] dark:text-textColor " />,
                             onClick: () => {
                               // Edit action
                             },
                           },
                           {
                             text: 'Options',
-                            icon: <BsThreeDots className="text-[#606060]" />,
+                            icon: <BsThreeDots className="text-[#606060] dark:text-textColor" />,
                             onClick: () => {
                               // Options action
                             },
@@ -331,15 +328,16 @@ const LocationSettings = () => {
         </div>
 
         {/* License Section */}
-        <div className="bg-white rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+        <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <div className="flex justify-between border-b pb-3 items-center">
             <h2 className="font-semibold">License</h2>
-            <button
-              className={`font-[${primaryColor}] hover:border-[${secondaryColor}] py-2 px-10 border border-[${primaryColor}] rounded-md hover:bg-[${secondaryColor}] hover:text-white`}
+            <ButtonFromTheme
+              outline={true}
+              className={`py-2 px-10 border rounded-md hover:text-white`}
               onClick={handleOpenLicenseModal}
             >
               Manage or Buy New License
-            </button>
+            </ButtonFromTheme>
           </div>
           {isPurchasedLicenseLoading ? (
             <Loading />
@@ -356,10 +354,10 @@ const LocationSettings = () => {
                 purchasedLicenses.map((purchasedLicense, index) => (
                   <li
                     key={index}
-                    className="text-[#17355D] border rounded-xl bg-[#F6F6F6] flex flex-col items-start p-4 flex-1"
+                    className="text-[#17355D] border rounded-xl bg-[#F6F6F6] dark:text-textColor flex flex-col items-start p-4 flex-1 dark:bg-surfaceColor"
                   >
-                    <div className="flex justify-between w-full mb-6 text-poppins font-normal">
-                      <div className="flex-1">
+                    <div className="flex justify-between w-full mb-6 text-poppins font-normal ">
+                      <div className="flex-1 ">
                         <input type="checkbox" className="mr-2 accent-white" />
                         <span className="overflow-hidden text-ellipsis">
                           {purchasedLicense.License.name}

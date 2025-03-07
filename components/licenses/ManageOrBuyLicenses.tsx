@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import axios from 'axios';
 import { License } from '@prisma/client';
 import toast from 'react-hot-toast';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
   const router = useRouter();
@@ -53,12 +54,12 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
         isOpen ? 'block' : 'hidden'
       }`}
     >
-      <div className="relative top-1/4 mx-auto p-5 border w-3/4 shadow-lg rounded-md bg-white">
+      <div className="relative top-1/4 mx-auto p-5 dark:border-borderColor border w-3/4 shadow-lg rounded-md bg-white dark:bg-backgroundColor">
         <div className="flex justify-between items-center pb-3">
           <p className="text-2xl font-bold">Manage or Buy New License</p>
           <div className="cursor-pointer z-50" onClick={onClose}>
             <svg
-              className="fill-current text-black"
+              className="fill-current"
               xmlns="http://www.w3.org/2000/svg"
               width="18"
               height="18"
@@ -73,13 +74,13 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
             availableLicenses.map((license, index) => (
               <div
                 key={index}
-                className="text-[#17355D] border rounded-xl bg-[#F6F6F6] flex flex-col items-start p-4 flex-1"
+                className="text-[#17355D] dark:text-textColor border rounded-xl bg-[#F6F6F6] dark:bg-surfaceColor flex flex-col items-start p-4 flex-1"
               >
                 <div className="flex justify-between w-full mb-6 text-poppins font-normal">
                   <div className="flex-1">
                     <input
                       type="checkbox"
-                      className="mr-2 accent-white"
+                      className="mr-2 accent-white "
                       onChange={() => handleCheckboxChange(license)}
                     />
                     <span className="overflow-hidden text-ellipsis">
@@ -104,7 +105,7 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
             ))}
         </div>
         <div className="mt-4 flex justify-end">
-          <button
+          <ButtonFromTheme
             className={`px-4 py-2 rounded ${
               selectedLicenses.length > 0
                 ? 'bg-blue-500 text-white'
@@ -114,7 +115,7 @@ const ManageOrBuyLicenses = ({ isOpen, onClose, purchasedLicenses }) => {
             disabled={selectedLicenses.length === 0}
           >
             Buy Selected Licenses
-          </button>
+          </ButtonFromTheme>
         </div>
       </div>
     </div>

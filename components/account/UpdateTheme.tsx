@@ -5,7 +5,7 @@ import useTheme from 'hooks/useTheme';
 import { useTranslation } from 'next-i18next';
 
 const UpdateTheme = () => {
-  const { setTheme, themes, selectedTheme, applyTheme } = useTheme();
+  const { setTheme, themes, selectedTheme } = useTheme();
   const { t } = useTranslation('common');
 
   return (
@@ -15,7 +15,7 @@ const UpdateTheme = () => {
           <Card.Title>{t('theme')}</Card.Title>
           <Card.Description>{t('change-theme')}</Card.Description>
         </Card.Header>
-        <div className="dropdown w-60">
+        <div className="relative dropdown w-60 bg-surfaceColor dark:bg-black">
           <div
             tabIndex={0}
             className="border border-gray-300 dark:border-gray-600 flex h-10 items-center px-4 justify-between cursor-pointer rounded text-sm font-bold"
@@ -27,14 +27,13 @@ const UpdateTheme = () => {
           </div>
           <ul
             tabIndex={0}
-            className="dropdown-content dark:border-gray-600 p-2 shadow-md bg-base-100 w-full rounded border px-2"
+            className="absolute z-10 dropdown-content dark:border-gray-600 dark:bg-backgroundColor p-2 shadow-md bg-base-100 w-full rounded border px-2 mt-1"
           >
             {themes.map((theme) => (
               <li key={theme.id}>
                 <button
                   className="w-full flex hover:bg-gray-100 hover:dark:text-black focus:bg-gray-100 focus:outline-none py-2 px-2 rounded text-sm font-medium gap-2 items-center"
                   onClick={() => {
-                    applyTheme(theme.id);
                     setTheme(theme.id);
                     if (document.activeElement) {
                       (document.activeElement as HTMLElement).blur();

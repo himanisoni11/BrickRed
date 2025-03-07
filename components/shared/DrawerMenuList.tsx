@@ -118,13 +118,13 @@ const DrawerMenuList = () => {
 
   return (
     <div className="w-full">
-      <ul className="bg-base-100 w-full rounded">
+      <ul className="w-full rounded">
         {menus.map(({ id, name, items }) => {
           return (
             <React.Fragment key={id}>
               {name && (
                 <li
-                  className="text-xs text-gray-500 py-1 px-2 pb-2"
+                  className="text-xs text-textColor dark:text-textColor py-1 px-2 pb-2"
                   key={`${id}-name`}
                 >
                   {name.toUpperCase()}
@@ -137,8 +137,8 @@ const DrawerMenuList = () => {
                     <Link href={item.href || '#'}>
                       <div
                         className={`flex ${isActive
-                            ? 'text-black bg-gray-100 border-r-4 shadow-[inset_0px_1px_2px_#0000000F]'
-                            : 'text-[#4F5D74] hover:text-black hover:bg-gray-100 hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+                            ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
+                            : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
                           } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
                         style={{
                           color: isActive ? secondaryColor : undefined,

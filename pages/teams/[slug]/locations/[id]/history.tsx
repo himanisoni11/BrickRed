@@ -6,6 +6,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { subDays } from 'date-fns';
 import { toZonedTime, format } from 'date-fns-tz';
 import ExportToCSVButton from '@/components/shared/ExportToCSVButton';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const fetchTableData = async (query) => {
   const { page, pageSize, filters } = query;
@@ -160,9 +161,9 @@ const HistoryPage = () => {
           </div>
           <div className="flex space-x-4">
             {/* eslint-disable-next-line i18next/no-literal-string */}
-            <button onClick={handleSearch} className="btn btn-primary">
+            <ButtonFromTheme onClick={handleSearch} className="btn btn-primary">
               Search
-            </button>
+            </ButtonFromTheme>
             <ExportToCSVButton filters={filters} />
           </div>
         </div>

@@ -63,7 +63,7 @@ const UpdateEmail = ({ user, allowEmailChange }: UpdateEmailProps) => {
             placeholder={t('your-email')}
             value={formik.values.email}
             onChange={formik.handleChange}
-            className="w-full max-w-md"
+            className="w-full max-w-md dark:bg-surfaceColor dark:border dark:border-borderColor"
             required
             disabled={!allowEmailChange}
           />

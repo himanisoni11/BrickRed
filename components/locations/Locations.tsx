@@ -14,6 +14,7 @@ import { exportToCSV } from '@/lib/exportToCSV';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import useTeam from 'hooks/useTeam';
 import useOrgTheme from 'hooks/useOrgTheme';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const Locations = () => {
   const router = useRouter();
@@ -23,10 +24,6 @@ const Locations = () => {
   const { isLoading, isError, locations } = useLocations(
     team?.slug as string
   );
-
-  const { theme } = useOrgTheme(team?.slug as string);
-  const primaryColor = theme.primaryColor;
-  const secondaryColor = theme.secondaryColor;
 
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -74,24 +71,24 @@ const Locations = () => {
             </h2>
           </div>
           <div className="flex gap-10">
-            <div className="flex justify-center items-center h-10 bg-white rounded-md">
+            <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md">
               {' '}
-              <MagnifyingGlassIcon className="h-5 text-center text-gray-400 ml-3" />
+              <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
               <input
                 type="search"
                 placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm focus:border-0 active:border-0 focus:outline-none w-60"
+                className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-60 dark:bg-surfaceColor dark:text-textColor"
               />
             </div>
             {isAccessible && (
-              <button
-                className={`bg-[${primaryColor}] rounded-md text-white font-normal px-11 h-10 flex items-center hover:bg-[${secondaryColor}]`}
+              <ButtonFromTheme
+                className={`rounded-md text-white font-normal px-11 h-10 flex items-center`}
                 onClick={() => handleNewLocation()}
               >
                 + Add New Farm
-              </button>
+              </ButtonFromTheme>
             )}
           </div>
         </div>
@@ -158,7 +155,7 @@ const Locations = () => {
                   actions: [
                     {
                       text: t('Watch Stream'),
-                      icon: <BsCameraVideo className="text-[#606060] text-l" />,
+                      icon: <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />,
                       onClick: () => {
                         router.push(
                           `/teams/${currentTeamSlug}/locations/${location.id}/stream`
@@ -168,7 +165,7 @@ const Locations = () => {
                     {
                       text: t('Count History'),
                       icon: (
-                        <VscHistory className="text-[#606060] text-l ml-1" />
+                        <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
                       ),
                       onClick: () => {
                         router.push(
@@ -181,11 +178,11 @@ const Locations = () => {
                         ? t('Exporting...')
                         : t('Export to CSV'),
                       icon: isCSVLoading ? (
-                        <span className="text-[#606060] text-l ml-1">
+                        <span className="text-[#606060] dark:text-textColor text-l ml-1">
                           <Loading />
                         </span>
                       ) : (
-                        <FaFileCsv className="text-[#606060] text-l ml-1" />
+                        <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
                       ),
                       onClick: handleExport,
                       disabled: isCSVLoading,

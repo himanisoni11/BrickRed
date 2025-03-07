@@ -65,7 +65,7 @@ const UpdateName = ({ user }: { user: Partial<User> }) => {
             placeholder={t('your-name')}
             value={formik.values.name}
             onChange={formik.handleChange}
-            className="w-full max-w-md"
+            className="w-full max-w-md dark:bg-surfaceColor dark:border dark:border-borderColor"
             required
           />
         </Card.Body>

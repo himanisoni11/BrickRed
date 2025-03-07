@@ -13,6 +13,7 @@ import env from '@/lib/env';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Brand from './Brand';
+import { useRouter } from 'next/router';
 
 interface HeaderProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -22,6 +23,8 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
   const { toggleTheme } = useTheme();
   const { status, data } = useSession();
   const { t } = useTranslation('common');
+  const router = useRouter();
+  const slug = router.query.slug as string;
 
   if (status === 'loading' || !data) {
     return null;
@@ -29,8 +32,9 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
 
   const { user } = data;
 
+
   return (
-    <div className="sticky top-0 z-0 flex h-20 shrink-0 items-center border-b px-4 sm:gap-x-6 sm:px-6 lg:px-8 bg-white dark:bg-black dark:text-white">
+    <div className="sticky top-0 z-20 flex h-20 shrink-0 items-center border-b px-4 sm:gap-x-6 sm:px-6 lg:px-8 bg-white dark:bg-backgroundColor border-borderColor dark:border-borderColor dark:text-white">
       <button
         type="button"
         className="-m-2.5 p-2.5 text-gray-700 dark:text-gray-50"
@@ -60,7 +64,8 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
             </div>
             <ul
               tabIndex={0}
-              className="dropdown-content z-[1] menu p-2 shadow bg-base-100 border rounded w-40 space-y-1"
+              className="dropdown-content z-[22] menu p-2 dark:bg-surfaceColor shadow bg-base-100 border rounded w-auto space-y-1 overflow-hidden right-0"
+              style={{ maxHeight: 'calc(100vh - 80px)', overflowY: 'auto' }}
             >
               <li
                 onClick={() => {
@@ -70,8 +75,8 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
                 }}
               >
                 <Link
-                  href="/settings/account"
-                  className="block px-2 py-1 text-sm leading-6 text-gray-900 dark:text-gray-50 cursor-pointer"
+                  href={`/teams/${slug}/account`}
+                  className="block px-2 py-1 text-sm leading-6 text-textColor dark:text-textColor dark:text-gray-50 cursor-pointer"
                 >
                   <div className="flex items-center">
                     <UserCircleIcon className="w-5 h-5 mr-1" /> {t('account')}
@@ -87,7 +92,7 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
                     onClick={toggleTheme}
                   >
                     <div className="flex items-center">
-                      <SunIcon className="w-5 h-5 mr-1" /> {t('switch-theme')}
+                      <SunIcon className="w-5 h-5 mr-1" /> {t('Theme')}
                     </div>
                   </button>
                 </li>

@@ -9,6 +9,7 @@ import { IoMdClose } from 'react-icons/io';
 import { useLocationUsers } from 'hooks/useLocationHooks';
 import { defaultHeaders } from '@/lib/common';
 import toast from 'react-hot-toast';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const AssignUserModal = ({
   isOpen,
@@ -25,13 +26,8 @@ const AssignUserModal = ({
   locationId: string;
   setAssignedUsers: (users: any[]) => void;
 }) => {
-  // const { data: session } = useSession();
-  // const { t } = useTranslation('common');
+
   const { isLoading, isError, members } = useTeamMembers(teamSlug);
-  // const [confirmationDialogVisible, setConfirmationDialogVisible] =
-  //   React.useState(false);
-  // const [selectedMember, setSelectedMember] =
-  //   useState<TeamMemberWithUser | null>(null);
 
   const { locationUsers } = useLocationUsers(
     teamSlug as string,
@@ -109,7 +105,7 @@ const AssignUserModal = ({
   return (
     /* eslint-disable i18next/no-literal-string */
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-end">
-      <div className="bg-white w-1/2 h-full p-4 rounded-l-lg relative flex flex-col justify-between">
+      <div className="bg-white dark:bg-surfaceColor w-1/2 h-full p-4 rounded-l-lg relative flex flex-col justify-between">
         <div>
           <button
             onClick={onClose}
@@ -177,19 +173,19 @@ const AssignUserModal = ({
         </div>
 
         <div className="flex gap-4">
-          <button
-            type="button"
+          <ButtonFromTheme
             onClick={handleAddSelected}
-            className="px-14 py-2 rounded-md bg-[#16355D] hover:bg-[#BA2025] text-white text-lg"
+            className="px-14 py-2 rounded-md text-white text-lg"
           >
             Add Selected
-          </button>
-          <button
+          </ButtonFromTheme>
+          <ButtonFromTheme
             onClick={onClose}
-            className="px-14 py-2 rounded-md border text-[#17355D] border-[#16355D] hover:border-[#BA2025] hover:text-white hover:bg-[#BA2025]"
+            outline={true}
+            className="px-14 py-2 rounded-md border"
           >
             Cancel
-          </button>
+          </ButtonFromTheme>
         </div>
       </div>
     </div>
