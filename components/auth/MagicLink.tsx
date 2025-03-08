@@ -1,4 +1,5 @@
 import { InputWithLabel, Loading } from '@/components/shared';
+import app from '@/lib/app';
 import { maxLengthPolicies } from '@/lib/common';
 import env from '@/lib/env';
 import { useFormik } from 'formik';
@@ -68,7 +69,7 @@ const MagicLink = ({ csrfToken }: MagicLinkProps) => {
   return (
     <>
       <Head>
-        <title>{t('magic-link-title')}</title>
+        <title>{t('magic-link-title')+app.name}</title>
       </Head>
       <div className="rounded p-6 border">
         <form onSubmit={formik.handleSubmit}>

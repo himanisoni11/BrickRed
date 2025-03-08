@@ -1,5 +1,7 @@
 import { ApiError } from '@/lib/errors';
-import { getOrgTheme } from 'models/orgTheme';
+import { getOrgTheme, updateOrgColors, updateOrgLogo } from 'models/orgTheme';
+import { getCurrentUserWithTeam } from 'models/team';
+import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 export default async function handler(
@@ -11,8 +13,11 @@ export default async function handler(
       case 'GET':
         await handleGET(req, res);
         break;
+      case 'PUT':
+        await handlePUT(req, res);
+        break;
       default:
-        res.setHeader('Allow', 'GET');
+        res.setHeader('Allow', ['GET', 'PUT']);
         res.status(405).json({
           error: { message: `Method ${req.method} Not Allowed` },
         });
@@ -27,11 +32,50 @@ export default async function handler(
 
 // Get theme for the current team
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const user = await getCurrentUserWithTeam(req, res);
+  throwIfNotAllowed(user, 'TEAM', 'read');
+
   const { slug } = req.query;
   if (!slug) {
     throw new ApiError(400, 'Team slug is required');
   }
-  const theme = await getOrgTheme(Array.isArray(slug) ? slug[0] : slug);
+  const theme = await getOrgTheme(user.team.id);
+
+  res.json({ data: theme });
+};
+
+// Update theme for the current team
+const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
+  const user = await getCurrentUserWithTeam(req, res);
+  throwIfNotAllowed(user, 'TEAM', 'update');
+
+  const { slug, element } = req.query;
+  const { primaryColor, secondaryColor, logo } = req.body;
+  if (!slug) {
+    throw new ApiError(400, 'Team slug is required');
+  }
+  if (!element) {
+    throw new ApiError(400, 'Element is required');
+  }
+
+  let theme;
+  if (element === 'colors') {
+    if (!primaryColor || !secondaryColor) {
+      throw new ApiError(400, 'Colors are required');
+    }
+    theme = await updateOrgColors(
+      user.team.id,
+      primaryColor,
+      secondaryColor
+    );
+  } else if (element === 'logo') {
+    if (!logo) {
+      throw new ApiError(400, 'Logo is required');
+    }
+    theme = await updateOrgLogo(user.team.id, logo);
+  } else {
+    throw new ApiError(400, 'Invalid request');
+  }
 
   res.json({ data: theme });
 };

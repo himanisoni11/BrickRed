@@ -19,13 +19,22 @@ export default function AuthLayout({
     <>
       <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-20 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <Image
-            src={app.logoUrl}
-            className="mx-auto h-12"
-            alt={app.name}
-            width={48}
-            height={48}
-          />
+          <div className='flex gap-10 mx-auto justify-center'>
+            <Image
+              src={app.groupLogoUrl}
+              className="h-12"
+              alt={app.name}
+              width={100}
+              height={100}
+            />
+            <Image
+              src={app.logoUrl}
+              className="h-12"
+              alt={app.name}
+              width={100}
+              height={100}
+            />
+          </div>
           {heading && (
             <h2 className="mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
               {t(heading)}

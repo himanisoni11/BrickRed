@@ -8,6 +8,7 @@ import type { ApiResponse } from 'types';
 import type { User } from '@prisma/client';
 import { Card } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const UploadAvatar = ({ user }: { user: Partial<User> }) => {
   const { t } = useTranslation('common');
@@ -18,7 +19,7 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
   useEffect(() => {
     setImage(
       user.image ||
-        `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`
+      `https://api.dicebear.com/7.x/initials/svg?seed=${user.name}`
     );
   }, [user]);
 
@@ -119,20 +120,17 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
                 onDrop={onDrop}
               />
               <div
-                className={`${
-                  dragActive
+                className={`${dragActive
                     ? 'cursor-copy border-2 border-black bg-gray-50 opacity-100'
                     : ''
-                } absolute z-[3] flex h-full w-full flex-col items-center justify-center rounded-full bg-white transition-all ${
-                  image
+                  } absolute z-[3] flex h-full w-full flex-col items-center justify-center rounded-full bg-white transition-all ${image
                     ? 'opacity-0 group-hover:opacity-100'
                     : 'group-hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 <ArrowUpCircleIcon
-                  className={`${
-                    dragActive ? 'scale-110' : 'scale-100'
-                  } h-50 w-50 text-gray-500 transition-all duration-75 group-hover:scale-110 group-active:scale-95`}
+                  className={`${dragActive ? 'scale-110' : 'scale-100'
+                    } h-50 w-50 text-gray-500 transition-all duration-75 group-hover:scale-110 group-active:scale-95`}
                 />
               </div>
               {image && (
@@ -157,15 +155,12 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
           </div>
         </Card.Body>
         <Card.Footer>
-          <Button
-            type="submit"
-            color="primary"
-            size="md"
+          <ButtonFromTheme
+            onClick={handleSubmit}
             disabled={!image || image === user.image}
-            loading={loading}
           >
             {t('save-changes')}
-          </Button>
+          </ButtonFromTheme>
         </Card.Footer>
       </Card>
     </form>

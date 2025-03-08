@@ -4,12 +4,14 @@ import { useSession } from 'next-auth/react';
 import React from 'react';
 import Header from './Header';
 import Drawer from './Drawer';
-import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/router';
+import useOrgTheme from 'hooks/useOrgTheme';
 
 export default function AppShell({ children }) {
   const router = useRouter();
   const { status } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useOrgTheme(router.query.slug as string);
 
   if (status === 'loading') {
     return <Loading />;

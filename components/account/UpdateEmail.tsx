@@ -8,6 +8,7 @@ import { Card } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
 import type { User } from '@prisma/client';
 import { updateAccountSchema } from '@/lib/zod';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface UpdateEmailProps {
   user: Partial<User>;
@@ -69,15 +70,12 @@ const UpdateEmail = ({ user, allowEmailChange }: UpdateEmailProps) => {
           />
         </Card.Body>
         <Card.Footer>
-          <Button
+          <ButtonFromTheme
             type="submit"
-            color="primary"
-            loading={formik.isSubmitting}
             disabled={!formik.dirty || !formik.isValid}
-            size="md"
           >
             {t('save-changes')}
-          </Button>
+          </ButtonFromTheme>
         </Card.Footer>
       </Card>
     </form>

@@ -10,6 +10,7 @@ import { User } from '@prisma/client';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { updateAccountSchema } from '@/lib/zod';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const UpdateName = ({ user }: { user: Partial<User> }) => {
   const { t } = useTranslation('common');
@@ -70,15 +71,12 @@ const UpdateName = ({ user }: { user: Partial<User> }) => {
           />
         </Card.Body>
         <Card.Footer>
-          <Button
-            type="submit"
-            color="primary"
-            loading={formik.isSubmitting}
+          <ButtonFromTheme
+            type='submit'
             disabled={!formik.dirty || !formik.isValid}
-            size="md"
           >
             {t('save-changes')}
-          </Button>
+          </ButtonFromTheme>
         </Card.Footer>
       </Card>
     </form>

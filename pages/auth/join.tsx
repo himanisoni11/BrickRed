@@ -16,6 +16,7 @@ import { JoinWithInvitation, Join } from '@/components/auth';
 import Head from 'next/head';
 import { Loading } from '@/components/shared';
 import env from '@/lib/env';
+import app from '@/lib/app';
 
 const Signup: NextPageWithLayout<
   InferGetServerSidePropsType<typeof getServerSideProps>
@@ -48,7 +49,7 @@ const Signup: NextPageWithLayout<
   return (
     <>
       <Head>
-        <title>{t('sign-up-title')}</title>
+        <title>{t('sign-up-title')+ app.name}</title>
       </Head>
       <div className="rounded p-6 border">
         <div className="flex gap-2 flex-wrap">

@@ -6,6 +6,8 @@ import env from '@/lib/env';
 import Head from 'next/head';
 import Link from 'next/link';
 import useTheme from 'hooks/useTheme';
+import app from '@/lib/app';
+import Image from 'next/image';
 
 const Home1: NextPageWithLayout = () => {
   const { toggleTheme, selectedTheme } = useTheme();
@@ -20,7 +22,15 @@ const Home1: NextPageWithLayout = () => {
         <div className="navbar bg-base-100 px-0 sm:px-1">
           <div className="flex-1">
             <Link href="/" className="btn btn-ghost text-xl normal-case">
-              CattleUSA Vision
+              {/* TODO: Change this logic */}
+              <span>BrickRed Systems</span> 
+              <Image
+                src={app.logoUrl}
+                className="h-12"
+                alt={app.name}
+                width={100}
+                height={100}
+              />
             </Link>
           </div>
           <div className="flex-none">

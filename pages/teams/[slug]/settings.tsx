@@ -1,4 +1,4 @@
-import UpdateColors from '@/components/account/UpdateColors';
+import UpdateColors from '@/components/team/UpdateColors';
 import { Error, Loading } from '@/components/shared';
 import { AccessControl } from '@/components/shared/AccessControl';
 import { RemoveTeam, TeamSettings, TeamTab } from '@/components/team';
@@ -8,6 +8,7 @@ import type { GetServerSidePropsContext } from 'next';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { TeamFeature } from 'types';
+import UpdateLogo from '@/components/team/UpdateLogo';
 
 const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
   const { t } = useTranslation('common');
@@ -31,7 +32,8 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
       <div className="space-y-6">
         <TeamSettings team={team} />
         <AccessControl resource="team" actions={['update']}>
-          <UpdateColors />
+          <UpdateColors team={team}/>
+          <UpdateLogo team={team}/>
         </AccessControl>
 
         <AccessControl resource="team" actions={['delete']}>

@@ -1,19 +1,37 @@
-const Loading = () => {
+import useColors from '../../hooks/useColors';
+
+const Loading = ({ size = 'h-10 w-10' }: { size?: string }) => {
+  const { primaryColor } = useColors();
+
+  const getSize = () => {
+    switch (size) {
+      case 'sm':
+        return { height: '24px', width: '24px' };
+      case 'md':
+        return { height: '32px', width: '32px' };
+      case 'lg':
+        return { height: '48px', width: '48px' };
+      default:
+        return { height: '40px', width: '40px' };
+    }
+  };
+
   return (
     <div className="flex items-center justify-center">
       <div role="status">
-        <Spinner />
+        <Spinner size={getSize()} primaryColor={primaryColor || 'primary-color'} />
         <span className="sr-only">Loading...</span>
       </div>
     </div>
   );
 };
 
-const Spinner = () => {
+const Spinner = ({ size, primaryColor }: { size: { height: string, width: string }, primaryColor: string }) => {
   return (
     <svg
       aria-hidden="true"
-      className="h-10 w-10 animate-spin fill-primary text-gray-200"
+      style={{ ...size, fill: primaryColor }}
+      className="animate-spin text-gray-200"
       viewBox="0 0 100 101"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

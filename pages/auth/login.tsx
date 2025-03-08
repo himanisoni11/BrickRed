@@ -25,6 +25,7 @@ import AgreeMessage from '@/components/auth/AgreeMessage';
 import GoogleReCAPTCHA from '@/components/shared/GoogleReCAPTCHA';
 import ReCAPTCHA from 'react-google-recaptcha';
 import { maxLengthPolicies } from '@/lib/common';
+import app from '@/lib/app';
 
 interface Message {
   text: string | null;
@@ -114,7 +115,7 @@ const Login: NextPageWithLayout<
   return (
     <>
       <Head>
-        <title>{t('login-title')}</title>
+        <title>{t('login-title') + app.name}</title>
       </Head>
       {message.text && message.status && (
         <Alert status={message.status} className="mb-5">

@@ -18,6 +18,7 @@ import * as Yup from 'yup';
 import GoogleReCAPTCHA from '@/components/shared/GoogleReCAPTCHA';
 import ReCAPTCHA from 'react-google-recaptcha';
 import env from '@/lib/env';
+import app from '@/lib/app';
 
 const ForgotPassword: NextPageWithLayout<
   InferGetServerSidePropsType<typeof getServerSideProps>
@@ -60,7 +61,7 @@ const ForgotPassword: NextPageWithLayout<
   return (
     <>
       <Head>
-        <title>{t('forgot-password-title')}</title>
+        <title>{t('forgot-password-title') + app.name}</title>
       </Head>
       <div className="rounded p-6 border">
         <form onSubmit={formik.handleSubmit}>

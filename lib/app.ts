@@ -1,11 +1,11 @@
 import packageInfo from '../package.json';
 import env from './env';
-import logo from '../assets/logo/logo.png';
 
 const app = {
   version: packageInfo.version,
-  name: 'CattleUSA Vision',
-  logoUrl: logo,
+  name: 'BrickRed Vision AI Portal',
+  groupLogoUrl: 'https://brickredsys.com/wp-content/uploads/2024/01/BR-Group-Logo.png',
+  logoUrl: 'https://brickredsys.com/wp-content/uploads/2025/02/visionailogo.png',
   url: env.appUrl,
 };
 

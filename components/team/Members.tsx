@@ -15,6 +15,7 @@ import ConfirmationDialog from '../shared/ConfirmationDialog';
 import { useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const Members = ({
   team,
@@ -102,9 +103,9 @@ const Members = ({
             {t('members-description')}
           </p>
         </div>
-        <Button color="primary" size="md" onClick={() => setVisible(!visible)}>
+        <ButtonFromTheme onClick={() => setVisible(!visible)}>
           {t('add-member')}
-        </Button>
+        </ButtonFromTheme>
       </div>
 
       <Table
@@ -141,15 +142,15 @@ const Members = ({
               {
                 buttons: canRemoveMember(member)
                   ? [
-                      {
-                        color: 'error',
-                        text: t('remove'),
-                        onClick: () => {
-                          setSelectedMember(member);
-                          setConfirmationDialogVisible(true);
-                        },
+                    {
+                      color: 'error',
+                      text: t('remove'),
+                      onClick: () => {
+                        setSelectedMember(member);
+                        setConfirmationDialogVisible(true);
                       },
-                    ]
+                    },
+                  ]
                   : [],
               },
             ],
