@@ -156,7 +156,7 @@ const Login: NextPageWithLayout<
                   value={formik.values.password}
                   label={
                     <label className="label">
-                      <span className="label-text">{t('password')}</span>
+                      <span className="label-text dark:text-white">{t('password')}</span>
                       <span className="label-text-alt">
                         <Link
                           href="/auth/forgot-password"
@@ -207,20 +207,20 @@ const Login: NextPageWithLayout<
           {authProviders.email && (
             <Link
               href={`/auth/magic-link${params}`}
-              className="btn btn-outline w-full"
+              className="btn btn-outline w-full dark:border-white dark:text-white"
             >
               &nbsp;{t('sign-in-with-email')}
             </Link>
           )}
 
           {authProviders.saml && (
-            <Link href="/auth/sso" className="btn btn-outline w-full">
+            <Link href="/auth/sso" className="btn btn-outline w-full dark:border-white dark:text-white">
               &nbsp;{t('continue-with-saml-sso')}
             </Link>
           )}
         </div>
       </div>
-      <p className="text-center text-sm text-gray-600 mt-3">
+      <p className="text-center text-sm text-gray-600 mt-3 dark:border-white dark:text-white">
         {t('dont-have-an-account')}
         <Link
           href={`/auth/join${params}`}

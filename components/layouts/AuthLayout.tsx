@@ -36,7 +36,7 @@ export default function AuthLayout({
             />
           </div>
           {heading && (
-            <h2 className="mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
+            <h2 className="mt-6 text-center text-2xl font-bold leading-9 tracking-tight dark:text-white text-gray-900">
               {t(heading)}
             </h2>
           )}

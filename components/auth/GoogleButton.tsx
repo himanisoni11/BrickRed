@@ -14,7 +14,7 @@ const GoogleButton = () => {
 
   return (
     <Button
-      className="btn btn-outline w-full"
+      className="btn btn-outline w-full dark:border-white dark:text-white"
       onClick={() => {
         signIn('google', {
           callbackUrl,

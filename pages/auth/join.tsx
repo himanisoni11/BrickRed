@@ -73,7 +73,7 @@ const Signup: NextPageWithLayout<
           </>
         )}
       </div>
-      <p className="text-center text-sm text-gray-600 mt-3">
+      <p className="text-center text-sm text-gray-600 mt-3 dark:text-white">
         {t('already-have-an-account')}
         <Link
           href={`/auth/login/${params}`}

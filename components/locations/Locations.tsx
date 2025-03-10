@@ -13,7 +13,6 @@ import useCanAccess from 'hooks/useCanAccess';
 import { exportToCSV } from '@/lib/exportToCSV';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import useTeam from 'hooks/useTeam';
-import useOrgTheme from 'hooks/useOrgTheme';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const Locations = () => {
