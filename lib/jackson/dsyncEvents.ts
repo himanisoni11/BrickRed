@@ -31,8 +31,7 @@ export const handleEvents = async (event: DirectorySyncEvent) => {
         name,
       },
     });
-
-    await addTeamMember(teamId, user.id, Role.MEMBER);
+    await addTeamMember(teamId, user.id, Role.MEMBER, '');
   }
 
   // User has been updated
@@ -70,7 +69,7 @@ export const handleEvents = async (event: DirectorySyncEvent) => {
     });
 
     // Reactivation of user by adding them back to the team
-    await addTeamMember(teamId, user.id, Role.MEMBER);
+    // await addTeamMember(teamId, user.id, Role.MEMBER);
   }
 
   // User has been removed

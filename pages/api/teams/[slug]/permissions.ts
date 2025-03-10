@@ -1,4 +1,4 @@
-import { permissions } from '@/lib/permissions';
+import { getPermissions } from '@/lib/permissions';
 import { throwIfNoTeamAccess } from 'models/team';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -29,5 +29,7 @@ export default async function handler(
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamRole = await throwIfNoTeamAccess(req, res);
 
-  res.json({ data: permissions[teamRole.role] });
+  const userPermissions = await getPermissions(teamRole.teamRoleId);
+
+  res.json({ data: userPermissions });
 };

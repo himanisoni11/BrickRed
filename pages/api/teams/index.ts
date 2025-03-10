@@ -39,8 +39,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const user = await getCurrentUser(req, res);
   const teams = await getTeams(user.id);
 
-  recordMetric('team.fetched');
-
   res.status(200).json({ data: teams });
 };
 

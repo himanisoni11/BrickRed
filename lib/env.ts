@@ -19,6 +19,7 @@ const env = {
     secret: process.env.NEXTAUTH_SECRET,
     sessionStrategy: (process.env.NEXTAUTH_SESSION_STRATEGY ||
       'jwt') as SessionStrategy,
+    debug: process.env.NEXTAUTH_DEBUG === 'true',
   },
 
   // Svix
@@ -81,7 +82,7 @@ const env = {
   disableNonBusinessEmailSignup:
     process.env.DISABLE_NON_BUSINESS_EMAIL_SIGNUP === 'true',
 
-  authProviders: process.env.AUTH_PROVIDERS || 'github,credentials',
+  authProviders: process.env.AUTH_PROVIDERS || 'github,credentials,saml',
 
   otel: {
     prefix: process.env.OTEL_PREFIX || 'boxyhq.saas',
@@ -97,6 +98,7 @@ const env = {
     webhook: process.env.FEATURE_TEAM_WEBHOOK !== 'false',
     apiKey: process.env.FEATURE_TEAM_API_KEY !== 'false',
     auditLog: process.env.FEATURE_TEAM_AUDIT_LOG !== 'false',
+    licenses: process.env.FEATURE_TEAM_LICENSES !== 'false',
     payments:
       process.env.FEATURE_TEAM_PAYMENTS === 'false'
         ? false

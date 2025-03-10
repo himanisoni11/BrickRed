@@ -4,19 +4,22 @@ import { sendVerificationEmail } from '@/lib/email/sendVerificationEmail';
 import { isEmailAllowed } from '@/lib/email/utils';
 import env from '@/lib/env';
 import { ApiError } from '@/lib/errors';
-import { createTeam, getTeam, isTeamExists } from 'models/team';
+import {
+  addTeamMember,
+  createAdminRole,
+  createTeam,
+  getTeam,
+  isTeamExists,
+} from 'models/team';
 import { createUser, getUser } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
 import { getInvitation, isInvitationExpired } from 'models/invitation';
 import { validateRecaptcha } from '@/lib/recaptcha';
 import { slackNotify } from '@/lib/slack';
-import { Team } from '@prisma/client';
+import { Role, Team } from '@prisma/client';
 import { createVerificationToken } from 'models/verificationToken';
 import { userJoinSchema, validateWithSchema } from '@/lib/zod';
-
-// TODO:
-// Add zod schema validation
 
 export default async function handler(
   req: NextApiRequest,
@@ -45,7 +48,19 @@ export default async function handler(
 
 // Signup the user
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { name, password, team, inviteToken, recaptchaToken } = req.body;
+  const {
+    firstName,
+    lastName,
+    name,
+    password,
+    team,
+    teamSlug,
+    inviteToken,
+    recaptchaToken,
+    from,
+    phone,
+    teamRoleId,
+  } = req.body;
 
   await validateRecaptcha(recaptchaToken);
 
@@ -84,25 +99,30 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   // Check if team name is available
-  if (!invitation) {
-    if (!team) {
-      throw new ApiError(400, 'A team name is required.');
-    }
+  if (from !== 'admin') {
+    if (!invitation) {
+      if (!team) {
+        throw new ApiError(400, 'A team name is required.');
+      }
 
-    const slug = slugify(team);
+      const slug = slugify(team);
 
-    validateWithSchema(userJoinSchema, { team, slug });
+      validateWithSchema(userJoinSchema, { team, slug });
 
-    const slugCollisions = await isTeamExists(slug);
+      const slugCollisions = await isTeamExists(slug);
 
-    if (slugCollisions > 0) {
-      throw new ApiError(400, 'A team with this slug already exists.');
+      if (slugCollisions > 0) {
+        throw new ApiError(400, 'A team with this slug already exists.');
+      }
     }
   }
 
   const user = await createUser({
+    firstName,
+    lastName,
     name,
     email,
+    phone,
     password: await hashPassword(password),
     emailVerified: invitation ? new Date() : null,
   });
@@ -111,12 +131,24 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Create team if user is not invited
   // So we can create the team with the user as the owner
-  if (!invitation) {
+  if (from === 'admin') {
+    userTeam = await getTeam({ slug: teamSlug });
+    await addTeamMember(
+      userTeam.id,
+      user.id as string,
+      Role.MEMBER, //HARDCODED ROLE HERE
+      teamRoleId
+    );
+  } else if (!invitation) {
     userTeam = await createTeam({
       userId: user.id,
       name: team,
       slug: slugify(team),
     });
+
+    const teamRoleAdminId = await createAdminRole(userTeam.id);
+
+    await addTeamMember(userTeam.id, user.id, Role.OWNER, teamRoleAdminId.id);
   } else {
     userTeam = await getTeam({ slug: invitation.team.slug });
   }
@@ -147,6 +179,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   res.status(201).json({
     data: {
       confirmEmail: env.confirmEmail && !user.emailVerified,
+      userId: user.id,
     },
   });
 };

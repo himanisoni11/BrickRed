@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/errors';
-import { Action, Resource, permissions } from '@/lib/permissions';
+import { Action, permissions } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
-import { Role, TeamMember } from '@prisma/client';
+import { Resource, Role, TeamMember } from '@prisma/client';
 import type { Session } from 'next-auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
@@ -17,32 +17,15 @@ export const normalizeUser = (user) => {
 
 export const createUser = async (data: {
   name: string;
+  firstName?: string | '';
+  lastName?: string | '';
   email: string;
   password?: string;
   emailVerified?: Date | null;
+  phone?: string | '';
 }) => {
   return await prisma.user.create({
     data: normalizeUser(data),
-  });
-};
-
-export const updateUser = async ({ where, data }) => {
-  data = normalizeUser(data);
-
-  return await prisma.user.update({
-    where,
-    data,
-  });
-};
-
-export const upsertUser = async ({ where, update, create }) => {
-  update = normalizeUser(update);
-  create = normalizeUser(create);
-
-  return await prisma.user.upsert({
-    where,
-    update,
-    create,
   });
 };
 
@@ -68,6 +51,26 @@ export const getUserBySession = async (session: Session | null) => {
   return await getUser({ id });
 };
 
+export const updateUser = async ({ where, data }) => {
+  data = normalizeUser(data);
+
+  return await prisma.user.update({
+    where,
+    data,
+  });
+};
+
+export const upsertUser = async ({ where, update, create }) => {
+  update = normalizeUser(update);
+  create = normalizeUser(create);
+
+  return await prisma.user.upsert({
+    where,
+    update,
+    create,
+  });
+};
+
 export const deleteUser = async (key: { id: string } | { email: string }) => {
   return await prisma.user.delete({
     where: key,
@@ -91,7 +94,7 @@ const isAllowed = (role: Role, resource: Resource, action: Action) => {
 
   for (const permission of rolePermissions) {
     if (
-      permission.resource === resource &&
+      permission.resource === resource.toLowerCase() &&
       (permission.actions === '*' || permission.actions.includes(action))
     ) {
       return true;

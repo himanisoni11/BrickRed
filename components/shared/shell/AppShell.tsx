@@ -22,11 +22,11 @@ export default function AppShell({ children }) {
 
   return (
     <div>
+      <Header setSidebarOpen={setSidebarOpen} />
       <Drawer sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <div className="lg:pl-64">
-        <Header setSidebarOpen={setSidebarOpen} />
-        <main className="py-5">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <main className="py-5 bg-[#f6f6fa]">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-full w-full">
             {children}
           </div>
         </main>

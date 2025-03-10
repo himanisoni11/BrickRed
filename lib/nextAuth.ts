@@ -300,15 +300,14 @@ export const getAuthOptions = (
           await createDatabaseSession(user, req, res);
         }
 
-        if (account?.provider === 'credentials') {
-          return true;
-        }
-
         // Login via email (Magic Link)
         if (account?.provider === 'email') {
           return Boolean(existingUser);
         }
 
+        if (account?.provider === 'credentials') {
+          return true;
+        }
         // First time users
         if (!existingUser) {
           const newUser = await createUser({
@@ -457,5 +456,6 @@ const linkToTeam = async (profile: Profile, userId: string) => {
     }
   }
 
-  await addTeamMember(team.id, userId, userRole);
+  //add a logic to add user to team with teamroleID
+  await addTeamMember(team.id, userId, userRole, '');
 };

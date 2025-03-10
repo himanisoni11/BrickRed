@@ -49,7 +49,7 @@ export default async function handler(
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const user = await getCurrentUserWithTeam(req, res);
 
-  throwIfNotAllowed(user, 'team', 'read');
+  throwIfNotAllowed(user, 'TEAM', 'read');
 
   const team = await getTeam({ id: user.team.id });
 
@@ -62,7 +62,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const user = await getCurrentUserWithTeam(req, res);
 
-  throwIfNotAllowed(user, 'team', 'update');
+  throwIfNotAllowed(user, 'TEAM', 'update');
 
   const { name, slug, domain } = validateWithSchema(updateTeamSchema, req.body);
 
@@ -117,7 +117,7 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const user = await getCurrentUserWithTeam(req, res);
 
-  throwIfNotAllowed(user, 'team', 'delete');
+  throwIfNotAllowed(user, 'TEAM', 'delete');
 
   await deleteTeam({ id: user.team.id });
 

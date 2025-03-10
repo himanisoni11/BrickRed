@@ -8,6 +8,7 @@ export interface MenuItem {
   active?: boolean;
   items?: Omit<MenuItem, 'icon' | 'items'>[];
   className?: string;
+  action?: () => void;
 }
 
 export interface NavigationProps {
@@ -25,7 +26,7 @@ interface NavigationItemProps {
 
 const NavigationItems = ({ menus }: NavigationItemsProps) => {
   return (
-    <ul role="list" className="flex flex-1 flex-col gap-1">
+    <ul role="list" className="flex flex-1 flex-col">
       {menus.map((menu) => (
         <li key={menu.name}>
           <NavigationItem menu={menu} />
@@ -45,24 +46,39 @@ const NavigationItems = ({ menus }: NavigationItemsProps) => {
 };
 
 const NavigationItem = ({ menu, className }: NavigationItemProps) => {
-  return (
-    <Link
-      href={menu.href}
-      className={`group flex items-center rounded text-sm text-gray-900 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-2 ${
-        menu.active ? 'text-white bg-gray-800 font-semibold' : ''
-      }${className}`}
-    >
+  const content = (
+    <>
       {menu.icon && (
         <menu.icon
           className={classNames({
-            'h-5 w-5 shrink-0 group-hover:text-gray-900 dark:group-hover:text-gray-100':
+            'h-5 w-5 shrink-0 group-hover:text-white dark:group-hover:text-gray-100':
               true,
-            'text-gray-100': menu.active,
+            'text-white': menu.active,
           })}
           aria-hidden="true"
         />
       )}
       {menu.name}
+    </>
+  );
+
+  return menu.action ? (
+    <div
+      onClick={menu.action}
+      className={` cursor-pointer group mb-4 flex items-center rounded text-sm text-[#8A8A8F] hover:bg-[#BC2023] hover:text-white dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${
+        menu.active ? 'text-white bg-[#BC2023] font-semibold' : ''
+      }${className}`}
+    >
+      {content}
+    </div>
+  ) : (
+    <Link
+      href={menu.href}
+      className={`group mb-4 flex items-center rounded text-sm text-[#8A8A8F] hover:bg-[#BC2023] hover:text-white dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${
+        menu.active ? 'text-white bg-[#BC2023] font-semibold' : ''
+      }${className}`}
+    >
+      {content}
     </Link>
   );
 };

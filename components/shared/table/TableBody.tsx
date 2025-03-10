@@ -51,7 +51,7 @@ export const TableBody = ({
       <tbody>
         <tr>
           <td
-            colSpan={cols.length}
+            colSpan={cols.length + 1}
             className="px-6 py-3 text-center text-sm text-gray-500"
           >
             {t('no-more-results')}
@@ -63,9 +63,12 @@ export const TableBody = ({
 
   return (
     <tbody>
-      {body.map((row) => {
+      {body.map((row, rowIndex) => {
         return (
           <tr key={row.id} className={trClass}>
+            <td className={tdClass} style={{ width: '50px' }}>
+              {rowIndex + 1}
+            </td>
             {row.cells?.map((cell: any, index: number) => {
               return (
                 <td
@@ -93,7 +96,7 @@ export const TableBody = ({
                     </div>
                   )}
                   {!cell.actions || cell.actions?.length === 0 ? null : (
-                    <span className="flex gap-3">
+                    <div className="flex space-x-2">
                       {cell.actions?.map((action: any, index: number) => {
                         return (
                           <div
@@ -111,7 +114,7 @@ export const TableBody = ({
                           </div>
                         );
                       })}
-                    </span>
+                    </div>
                   )}
                   {cell.badge ? (
                     <Badge color={cell.badge.color}>{cell.badge.text}</Badge>

@@ -1,32 +1,26 @@
-import Link from 'next/link';
 import { type ReactElement } from 'react';
-import { useTranslation } from 'next-i18next';
 import type { NextPageWithLayout } from 'types';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import FAQSection from '@/components/defaultLanding/FAQSection';
-import HeroSection from '@/components/defaultLanding/HeroSection';
-import FeatureSection from '@/components/defaultLanding/FeatureSection';
-import PricingSection from '@/components/defaultLanding/PricingSection';
-import useTheme from 'hooks/useTheme';
 import env from '@/lib/env';
 import Head from 'next/head';
+import Link from 'next/link';
+import useTheme from 'hooks/useTheme';
 
-const Home: NextPageWithLayout = () => {
+const Home1: NextPageWithLayout = () => {
   const { toggleTheme, selectedTheme } = useTheme();
-  const { t } = useTranslation('common');
 
   return (
     <>
       <Head>
-        <title>{t('homepage-title')}</title>
+        <title>Focus on Your Vision | Plainsight</title>
       </Head>
 
       <div className="container mx-auto">
         <div className="navbar bg-base-100 px-0 sm:px-1">
           <div className="flex-1">
             <Link href="/" className="btn btn-ghost text-xl normal-case">
-              BoxyHQ
+              CattleUSA Vision
             </Link>
           </div>
           <div className="flex-none">
@@ -46,7 +40,7 @@ const Home: NextPageWithLayout = () => {
                   href="/auth/join"
                   className="btn btn-primary btn-md py-3 px-2 sm:px-4 text-white"
                 >
-                  {t('sign-up')}
+                  Sign up
                 </Link>
               </li>
               <li>
@@ -54,19 +48,19 @@ const Home: NextPageWithLayout = () => {
                   href="/auth/login"
                   className="btn btn-primary dark:border-zinc-600 dark:border-2 dark:text-zinc-200 btn-outline py-3 px-2 sm:px-4 btn-md"
                 >
-                  {t('sign-in')}
+                  Sign in
                 </Link>
               </li>
             </ul>
           </div>
         </div>
-        <HeroSection />
-        <div className="divider"></div>
-        <FeatureSection />
-        <div className="divider"></div>
-        <PricingSection />
-        <div className="divider"></div>
-        <FAQSection />
+        <iframe
+          id="dashIframe"
+          src="https://plainsight.ai/"
+          width="100%"
+          height={'798px'}
+          style={{ border: 'none' }}
+        ></iframe>
       </div>
     </>
   );
@@ -94,8 +88,8 @@ export const getServerSideProps = async (
   };
 };
 
-Home.getLayout = function getLayout(page: ReactElement) {
+Home1.getLayout = function getLayout(page: ReactElement) {
   return <>{page}</>;
 };
 
-export default Home;
+export default Home1;

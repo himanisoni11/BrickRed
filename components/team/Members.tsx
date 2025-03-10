@@ -14,8 +14,9 @@ import type { ApiResponse } from 'types';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
 import { useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
+import Link from 'next/link';
 
-const Members = ({ team }: { team: Team }) => {
+const Members = ({ team, currentUserEmail }: { team: Team, currentUserEmail: string }) => {
   const { data: session } = useSession();
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess();
@@ -109,10 +110,17 @@ const Members = ({ team }: { team: Team }) => {
               {
                 wrap: true,
                 element: (
-                  <div className="flex items-center justify-start space-x-2">
-                    <LetterAvatar name={member.user.name} />
-                    <span>{member.user.name}</span>
-                  </div>
+                  <Link
+                    href={`/teams/${team.slug}/members/${member.user.id}/view`}
+                  >
+                    <div className="flex items-center justify-start space-x-2">
+                      <LetterAvatar name={member.user.name} />
+                      <span>
+                        {member.user.name}{' '}
+                        {member.user.email === currentUserEmail ? '(Me)' : ''}
+                      </span>
+                    </div>
+                  </Link>
                 ),
                 minWidth: 200,
               },

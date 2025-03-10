@@ -84,7 +84,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   );
 
   try {
-    throwIfNotAllowed(teamMember, 'team_audit_log', 'read');
+    throwIfNotAllowed(teamMember, 'TEAM_AUDIT_LOG', 'read');
 
     const auditLogToken = await getViewerToken(
       teamMember.team.id,
@@ -102,6 +102,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   } catch (error: unknown) {
     const { message } = error as { message: string };
+
     return {
       props: {
         ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
