@@ -3,6 +3,7 @@ import useColors from 'hooks/useColors';
 import { useRouter } from 'next/router';
 import { ShimmerButton } from "react-shimmer-effects";
 import React, { useEffect, useState } from 'react';
+import Spinner from './Spinner';
 
 interface ButtonFromTheme {
   className?: string;
@@ -13,6 +14,7 @@ interface ButtonFromTheme {
   outline?: boolean;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  loading?: boolean; 
 }
 
 const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
@@ -24,6 +26,7 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
   outline = false,
   disabled = false,
   type = 'button',
+  loading = false, 
 }) => {
 
   const router = useRouter();
@@ -48,8 +51,8 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
 
   return (
     <button
-      disabled={disabled}
-      className={`${className} btn dark:text-textColor text-textColor border ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
+      disabled={disabled || loading} // Disable button when loading
+      className={`${className} btn dark:text-textColor text-textColor border ${disabled || loading ? 'opacity-60 cursor-not-allowed' : ''}`}
       style={{
         backgroundColor: outline ? 'transparent' : primaryColor,
         borderColor: primaryColor,
@@ -72,7 +75,7 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
       }}
       onClick={onClick}
     >
-      {children}
+      {loading ? <Spinner /> : children} {/* Show spinner when loading */}
     </button>
   );
 };

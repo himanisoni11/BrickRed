@@ -4,7 +4,6 @@ import useCanAccess from 'hooks/useCanAccess';
 import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
 import { useSession } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
-import { Button } from 'react-daisyui';
 import toast from 'react-hot-toast';
 
 import { InviteMember } from '@/components/invitation';
@@ -56,6 +55,7 @@ const Members = ({
 
     const sp = new URLSearchParams({ memberId: member.userId });
 
+    //TODO: create hook for this
     const response = await fetch(
       `/api/teams/${team.slug}/members?${sp.toString()}`,
       {

@@ -20,7 +20,6 @@ import { BsThreeDots } from 'react-icons/bs';
 import Image from 'next/image';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
-import useOrgTheme from 'hooks/useOrgTheme';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const LocationSettings = () => {
@@ -52,6 +51,7 @@ const LocationSettings = () => {
   const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);
   const handleCloseLicenseModal = () => setIsLicenseModalOpen(false);
 
+  //TODO: create hook for fetching location users
   const fetchLocationUsers = async () => {
     const response = await fetch(
       `/api/teams/${teamSlug}/locations/${locationId}/users`,

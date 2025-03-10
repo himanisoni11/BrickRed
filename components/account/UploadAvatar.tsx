@@ -1,5 +1,4 @@
 import toast from 'react-hot-toast';
-import { Button } from 'react-daisyui';
 import { useTranslation } from 'next-i18next';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowUpCircleIcon } from '@heroicons/react/24/outline';
@@ -121,8 +120,8 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
               />
               <div
                 className={`${dragActive
-                    ? 'cursor-copy border-2 border-black bg-gray-50 opacity-100'
-                    : ''
+                  ? 'cursor-copy border-2 border-black bg-gray-50 opacity-100'
+                  : ''
                   } absolute z-[3] flex h-full w-full flex-col items-center justify-center rounded-full bg-white transition-all ${image
                     ? 'opacity-0 group-hover:opacity-100'
                     : 'group-hover:bg-gray-50'
@@ -156,6 +155,7 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
         </Card.Body>
         <Card.Footer>
           <ButtonFromTheme
+            loading={loading}
             onClick={handleSubmit}
             disabled={!image || image === user.image}
           >

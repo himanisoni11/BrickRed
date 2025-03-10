@@ -24,12 +24,10 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
-import useColors from 'hooks/useColors';
 
 const NewLocation = () => {
   const router = useRouter();
   const { slug } = router.query;
-  const { secondaryColor } = useColors();
 
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);

@@ -38,3 +38,12 @@ export const updateOrgLogo = async (
 
   return theme;
 };
+
+export const getOrgLogo = async (teamId: string): Promise<string | null> => {
+  const theme = await prisma.theme.findFirstOrThrow({
+    where: { teamId },
+    select: { logo: true },
+  });
+
+  return theme.logo;
+};

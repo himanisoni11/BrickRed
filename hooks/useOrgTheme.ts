@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import useColors from './useColors';
 
 //remove usage of defaultTheme
-//TODO:create useLogo
+//TODO: create useLogo
 const defaultTheme: Theme = {
   primaryColor: '#16355D',
   secondaryColor: '#BA2025',

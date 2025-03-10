@@ -1,31 +1,28 @@
 import toast from 'react-hot-toast';
-import { Button } from 'react-daisyui';
 import { useTranslation } from 'next-i18next';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowUpCircleIcon } from '@heroicons/react/24/outline';
-
 import type { ApiResponse } from 'types';
 import type { Team } from '@prisma/client';
 import { Card } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
-
-import useOrgTheme from 'hooks/useOrgTheme';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import app from '@/lib/app';
+import useLogoFromTheme from 'hooks/useLogoFromTheme';
 
 const UpdateLogo = ({ team }: { team: Team }) => {
   const { t } = useTranslation('common');
   const [dragActive, setDragActive] = useState(false);
   const [logo, setLogo] = useState<string | null>();
   const [loading, setLoading] = useState(false);
-  const { theme } = useOrgTheme(team.slug);
+  const { logo: logoFromTheme } = useLogoFromTheme(team.slug);
 
   useEffect(() => {
     setLogo(
-      theme.logo ||
+      logoFromTheme ||
       app.logoUrl
     );
-  }, [theme.logo]);
+  }, [logoFromTheme]);
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -160,8 +157,9 @@ const UpdateLogo = ({ team }: { team: Team }) => {
         </Card.Body>
         <Card.Footer>
           <ButtonFromTheme
-            onClick={handleSubmit}
-            disabled={!logo || logo === theme.logo}
+            loading={loading}
+            type='submit'
+            disabled={!logo || logo === logoFromTheme}
           >
             {t('save-changes')}
           </ButtonFromTheme>
