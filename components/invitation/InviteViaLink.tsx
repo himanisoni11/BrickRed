@@ -13,6 +13,7 @@ import type { Team } from '@prisma/client';
 import { defaultHeaders, isValidDomain, maxLengthPolicies } from '@/lib/common';
 import { InputWithCopyButton } from '../shared';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface InviteViaLinkProps {
   team: Team;
@@ -135,11 +136,11 @@ const InviteViaLink = ({ team }: InviteViaLinkProps) => {
           name="domains"
           onChange={formik.handleChange}
           value={formik.values.domains}
-          placeholder="Restrict domain: boxyhq.com"
-          className="text-sm w-1/2"
+          placeholder="Restrict domain: brickredsys.com"
+          className="text-sm w-1/2 dark:bg-surfaceColor dark:border-surfaceColor" 
         />
         <select
-          className="select-bordered select rounded"
+          className="select-bordered select rounded dark:bg-surfaceColor dark:border-surfaceColor"
           name="role"
           onChange={formik.handleChange}
           value={formik.values.role}
@@ -151,17 +152,16 @@ const InviteViaLink = ({ team }: InviteViaLinkProps) => {
             </option>
           ))}
         </select>
-        <Button
+        <ButtonFromTheme
           type="submit"
-          color="primary"
           loading={formik.isSubmitting}
           disabled={!formik.isValid}
           className="flex-grow"
         >
           {t('create-link')}
-        </Button>
+        </ButtonFromTheme>
       </div>
-      <p className="text-sm text-slate-500 my-2">
+      <p className="text-sm text-slate-500 dark:text-textColor my-2">
         {formik.values.domains && !formik.errors.domains
           ? `Anyone with an email address ending with ${formik.values.domains} can use this link to join your team.`
           : 'Anyone can use this link to join your team.'}

@@ -1,6 +1,6 @@
 import { TableHeader } from './TableHeader';
 import { TableBody, TableBodyType } from './TableBody';
-import { useState } from 'react';
+import { useState, ReactNode } from 'react';
 
 const tableWrapperClass =
   'relative overflow-x-auto scrollbar bg-white rounded-[20px] bg-white border border-[#EFEFF4] dark:border-borderColor opacity-100';
@@ -14,7 +14,7 @@ export const Table = ({
   onPageChange,
   totalPages,
 }: {
-  heading?: string;
+  heading?: string | ReactNode;
   cols: string[];
   body: TableBodyType[];
   noMoreResults?: boolean;
@@ -35,7 +35,11 @@ export const Table = ({
     <div className={tableWrapperClass}>
       {heading && (
         <div className="flex justify-between items-center p-4 border-b dark:bg-backgroundColor dark:border-borderColor">
-          <h2 className="text-md font-normal">{heading}</h2>
+          {typeof heading === 'string' ? (
+            <h2 className="text-md font-normal">{heading}</h2>
+          ) : (
+            heading
+          )}
           <div className="relative w-32">
             <select className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
               <option value="">All</option>

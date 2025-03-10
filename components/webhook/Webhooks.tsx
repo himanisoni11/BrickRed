@@ -13,6 +13,7 @@ import { defaultHeaders } from '@/lib/common';
 import type { ApiResponse } from 'types';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
 import { Table } from '@/components/shared/table/Table';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const Webhooks = ({ team }: { team: Team }) => {
   const { t } = useTranslation('common');
@@ -69,13 +70,11 @@ const Webhooks = ({ team }: { team: Team }) => {
               {t('webhooks-description')}
             </p>
           </div>
-          <Button
-            color="primary"
-            size="md"
+          <ButtonFromTheme
             onClick={() => setCreateWebhookVisible(!createWebhookVisible)}
           >
             {t('add-webhook')}
-          </Button>
+          </ButtonFromTheme>
         </div>
         {webhooks?.length === 0 ? (
           <EmptyState title={t('no-webhook-title')} />

@@ -1,12 +1,12 @@
 import { useFormik } from 'formik';
 import { useTranslation } from 'next-i18next';
-import { Button } from 'react-daisyui';
 import toast from 'react-hot-toast';
 import * as Yup from 'yup';
 
 import { Card, InputWithLabel } from '@/components/shared';
 import { defaultHeaders, passwordPolicies } from '@/lib/common';
 import { maxLengthPolicies } from '@/lib/common';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const schema = Yup.object().shape({
   currentPassword: Yup.string().required().max(maxLengthPolicies.password),
@@ -86,15 +86,13 @@ const UpdatePassword = () => {
           </Card.Body>
           <Card.Footer>
             <div className="flex justify-end">
-              <Button
+              <ButtonFromTheme
                 type="submit"
-                color="primary"
                 loading={formik.isSubmitting}
                 disabled={!formik.dirty || !formik.isValid}
-                size="md"
               >
                 {t('change-password')}
-              </Button>
+              </ButtonFromTheme>
             </div>
           </Card.Footer>
         </Card>

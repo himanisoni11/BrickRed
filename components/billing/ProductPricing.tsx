@@ -1,11 +1,11 @@
 import toast from 'react-hot-toast';
-import { Button } from 'react-daisyui';
 import { useTranslation } from 'next-i18next';
 
 import useTeam from 'hooks/useTeam';
 import { Price } from '@prisma/client';
 import PaymentButton from './PaymentButton';
 import { Service, Subscription } from '@prisma/client';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface ProductPricingProps {
   plans: any[];
@@ -64,16 +64,14 @@ const ProductPricing = ({ plans, subscriptions }: ProductPricingProps) => {
               <div className="flex justify-center flex-col gap-2 border-gray-200 px-8 h-10">
                 {plan.prices.map((price: Price) =>
                   hasActiveSubscription(price) ? (
-                    <Button
+                    <ButtonFromTheme
                       key={price.id}
-                      variant="outline"
-                      size="md"
-                      fullWidth
+                      outline={true}
                       disabled
                       className="rounded-full"
                     >
                       {t('current')}
-                    </Button>
+                    </ButtonFromTheme>
                   ) : (
                     <PaymentButton
                       key={price.id}

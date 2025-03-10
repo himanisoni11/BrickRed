@@ -15,6 +15,8 @@ interface ButtonFromTheme {
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
   loading?: boolean;
+  icon?: React.ReactNode; // Add icon property
+  iconClassName?: string; // Add iconClassName property
 }
 
 const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
@@ -27,6 +29,8 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
   disabled = false,
   type = 'button',
   loading = false,
+  icon, // Add icon to destructured props
+  iconClassName = '', // Add iconClassName to destructured props
 }) => {
   const router = useRouter();
   const { slug } = router.query;
@@ -93,7 +97,12 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
       }}
       onClick={onClick}
     >
-      {loading ? <Spinner /> : children} {/* Show spinner when loading */}
+      {loading ? <Spinner /> : (
+        <>
+          {icon && <span className={`icon ${iconClassName}`}>{icon}</span>} {/* Show icon if provided */}
+          {children}
+        </>
+      )}
     </button>
   );
 };

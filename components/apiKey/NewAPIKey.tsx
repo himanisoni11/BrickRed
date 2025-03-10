@@ -2,7 +2,6 @@ import { InputWithCopyButton, InputWithLabel } from '@/components/shared';
 import type { Team } from '@prisma/client';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
-import { Button } from 'react-daisyui';
 import { toast } from 'react-hot-toast';
 import { useSWRConfig } from 'swr';
 import type { ApiResponse } from 'types';
@@ -11,6 +10,7 @@ import { defaultHeaders } from '@/lib/common';
 import { useFormik } from 'formik';
 import { z } from 'zod';
 import { createApiKeySchema } from '@/lib/zod';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 const NewAPIKey = ({
   team,
@@ -103,18 +103,16 @@ const CreateAPIKeyForm = ({
         />
       </Modal.Body>
       <Modal.Footer>
-        <Button type="button" variant="outline" onClick={closeModal} size="md">
+        <ButtonFromTheme type="button" outline={true} onClick={closeModal}>
           {t('close')}
-        </Button>
-        <Button
-          color="primary"
+        </ButtonFromTheme>
+        <ButtonFromTheme
           type="submit"
           loading={formik.isSubmitting}
           disabled={!formik.dirty || !formik.isValid}
-          size="md"
         >
           {t('create-api-key')}
-        </Button>
+        </ButtonFromTheme>
       </Modal.Footer>
     </form>
   );
@@ -136,9 +134,9 @@ const DisplayAPIKey = ({ apiKey, closeModal }: DisplayAPIKeyProps) => {
         />
       </Modal.Body>
       <Modal.Footer>
-        <Button type="button" variant="outline" onClick={closeModal} size="md">
+        <ButtonFromTheme type="button" outline={true} onClick={closeModal}>
           {t('close')}
-        </Button>
+        </ButtonFromTheme>
       </Modal.Footer>
     </>
   );

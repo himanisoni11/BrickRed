@@ -8,6 +8,7 @@ import { Card } from '@/components/shared';
 import { Team } from '@prisma/client';
 import { defaultHeaders } from '@/lib/common';
 import type { ApiResponse } from 'types';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface LinkToPortalProps {
   team: Team;
@@ -48,17 +49,15 @@ const LinkToPortal = ({ team }: LinkToPortalProps) => {
           <Card.Description>{t('manage-billing-information')}</Card.Description>
         </Card.Header>
         <div>
-          <Button
+          <ButtonFromTheme
             type="button"
-            color="primary"
-            size="sm"
-            variant="outline"
+            outline={true}
             loading={loading}
             onClick={() => openStripePortal()}
           >
             {t('billing-portal')}
             <ArrowTopRightOnSquareIcon className="w-5 h-5 ml-2" />
-          </Button>
+          </ButtonFromTheme>
         </div>
       </Card.Body>
     </Card>

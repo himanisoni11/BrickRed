@@ -8,6 +8,8 @@ import streamInputSchema from '@/lib/stream/streamInputSchema.json';
 import { prepareFormData } from '@/lib/stream/streamHelper';
 import { useState, useEffect } from 'react';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 // Validation schema configuration
 const getValidationSchemas: Record<string, yup.AnySchema> = {
@@ -160,5 +162,15 @@ const InputField = ({ field, formik }: { field: any; formik: any }) => (
     )}
   </div>
 );
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
+}
+
 
 export default StreamViewer;

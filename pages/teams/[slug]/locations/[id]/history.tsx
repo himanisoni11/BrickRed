@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
-import { Loading } from 'react-daisyui';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { subDays } from 'date-fns';
 import { toZonedTime, format } from 'date-fns-tz';
 import ExportToCSVButton from '@/components/shared/ExportToCSVButton';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
+import { WithLoadingAndError } from '@/components/shared';
+import { useLocationDetails } from 'hooks/useLocationHooks';
+import { useRouter } from 'next/router';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 const fetchTableData = async (query) => {
   const { page, pageSize, filters } = query;
@@ -40,6 +44,8 @@ const fetchTableData = async (query) => {
 };
 
 const HistoryPage = () => {
+  const router = useRouter();
+  const { slug, id } = router.query as { slug: string; id: string };
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
   interface TableData {
     id: number;
@@ -53,6 +59,7 @@ const HistoryPage = () => {
 
   const [data, setData] = useState<TableData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const { locationDetails } = useLocationDetails(slug as string, id as string);
   const [isError, setIsError] = useState(false);
   const [page, setPage] = useState(1);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -114,69 +121,84 @@ const HistoryPage = () => {
   }));
 
   useEffect(() => {
-    refetch();
+    if (slug && id) {
+      refetch();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, filters]);
-
-  if (isLoading) return <Loading />;
-  if (isError)
-    return (
-      // eslint-disable-next-line i18next/no-literal-string
-      <div>Error loading data</div>
-    );
+  }, [page, filters, slug, id]);
 
   return (
-    <div className="p-4">
-      <div className="max-w-full overflow-x-auto">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between space-y-4 md:space-y-0 mb-4">
-          <div className="flex flex-col md:flex-row md:space-x-4">
-            <div className="flex-1">
-              {/* eslint-disable-next-line i18next/no-literal-string */}
-              <label className="block text-sm font-medium text-gray-700">
-                Start Date
-              </label>
-              <DatePicker
-                selected={startDate}
-                onChange={(date) => setStartDate(date ? date : new Date())}
-                showTimeSelect
-                dateFormat="Pp"
-                placeholderText="Start Date"
-                className="bg-white w-full p-2 border border-gray-300 rounded-lg"
-              />
-            </div>
-            <div className="flex-1">
-              {/* eslint-disable-next-line i18next/no-literal-string */}
-              <label className="block text-sm font-medium text-gray-700">
-                End Date
-              </label>
-              <DatePicker
-                selected={endDate}
-                onChange={(date) => setEndDate(date ? date : new Date())}
-                showTimeSelect
-                dateFormat="Pp"
-                placeholderText="End Date"
-                className="bg-white w-full p-2 border border-gray-300 rounded-lg"
-              />
-            </div>
-          </div>
-          <div className="flex space-x-4">
-            {/* eslint-disable-next-line i18next/no-literal-string */}
-            <ButtonFromTheme onClick={handleSearch} className="btn btn-primary">
-              Search
-            </ButtonFromTheme>
-            <ExportToCSVButton filters={filters} />
-          </div>
+    <WithLoadingAndError isLoading={isLoading} error={isError}>
+      <div className="p-4">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-2xl font-bold">{locationDetails?.name}</h1>
+          <ExportToCSVButton filters={filters} />
         </div>
-        <Table
-          cols={['Start', 'End', 'Vendor Date', 'Code', 'Vendor', 'Count']}
-          body={tableData}
-          noMoreResults={data.length === 0}
-          onPageChange={handlePageChange}
-          totalPages={totalPages}
-        />
+        <div className="max-w-full overflow-x-auto">
+          <Table
+            heading={
+              <div>
+                <h2 className="text-xl font-semibold mb-4">Active Farms</h2>
+                <div className="flex flex-col md:flex-row md:items-end md:space-x-4">
+                  <div className="flex-1">
+                    {/* eslint-disable-next-line i18next/no-literal-string */}
+                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor">
+                      Start Date
+                    </label>
+                    <DatePicker
+                      selected={startDate}
+                      onChange={(date) => setStartDate(date ? date : new Date())}
+                      showTimeSelect
+                      dateFormat="Pp"
+                      placeholderText="Start Date"
+                      className="bg-white dark:bg-surfaceColor w-full p-2 border border-gray-300 rounded-lg"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    {/* eslint-disable-next-line i18next/no-literal-string */}
+                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor">
+                      End Date
+                    </label>
+                    <DatePicker
+                      selected={endDate}
+                      onChange={(date) => setEndDate(date ? date : new Date())}
+                      showTimeSelect
+                      dateFormat="Pp"
+                      placeholderText="End Date"
+                      className="bg-white dark:bg-surfaceColor w-full p-2 border border-gray-300 rounded-lg"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    {/* eslint-disable-next-line i18next/no-literal-string */}
+                    <ButtonFromTheme onClick={handleSearch} className="px-10 py-0">
+                      Search
+                    </ButtonFromTheme>
+                  </div>
+                </div>
+              </div>
+            }
+            cols={['Start', 'End', 'Vendor Date', 'Code', 'Vendor', 'Count']}
+            body={tableData}
+            noMoreResults={data.length === 0}
+            onPageChange={handlePageChange}
+            totalPages={totalPages}
+          />
+        </div>
       </div>
-    </div>
+    </WithLoadingAndError>
   );
 };
 
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
+}
+
 export default HistoryPage;
+
+

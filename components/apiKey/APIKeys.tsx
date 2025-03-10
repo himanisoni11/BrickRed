@@ -3,12 +3,12 @@ import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import type { ApiKey, Team } from '@prisma/client';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
-import { Button } from 'react-daisyui';
 import { toast } from 'react-hot-toast';
 import type { ApiResponse } from 'types';
 import NewAPIKey from './NewAPIKey';
 import useAPIKeys from 'hooks/useAPIKeys';
 import { Table } from '@/components/shared/table/Table';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface APIKeysProps {
   team: Team;
@@ -62,13 +62,11 @@ const APIKeys = ({ team }: APIKeysProps) => {
               {t('api-keys-description')}
             </p>
           </div>
-          <Button
-            color="primary"
-            size="md"
+          <ButtonFromTheme
             onClick={() => setCreateModalVisible(true)}
           >
             {t('create-api-key')}
-          </Button>
+          </ButtonFromTheme>
         </div>
         {apiKeys.length === 0 ? (
           <EmptyState

@@ -1,6 +1,6 @@
-import { Button } from 'react-daisyui';
 import Badge from '@/components/shared/Badge';
 import { useTranslation } from 'next-i18next';
+import ButtonFromTheme from '../ButtonFromTheme';
 
 const trClass =
   'border-b bg-white last:border-b-0 hover:bg-gray-50 dark:border-gray-700 dark:bg-backgroundColor';
@@ -52,7 +52,7 @@ export const TableBody = ({
         <tr>
           <td
             colSpan={cols.length + 1}
-            className="px-6 py-3 text-center text-sm text-gray-500 dark:text-textColor"
+            className="px-6 py-3 dark:bg-backgroundColor text-center text-sm text-gray-500 dark:text-textColor"
           >
             {t('no-more-results')}
           </td>
@@ -82,15 +82,13 @@ export const TableBody = ({
                     <div className="flex space-x-2">
                       {cell.buttons?.map((button: any, index: number) => {
                         return (
-                          <Button
+                          <ButtonFromTheme
                             key={row.id + '-button-' + index}
-                            size="xs"
-                            color={button.color}
-                            variant="outline"
+                            outline={true}
                             onClick={button.onClick}
                           >
                             {button.text}
-                          </Button>
+                          </ButtonFromTheme>
                         );
                       })}
                     </div>

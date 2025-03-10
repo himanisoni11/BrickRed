@@ -3,13 +3,14 @@ import * as Yup from 'yup';
 import { mutate } from 'swr';
 import { useFormik } from 'formik';
 import toast from 'react-hot-toast';
-import { Button, Input } from 'react-daisyui';
+import { Input } from 'react-daisyui';
 import { useTranslation } from 'next-i18next';
 
 import type { ApiResponse } from 'types';
 import { defaultHeaders, maxLengthPolicies } from '@/lib/common';
 import { availableRoles } from '@/lib/permissions';
 import type { Team } from '@prisma/client';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface InviteViaEmailProps {
   team: Team;
@@ -64,13 +65,13 @@ const InviteViaEmail = ({ setVisible, team }: InviteViaEmailProps) => {
           name="email"
           onChange={formik.handleChange}
           value={formik.values.email}
-          placeholder="jackson@boxyhq.com"
+          placeholder="example@brickredsys.com"
           required
-          className="text-sm w-1/2"
+          className="text-sm w-1/2 dark:bg-surfaceColor dark:text-textColor"
           type="email"
         />
         <select
-          className="select-bordered select rounded"
+          className="select-bordered select rounded dark:bg-surfaceColor dark:text-textColor"
           name="role"
           onChange={formik.handleChange}
           value={formik.values.role}
@@ -82,15 +83,14 @@ const InviteViaEmail = ({ setVisible, team }: InviteViaEmailProps) => {
             </option>
           ))}
         </select>
-        <Button
+        <ButtonFromTheme
           type="submit"
-          color="primary"
           loading={formik.isSubmitting}
           disabled={!formik.isValid || !formik.dirty}
           className="flex-grow"
         >
           {t('send-invite')}
-        </Button>
+        </ButtonFromTheme>
       </div>
     </form>
   );
