@@ -16,9 +16,7 @@ const DrawerMenuList = () => {
 
   const teamSlug = router.query.slug as string;
 
-  const currentTeam = (teams || []).find(
-    (team) => team.slug === teamSlug
-  );
+  const currentTeam = (teams || []).find((team) => team.slug === teamSlug);
   const { theme } = useOrgTheme(teamSlug);
 
   const secondaryColor = theme?.secondaryColor;
@@ -136,21 +134,28 @@ const DrawerMenuList = () => {
                   <li key={`${id}-${item.id}`} className="pl-3">
                     <Link href={item.href || '#'}>
                       <div
-                        className={`flex ${isActive
+                        className={`flex ${
+                          isActive
                             ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
                             : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                          } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                        } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
                         style={{
                           color: isActive ? secondaryColor : undefined,
-                          borderColor: isActive ? secondaryColor : 'transparent',
+                          borderColor: isActive
+                            ? secondaryColor
+                            : 'transparent',
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.color = secondaryColor;
                           e.currentTarget.style.borderColor = secondaryColor;
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.color = isActive ? secondaryColor : '';
-                          e.currentTarget.style.borderColor = isActive ? secondaryColor : 'transparent';
+                          e.currentTarget.style.color = isActive
+                            ? secondaryColor
+                            : '';
+                          e.currentTarget.style.borderColor = isActive
+                            ? secondaryColor
+                            : 'transparent';
                         }}
                       >
                         <item.icon className="w-5 h-5" /> {item.name}

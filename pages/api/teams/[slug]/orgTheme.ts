@@ -1,5 +1,10 @@
 import { ApiError } from '@/lib/errors';
-import { getOrgTheme, updateOrgColors, updateOrgLogo, getOrgLogo } from 'models/orgTheme';
+import {
+  getOrgTheme,
+  updateOrgColors,
+  updateOrgLogo,
+  getOrgLogo,
+} from 'models/orgTheme';
 import { getCurrentUserWithTeam } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
@@ -68,11 +73,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     if (!primaryColor || !secondaryColor) {
       throw new ApiError(400, 'Colors are required');
     }
-    theme = await updateOrgColors(
-      user.team.id,
-      primaryColor,
-      secondaryColor
-    );
+    theme = await updateOrgColors(user.team.id, primaryColor, secondaryColor);
   } else if (element === 'logo') {
     if (!logo) {
       throw new ApiError(400, 'Logo is required');

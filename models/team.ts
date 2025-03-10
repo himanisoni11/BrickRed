@@ -20,7 +20,7 @@ export const createTeam = async (param: {
       name,
       slug,
       theme: {
-        create: {}
+        create: {},
       },
     },
   });

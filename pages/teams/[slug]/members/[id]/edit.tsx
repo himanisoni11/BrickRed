@@ -142,7 +142,6 @@ const EditUser = () => {
     },
   });
 
-
   if (isLoading) {
     return <Loading />;
   }
@@ -151,12 +150,15 @@ const EditUser = () => {
     return <ErrorComponent message={`User Not Found`} />;
   }
   if (!isAccessible) {
-    return <Custom404 />
+    return <Custom404 />;
   }
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa] dark:bg-backgroundColor">
+    <form
+      onSubmit={formik.handleSubmit}
+      className="bg-[#f6f6fa] dark:bg-backgroundColor"
+    >
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
@@ -357,7 +359,7 @@ const EditUser = () => {
                         wrap: true,
                         element: (
                           <Switch
-                            setCheckedUser={() => { }}
+                            setCheckedUser={() => {}}
                             userId={user.id}
                             isActive={true}
                           />
@@ -391,9 +393,10 @@ const EditUser = () => {
         <div className="flex gap-4 px-4">
           <ButtonFromTheme
             onClick={formik.handleSubmit}
-
             className="hover:cursor-pointer text-white py-2 px-8 bg-[#16355D] rounded-md hover:bg-[#BA2025]"
-          >Save Changes</ButtonFromTheme>
+          >
+            Save Changes
+          </ButtonFromTheme>
           <ButtonFromTheme
             outline={true}
             className="rounded-md py-2 px-8 border text-[#17355D] hover:border-[#BA2025] border-[#16355D] hover:bg-[#BA2025] hover:text-white"

@@ -1,7 +1,7 @@
 import useOrgTheme from 'hooks/useOrgTheme';
 import useColors from 'hooks/useColors';
 import { useRouter } from 'next/router';
-import { ShimmerButton } from "react-shimmer-effects";
+import { ShimmerButton } from 'react-shimmer-effects';
 import React, { useEffect, useState } from 'react';
 import Spinner from './Spinner';
 
@@ -14,7 +14,7 @@ interface ButtonFromTheme {
   outline?: boolean;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
-  loading?: boolean; 
+  loading?: boolean;
 }
 
 const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
@@ -26,23 +26,39 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
   outline = false,
   disabled = false,
   type = 'button',
-  loading = false, 
+  loading = false,
 }) => {
-
   const router = useRouter();
   const { slug } = router.query;
-  const { theme: { primaryColor: themePrimaryColor, secondaryColor: themeSecondaryColor }, loading: themeLoading } = useOrgTheme(slug as string);
-  const { primaryColor: selectedPrimaryColor, secondaryColor: selectedSecondaryColor } = useColors();
+  const {
+    theme: {
+      primaryColor: themePrimaryColor,
+      secondaryColor: themeSecondaryColor,
+    },
+    loading: themeLoading,
+  } = useOrgTheme(slug as string);
+  const {
+    primaryColor: selectedPrimaryColor,
+    secondaryColor: selectedSecondaryColor,
+  } = useColors();
 
-  const [primaryColor, setPrimaryColor] = useState(propPrimaryColor || selectedPrimaryColor || themePrimaryColor);
-  const [secondaryColor, setSecondaryColor] = useState(propSecondaryColor || selectedSecondaryColor || themeSecondaryColor);
+  const [primaryColor, setPrimaryColor] = useState(
+    propPrimaryColor || selectedPrimaryColor || themePrimaryColor
+  );
+  const [secondaryColor, setSecondaryColor] = useState(
+    propSecondaryColor || selectedSecondaryColor || themeSecondaryColor
+  );
 
   useEffect(() => {
-    setPrimaryColor(propPrimaryColor || selectedPrimaryColor || themePrimaryColor);
+    setPrimaryColor(
+      propPrimaryColor || selectedPrimaryColor || themePrimaryColor
+    );
   }, [themePrimaryColor, propPrimaryColor, selectedPrimaryColor]);
 
   useEffect(() => {
-    setSecondaryColor(propSecondaryColor || selectedSecondaryColor || themeSecondaryColor);
+    setSecondaryColor(
+      propSecondaryColor || selectedSecondaryColor || themeSecondaryColor
+    );
   }, [themeSecondaryColor, propSecondaryColor, selectedSecondaryColor]);
 
   if (themeLoading) {
@@ -68,7 +84,9 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
       }}
       onMouseLeave={(e) => {
         if (!disabled) {
-          e.currentTarget.style.backgroundColor = outline ? 'transparent' : primaryColor;
+          e.currentTarget.style.backgroundColor = outline
+            ? 'transparent'
+            : primaryColor;
           e.currentTarget.style.borderColor = primaryColor;
           e.currentTarget.style.color = outline ? primaryColor : 'white';
         }

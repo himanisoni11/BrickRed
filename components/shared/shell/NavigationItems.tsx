@@ -50,7 +50,9 @@ const NavigationItems = ({ menus }: NavigationItemsProps) => {
 const NavigationItem = ({ menu, className }: NavigationItemProps) => {
   const router = useRouter();
   const { slug } = router.query;
-  const { theme: { primaryColor, secondaryColor } } = useOrgTheme(slug as string);
+  const {
+    theme: { primaryColor, secondaryColor },
+  } = useOrgTheme(slug as string);
 
   const content = (
     <>
@@ -81,7 +83,9 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
         e.currentTarget.style.color = 'white';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = menu.active ? primaryColor : 'transparent';
+        e.currentTarget.style.backgroundColor = menu.active
+          ? primaryColor
+          : 'transparent';
         e.currentTarget.style.color = menu.active ? 'white' : '';
       }}
     >
@@ -100,7 +104,9 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
         e.currentTarget.style.color = 'white';
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = menu.active ? primaryColor : 'transparent';
+        e.currentTarget.style.backgroundColor = menu.active
+          ? primaryColor
+          : 'transparent';
         e.currentTarget.style.color = menu.active ? 'white' : '';
       }}
     >

@@ -9,7 +9,11 @@ interface InputWithLabelProps extends InputProps {
 const InputWithLabel = (props: InputWithLabelProps) => {
   const { label, error, descriptionText, ...rest } = props;
 
-  const classes = ['text-sm', 'dark:bg-surfaceColor', 'dark:border-borderColor dark:border'];
+  const classes = [
+    'text-sm',
+    'dark:bg-surfaceColor',
+    'dark:border-borderColor dark:border',
+  ];
   if (error) {
     classes.push('input-error');
   }

@@ -32,7 +32,6 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
 
   const { user } = data;
 
-
   return (
     <div className="sticky top-0 z-20 flex h-20 shrink-0 items-center border-b px-4 sm:gap-x-6 sm:px-6 lg:px-8 bg-white dark:bg-backgroundColor border-borderColor dark:border-borderColor dark:text-white">
       <button

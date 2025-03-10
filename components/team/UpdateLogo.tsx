@@ -18,10 +18,7 @@ const UpdateLogo = ({ team }: { team: Team }) => {
   const { logo: logoFromTheme } = useLogoFromTheme(team.slug);
 
   useEffect(() => {
-    setLogo(
-      logoFromTheme ||
-      app.logoUrl
-    );
+    setLogo(logoFromTheme || app.logoUrl);
   }, [logoFromTheme]);
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -68,11 +65,14 @@ const UpdateLogo = ({ team }: { team: Team }) => {
     e.preventDefault();
     setLoading(true);
 
-    const response = await fetch(`/api/teams/${team.slug}/orgTheme?element=logo`, {
-      method: 'PUT',
-      headers: defaultHeaders,
-      body: JSON.stringify({ logo }),
-    });
+    const response = await fetch(
+      `/api/teams/${team.slug}/orgTheme?element=logo`,
+      {
+        method: 'PUT',
+        headers: defaultHeaders,
+        body: JSON.stringify({ logo }),
+      }
+    );
 
     setLoading(false);
 
@@ -92,7 +92,8 @@ const UpdateLogo = ({ team }: { team: Team }) => {
           <Card.Header>
             <Card.Title>{t('Logo')}</Card.Title>
             <Card.Description>
-              {t('Click on the logo to upload a custom one from your files.')} <br />
+              {t('Click on the logo to upload a custom one from your files.')}{' '}
+              <br />
               {t('Accepted file types: .png, .jpg. Max file size: 2MB.')}
             </Card.Description>
           </Card.Header>
@@ -121,17 +122,20 @@ const UpdateLogo = ({ team }: { team: Team }) => {
                 onDrop={onDrop}
               />
               <div
-                className={`${dragActive
-                  ? 'cursor-copy border-2 border-black bg-gray-50 opacity-100'
-                  : ''
-                  } absolute z-[3] flex h-full w-full flex-col items-center justify-center rounded-full bg-white transition-all ${logo
+                className={`${
+                  dragActive
+                    ? 'cursor-copy border-2 border-black bg-gray-50 opacity-100'
+                    : ''
+                } absolute z-[3] flex h-full w-full flex-col items-center justify-center rounded-full bg-white transition-all ${
+                  logo
                     ? 'opacity-0 group-hover:opacity-100'
                     : 'group-hover:bg-gray-50'
-                  }`}
+                }`}
               >
                 <ArrowUpCircleIcon
-                  className={`${dragActive ? 'scale-110' : 'scale-100'
-                    } h-50 w-50 text-gray-500 transition-all duration-75 group-hover:scale-110 group-active:scale-95`}
+                  className={`${
+                    dragActive ? 'scale-110' : 'scale-100'
+                  } h-50 w-50 text-gray-500 transition-all duration-75 group-hover:scale-110 group-active:scale-95`}
                 />
               </div>
               {logo && (
@@ -158,7 +162,7 @@ const UpdateLogo = ({ team }: { team: Team }) => {
         <Card.Footer>
           <ButtonFromTheme
             loading={loading}
-            type='submit'
+            type="submit"
             disabled={!logo || logo === logoFromTheme}
           >
             {t('save-changes')}

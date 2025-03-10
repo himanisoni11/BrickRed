@@ -26,7 +26,6 @@ const AssignUserModal = ({
   locationId: string;
   setAssignedUsers: (users: any[]) => void;
 }) => {
-
   const { isLoading, isError, members } = useTeamMembers(teamSlug);
 
   const { locationUsers } = useLocationUsers(

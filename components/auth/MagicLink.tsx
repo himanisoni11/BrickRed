@@ -69,7 +69,7 @@ const MagicLink = ({ csrfToken }: MagicLinkProps) => {
   return (
     <>
       <Head>
-        <title>{t('magic-link-title')+app.name}</title>
+        <title>{t('magic-link-title') + app.name}</title>
       </Head>
       <div className="rounded p-6 border">
         <form onSubmit={formik.handleSubmit}>

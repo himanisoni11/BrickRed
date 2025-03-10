@@ -49,7 +49,7 @@ const Signup: NextPageWithLayout<
   return (
     <>
       <Head>
-        <title>{t('sign-up-title')+ app.name}</title>
+        <title>{t('sign-up-title') + app.name}</title>
       </Head>
       <div className="rounded p-6 border">
         <div className="flex gap-2 flex-wrap">

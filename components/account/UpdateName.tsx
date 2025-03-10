@@ -1,7 +1,7 @@
 import { useFormik } from 'formik';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'next-i18next';
-import { Button, Input } from 'react-daisyui';
+import { Input } from 'react-daisyui';
 
 import type { ApiResponse } from 'types';
 import { Card } from '@/components/shared';
@@ -72,7 +72,7 @@ const UpdateName = ({ user }: { user: Partial<User> }) => {
         </Card.Body>
         <Card.Footer>
           <ButtonFromTheme
-            type='submit'
+            type="submit"
             disabled={!formik.dirty || !formik.isValid}
           >
             {t('save-changes')}

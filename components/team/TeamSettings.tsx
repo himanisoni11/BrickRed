@@ -91,7 +91,7 @@ const TeamSettings = ({ team }: { team: Team }) => {
             <Card.Footer>
               <div className="flex justify-end">
                 <ButtonFromTheme
-                onClick={formik.handleSubmit}
+                  onClick={formik.handleSubmit}
                   disabled={!formik.isValid || !formik.dirty}
                 >
                   {t('save-changes')}

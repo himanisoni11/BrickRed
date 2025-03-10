@@ -21,7 +21,13 @@ const useColors = () => {
     }
   };
 
-  return { primaryColor, secondaryColor, setPrimaryColor, setSecondaryColor, applyColor };
+  return {
+    primaryColor,
+    secondaryColor,
+    setPrimaryColor,
+    setSecondaryColor,
+    applyColor,
+  };
 };
 
 export default useColors;

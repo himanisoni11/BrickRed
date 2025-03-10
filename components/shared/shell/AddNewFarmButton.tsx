@@ -12,9 +12,8 @@ const AddNewFarmButton = () => {
 
   const { slug } = router.query;
 
-  useEffect
-  (() => {
-    if(primaryColor && secondaryColor) {
+  useEffect(() => {
+    if (primaryColor && secondaryColor) {
       setBgColor(primaryColor);
     }
   }, [primaryColor]);

@@ -30,7 +30,10 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
                   onClick={() => setSidebarOpen(false)}
                 >
                   <span className="sr-only">{t('close-sidebar')}</span>
-                  <XMarkIcon className="h-6 w-6 text-white" aria-hidden="true" />
+                  <XMarkIcon
+                    className="h-6 w-6 text-white"
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
               {/* Dark mode drawer background */}

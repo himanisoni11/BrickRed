@@ -227,16 +227,8 @@ const NewLocation = () => {
         <p className="text-poppins font-semibold text-[#17355D]">{name}</p>
       </div>
       <div className="flex mt-4">
-        <NumberInput
-          name={`Active`}
-          formik={formik}
-          title={'Active'}
-        />
-        <NumberInput
-          name={`Inactive`}
-          formik={formik}
-          title={'Inactive'}
-        />
+        <NumberInput name={`Active`} formik={formik} title={'Active'} />
+        <NumberInput name={`Inactive`} formik={formik} title={'Inactive'} />
       </div>
       <div className="mt-6 font-medium text-left">
         {`Total ${name}: ${formik.values[`${name.toLowerCase()}Active`] + formik.values[`${name.toLowerCase()}Inactive`]}`}
@@ -256,7 +248,10 @@ const NewLocation = () => {
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={null}>
-      <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa] dark:bg-backgroundColor">
+      <form
+        onSubmit={formik.handleSubmit}
+        className="bg-[#f6f6fa] dark:bg-backgroundColor"
+      >
         <div className="flex flex-col gap-4">
           <header className="flex justify-between mb-8">
             <div className="flex items-start">
@@ -436,7 +431,7 @@ const NewLocation = () => {
                           wrap: true,
                           element: (
                             <Switch
-                              setCheckedUser={() => { }}
+                              setCheckedUser={() => {}}
                               userId={user.id}
                               isActive={true}
                             />
@@ -498,7 +493,10 @@ const NewLocation = () => {
                     >
                       <div className="flex justify-between w-full mb-6 text-poppins font-normal">
                         <div className="flex-1">
-                          <input type="checkbox" className="mr-2 accent-white" />
+                          <input
+                            type="checkbox"
+                            className="mr-2 accent-white"
+                          />
                           <span className="overflow-hidden text-ellipsis">
                             {purchasedLicense.License.name}
                           </span>
@@ -526,7 +524,9 @@ const NewLocation = () => {
             <ButtonFromTheme
               onClick={formik.handleSubmit}
               className={`rounded-md hover:cursor-pointer text-white py-2 px-8`}
-            >Save Farm</ButtonFromTheme>
+            >
+              Save Farm
+            </ButtonFromTheme>
             <ButtonFromTheme
               outline={true}
               className={`rounded-md py-2 px-8 border hover:text-white`}

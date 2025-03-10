@@ -19,7 +19,7 @@ export default function AuthLayout({
     <>
       <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-20 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <div className='flex gap-10 mx-auto justify-center'>
+          <div className="flex gap-10 mx-auto justify-center">
             <Image
               src={app.groupLogoUrl}
               className="h-12"

@@ -71,13 +71,13 @@ const UserView = () => {
           </div>
           {isAccessible && (
             <ButtonFromTheme
-            className="rounded-md my-2.5 px-10 "
-            onClick={() =>
-              router.push(`/teams/${teamSlug}/members/${userId}/edit`)
-            }
-          >
-            Edit
-          </ButtonFromTheme>
+              className="rounded-md my-2.5 px-10 "
+              onClick={() =>
+                router.push(`/teams/${teamSlug}/members/${userId}/edit`)
+              }
+            >
+              Edit
+            </ButtonFromTheme>
           )}
         </header>
 
@@ -133,7 +133,7 @@ const UserView = () => {
             <ButtonFromTheme
               outline={true}
               className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
-              onClick={() => { }}
+              onClick={() => {}}
             >
               Add New Farms
             </ButtonFromTheme>

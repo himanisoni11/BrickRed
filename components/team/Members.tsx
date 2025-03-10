@@ -142,15 +142,15 @@ const Members = ({
               {
                 buttons: canRemoveMember(member)
                   ? [
-                    {
-                      color: 'error',
-                      text: t('remove'),
-                      onClick: () => {
-                        setSelectedMember(member);
-                        setConfirmationDialogVisible(true);
+                      {
+                        color: 'error',
+                        text: t('remove'),
+                        onClick: () => {
+                          setSelectedMember(member);
+                          setConfirmationDialogVisible(true);
+                        },
                       },
-                    },
-                  ]
+                    ]
                   : [],
               },
             ],

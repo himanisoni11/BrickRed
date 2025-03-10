@@ -13,10 +13,10 @@ const defaultTheme: Theme = {
 };
 
 const useOrgTheme = (slug: string) => {
-  const [theme, setTheme] = useState<Theme>(defaultTheme)
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const {applyColor} = useColors();
+  const { applyColor } = useColors();
 
   useEffect(() => {
     const fetchTheme = async () => {

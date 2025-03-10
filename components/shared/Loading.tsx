@@ -19,14 +19,23 @@ const Loading = ({ size = 'h-10 w-10' }: { size?: string }) => {
   return (
     <div className="flex items-center justify-center">
       <div role="status">
-        <Spinner size={getSize()} primaryColor={primaryColor || 'primary-color'} />
+        <Spinner
+          size={getSize()}
+          primaryColor={primaryColor || 'primary-color'}
+        />
         <span className="sr-only">Loading...</span>
       </div>
     </div>
   );
 };
 
-const Spinner = ({ size, primaryColor }: { size: { height: string, width: string }, primaryColor: string }) => {
+const Spinner = ({
+  size,
+  primaryColor,
+}: {
+  size: { height: string; width: string };
+  primaryColor: string;
+}) => {
   return (
     <svg
       aria-hidden="true"

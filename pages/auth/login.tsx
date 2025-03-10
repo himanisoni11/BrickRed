@@ -156,7 +156,9 @@ const Login: NextPageWithLayout<
                   value={formik.values.password}
                   label={
                     <label className="label">
-                      <span className="label-text dark:text-white">{t('password')}</span>
+                      <span className="label-text dark:text-white">
+                        {t('password')}
+                      </span>
                       <span className="label-text-alt">
                         <Link
                           href="/auth/forgot-password"
@@ -214,7 +216,10 @@ const Login: NextPageWithLayout<
           )}
 
           {authProviders.saml && (
-            <Link href="/auth/sso" className="btn btn-outline w-full dark:border-white dark:text-white">
+            <Link
+              href="/auth/sso"
+              className="btn btn-outline w-full dark:border-white dark:text-white"
+            >
               &nbsp;{t('continue-with-saml-sso')}
             </Link>
           )}

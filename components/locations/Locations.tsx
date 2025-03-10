@@ -20,9 +20,7 @@ const Locations = () => {
   const { t } = useTranslation('common');
   const { slug } = router.query;
   const { team } = useTeam(slug as string);
-  const { isLoading, isError, locations } = useLocations(
-    team?.slug as string
-  );
+  const { isLoading, isError, locations } = useLocations(team?.slug as string);
 
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -54,8 +52,8 @@ const Locations = () => {
 
   const filteredLocations = locations
     ? locations.filter((location) =>
-      location.name.toLowerCase().includes(searchTerm.toLowerCase())
-    )
+        location.name.toLowerCase().includes(searchTerm.toLowerCase())
+      )
     : [];
 
   return (
@@ -154,7 +152,9 @@ const Locations = () => {
                   actions: [
                     {
                       text: t('Watch Stream'),
-                      icon: <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />,
+                      icon: (
+                        <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                      ),
                       onClick: () => {
                         router.push(
                           `/teams/${currentTeamSlug}/locations/${location.id}/stream`

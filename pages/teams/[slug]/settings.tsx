@@ -31,8 +31,8 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
       <div className="space-y-6">
         <TeamSettings team={team} />
         <AccessControl resource="team" actions={['update']}>
-          <UpdateColors team={team}/>
-          <UpdateLogo team={team}/>
+          <UpdateColors team={team} />
+          <UpdateLogo team={team} />
         </AccessControl>
 
         <AccessControl resource="team" actions={['delete']}>

@@ -122,7 +122,10 @@ const NewUser = () => {
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <form onSubmit={formik.handleSubmit} className="bg-[#f6f6fa] dark:bg-backgroundColor">
+    <form
+      onSubmit={formik.handleSubmit}
+      className="bg-[#f6f6fa] dark:bg-backgroundColor"
+    >
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
@@ -324,7 +327,7 @@ const NewUser = () => {
                         wrap: true,
                         element: (
                           <Switch
-                            setCheckedUser={() => { }}
+                            setCheckedUser={() => {}}
                             userId={user.id}
                             isActive={true}
                           />
@@ -359,7 +362,8 @@ const NewUser = () => {
           <ButtonFromTheme
             onClick={formik.handleSubmit}
             className="hover:cursor-pointer text-white py-2 px-8 rounded-md"
-          >Create User
+          >
+            Create User
           </ButtonFromTheme>
           <ButtonFromTheme
             outline={true}
@@ -370,7 +374,7 @@ const NewUser = () => {
           </ButtonFromTheme>
         </div>
       </div>
-    </form >
+    </form>
   );
   /* eslint-disable i18next/no-literal-string */
 };

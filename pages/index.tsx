@@ -23,7 +23,7 @@ const Home1: NextPageWithLayout = () => {
           <div className="flex-1">
             <Link href="/" className="btn btn-ghost text-xl normal-case">
               {/* TODO: Change this logic */}
-              <span>BrickRed Systems</span> 
+              <span>BrickRed Systems</span>
               <Image
                 src={app.logoUrl}
                 className="h-12"

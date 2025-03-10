@@ -26,6 +26,7 @@ const LocationSettings = () => {
   const router = useRouter();
 
   const { slug: teamSlug, id: locationId } = router.query;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [assignedUsers, setAssignedUsers] = useState<User[]>([]);
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
@@ -179,8 +180,8 @@ const LocationSettings = () => {
               <div className="flex flex-col">
                 <p>Address</p>
                 <p className="text-[#464A53] font-[600]">
-                  {locationDetails.addressL1}, {locationDetails.addressL2} <br />{' '}
-                  {locationDetails.city}, {locationDetails.state} <br />{' '}
+                  {locationDetails.addressL1}, {locationDetails.addressL2}{' '}
+                  <br /> {locationDetails.city}, {locationDetails.state} <br />{' '}
                   {locationDetails.zip}
                 </p>
               </div>
@@ -306,14 +307,18 @@ const LocationSettings = () => {
                           actions: [
                             {
                               text: 'Edit',
-                              icon: <ImPencil className="text-[#606060] dark:text-textColor " />,
+                              icon: (
+                                <ImPencil className="text-[#606060] dark:text-textColor " />
+                              ),
                               onClick: () => {
                                 // Edit action
                               },
                             },
                             {
                               text: 'Options',
-                              icon: <BsThreeDots className="text-[#606060] dark:text-textColor" />,
+                              icon: (
+                                <BsThreeDots className="text-[#606060] dark:text-textColor" />
+                              ),
                               onClick: () => {
                                 // Options action
                               },
@@ -359,7 +364,10 @@ const LocationSettings = () => {
                     >
                       <div className="flex justify-between w-full mb-6 text-poppins font-normal ">
                         <div className="flex-1 ">
-                          <input type="checkbox" className="mr-2 accent-white" />
+                          <input
+                            type="checkbox"
+                            className="mr-2 accent-white"
+                          />
                           <span className="overflow-hidden text-ellipsis">
                             {purchasedLicense.License.name}
                           </span>

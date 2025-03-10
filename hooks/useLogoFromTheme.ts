@@ -8,7 +8,9 @@ const useLogoFromTheme = (slug: string) => {
   useEffect(() => {
     const fetchLogo = async () => {
       try {
-        const response = await fetch(`/api/teams/${slug}/orgTheme?element=logo`);
+        const response = await fetch(
+          `/api/teams/${slug}/orgTheme?element=logo`
+        );
         if (!response.ok) {
           throw new Error('Failed to fetch logo');
         }
