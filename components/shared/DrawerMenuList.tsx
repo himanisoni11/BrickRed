@@ -71,9 +71,9 @@ const DrawerMenuList = () => {
   ];
 
   const billingItems = [
-    { name: 'Billing Information', id: 1, slug: 'billing', icon: IoNewspaperOutline },
-    { name: 'Licensing', id: 2, slug: 'licensing', icon: FaFileContract },
-    { name: 'ERP', id: 3, slug: 'billing-erp', icon: LuFileCog },
+    { name: 'Billing Information', id: 1, slug: 'billing', icon: IoNewspaperOutline, href: 'billing' },
+    { name: 'Licenses', id: 2, slug: 'licenses', icon: FaFileContract, href: 'licenses' },
+    { name: 'ERP', id: 3, slug: 'erp', icon: LuFileCog, href: 'erp' },
   ];
 
   const menus = [
@@ -92,13 +92,13 @@ const DrawerMenuList = () => {
   const bilingTile = {
     id: 4,
     name: 'billing & licensing',
-    items: (billingItems || []).map((location) => ({
-      id: location.id,
-      name: location.name,
+    items: (billingItems || []).map((biling) => ({
+      id: biling.id,
+      name: biling.name,
       href: currentTeam
-        ? `/teams/${currentTeam.slug}/locations/${location.id}/settings`
+        ? `/teams/${currentTeam.slug}/${biling.href}`
         : '#',
-      icon: location.icon,
+      icon: biling.icon,
     })),
   };
 

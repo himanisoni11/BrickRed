@@ -1,14 +1,11 @@
-const fetcher = async (url: string) => {
-  const response = await fetch(url);
-  const json = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      json.error.message || 'An error occurred while fetching the data'
-    );
+/**
+ * Simple fetcher function for use with SWR
+ */
+const fetcher = (url: string) => fetch(url).then((res) => {
+  if (!res.ok) {
+    throw new Error(`An error occurred while fetching: ${res.status}`);
   }
-
-  return json;
-};
+  return res.json();
+});
 
 export default fetcher;
