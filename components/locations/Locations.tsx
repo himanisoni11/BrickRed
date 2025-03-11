@@ -60,7 +60,7 @@ const Locations = () => {
     /* eslint-disable i18next/no-literal-string */
 
     <WithLoadingAndError isLoading={isLoading} error={isError}>
-      <div className="space-y-3">
+      <div className="space-y-3 h-full flex flex-col">
         <div className="flex justify-between items-center">
           <div className="space-y-3">
             <h2 className="text-xl font-semibold leading-none tracking-tight font-montserrat">
@@ -90,108 +90,112 @@ const Locations = () => {
           </div>
         </div>
 
-        <Table
-          heading="Active Farms"
-          cols={[
-            'Farm Name',
-            t('Location (City)'),
-            t('Address'),
-            t('bulls'),
-            t('cows'),
-            t('calves'),
-            t('total'),
-            t('actions'),
-          ]}
-          body={filteredLocations.map((location) => {
-            const totalAnimals = location.Animal.reduce(
-              (sum, animal) =>
-                sum + animal.activeAnimal + animal.inactiveAnimal,
-              0
-            );
-            return {
-              id: location.id,
-              cells: [
-                {
-                  wrap: true,
-                  element: (
-                    <Link
-                      href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}
-                    >
-                      <div className="flex items-center justify-start space-x-2">
-                        <span className="underline">{location.name}</span>
-                      </div>
-                    </Link>
-                  ),
-                },
-                { wrap: true, text: location.city },
-                { wrap: true, text: location.addressL1 }, // Address
-                {
-                  wrap: true,
-                  text: String(
-                    location.Animal.filter((a) => a.name === 'Bulls')[0]
-                      ?.activeAnimal || '0'
-                  ),
-                }, // Bulls
-                {
-                  wrap: true,
-                  text: String(
-                    location.Animal.filter((a) => a.name === 'Cows')[0]
-                      ?.activeAnimal || '0'
-                  ),
-                }, // Cows
-                {
-                  wrap: true,
-                  text: String(
-                    location.Animal.filter((a) => a.name === 'Calves')[0]
-                      ?.activeAnimal || '0'
-                  ),
-                }, // Calves
-                { wrap: true, text: String(totalAnimals) }, // Total Animals
-                {
-                  wrap: true,
-                  actions: [
-                    {
-                      text: t('Watch Stream'),
-                      icon: (
-                        <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
-                      ),
-                      onClick: () => {
-                        router.push(
-                          `/teams/${currentTeamSlug}/locations/${location.id}/stream`
-                        );
+        <div className="overflow-auto flex-grow max-h-[calc(100vh-220px)]">
+          <Table
+            heading="Active Farms"
+            cols={[
+              'Farm Name',
+              t('Location (City)'),
+              t('Address'),
+              t('bulls'),
+              t('cows'),
+              t('calves'),
+              t('total'),
+              t('actions'),
+            ]}
+            body={filteredLocations.map((location) => {
+              const totalAnimals = location.Animal.reduce(
+                (sum, animal) =>
+                  sum + animal.activeAnimal + animal.inactiveAnimal,
+                0
+              );
+              return {
+                id: location.id,
+                cells: [
+                  {
+                    wrap: false,
+                    element: (
+                      <Link
+                        href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}
+                      >
+                        <div className="flex items-center justify-start space-x-2">
+                          <span className="underline max-w-[150px] truncate" title={location.name}>
+                            {location.name}
+                          </span>
+                        </div>
+                      </Link>
+                    ),
+                  },
+                  { wrap: false, element: <div className="max-w-[120px] truncate" title={location.city}>{location.city}</div> },
+                  { wrap: false, element: <div className="max-w-[150px] truncate" title={location.addressL1}>{location.addressL1}</div> },
+                  {
+                    wrap: false,
+                    text: String(
+                      location.Animal.filter((a) => a.name === 'Bulls')[0]
+                        ?.activeAnimal || '0'
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    text: String(
+                      location.Animal.filter((a) => a.name === 'Cows')[0]
+                        ?.activeAnimal || '0'
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    text: String(
+                      location.Animal.filter((a) => a.name === 'Calves')[0]
+                        ?.activeAnimal || '0'
+                    ),
+                  },
+                  { wrap: false, text: String(totalAnimals) },
+                  {
+                    wrap: false,
+                    actions: [
+                      {
+                        text: t('Watch Stream'),
+                        icon: (
+                          <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                        ),
+                        onClick: () => {
+                          router.push(
+                            `/teams/${currentTeamSlug}/locations/${location.id}/stream`
+                          );
+                        },
                       },
-                    },
-                    {
-                      text: t('Count History'),
-                      icon: (
-                        <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
-                      ),
-                      onClick: () => {
-                        router.push(
-                          `/teams/${currentTeamSlug}/locations/${location.id}/history`
-                        );
+                      {
+                        text: t('Count History'),
+                        icon: (
+                          <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
+                        ),
+                        onClick: () => {
+                          router.push(
+                            `/teams/${currentTeamSlug}/locations/${location.id}/history`
+                          );
+                        },
                       },
-                    },
-                    {
-                      text: isCSVLoading
-                        ? t('Exporting...')
-                        : t('Export to CSV'),
-                      icon: isCSVLoading ? (
-                        <span className="text-[#606060] dark:text-textColor text-l ml-1">
-                          <Loading />
-                        </span>
-                      ) : (
-                        <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
-                      ),
-                      onClick: handleExport,
-                      disabled: isCSVLoading,
-                    },
-                  ],
-                },
-              ],
-            };
-          })}
-        />
+                      {
+                        text: isCSVLoading
+                          ? t('Exporting...')
+                          : t('Export to CSV'),
+                        icon: isCSVLoading ? (
+                          <span className="text-[#606060] dark:text-textColor text-l ml-1">
+                            <Loading />
+                          </span>
+                        ) : (
+                          <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
+                        ),
+                        onClick: handleExport,
+                        disabled: isCSVLoading,
+                      },
+                    ],
+                  },
+                ],
+              };
+            })}
+          />
+        </div>
         {csvError && (
           <div className="text-red-500">
             Error downloading CSV: {csvError.message}

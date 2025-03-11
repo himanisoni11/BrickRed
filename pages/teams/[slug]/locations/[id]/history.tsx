@@ -11,6 +11,7 @@ import { useLocationDetails } from 'hooks/useLocationHooks';
 import { useRouter } from 'next/router';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { IoIosArrowBack } from 'react-icons/io';
 
 const fetchTableData = async (query) => {
   const { page, pageSize, filters } = query;
@@ -130,10 +131,24 @@ const HistoryPage = () => {
   return (
     <WithLoadingAndError isLoading={isLoading} error={isError}>
       <div className="p-4">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-bold">{locationDetails?.name}</h1>
+        <header className="flex justify-between mb-8">
+          <div className="flex items-start">
+            <button
+              onClick={() => router.back()}
+              className="text-3xl mt-1 text-[#5E6C84]"
+            >
+              <IoIosArrowBack />
+            </button>
+            <div className="ml-2">
+              <h1 className="text-4xl font-semibold font-montserrat">
+                {locationDetails?.name}
+              </h1>
+              <p className="text-[#5E6C84]">Counting History</p>
+            </div>
+          </div>
           <ExportToCSVButton filters={filters} />
-        </div>
+        </header>
+        
         <div className="max-w-full overflow-x-auto">
           <Table
             heading={
@@ -142,7 +157,7 @@ const HistoryPage = () => {
                 <div className="flex flex-col md:flex-row md:items-end md:space-x-4">
                   <div className="flex-1">
                     {/* eslint-disable-next-line i18next/no-literal-string */}
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">
                       Start Date
                     </label>
                     <DatePicker
@@ -156,7 +171,7 @@ const HistoryPage = () => {
                   </div>
                   <div className="flex-1">
                     {/* eslint-disable-next-line i18next/no-literal-string */}
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">
                       End Date
                     </label>
                     <DatePicker
@@ -168,9 +183,12 @@ const HistoryPage = () => {
                       className="bg-white dark:bg-surfaceColor w-full p-2 border border-gray-300 rounded-lg"
                     />
                   </div>
-                  <div className="flex items-end">
+                  <div>
                     {/* eslint-disable-next-line i18next/no-literal-string */}
-                    <ButtonFromTheme onClick={handleSearch} className="px-10 py-0">
+                    <ButtonFromTheme 
+                      onClick={handleSearch} 
+                      className="px-10 h-[42px]"
+                    >
                       Search
                     </ButtonFromTheme>
                   </div>

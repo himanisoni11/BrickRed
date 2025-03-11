@@ -1,4 +1,7 @@
 import { Squares2X2Icon } from '@heroicons/react/24/solid';
+import { IoLocationOutline } from "react-icons/io5";
+import { FiMonitor } from "react-icons/fi";
+import { PiUserListFill } from "react-icons/pi";
 import useTeams from 'hooks/useTeams';
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
@@ -6,6 +9,11 @@ import { useRouter } from 'next/router';
 import React from 'react';
 import useCanAccess from 'hooks/useCanAccess';
 import useOrgTheme from 'hooks/useOrgTheme';
+import { HiUserAdd } from "react-icons/hi";
+import { IoNewspaperOutline } from "react-icons/io5";
+import { LuFileCog } from "react-icons/lu";
+import { FaFileContract } from "react-icons/fa6";
+
 
 const DrawerMenuList = () => {
   const router = useRouter();
@@ -27,25 +35,22 @@ const DrawerMenuList = () => {
       id: 1,
       slug: 'all-farms',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
-    },
-    {
-      name: 'All Animals',
-      id: 2,
-      slug: 'all-animals',
-      href: currentTeam ? `/teams/${currentTeam.slug}/animals` : '#',
+      icon: Squares2X2Icon,
     },
     {
       name: 'Locations',
-      id: 3,
+      id: 2,
       slug: 'locations',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
+      icon: IoLocationOutline,
     },
-  ];
-
-  const billingItems = [
-    { name: 'Billing Information', id: 1, slug: 'billing' },
-    { name: 'Licensing', id: 2, slug: 'licensing' },
-    { name: 'ERP', id: 3, slug: 'billing-erp' },
+    {
+      name: 'Devices',
+      id: 3,
+      slug: 'locations',
+      href: currentTeam ? `/teams/${currentTeam.slug}/devices` : '#',
+      icon: FiMonitor,
+    },
   ];
 
   const userSettingItems = [
@@ -54,19 +59,21 @@ const DrawerMenuList = () => {
       id: 1,
       slug: 'user-list',
       href: currentTeam ? `/teams/${currentTeam.slug}/members` : '#',
+      icon: PiUserListFill,
     },
     {
       name: 'Add New User',
       id: 2,
       slug: 'add-new-user',
       href: currentTeam ? `/teams/${currentTeam.slug}/members/new` : '#',
+      icon: HiUserAdd,
     },
-    {
-      name: 'ERP',
-      id: 3,
-      slug: 'user-erp',
-      href: currentTeam ? `/teams/${currentTeam.slug}/members/erp` : '#',
-    },
+  ];
+
+  const billingItems = [
+    { name: 'Billing Information', id: 1, slug: 'billing', icon: IoNewspaperOutline },
+    { name: 'Licensing', id: 2, slug: 'licensing', icon: FaFileContract },
+    { name: 'ERP', id: 3, slug: 'billing-erp', icon: LuFileCog },
   ];
 
   const menus = [
@@ -77,7 +84,7 @@ const DrawerMenuList = () => {
         id: farm.id,
         name: farm.name,
         href: farm.href,
-        icon: Squares2X2Icon,
+        icon: farm.icon,
       })),
     },
   ];
@@ -91,7 +98,7 @@ const DrawerMenuList = () => {
       href: currentTeam
         ? `/teams/${currentTeam.slug}/locations/${location.id}/settings`
         : '#',
-      icon: Squares2X2Icon,
+      icon: location.icon,
     })),
   };
 
@@ -102,18 +109,17 @@ const DrawerMenuList = () => {
       id: userSetting.id,
       name: userSetting.name,
       href: userSetting.href,
-      icon: Squares2X2Icon,
+      icon: userSetting.icon,
     })),
   };
-
-  if (canAccess('team_payments', ['create', 'update', 'read', 'delete'])) {
-    menus.push(bilingTile);
-  }
 
   if (canAccess('team_member', ['create', 'update', 'read', 'delete'])) {
     menus.push(userSettingTile);
   }
 
+  if (canAccess('team_payments', ['create', 'update', 'read', 'delete'])) {
+    menus.push(bilingTile);
+  }
   return (
     <div className="w-full">
       <ul className="w-full rounded">
@@ -134,11 +140,10 @@ const DrawerMenuList = () => {
                   <li key={`${id}-${item.id}`} className="pl-3">
                     <Link href={item.href || '#'}>
                       <div
-                        className={`flex ${
-                          isActive
-                            ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
-                            : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                        } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                        className={`flex ${isActive
+                          ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
+                          : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+                          } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
                         style={{
                           color: isActive ? secondaryColor : undefined,
                           borderColor: isActive

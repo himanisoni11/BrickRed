@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getLocationDetails } from 'models/locations';
+import { getLocationDetails, updateLocation } from 'models/locations';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 
@@ -13,6 +13,9 @@ export default async function handler(
     switch (method) {
       case 'GET':
         await handleGET(req, res);
+        break;
+      case 'PUT':
+        await handlePUT(req, res);
         break;
       default:
         res.setHeader('Allow', 'GET, PUT');
@@ -36,4 +39,47 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const locations = await getLocationDetails(req.query.id as string);
 
   res.status(200).json({ data: locations });
+};
+
+// Update location details
+const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LOCATION', 'update');
+
+  const locationId = req.query.id as string;
+  const {
+    farmName, 
+    address1, 
+    address2, 
+    zip, 
+    state, 
+    city, 
+    phoneNumber, 
+    email,
+    bullsActive,
+    bullsInactive,
+    cowsActive,
+    cowsInactive,
+    calvesActive,
+    calvesInactive,
+  } = req.body;
+
+  // Update the location
+  const updatedLocation = await updateLocation(locationId, {
+    name: farmName,
+    addressL1: address1,
+    addressL2: address2,
+    zip,
+    state,
+    city,
+    phone: phoneNumber,
+    email,
+    animals: [
+      { name: 'Bulls', activeAnimal: bullsActive, inactiveAnimal: bullsInactive },
+      { name: 'Cows', activeAnimal: cowsActive, inactiveAnimal: cowsInactive },
+      { name: 'Calves', activeAnimal: calvesActive, inactiveAnimal: calvesInactive }
+    ]
+  });
+
+  res.status(200).json({ data: updatedLocation });
 };

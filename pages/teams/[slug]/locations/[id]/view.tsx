@@ -1,4 +1,4 @@
-import { useLocationDetails, useLocationUsers } from 'hooks/useLocationHooks';
+import { useLocationDetails, useLocationUsers, useLocationUserManagement } from 'hooks/useLocationHooks';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState } from 'react';
@@ -6,9 +6,7 @@ import { useRouter } from 'next/router';
 import { Error, Loading, WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { defaultHeaders } from '@/lib/common';
-import { ApiResponse } from 'types';
 import { User } from '@prisma/client';
-import toast from 'react-hot-toast';
 import bulls from 'assets/icons/bulls.svg';
 import calves from 'assets/icons/calves.svg';
 import cows from 'assets/icons/cows.svg';
@@ -69,40 +67,31 @@ const LocationSettings = () => {
     setIsModalOpen(false);
   };
 
+  const { 
+    toggleUserStatus, 
+    isProcessing: isUpdatingUserStatus 
+  } = useLocationUserManagement(teamSlug as string, locationId as string);
+
   const assignUser = async (userId: string, isChecked: boolean) => {
-    const values = {
-      userId,
-      teamSlug,
-      locationId,
-      isChecked,
-    };
-
-    const response = await fetch(
-      `/api/teams/${teamSlug}/locations/${locationId}/users`,
-      {
-        method: 'PUT',
-        headers: defaultHeaders,
-        body: JSON.stringify(values),
-      }
-    );
-
-    const json = (await response.json()) as ApiResponse<User>;
-
-    if (!response.ok) {
-      toast.error(json.error.message);
-      return;
-    }
-
+    await toggleUserStatus(userId, isChecked);
+    
+    // Update the UI state as needed
     setAssignedUsers((prev) => {
-      if (isChecked) {
-        return [...prev, json.data];
+      if (isChecked && locationUsers) {
+        // If a user was just added, find it and add it to the list
+        const userToAdd = locationUsers.find(user => user.id === userId);
+        if (userToAdd && !prev.some(u => u.id === userId)) {
+          return [...prev, userToAdd];
+        }
       } else {
+        // If a user was removed, filter them out
         return prev.filter((user) => user.id !== userId);
       }
+      return prev;
     });
   };
 
-  if (isLoading) {
+  if (isLoading || isUpdatingUserStatus) {
     return <Loading />;
   }
 
@@ -161,7 +150,7 @@ const LocationSettings = () => {
             </div>
             <ButtonFromTheme
               className={`border border-solid text-white rounded-md my-2.5 px-10 hover:text-white`}
-              onClick={() => router.back()}
+              onClick={() => router.push(`/teams/${teamSlug}/locations/${locationId}/edit`)}
             >
               Edit
             </ButtonFromTheme>
@@ -229,20 +218,20 @@ const LocationSettings = () => {
                       alt={animal.name}
                       className="w-20 h-20"
                     />
-                    <p className="text-poppins font-semibold text-[#17355D] text-2xl">
+                    <p className="text-poppins font-semibold text-[#17355D] dark:text-textColor text-2xl">
                       {animal.name}
                     </p>
                   </div>
                   <div className="flex">
                     <div className="flex-1">
                       <p>Active</p>
-                      <p className="text-[#17355D] font-semibold text-2xl">
+                      <p className="text-[#17355D] dark:text-textColor font-semibold text-2xl">
                         {animal.activeAnimal}
                       </p>
                     </div>
                     <div className="flex-1">
                       <p>Inactive</p>
-                      <p className="text-[#17355D] font-semibold text-2xl">
+                      <p className="text-[#17355D] dark:text-textColor font-semibold text-2xl">
                         {animal.inactiveAnimal}
                       </p>
                     </div>
@@ -350,7 +339,7 @@ const LocationSettings = () => {
             ) : isPurchasedLicenseError ? (
               <Error message={isPurchasedLicenseError.message} />
             ) : purchasedLicenses && purchasedLicenses.length === 0 ? (
-              <p className="text-black mt-4 text-center">
+              <p className="text-black dark:text-textColor mt-4 text-center">
                 You don&#x2019;t have any active License,{' '}
                 <span className="text-[#1A79F8]">Buy Now</span>.
               </p>

@@ -153,3 +153,59 @@ export const createAnimals = async (
 
   return createdAnimals;
 };
+
+export async function updateLocation(locationId: string, data: {
+  name: string;
+  addressL1: string;
+  addressL2?: string;
+  zip: string;
+  state: string;
+  city: string;
+  phone: string;
+  email?: string;
+  animals: {
+    name: string;
+    activeAnimal: number;
+    inactiveAnimal: number;
+  }[];
+}) {
+  // First update the location details
+  const updatedLocation = await prisma.location.update({
+    where: { id: locationId },
+    data: {
+      name: data.name,
+      addressL1: data.addressL1,
+      addressL2: data.addressL2 || '',
+      zip: data.zip,
+      state: data.state,
+      city: data.city,
+      phone: data.phone,
+      email: data.email || '',
+    },
+  });
+
+  // Then update the animals
+  if (data.animals && Array.isArray(data.animals)) {
+    // Update each animal type
+    for (const animal of data.animals) {
+      await prisma.animal.updateMany({
+        where: {
+          locationId,
+          name: animal.name
+        },
+        data: {
+          activeAnimal: animal.activeAnimal,
+          inactiveAnimal: animal.inactiveAnimal
+        }
+      });
+    }
+  }
+
+  // Return the updated location with animals
+  return await prisma.location.findUnique({
+    where: { id: locationId },
+    include: {
+      Animal: true
+    }
+  });
+}
