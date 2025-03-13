@@ -11,19 +11,18 @@ import { Table } from '@/components/shared/table/Table';
 import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';
 import Switch from '@/components/shared/Switch';
-import { signIn } from 'next-auth/react';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
+import useTeamInvitation from 'hooks/useTeamInvitation';
 
 const NewUser = () => {
   const [teamUsers, setTeamUsers] = useState<User[]>([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [roles, setRoles] = useState<TeamRole[]>([]);
-
   const [isLoading, setIsLoading] = useState(false);
-
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { sendInvitation } = useTeamInvitation();
 
   const groupFieldClass =
     'bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
@@ -103,14 +102,20 @@ const NewUser = () => {
         }
 
         const data = await res.json();
-        setIsLoading(false);
         toast.success('User created successfully');
-        router.push(`/teams/${slug}/members/${data.data.userId}/view`);
-
-        if (values.sendInvite) {
-          await signIn('email', { email: values.email });
+        
+        if (values.sendInvite && selectedRole) {
+          await sendInvitation({
+            email: values.email,
+            role: selectedRole.id,
+            teamSlug: slug as string,
+          });
         }
+        
+        setIsLoading(false);
+        router.push(`/teams/${slug}/members/${data.data.userId}/view`);
       } catch (error) {
+        setIsLoading(false);
         toast.error(`Failed to create user ${error}`);
       }
     },

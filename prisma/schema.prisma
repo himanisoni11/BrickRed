@@ -69,27 +69,39 @@ model License {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @default(now())
   teamId            String
-  renewalPeriod     String
   userLocationId    String?
+  features          String[]
+  maxLocations      Int?
+  maxUsers          Int?
+  status            LicenseStatus      @default(ACTIVE)
+  renewalPeriod     RenewalPeriod
   team              Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
   purchasedLicenses PurchasedLicense[]
+
+  @@index([teamId])
+  @@index([status])
 }
 
 model PurchasedLicense {
-  id          String        @id @default(uuid())
-  teamId      String
-  licenseId   String
-  purchasedAt DateTime?
-  expiresAt   DateTime?
-  metadata    Json?
-  isActive    Boolean       @default(true)
-  License     License       @relation(fields: [licenseId], references: [id], onDelete: Cascade)
-  Team        Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  userLicense UserLicense[]
+  id              String        @id @default(uuid())
+  teamId          String
+  licenseId       String
+  purchasedAt     DateTime      @default(now())
+  expiresAt       DateTime?
+  metadata        Json?
+  isActive        Boolean       @default(true)
+  lastRenewalDate DateTime?
+  nextRenewalDate DateTime?
+  notes           String?
+  License         License       @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  Team            Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userLicense     UserLicense[]
 
   @@unique([teamId, licenseId])
   @@index([teamId])
   @@index([licenseId])
+  @@index([expiresAt])
+  @@index([isActive])
 }
 
 model Location {
@@ -338,6 +350,21 @@ model Theme {
   teamId         String  @unique
   id             Int     @id @default(autoincrement())
   team           Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
+enum RenewalPeriod {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUALLY
+  ANNUALLY
+  BIANNUALLY
+}
+
+enum LicenseStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+  PENDING
 }
 
 enum Action {

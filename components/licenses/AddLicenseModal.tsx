@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { toast } from '@/lib/toast';
-import { createLicense } from 'services/licenseService';
+// Import the correct types from the types/license module
+import { CreateLicenseData, RenewalPeriod } from 'types/license';
+import { createLicense } from './licenseService';
 
 interface AddLicenseModalProps {
   isOpen: boolean;
@@ -19,6 +21,21 @@ interface FormData {
   expiryDate: string;
   active: boolean;
 }
+
+// Transform FormData to the proper CreateLicenseData type
+const transformFormData = (formData: FormData): CreateLicenseData => {
+  return {
+    name: formData.name,
+    description: undefined,
+    price: 0,
+    type: formData.licenseType,
+    // Use the proper enum value for renewalPeriod
+    renewalPeriod: RenewalPeriod.MONTHLY,
+    features: [],
+    maxLocations: undefined,
+    maxUsers: undefined,
+  };
+};
 
 export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLicenseModalProps) => {
   const { t } = useTranslation('common');
@@ -43,7 +60,8 @@ export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLic
   const onSubmit = async (values: FormData, { resetForm }: any) => {
     try {
       setIsSubmitting(true);
-      await createLicense(teamSlug, values);
+      const licenseData = transformFormData(values);
+      await createLicense(teamSlug, licenseData);
       toast.success(t('license_created'));
       resetForm();
       onSuccess();

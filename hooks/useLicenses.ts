@@ -1,17 +1,19 @@
+import fetcher from '@/lib/fetcher';
 import useSWR from 'swr';
 import { License } from 'types/license';
 
-// Assuming fetcher is defined in this location, if not, adjust the path
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+interface LicensesResponse {
+  data: License[];
+}
 
 export const useLicenses = (teamSlug: string) => {
-  const { data, error, mutate } = useSWR<License[]>(
+  const { data, error, mutate } = useSWR<LicensesResponse>(
     teamSlug ? `/api/teams/${teamSlug}/licenses` : null,
     fetcher
   );
 
   return {
-    licenses: data,
+    licenses: data?.data,
     isLoading: !error && !data,
     isError: error,
     mutate,

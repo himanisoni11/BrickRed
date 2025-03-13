@@ -1,52 +1,53 @@
-import { FiEdit2, FiTrash2, FiRefreshCw } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiRefreshCw, FiShoppingCart } from 'react-icons/fi';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import { toast } from '@/lib/toast';
-import { deleteLicense } from 'services/licenseService';
-import { License } from 'types/license';
+import { deleteLicense } from './licenseService';
 import { Table } from '@/components/shared/table/Table';
 import { TableBodyType } from '@/components/shared/table/TableBody';
+import { License } from 'types/license'; // Import the License type instead of defining it locally
 
 interface LicenseListProps {
   licenses: License[];
   isLoading: boolean;
   onEdit: (license: License) => void;
+  onPurchase: (license: License) => void;
   onRefresh: () => void;
 }
 
-export const LicenseList = ({ licenses, isLoading, onEdit, onRefresh }: LicenseListProps) => {
+export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh }: LicenseListProps) => {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { slug } = router.query;
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (id: string) => {
-    if (confirm(t('confirm_delete_license'))) {
+    if (confirm(t('Confirm Delete License'))) {
       try {
         setDeletingId(id);
         await deleteLicense(slug as string, id);
-        toast.success(t('license_deleted'));
+        toast.success(t('License Deleted'));
         onRefresh();
       } catch (error) {
-        toast.error(t('error_deleting_license'));
+        toast.error(t('Error Deleting License'));
       } finally {
         setDeletingId(null);
       }
     }
   };
 
-  // Define table columns
+  // Define table columns based on Prisma schema and the imported License type
   const columns = [
-    t('name'),
-    t('type'),
-    t('key'),
-    t('expire_date'),
-    t('status'),
-    t('actions')
+    t('Name'),
+    t('Type'),
+    t('Price'),
+    t('Status'),
+    t('Renewal Period'),
+    t('Actions')
   ];
 
-  // Format license data for the Table component
+  // Format license data for the Table component using available fields
   const tableData: TableBodyType[] = licenses.map(license => ({
     id: license.id,
     cells: [
@@ -57,30 +58,37 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onRefresh }: LicenseL
       },
       // Type
       {
-        text: license.licenseType,
+        text: license.type || '',
         wrap: false
       },
-      // License Key
+      // Price - ensure price exists and is a number
       {
-        wrap: true,
-        text: license.licenseKey,
-        minWidth: 200
-      },
-      // Expiry Date
-      {
-        text: new Date(license.expiryDate).toLocaleDateString(),
+        text: typeof license.price === 'number' ? `$${license.price.toFixed(2)}` : '$0.00',
         wrap: false
       },
-      // Status
+      // Status - handle both string and enum values
       {
         badge: {
-          text: license.active ? t('active') : t('inactive'),
-          color: license.active ? 'success' : 'error'
+          text: t((license.status || 'ACTIVE').toLowerCase()),
+          color: license.status === 'ACTIVE' ? 'success' : 
+                 license.status === 'EXPIRED' ? 'error' : 
+                 license.status === 'SUSPENDED' ? 'warning' : 'info'
         }
+      },
+      // Renewal Period - ensure it exists
+      {
+        text: license.renewalPeriod ? t(license.renewalPeriod.toLowerCase()) : '',
+        wrap: false
       },
       // Actions
       {
         actions: [
+          {
+            text: t('purchase'),
+            icon: <FiShoppingCart className="w-4 h-4" />,
+            onClick: () => onPurchase(license),
+            className: "text-green-600 hover:text-green-700"
+          },
           {
             text: t('edit'),
             icon: <FiEdit2 className="w-4 h-4" />,
@@ -112,7 +120,7 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onRefresh }: LicenseL
   if (!licenses || licenses.length === 0) {
     return (
       <div className="p-5 text-center bg-gray-50 dark:bg-backgroundColor rounded-lg">
-        <p className="text-gray-600 dark:text-textColor">{t('no_licenses_found')}</p>
+        <p className="text-gray-600 dark:text-textColor">{t('No Licenses Found')}</p>
         <button 
           className="btn btn-ghost btn-circle mt-4 dark:text-textColor dark:hover:bg-surfaceColor"
           onClick={onRefresh}
@@ -128,7 +136,7 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onRefresh }: LicenseL
     <Table 
       heading={
         <div className="flex justify-between items-center w-full">
-          <h2 className="text-md font-normal dark:text-textColor">{t('license_management')}</h2>
+          <h2 className="text-md font-normal dark:text-textColor">{t('License Management')}</h2>
           <button 
             className="btn btn-ghost btn-sm btn-circle dark:text-textColor"
             onClick={onRefresh}

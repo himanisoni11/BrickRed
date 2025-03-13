@@ -135,7 +135,17 @@ const DrawerMenuList = () => {
                 </li>
               )}
               {items.map((item) => {
-                const isActive = asPath.startsWith(item.href + '');
+                let isActive = false;
+                
+                // Special case for User List and Add New User
+                if (item.name === 'User List') {
+                  isActive = asPath === item.href;
+                } else if (item.name === 'Add New User') {
+                  isActive = asPath === item.href;
+                } else {
+                  isActive = asPath.startsWith(item.href + '');
+                }
+                
                 return (
                   <li key={`${id}-${item.id}`} className="pl-3">
                     <Link href={item.href || '#'}>

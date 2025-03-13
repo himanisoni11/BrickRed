@@ -2,14 +2,12 @@ import { Error, LetterAvatar, Loading } from '@/components/shared';
 import { Team, TeamMember } from '@prisma/client';
 import useCanAccess from 'hooks/useCanAccess';
 import useTeamMembers, { TeamMemberWithUser } from 'hooks/useTeamMembers';
+import useTeamMemberActions from 'hooks/useTeamMemberActions';
 import { useSession } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
-import toast from 'react-hot-toast';
 
 import { InviteMember } from '@/components/invitation';
 import UpdateMemberRole from './UpdateMemberRole';
-import { defaultHeaders } from '@/lib/common';
-import type { ApiResponse } from 'types';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
 import { useState } from 'react';
 import { Table } from '@/components/shared/table/Table';
@@ -35,6 +33,11 @@ const Members = ({
   const { isLoading, isError, members, mutateTeamMembers } = useTeamMembers(
     team.slug
   );
+  
+  const { removeTeamMember, isLoading: isRemovingMember } = useTeamMemberActions({
+    teamSlug: team.slug,
+    onSuccess: mutateTeamMembers
+  });
 
   if (isLoading) {
     return <Loading />;
@@ -48,32 +51,7 @@ const Members = ({
     return null;
   }
 
-  const removeTeamMember = async (member: TeamMember | null) => {
-    if (!member) {
-      return;
-    }
-
-    const sp = new URLSearchParams({ memberId: member.userId });
-
-    //TODO: create hook for this
-    const response = await fetch(
-      `/api/teams/${team.slug}/members?${sp.toString()}`,
-      {
-        method: 'DELETE',
-        headers: defaultHeaders,
-      }
-    );
-
-    const json = (await response.json()) as ApiResponse;
-
-    if (!response.ok) {
-      toast.error(json.error.message);
-      return;
-    }
-
-    mutateTeamMembers();
-    toast.success(t('member-deleted'));
-  };
+  // Original removeTeamMember function has been moved to the hook
 
   const canUpdateRole = (member: TeamMember) => {
     return (
@@ -161,7 +139,10 @@ const Members = ({
       <ConfirmationDialog
         visible={confirmationDialogVisible}
         onCancel={() => setConfirmationDialogVisible(false)}
-        onConfirm={() => removeTeamMember(selectedMember)}
+        onConfirm={() => {
+          removeTeamMember(selectedMember);
+          setConfirmationDialogVisible(false);
+        }}
         title={t('confirm-delete-member')}
       >
         {t('delete-member-warning', {

@@ -1,85 +1,105 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getSession } from 'next-auth/react';
+import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed, getCurrentUser } from 'models/user';
 import { prisma } from '@/lib/prisma';
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  const session = await getSession({ req });
+  const { method } = req;
 
-  if (!session) {
-    return res.status(401).json({ message: 'Unauthorized' });
+  try {
+    switch (method) {
+      case 'GET':
+        await handleGET(req, res);
+        break;
+      case 'POST':
+        await handlePOST(req, res);
+        break;
+      default:
+        res.setHeader('Allow', 'GET, POST');
+        res.status(405).json({
+          error: { message: `Method ${method} Not Allowed` },
+        });
+    }
+  } catch (error: any) {
+    const message = error.message || 'Something went wrong';
+    const status = error.status || 500;
+
+    res.status(status).json({ error: { message } });
   }
+}
 
-  const { slug } = req.query;
+// Get licenses
+const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LICENSE', 'read');
 
-  if (!slug || typeof slug !== 'string') {
-    return res.status(400).json({ message: 'Invalid team slug' });
-  }
-
-  // Find team by slug
-  const team = await prisma.team.findUnique({
-    where: { slug },
-    include: {
-      // memberships: {
-      //   where: {
-      //     userId: session.user.id,
-      //   },
-      // },
+  
+  const licenses = await prisma.license.findMany({
+    where: {
+      team: {
+        id: teamMember.teamId as string,
+      },
+    },
+    orderBy: {
+      createdAt: 'desc',
     },
   });
 
+  res.status(200).json({ data: licenses });
+};
+
+// Create a license
+const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const teamMember = await throwIfNoTeamAccess(req, res);
+  throwIfNotAllowed(teamMember, 'LICENSE', 'create');
+
+  const { slug } = req.query;
+  const { 
+    name, 
+    description, 
+    price, 
+    type, 
+    renewalPeriod, 
+    features, 
+    maxUsers, 
+    maxLocations, 
+    metadata 
+  } = req.body;
+
+  // Basic validation
+  if (!name || !type || !price || !renewalPeriod) {
+    const error: any = new Error('Missing required fields');
+    error.status = 400;
+    throw error;
+  }
+
+  const team = await prisma.team.findUnique({
+    where: { slug: slug as string }
+  });
+
   if (!team) {
-    return res.status(404).json({ message: 'Team not found' });
+    const error: any = new Error('Team not found');
+    error.status = 404;
+    throw error;
   }
 
-  // Check if the user is a member of the team
-  if (team.memberships.length === 0) {
-    return res.status(403).json({ message: 'Not a team member' });
-  }
+  const license = await prisma.license.create({
+    data: {
+      name,
+      description,
+      price: parseFloat(price),
+      type,
+      renewalPeriod,
+      features: features || [],
+      maxUsers,
+      maxLocations,
+      metadata: metadata || {},
+      teamId: team.id,
+    },
+  });
 
-  // Handle GET request - List all licenses for the team
-  if (req.method === 'GET') {
-    const licenses = await prisma.license.findMany({
-      where: {
-        teamId: team.id,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
-
-    return res.status(200).json(licenses);
-  }
-
-  // Handle POST request - Create a new license for the team
-  if (req.method === 'POST') {
-    const { name, licenseType, licenseKey, expiryDate, active } = req.body;
-
-    // Basic validation
-    if (!name || !licenseType || !licenseKey || !expiryDate) {
-      return res.status(400).json({ message: 'Missing required fields' });
-    }
-
-    try {
-      const license = await prisma.license.create({
-        data: {
-          name,
-          licenseType,
-          licenseKey,
-          expiryDate: new Date(expiryDate),
-          active: active ?? true,
-          teamId: team.id,
-        },
-      });
-
-      return res.status(201).json(license);
-    } catch (error) {
-      console.error('Error creating license:', error);
-      return res.status(500).json({ message: 'Failed to create license' });
-    }
-  }
-
-  return res.status(405).json({ message: 'Method not allowed' });
-}
+  res.status(200).json({ data: license });
+};

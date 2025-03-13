@@ -1,16 +1,14 @@
 import React from 'react';
 import * as Yup from 'yup';
-import { mutate } from 'swr';
 import { useFormik } from 'formik';
-import toast from 'react-hot-toast';
 import { Input } from 'react-daisyui';
 import { useTranslation } from 'next-i18next';
 
-import type { ApiResponse } from 'types';
-import { defaultHeaders, maxLengthPolicies } from '@/lib/common';
+import { maxLengthPolicies } from '@/lib/common';
 import { availableRoles } from '@/lib/permissions';
 import type { Team } from '@prisma/client';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
+import useTeamInvitation from 'hooks/useTeamInvitation';
 
 interface InviteViaEmailProps {
   team: Team;
@@ -19,6 +17,7 @@ interface InviteViaEmailProps {
 
 const InviteViaEmail = ({ setVisible, team }: InviteViaEmailProps) => {
   const { t } = useTranslation('common');
+  const { sendInvitation, isLoading } = useTeamInvitation();
 
   const FormValidationSchema = Yup.object().shape({
     email: Yup.string()
@@ -38,22 +37,16 @@ const InviteViaEmail = ({ setVisible, team }: InviteViaEmailProps) => {
     },
     validationSchema: FormValidationSchema,
     onSubmit: async (values) => {
-      const response = await fetch(`/api/teams/${team.slug}/invitations`, {
-        method: 'POST',
-        headers: defaultHeaders,
-        body: JSON.stringify(values),
+      const success = await sendInvitation({
+        email: values.email,
+        role: values.role,
+        teamSlug: team.slug,
       });
-
-      if (!response.ok) {
-        const result = (await response.json()) as ApiResponse;
-        toast.error(result.error.message);
-        return;
+      
+      if (success) {
+        setVisible(false);
+        formik.resetForm();
       }
-
-      toast.success(t('invitation-sent'));
-      mutate(`/api/teams/${team.slug}/invitations?sentViaEmail=true`);
-      setVisible(false);
-      formik.resetForm();
     },
   });
 
@@ -85,7 +78,7 @@ const InviteViaEmail = ({ setVisible, team }: InviteViaEmailProps) => {
         </select>
         <ButtonFromTheme
           type="submit"
-          loading={formik.isSubmitting}
+          loading={formik.isSubmitting || isLoading}
           disabled={!formik.isValid || !formik.dirty}
           className="flex-grow"
         >
