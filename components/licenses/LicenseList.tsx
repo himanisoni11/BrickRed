@@ -1,12 +1,12 @@
-import { FiEdit2, FiTrash2, FiRefreshCw, FiShoppingCart } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiRefreshCw, FiShoppingCart, FiSearch } from 'react-icons/fi';
 import { useTranslation } from 'next-i18next';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { toast } from '@/lib/toast';
 import { deleteLicense } from './licenseService';
 import { Table } from '@/components/shared/table/Table';
 import { TableBodyType } from '@/components/shared/table/TableBody';
-import { License } from 'types/license'; // Import the License type instead of defining it locally
+import { License } from 'types/license';
 
 interface LicenseListProps {
   licenses: License[];
@@ -14,13 +14,27 @@ interface LicenseListProps {
   onEdit: (license: License) => void;
   onPurchase: (license: License) => void;
   onRefresh: () => void;
+  searchTerm: string; // Add search term as a prop
 }
 
-export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh }: LicenseListProps) => {
+export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh, searchTerm = '' }: LicenseListProps) => {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { slug } = router.query;
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Filter licenses based on search term
+  const filteredLicenses = useMemo(() => {
+    if (!searchTerm.trim()) return licenses;
+    
+    const lowerCaseSearch = searchTerm.toLowerCase();
+    return licenses.filter(license => 
+      license.name.toLowerCase().includes(lowerCaseSearch) || 
+      license.description?.toLowerCase()?.includes(lowerCaseSearch) ||
+      license.type.toLowerCase().includes(lowerCaseSearch) ||
+      (license.features && license.features.some(f => f.toLowerCase().includes(lowerCaseSearch)))
+    );
+  }, [licenses, searchTerm]);
 
   const handleDelete = async (id: string) => {
     if (confirm(t('Confirm Delete License'))) {
@@ -48,7 +62,7 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
   ];
 
   // Format license data for the Table component using available fields
-  const tableData: TableBodyType[] = licenses.map(license => ({
+  const tableData: TableBodyType[] = filteredLicenses.map(license => ({
     id: license.id,
     cells: [
       // Name
@@ -133,21 +147,38 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
   }
 
   return (
-    <Table 
-      heading={
-        <div className="flex justify-between items-center w-full">
-          <h2 className="text-md font-normal dark:text-textColor">{t('License Management')}</h2>
+    <div>
+      {/* Remove the search bar since it's now in parent component */}
+
+      {filteredLicenses.length > 0 ? (
+        <Table 
+          heading={
+            <div className="flex justify-between items-center w-full">
+              <h2 className="text-md font-normal dark:text-textColor">
+                {searchTerm ? t('Search results') : t('License Management')}
+                {searchTerm && <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">({filteredLicenses.length})</span>}
+              </h2>
+            </div>
+          }
+          cols={columns}
+          body={tableData}
+        />
+      ) : searchTerm ? (
+        <div className="p-8 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-backgroundColor rounded-lg">
+          {t('No licenses found matching')} <span className="font-medium">"{searchTerm}"</span>
+        </div>
+      ) : (
+        <div className="p-5 text-center bg-gray-50 dark:bg-backgroundColor rounded-lg">
+          <p className="text-gray-600 dark:text-textColor">{t('No Licenses Found')}</p>
           <button 
-            className="btn btn-ghost btn-sm btn-circle dark:text-textColor"
+            className="btn btn-ghost btn-circle mt-4 dark:text-textColor dark:hover:bg-surfaceColor"
             onClick={onRefresh}
             aria-label="Refresh"
           >
-            <FiRefreshCw className="w-4 h-4" />
+            <FiRefreshCw className="w-5 h-5" />
           </button>
         </div>
-      }
-      cols={columns}
-      body={tableData}
-    />
+      )}
+    </div>
   );
 };

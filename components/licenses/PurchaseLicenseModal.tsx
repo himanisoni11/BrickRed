@@ -43,7 +43,7 @@ export const PurchaseLicenseModal = ({
             const result = await purchaseLicense(teamSlug, {
                 licenseId: license.id,
                 quantity: quantity,
-                metadata: {} // Explicitly provide an empty object to avoid null
+                metadata: {}
             });
 
             toast.success(t('License Purchased Successfully'));

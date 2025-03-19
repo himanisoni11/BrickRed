@@ -29,7 +29,7 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
           alt={name}
           width={15}
           height={15}
-          className="w-20 h-20"
+          className="w-20 h-20 dark:text-white"
         />
         <p className="text-poppins font-semibold text-[#17355D] dark:text-white">{name}</p>
       </div>
