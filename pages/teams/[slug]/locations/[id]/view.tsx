@@ -145,7 +145,7 @@ const LocationSettings = () => {
                 <h1 className="text-4xl font-semibold font-montserrat">
                   {locationDetails.name}
                 </h1>
-                <p className="text-[#5E6C84]">Farm Location Details</p>
+                <p className="text-[#5E6C84]">Location Details</p>
               </div>
             </div>
             <ButtonFromTheme
@@ -157,10 +157,10 @@ const LocationSettings = () => {
           </header>
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <h2 className="font-bold">Farm Location Information</h2>
+            <h2 className="font-bold">Location Information</h2>
             <div className="flex flex-col w-1/2 gap-2">
               <div className="flex flex-col">
-                <p>Farm Name</p>
+                <p>Location Name</p>
                 <p className="text-[#464A53] font-[600]">
                   {' '}
                   {locationDetails.name}

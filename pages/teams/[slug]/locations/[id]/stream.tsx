@@ -46,7 +46,8 @@ const generateValidationSchema = (fields: any[]) =>
 
 const StreamViewer = () => {
   const router = useRouter();
-  const WEBVIS_URL = 'http://132.145.163.159:8001';
+  // Get WebVis URL from router query or fallback to hardcoded value
+  const WEBVIS_URL = (router.query.webvisUrl as string) || 'http://172.206.1.94:8001';
   const metadata = useWebvisData(WEBVIS_URL);
   const { data: latestEntry, isLoading, isError } = useGetLatestEntry();
   const [connectionError, setConnectionError] = useState(false);

@@ -1,36 +1,36 @@
 import React from 'react';
 import { FormikProps } from 'formik';
 
-interface FarmLocationFormProps {
+interface LocationFormProps {
   formik: FormikProps<any>;
   inputClass: string;
   groupFieldClass: string;
 }
 
-const FarmLocationForm: React.FC<FarmLocationFormProps> = ({
+const LocationForm: React.FC<LocationFormProps> = ({
   formik,
   inputClass,
   groupFieldClass,
 }) => {
   return (
     <div className={groupFieldClass}>
-      <h2 className="font-bold">Farm Location Information</h2>
-      <label className="flex flex-col w-1/2 gap-2">
-        Farm Name
+      <h2 className="font-bold">Location Information</h2>
+      <label className="flex flex-col w-full sm:w-1/2 gap-2">
+        Location Name
         <input
           type="text"
-          name="farmName"
+          name="locationName"
           className={inputClass}
           onChange={formik.handleChange}
-          value={formik.values.farmName}
-          placeholder="Please enter name of the farm"
+          value={formik.values.locationName}
+          placeholder="Please enter name of the location"
         />
-        {formik.touched.farmName && formik.errors.farmName && (
-          <div className="text-red-500">{formik.errors.farmName}</div>
+        {formik.touched.locationName && formik.errors.locationName && (
+          <div className="text-red-500">{formik.errors.locationName}</div>
         )}
       </label>
-      <label className="flex flex-col w-1/2">
-        Address of the farm
+      <label className="flex flex-col w-full sm:w-1/2">
+        Address of the location
         <div className="flex flex-col mt-2 gap-4">
           <input
             className={inputClass}
@@ -51,10 +51,10 @@ const FarmLocationForm: React.FC<FarmLocationFormProps> = ({
             value={formik.values.address2}
             placeholder="Address Line 2"
           />
-          <div className="flex gap-2 overflow-hidden">
+          <div className="flex flex-col sm:flex-row gap-2 overflow-hidden">
             <input
               type="text"
-              className={`${inputClass} w-1 flex-1`}
+              className={`${inputClass} w-full sm:w-1 sm:flex-1`}
               name="zip"
               onChange={formik.handleChange}
               value={formik.values.zip}
@@ -65,7 +65,7 @@ const FarmLocationForm: React.FC<FarmLocationFormProps> = ({
             )}
             <input
               type="text"
-              className={`${inputClass} flex-1`}
+              className={`${inputClass} w-full sm:flex-1`}
               name="state"
               onChange={formik.handleChange}
               value={formik.values.state}
@@ -76,7 +76,7 @@ const FarmLocationForm: React.FC<FarmLocationFormProps> = ({
             )}
             <input
               type="text"
-              className={`${inputClass} flex-1`}
+              className={`${inputClass} w-full sm:flex-1`}
               name="city"
               onChange={formik.handleChange}
               value={formik.values.city}
@@ -92,4 +92,4 @@ const FarmLocationForm: React.FC<FarmLocationFormProps> = ({
   );
 };
 
-export default FarmLocationForm;
+export default LocationForm;

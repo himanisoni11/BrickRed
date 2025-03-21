@@ -70,7 +70,7 @@ const CreateLocation = ({ visible, setVisible }: CreateLocationProps) => {
         <Modal.Description>{t('details-of-a-location')}</Modal.Description>
         <Modal.Body>
           <InputWithLabel
-            label={t('name')}
+            label={t('Location Name')}
             name="name"
             onChange={formik.handleChange}
             value={formik.values.name}

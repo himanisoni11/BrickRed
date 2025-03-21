@@ -11,18 +11,15 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import AddUser from 'components/users/AddUser';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
-
-// Import our custom hooks
 import { useCreateLocation, useLocationUserManagement } from 'hooks/useLocationHooks';
-
-// Import our reusable components
 import LocationHeader from '@/components/locations/LocationHeader';
-import FarmLocationForm from '@/components/locations/FarmLocationForm';
+import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
 import AnimalCountForm from '@/components/locations/AnimalCountForm';
 import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const NewLocation = () => {
   const router = useRouter();
@@ -57,7 +54,7 @@ const NewLocation = () => {
 
   const formik = useFormik({
     initialValues: {
-      farmName: '',
+      locationName: '',
       address1: '',
       address2: '',
       zip: '',
@@ -73,7 +70,7 @@ const NewLocation = () => {
       calvesInactive: 0,
     },
     validationSchema: Yup.object().shape({
-      farmName: Yup.string().required('Farm name is required'),
+      locationName: Yup.string().required('Location name is required'),
       address1: Yup.string().required('Address Line 1 is required'),
       zip: Yup.string().required('Zip code is required'),
       state: Yup.string().required('State is required'),
@@ -123,29 +120,41 @@ const NewLocation = () => {
 
   const isAccessible = canAccess('location', ['create']);
 
-  if (isCreating) {
-    return <Loading />;
-  }
-
   if (!isAccessible) {
-    return <p>You do not have access to create a new location.</p>;
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] bg-[#f6f6fa] dark:bg-backgroundColor p-4 md:p-8 rounded-[20px] border dark:border-borderColor">
+        <div className="w-16 h-16 mb-4 flex items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-red-600 dark:text-red-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2 className="text-xl md:text-2xl font-bold text-[#17355D] dark:text-white mb-2 text-center">Access Restricted</h2>
+        <p className="text-[#5E6C84] dark:text-gray-300 text-center max-w-md mb-6">You do not have permission to create a new location. Please contact your administrator for access.</p>
+        <ButtonFromTheme 
+          onClick={() => router.back()} 
+          className="bg-[#16355D] hover:bg-[#BA2025] text-white py-2 px-6 rounded-md transition-colors w-full md:w-auto"
+        >
+          Go Back
+        </ButtonFromTheme>
+      </div>
+    );
   }
 
   return (
     <WithLoadingAndError isLoading={isCreating} error={createError}>
       <form
         onSubmit={formik.handleSubmit}
-        className="bg-[#f6f6fa] dark:bg-backgroundColor"
+        className="bg-[#f6f6fa] dark:bg-backgroundColor p-4 md:p-6"
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-w-7xl mx-auto">
           <LocationHeader
-            title="New Farm"
-            subtitle="Fill in the details below to add a new farm location"
+            title="Location"
+            subtitle="Fill in the details below to add a location"
             onBack={() => router.back()}
             actionLabel="Cancel"
           />
           
-          <FarmLocationForm 
+          <LocationForm 
             formik={formik}
             inputClass={inputClass}
             groupFieldClass={groupFieldClass}
@@ -186,7 +195,7 @@ const NewLocation = () => {
           <FormActions
             onSave={formik.handleSubmit}
             onCancel={() => router.back()}
-            saveLabel="Save Farm"
+            saveLabel="Save Location"
           />
         </div>
         

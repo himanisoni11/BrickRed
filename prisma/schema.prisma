@@ -189,16 +189,19 @@ model Team {
   updatedAt         DateTime           @default(now())
   billingId         String?
   billingProvider   String?
+  tenantTypeId      String?
   apiKeys           ApiKey[]
   invitations       Invitation[]
   availableLicenses License[]
   locations         Location[]
   purchasedLicenses PurchasedLicense[]
+  TenantType        TenantType?        @relation(fields: [tenantTypeId], references: [id])
   members           TeamMember[]
   teamRoles         TeamRole[]
   theme             Theme?
 
   @@index([billingId])
+  @@index([tenantTypeId])
 }
 
 model TeamMember {
@@ -293,7 +296,7 @@ model jackson_index {
   id       Int           @id(map: "_jackson_index_id") @default(autoincrement())
   key      String        @db.VarChar(1500)
   storeKey String        @db.VarChar(1500)
-  store    jackson_store @relation(fields: [storeKey], references: [key], onDelete: Cascade, onUpdate: NoAction)
+  store    jackson_store @relation(fields: [storeKey], references: [key], onDelete: Cascade, onUpdate: NoAction, map: "FK_937b040fb2592b4671cbde09e83")
 
   @@index([key], map: "_jackson_index_key")
   @@index([key, storeKey], map: "_jackson_index_key_store")
@@ -350,6 +353,15 @@ model Theme {
   teamId         String  @unique
   id             Int     @id @default(autoincrement())
   team           Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
+model TenantType {
+  id          String   @id
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  Team        Team[]
 }
 
 enum RenewalPeriod {

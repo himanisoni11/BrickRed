@@ -19,7 +19,7 @@ export const useDownloadCSV = ({ params }: { params: CSVDataParams }) => {
         prepareFormData(params)
       ).toString();
       const response = await fetch(
-        `http://132.145.163.159:8002/download-csv/?${queryParams}`,
+        `http://172.206.1.94:8002/download-csv/?${queryParams}`,
         {
           method: 'GET',
           headers: {

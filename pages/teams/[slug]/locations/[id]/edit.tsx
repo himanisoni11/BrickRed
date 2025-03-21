@@ -18,7 +18,7 @@ import { useLocationDetails, useLocationUsers, useUpdateLocation, useLocationUse
 
 // Import our reusable components
 import LocationHeader from '@/components/locations/LocationHeader';
-import FarmLocationForm from '@/components/locations/FarmLocationForm';
+import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
 import AnimalCountForm from '@/components/locations/AnimalCountForm';
 import UsersSection from '@/components/locations/UsersSection';
@@ -114,7 +114,7 @@ const EditLocation = () => {
 
   const formik = useFormik({
     initialValues: {
-      farmName: locationDetails?.name || '',
+      locationName: locationDetails?.name || '',
       address1: locationDetails?.addressL1 || '',
       address2: locationDetails?.addressL2 || '',
       zip: locationDetails?.zip || '',
@@ -126,7 +126,7 @@ const EditLocation = () => {
     },
     enableReinitialize: true,
     validationSchema: Yup.object().shape({
-      farmName: Yup.string().required('Farm name is required'),
+      locationName: Yup.string().required('Location name is required'),
       address1: Yup.string().required('Address Line 1 is required'),
       zip: Yup.string().required('Zip code is required'),
       state: Yup.string().required('State is required'),
@@ -190,13 +190,13 @@ const EditLocation = () => {
       >
         <div className="flex flex-col gap-4">
           <LocationHeader
-            title="Edit Farm"
+            title="Edit Location"
             subtitle={`Update the details of ${locationDetails?.name}`}
             onBack={() => router.back()}
             actionLabel="Cancel"
           />
           
-          <FarmLocationForm 
+          <LocationForm 
             formik={formik}
             inputClass={inputClass}
             groupFieldClass={groupFieldClass}

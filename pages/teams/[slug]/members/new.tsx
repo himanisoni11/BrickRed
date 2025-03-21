@@ -290,14 +290,14 @@ const NewUser = () => {
         </div>
         <div className={groupFieldClass}>
           <div className="flex justify-between border-b pb-3 items-center">
-            <h2 className="font-semibold">Farms</h2>
+            <h2 className="font-semibold">Locations</h2>
             <div className="flex gap-4">
               <ButtonFromTheme
                 outline={true}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
                 onClick={() => setShowAddUserModal(true)}
               >
-                Add New Farms
+                Add New Locations
               </ButtonFromTheme>
               <ButtonFromTheme
                 outline={true}
@@ -306,13 +306,13 @@ const NewUser = () => {
                 }}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
               >
-                Add Existing Farm
+                Add Existing Locations
               </ButtonFromTheme>
             </div>
           </div>
           {teamUsers.length === 0 ? (
             <p className="text-black mt-4 text-center">
-              There is no assigned Farms to this user yet.
+              There is no assigned Locations to this user yet.
             </p>
           ) : (
             <ul className="mt-4">

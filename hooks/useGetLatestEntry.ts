@@ -2,7 +2,7 @@ import { convertToUserLocalDate } from '@/lib/stream/streamHelper';
 import { useEffect, useState } from 'react';
 
 export const useGetLatestEntry = () => {
-  const baseUrl = `http://132.145.163.159:8002`;
+  const baseUrl = `http://172.206.1.94:8002`;
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);

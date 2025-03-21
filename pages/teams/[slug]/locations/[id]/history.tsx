@@ -13,7 +13,7 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { IoIosArrowBack } from 'react-icons/io';
 
-const fetchTableData = async (query) => {
+const fetchTableData = async (query, webvisUrl) => {
   const { page, pageSize, filters } = query;
   const params = new URLSearchParams();
   if (page) params.append('page', page.toString());
@@ -37,7 +37,7 @@ const fetchTableData = async (query) => {
     });
   }
   const response = await fetch(
-    `http://132.145.163.159:8002/data?${params.toString()}`
+    `${webvisUrl}/data?${params.toString()}`
   );
   const data = await response.json();
   console.log('Data for table: ', data);
@@ -47,6 +47,10 @@ const fetchTableData = async (query) => {
 const HistoryPage = () => {
   const router = useRouter();
   const { slug, id } = router.query as { slug: string; id: string };
+  
+  // Get WebVis URL from router query or fallback to hardcoded value
+  const WEBVIS_URL = (router.query.webvisUrl as string) || 'http://172.206.1.94:8002';
+  
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
   interface TableData {
     id: number;
@@ -80,7 +84,7 @@ const HistoryPage = () => {
         page,
         pageSize: rowsPerPage,
         filters,
-      });
+      }, WEBVIS_URL);
       setData(result.data);
       setTotalPages(result.totalPages);
       setIsLoading(false);
@@ -153,7 +157,7 @@ const HistoryPage = () => {
           <Table
             heading={
               <div>
-                <h2 className="text-xl font-semibold mb-4">Active Farms</h2>
+                <h2 className="text-xl font-semibold mb-4">Active Location</h2>
                 <div className="flex flex-col md:flex-row md:items-end md:space-x-4">
                   <div className="flex-1">
                     {/* eslint-disable-next-line i18next/no-literal-string */}

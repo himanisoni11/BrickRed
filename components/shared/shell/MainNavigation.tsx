@@ -14,7 +14,7 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
 
   const menus: MenuItem[] = [
     {
-      name: t('my-settings'),
+      name: t('team-settings'),
       href: `/teams/${slug}/settings`,
       icon: Cog6ToothIcon,
       active: activePathname === `/teams/${slug}/settings`,

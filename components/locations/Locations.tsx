@@ -22,6 +22,11 @@ const Locations = () => {
   const { team } = useTeam(slug as string);
   const { isLoading, isError, locations } = useLocations(team?.slug as string);
 
+  // Define WebVis URLs centrally in this parent component
+  // In future, these could come from a database call
+  const WEBVIS_STREAM_URL = 'http://172.206.1.94:8001';
+  const WEBVIS_DATA_URL = 'http://172.206.1.94:8002';
+
   const [searchTerm, setSearchTerm] = useState('');
 
   const { canAccess } = useCanAccess();
@@ -50,6 +55,20 @@ const Locations = () => {
     }
   };
 
+  const navigateToStream = (locationId: string) => {
+    router.push({
+      pathname: `/teams/${currentTeamSlug}/locations/${locationId}/stream`,
+      query: { webvisUrl: WEBVIS_STREAM_URL }
+    });
+  };
+
+  const navigateToHistory = (locationId: string) => {
+    router.push({
+      pathname: `/teams/${currentTeamSlug}/locations/${locationId}/history`,
+      query: { webvisUrl: WEBVIS_DATA_URL }
+    });
+  };
+
   const filteredLocations = locations
     ? locations.filter((location) =>
         location.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -64,7 +83,7 @@ const Locations = () => {
         <div className="flex justify-between items-center">
           <div className="space-y-3">
             <h2 className="text-xl font-semibold leading-none tracking-tight font-montserrat">
-              Farms
+              Locations
             </h2>
           </div>
           <div className="flex gap-10">
@@ -84,7 +103,7 @@ const Locations = () => {
                 className={`rounded-md text-white font-normal px-11 h-10 flex items-center`}
                 onClick={() => handleNewLocation()}
               >
-                + Add New Farm
+                + Add New Location
               </ButtonFromTheme>
             )}
           </div>
@@ -92,10 +111,10 @@ const Locations = () => {
 
         <div className="overflow-auto flex-grow max-h-[calc(100vh-220px)]">
           <Table
-            heading="Active Farms"
+            heading="Active Locations"
             cols={[
-              'Farm Name',
-              t('Location (City)'),
+              'Location Name',
+              t('City'),
               t('Address'),
               t('bulls'),
               t('cows'),
@@ -159,9 +178,7 @@ const Locations = () => {
                           <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
                         ),
                         onClick: () => {
-                          router.push(
-                            `/teams/${currentTeamSlug}/locations/${location.id}/stream`
-                          );
+                          navigateToStream(location.id);
                         },
                       },
                       {
@@ -170,9 +187,7 @@ const Locations = () => {
                           <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
                         ),
                         onClick: () => {
-                          router.push(
-                            `/teams/${currentTeamSlug}/locations/${location.id}/history`
-                          );
+                          navigateToHistory(location.id);
                         },
                       },
                       {

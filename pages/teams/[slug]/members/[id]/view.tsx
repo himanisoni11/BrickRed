@@ -129,13 +129,13 @@ const UserView = () => {
 
         <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
           <div className="flex justify-between border-b pb-3 items-center">
-            <h2 className="font-semibold">Farms</h2>
+            <h2 className="font-semibold">Locations</h2>
             <ButtonFromTheme
               outline={true}
               className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"
               onClick={() => {}}
             >
-              Add New Farms
+              Add New Locations
             </ButtonFromTheme>
           </div>
         </div>

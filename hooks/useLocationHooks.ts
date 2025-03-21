@@ -12,7 +12,7 @@ import { defaultHeaders } from '@/lib/common';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
-export type UserLocationWithDetails = UserLocation & { user: User };
+export type UserLocationWithDetails = UserLocation & { User: User };
 
 export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
   TeamMember: TeamMember;
@@ -40,6 +40,7 @@ const useLocations = (teamSlug: string) => {
   };
 };
 
+// **NOT IN USE**
 export const useUserLocations = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}/users`;
 
@@ -102,7 +103,7 @@ export const useLocationUsers = (teamSlug: string, locationId: string) => {
 
 // Interface for location data
 interface LocationData {
-  farmName: string;
+  locationName: string;
   address1: string;
   address2?: string;
   zip: string;

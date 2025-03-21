@@ -4,7 +4,7 @@ import { Button } from 'react-daisyui';
 import { useRouter } from 'next/router';
 import useColors from 'hooks/useColors';
 
-const AddNewFarmButton = () => {
+const AddNewLocationButton = () => {
   const router = useRouter();
   const { primaryColor, secondaryColor } = useColors();
   const [bgColor, setBgColor] = useState(primaryColor || '#6E00FF');
@@ -18,7 +18,7 @@ const AddNewFarmButton = () => {
     }
   }, [primaryColor]);
 
-  const handleAddFarm = () => {
+  const handleAddLocation = () => {
     router.push(`/teams/${slug}/locations/new`);
   };
 
@@ -35,7 +35,7 @@ const AddNewFarmButton = () => {
   return (
     /* eslint-disable i18next/no-literal-string */
     <Button
-      onClick={handleAddFarm}
+      onClick={handleAddLocation}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className="flex justify-start items-center shadow-inner border-radius-6 opacity-100 dark:border-borderColor dark:text-textColor hover:text-white hover:shadow-[inset_0px_1px_2px_#0000000F] group"
@@ -48,11 +48,11 @@ const AddNewFarmButton = () => {
         <PlusIcon className="h-3" />
       </span>
       <span className="ml-2 font-light text-sm text-white dark:text-textColor font-poppins">
-        Add New Farm
+        Add New Location
       </span>
     </Button>
     /* eslint-disable i18next/no-literal-string */
   );
 };
 
-export default AddNewFarmButton;
+export default AddNewLocationButton;

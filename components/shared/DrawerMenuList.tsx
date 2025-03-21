@@ -29,11 +29,11 @@ const DrawerMenuList = () => {
 
   const secondaryColor = theme?.secondaryColor;
 
-  const farmItems = [
+  const locationItems = [
     {
-      name: 'All Farms',
+      name: 'All Locations',
       id: 1,
-      slug: 'all-farms',
+      slug: 'all-locations',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
       icon: Squares2X2Icon,
     },
@@ -79,12 +79,12 @@ const DrawerMenuList = () => {
   const menus = [
     {
       id: 2,
-      name: t('farms'),
-      items: (farmItems || []).map((farm) => ({
-        id: farm.id,
-        name: farm.name,
-        href: farm.href,
-        icon: farm.icon,
+      name: t('locations'),
+      items: (locationItems || []).map((location) => ({
+        id: location.id,
+        name: location.name,
+        href: location.href,
+        icon: location.icon,
       })),
     },
   ];

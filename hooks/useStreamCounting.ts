@@ -34,7 +34,7 @@ interface UseStreamCountingOptions {
 }
 
 export const useStreamCounting = (options: UseStreamCountingOptions = {}) => {
-  const baseUrl = options.baseUrl || 'http://132.145.163.159:8003';
+  const baseUrl = options.baseUrl || 'http://172.206.1.94:8003';
   
   const createError = (
     type: StreamErrorType, 

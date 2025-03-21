@@ -30,7 +30,7 @@ const NumberInput: React.FC<NumberInputProps> = ({ name, formik, title }) => {
   return (
     <div className="text-left text-[#5E6C84] flex flex-col flex-1">
       {title}
-      <div className="flex items-center border border-[#707070] rounded overflow-hidden w-[120px]">
+      <div className="flex items-center border border-[#707070] rounded overflow-hidden w-full sm:w-[120px]">
         <input
           type="number"
           value={value}

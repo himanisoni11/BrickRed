@@ -22,18 +22,19 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
   totalInactive,
 }) => {
   const animalInputField = ({ name, icon }) => (
-    <div className="flex flex-col bg-[#F6FAFF] dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] p-6 flex-1">
+    <div className="flex flex-col bg-[#F6FAFF] dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] p-6 flex-1 mb-4 sm:mb-0 sm:max-w-[50%]">
       <div className="flex gap-4 items-center justify-start">
-        <Image
-          src={icon}
-          alt={name}
-          width={15}
-          height={15}
-          className="w-20 h-20 dark:text-white"
-        />
+        <div className="w-12 h-12 sm:w-20 sm:h-20 relative flex-shrink-0">
+          <Image
+            src={icon}
+            alt={name}
+            fill
+            className="object-contain dark:text-white"
+          />
+        </div>
         <p className="text-poppins font-semibold text-[#17355D] dark:text-white">{name}</p>
       </div>
-      <div className="flex mt-4">
+      <div className="flex flex-col sm:flex-row mt-4 gap-4">
         <NumberInput name={`${name.toLowerCase()}Active`} formik={formik} title={'Active'} />
         <NumberInput name={`${name.toLowerCase()}Inactive`} formik={formik} title={'Inactive'} />
       </div>
@@ -51,16 +52,16 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
           Please Enter the number of active animals
         </p>
       </div>
-      <div className="flex gap-6">
+      <div className="flex flex-col sm:flex-row gap-6 sm:flex-wrap">
         {animalInputField({ name: 'Bulls', icon: bulls.src })}
         {animalInputField({ name: 'Cows', icon: cows.src })}
         {animalInputField({ name: 'Calves', icon: calves.src })}
       </div>
       <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col">
         <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <p>{`Total Active Animals: ${totalActive}`}</p>
-          <p> | </p>
+          <p className="hidden sm:block"> | </p>
           <p>{`Total Inactive Animals: ${totalInactive}`}</p>
         </div>
       </div>

@@ -52,7 +52,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   throwIfNotAllowed(teamMember, 'LOCATION', 'create');
 
   const {
-    farmName,
+    locationName,
     address1,
     address2,
     zip,
@@ -93,7 +93,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   ];
 
   const location = await createLocation({
-    name: farmName,
+    name: locationName,
     addressL1: address1,
     addressL2: address2,
     zip,

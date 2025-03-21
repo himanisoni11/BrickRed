@@ -59,7 +59,8 @@ export const getAllLocations = async (teamSlug: string) => {
       },
     },
     include: {
-      Animal: true, // Include the related animals data
+      Animal: true,
+      
     },
   });
 };

@@ -20,8 +20,8 @@ const AddUser = ({ onClose }) => {
   });
   /* eslint-disable i18next/no-literal-string */
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-      <div className="bg-white p-10 w-3/4">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50 overflow-y-auto">
+      <div className="bg-white p-4 md:p-10 w-full md:w-3/4 max-h-screen overflow-y-auto">
         <div className="flex justify-between items-center mb-8 border-b-2 pb-3">
           <h2 className="text-xl font-semibold text-[#17355D]">
             Create New User
@@ -31,9 +31,9 @@ const AddUser = ({ onClose }) => {
           </button>
         </div>
         <form onSubmit={formik.handleSubmit}>
-          <div className="flex flex-col gap-16 mt-4">
-            <div className=" flex flex-col gap-4">
-              <div className="flex gap-4">
+          <div className="flex flex-col gap-8 md:gap-16 mt-4">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col md:flex-row gap-4">
                 <label className="flex flex-col flex-1 font-thin gap-1">
                   <p>First Name</p>
                   <input
@@ -57,8 +57,8 @@ const AddUser = ({ onClose }) => {
                   />
                 </label>
               </div>
-              <div className="flex gap-4">
-                <label className="flex-1 flex flex-col w-1/2 font-thin gap-1">
+              <div className="flex flex-col md:flex-row gap-4">
+                <label className="flex-1 flex flex-col w-full md:w-1/2 font-thin gap-1">
                   <p>Display Name</p>
                   <input
                     type="name"
@@ -69,13 +69,13 @@ const AddUser = ({ onClose }) => {
                     className="border border-[#949494] p-2 bg-white"
                   />
                 </label>
-                <div className="flex-1"></div>
+                <div className="flex-1 hidden md:block"></div>
               </div>
             </div>
 
             <div className="flex flex-col gap-4">
-              <div className="flex justify-between">
-                <p className="font-semibold">Login details</p>
+              <div className="flex flex-col md:flex-row md:justify-between">
+                <p className="font-semibold mb-2 md:mb-0">Login details</p>
                 <label className="flex gap-2">
                   <input
                     type="checkbox"
@@ -87,7 +87,7 @@ const AddUser = ({ onClose }) => {
                   <p className="font-thin">Set Default Password</p>
                 </label>
               </div>
-              <div className="flex gap-4">
+              <div className="flex flex-col md:flex-row gap-4">
                 <label className="font-thin flex flex-col flex-1 gap-1">
                   <p>User Email*</p>
                   <input
@@ -109,7 +109,7 @@ const AddUser = ({ onClose }) => {
                     placeholder="Password"
                     onChange={formik.handleChange}
                     value={formik.values.password}
-                    className=" w-full font-thin border bg-white border-[#949494] p-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full font-thin border bg-white border-[#949494] p-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                 </label>
               </div>
@@ -138,17 +138,17 @@ const AddUser = ({ onClose }) => {
                   </label>
                 </div>
               </div>
-              <div className="flex gap-4 justify-center">
+              <div className="flex flex-col md:flex-row gap-4 justify-center">
                 <button
                   type="submit"
-                  className="bg-[#16355D] hover:bg-[#BA2025] text-white py-2 px-4 rounded"
+                  className="bg-[#16355D] hover:bg-[#BA2025] text-white py-2 px-4 rounded w-full md:w-auto"
                 >
                   Create and Add User
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="bg-[#16355D] hover:bg-[#BA2025] text-white py-2 px-4 rounded"
+                  className="bg-[#16355D] hover:bg-[#BA2025] text-white py-2 px-4 rounded w-full md:w-auto"
                 >
                   Cancel
                 </button>

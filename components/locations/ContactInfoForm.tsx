@@ -15,7 +15,7 @@ const ContactInfoForm: React.FC<ContactInfoFormProps> = ({
   return (
     <div className={groupFieldClass}>
       <h2 className="text-poppins font-semibold">Contact Information</h2>
-      <div className="flex gap-20">
+      <div className="flex flex-col sm:flex-row gap-6 sm:gap-20">
         <label className="flex flex-col flex-1 gap-2">
           Phone Number
           <input
@@ -31,7 +31,7 @@ const ContactInfoForm: React.FC<ContactInfoFormProps> = ({
           )}
         </label>
         <label className="flex flex-col flex-1 gap-2">
-          Email Id of the Farm Manager (Optional, if any)
+          Email Id of the Location Manager (Optional, if any)
           <input
             type="email"
             className={`${inputClass}`}
