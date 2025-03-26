@@ -1,4 +1,4 @@
-import { FiRefreshCw, FiUsers, FiHome, FiShoppingCart, FiSearch } from 'react-icons/fi';
+import { FiRefreshCw, FiUsers, FiHome, FiShoppingCart, FiSearch, FiMapPin } from 'react-icons/fi';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { License, LicenseStatus, PurchasedLicense } from 'types/license';
@@ -13,7 +13,8 @@ interface LicenseTilesProps {
   onPurchase: (license: License) => void;
   onRefresh: () => void;
   mode: 'available' | 'purchased';
-  searchTerm: string; // Add search term as a prop
+  searchTerm: string;
+  onAssignToLocation?: (license: License, purchasedLicense: PurchasedLicense) => void; // New prop
 }
 
 export const LicenseTiles = ({ 
@@ -24,7 +25,8 @@ export const LicenseTiles = ({
   onPurchase,
   onRefresh, 
   mode = 'purchased',
-  searchTerm = '' // Default to empty string
+  searchTerm = '',
+  onAssignToLocation
 }: LicenseTilesProps) => {
   const { t } = useTranslation('common');
   const router = useRouter();
@@ -114,7 +116,7 @@ export const LicenseTiles = ({
   if (isLoading) {
     return (
       <div className="space-y-6">
-        {[...Array(3)].map((_, i) => (
+        {[...Array(2)].map((_, i) => (
           <div key={i} className="bg-white/50 dark:bg-surfaceColor backdrop-blur-sm border border-gray-100 dark:border-gray-800 rounded-xl shadow-sm w-full h-64 p-6">
             <div className="flex justify-between items-start mb-4">
               <div className="w-3/4">
@@ -197,19 +199,19 @@ export const LicenseTiles = ({
               key={license.id} 
               className="bg-white/50 dark:bg-surfaceColor backdrop-blur-sm border border-gray-100 dark:border-gray-800 rounded-xl shadow-sm overflow-hidden w-full transition-all duration-200 hover:shadow-md"
             >
-              <div className="p-6">
+              <div className="p-4 md:p-6">
                 {/* Top section with header and status */}
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-3xl font-semibold text-gray-800 dark:text-gray-100">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 gap-2">
+                  <h3 className="text-2xl md:text-3xl font-semibold text-gray-800 dark:text-gray-100">
                     {license.name}
                   </h3>
-                  <span className={`text-xs font-medium px-2 py-1 rounded-full ${getStatusColor(license.status)}`}>
+                  <span className={`text-xs font-medium px-2 py-1 rounded-full w-fit ${getStatusColor(license.status)}`}>
                     {t(license.status.toLowerCase())}
                   </span>
                 </div>
                 
                 {/* Main content area with description on left and semi-circle on right */}
-                <div className="flex flex-wrap md:flex-nowrap gap-6 mb-6">
+                <div className="flex flex-col md:flex-row gap-6 mb-6">
                   <div className="w-full md:w-2/3 flex flex-col">
                     {/* Description */}
                     {license.description && (
@@ -220,20 +222,12 @@ export const LicenseTiles = ({
                     
                     {/* Price section moved below description */}
                     <div className="flex flex-col mt-auto">
-                      <div className="flex items-end mb-1">
+                      <div className="flex flex-wrap items-center gap-y-2 mb-1">
                         <div className="text-2xl font-semibold text-gray-900 dark:text-gray-50">
                           ${license.price.toFixed(2)}
                         </div>
                         <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-1">/ {t(license.renewalPeriod.toLowerCase())}</span>
                         
-                        {/* Buy More button next to price */}
-                        <button 
-                          className="ml-3 text-xs text-gray-400 dark:text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors flex items-center opacity-60 hover:opacity-100"
-                          onClick={() => onPurchase(license)}
-                        >
-                          <FiShoppingCart className="w-2.5 h-2.5 mr-0.5" />
-                          {t('Buy More')}
-                        </button>
                       </div>
                       
                       {purchasedLicense.expiresAt && (
@@ -244,12 +238,12 @@ export const LicenseTiles = ({
                     </div>
                   </div>
                   
-                  {/* Semi-Circle Progress Indicator aligned with description */}
+                  {/* Semi-Circle Progress Indicator */}
                   <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
                     <SemiCircleProgress 
                       percentage={usagePercentage} 
                       color={usageColor}
-                      size={150}
+                      size={120}
                       usedCount={usedCount}
                       totalCount={count}
                     />
@@ -310,6 +304,17 @@ export const LicenseTiles = ({
                     </div>
                   </div>
                 )}
+                
+                {/* Assign to Location Button */}
+                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                  <button
+                    onClick={() => onAssignToLocation && onAssignToLocation(license, purchasedLicense)}
+                    className="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg transition-colors"
+                  >
+                    <FiMapPin className="w-4 h-4 mr-2" />
+                    {t('Assign to Location')}
+                  </button>
+                </div>
               </div>
             </div>
           );

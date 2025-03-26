@@ -1,6 +1,3 @@
-// Simple toast implementation for use with Daisy UI
-// You could also use a library like react-hot-toast or react-toastify
-
 export const toast = {
   success: (message: string) => {
     showToast(message, 'success');

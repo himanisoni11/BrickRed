@@ -73,6 +73,7 @@ model License {
   features          String[]
   maxLocations      Int?
   maxUsers          Int?
+  vmIPAddress       String
   status            LicenseStatus      @default(ACTIVE)
   renewalPeriod     RenewalPeriod
   team              Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -194,6 +195,7 @@ model Team {
   invitations       Invitation[]
   availableLicenses License[]
   locations         Location[]
+  Notification      Notification[]
   purchasedLicenses PurchasedLicense[]
   TenantType        TenantType?        @relation(fields: [tenantTypeId], references: [id])
   members           TeamMember[]
@@ -221,25 +223,27 @@ model TeamMember {
 }
 
 model User {
-  id                     String         @id @default(uuid())
+  id                     String             @id @default(uuid())
   name                   String
-  email                  String         @unique
+  email                  String             @unique
   emailVerified          DateTime?
   password               String?
   image                  String?
-  createdAt              DateTime       @default(now())
-  updatedAt              DateTime       @default(now())
-  invalid_login_attempts Int            @default(0)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @default(now())
+  invalid_login_attempts Int                @default(0)
   lockedAt               DateTime?
   firstName              String
-  lastName               String         @default("")
-  phone                  String         @default("")
+  lastName               String             @default("")
+  phone                  String             @default("")
   Account                Account[]
   Invitation             Invitation[]
+  notificationsRead      NotificationRead[]
   Session                Session[]
   TeamMember             TeamMember[]
   UserLicense            UserLicense[]
   UserLocation           UserLocation[]
+  Notification           Notification[]     @relation("NotificationToUser")
 }
 
 model UserLicense {
@@ -364,6 +368,40 @@ model TenantType {
   Team        Team[]
 }
 
+model Notification {
+  id        String             @id @default(uuid())
+  type      String
+  message   String
+  title     String?
+  teamId    String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  expiresAt DateTime?
+  isGlobal  Boolean            @default(false)
+  metadata  Json?
+  status    String             @default("ACTIVE")
+  team      Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  readBy    NotificationRead[]
+  User      User[]             @relation("NotificationToUser")
+
+  @@index([teamId])
+  @@index([createdAt])
+  @@index([status])
+}
+
+model NotificationRead {
+  id             String       @id @default(uuid())
+  notificationId String
+  userId         String
+  readAt         DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, userId])
+  @@index([notificationId])
+  @@index([userId])
+}
+
 enum RenewalPeriod {
   MONTHLY
   QUARTERLY
@@ -407,4 +445,35 @@ enum Role {
   ADMIN
   OWNER
   MEMBER
+}
+
+enum NotificationStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  ARCHIVED
+  DELETED
+}
+
+enum NotificationType {
+  SUCCESS
+  ERROR
+  WARNING
+  INFO
+}
+
+enum NotificationPosition {
+  TOP_RIGHT
+  TOP_LEFT
+  BOTTOM_RIGHT
+  BOTTOM_LEFT
+  TOP_CENTER
+  BOTTOM_CENTER
+}
+
+enum DigestFrequency {
+  NEVER
+  HOURLY
+  DAILY
+  WEEKLY
 }

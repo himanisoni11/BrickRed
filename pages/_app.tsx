@@ -13,6 +13,7 @@ import env from '@/lib/env';
 import { ThemeProvider } from 'next-themes';
 import { Themer } from '@boxyhq/react-ui/shared';
 import { AccountLayout } from '@/components/layouts';
+import NotificationProvider from '@/components/notifications';
 
 function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   const { session, ...props } = pageProps;
@@ -40,6 +41,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
       <SessionProvider session={session}>
         <Toaster toastOptions={{ duration: 4000 }} />
         <ThemeProvider attribute="class">
+        <NotificationProvider>
           <Themer
             overrideTheme={{
               '--primary-color': colors.blue['500'],
@@ -58,6 +60,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
           >
             {getLayout(<Component {...props} />)}
           </Themer>
+          </NotificationProvider>
         </ThemeProvider>
       </SessionProvider>
     </>

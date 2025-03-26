@@ -123,7 +123,7 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
 
   if (isLoading) {
     return (
-      <div className="dark:bg-backgroundColor rounded-lg p-4">
+      <div className="dark:bg-backgroundColor rounded-lg p-4 overflow-x-auto">
         {[...Array(5)].map((_, i) => (
           <div key={i} className="skeleton h-12 my-2 dark:bg-surfaceColor"></div>
         ))}
@@ -151,18 +151,20 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
       {/* Remove the search bar since it's now in parent component */}
 
       {filteredLicenses.length > 0 ? (
-        <Table 
-          heading={
-            <div className="flex justify-between items-center w-full">
-              <h2 className="text-md font-normal dark:text-textColor">
-                {searchTerm ? t('Search results') : t('License Management')}
-                {searchTerm && <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">({filteredLicenses.length})</span>}
-              </h2>
-            </div>
-          }
-          cols={columns}
-          body={tableData}
-        />
+        <div className="overflow-x-auto">
+          <Table 
+            heading={
+              <div className="flex justify-between items-center w-full">
+                <h2 className="text-md font-normal dark:text-textColor">
+                  {searchTerm ? t('Search results') : t('License Management')}
+                  {searchTerm && <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">({filteredLicenses.length})</span>}
+                </h2>
+              </div>
+            }
+            cols={columns}
+            body={tableData}
+          />
+        </div>
       ) : searchTerm ? (
         <div className="p-8 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-backgroundColor rounded-lg">
           {t('No licenses found matching')} <span className="font-medium">"{searchTerm}"</span>

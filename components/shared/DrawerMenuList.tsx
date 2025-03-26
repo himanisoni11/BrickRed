@@ -44,13 +44,13 @@ const DrawerMenuList = () => {
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
       icon: IoLocationOutline,
     },
-    {
-      name: 'Devices',
-      id: 3,
-      slug: 'locations',
-      href: currentTeam ? `/teams/${currentTeam.slug}/devices` : '#',
-      icon: FiMonitor,
-    },
+    // {
+    //   name: 'Devices',
+    //   id: 3,
+    //   slug: 'locations',
+    //   href: currentTeam ? `/teams/${currentTeam.slug}/devices` : '#',
+    //   icon: FiMonitor,
+    // },
   ];
 
   const userSettingItems = [
@@ -73,7 +73,7 @@ const DrawerMenuList = () => {
   const billingItems = [
     { name: 'Billing Information', id: 1, slug: 'billing', icon: IoNewspaperOutline, href: 'billing' },
     { name: 'Licenses', id: 2, slug: 'licenses', icon: FaFileContract, href: 'licenses' },
-    { name: 'ERP', id: 3, slug: 'erp', icon: LuFileCog, href: 'erp' },
+    // { name: 'ERP', id: 3, slug: 'erp', icon: LuFileCog, href: 'erp' },
   ];
 
   const menus = [

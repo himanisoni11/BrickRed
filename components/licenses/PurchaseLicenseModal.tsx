@@ -79,17 +79,17 @@ export const PurchaseLicenseModal = ({
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200"
                     />
                 </div>
-                <div className="flex justify-end">
+                <div className="flex flex-col sm:flex-row sm:justify-end space-y-2 sm:space-y-0 sm:space-x-2">
                     <ButtonFromTheme
                         type="button"
-                        className="btn btn-secondary mr-2"
+                        className="btn btn-secondary w-full sm:w-auto mb-2 sm:mb-0"
                         onClick={onClose}
                     >
                         {t('Cancel')}
                     </ButtonFromTheme>
                     <ButtonFromTheme
                         type="submit"
-                        className="btn btn-primary"
+                        className="btn btn-primary w-full sm:w-auto"
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? t('Submitting...') : t('Purchase')}

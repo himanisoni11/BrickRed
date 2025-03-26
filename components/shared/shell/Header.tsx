@@ -14,6 +14,8 @@ import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Brand from './Brand';
 import { useRouter } from 'next/router';
+import NotificationBell from '@/components/NotificationBell';
+import ThemeSwitch from '../ThemeSwitch';
 
 interface HeaderProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -45,7 +47,12 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
       <Brand />
       <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
         <div className="relative flex flex-1"></div>
-        <div className="flex items-center gap-x-4 lg:gap-x-6">
+        <div className="flex items-center gap-x-4 lg:gap-x-3">
+          {/* Only show ThemeSwitch on md screens and up */}
+          <div className="hidden md:block">
+            <ThemeSwitch />
+          </div>
+          <NotificationBell teamSlug={slug} />
           <div className="dropdown dropdown-end">
             <div className="flex items-center cursor-pointer" tabIndex={0}>
               <span className="hidden lg:flex lg:items-center">

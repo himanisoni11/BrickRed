@@ -32,15 +32,17 @@ export const Table = ({
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <div className={tableWrapperClass}>
+    <div className={tableWrapperClass} role="region" aria-label="Data Table" tabIndex={0}>
       {heading && (
-        <div className="flex justify-between items-center p-4 border-b dark:bg-backgroundColor dark:border-borderColor">
-          {typeof heading === 'string' ? (
-            <h2 className="text-md font-normal">{heading}</h2>
-          ) : (
-            heading
-          )}
-          <div className="relative w-32">
+        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-b dark:bg-backgroundColor dark:border-borderColor">
+          <div className="mb-2 sm:mb-0 text-center sm:text-left">
+            {typeof heading === 'string' ? (
+              <h2 className="text-md font-normal">{heading}</h2>
+            ) : (
+              heading
+            )}
+          </div>
+          <div className="relative w-full sm:w-32">
             <select className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
               <option value="">All</option>
               <option value="">Some</option>
@@ -63,24 +65,26 @@ export const Table = ({
           </div>
         </div>
       )}
-      <table className={tableClass}>
-        <TableHeader cols={cols} />
-        <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />
-      </table>
+      <div className="overflow-x-auto w-full">
+        <table className={tableClass}>
+          <TableHeader cols={cols} />
+          <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />
+        </table>
+      </div>
       {onPageChange && totalPages && (
-        <div className="flex justify-between items-center p-4 border-t">
+        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-t">
           <button
-            className="btn btn-primary"
+            className="btn btn-primary mb-2 sm:mb-0 w-full sm:w-auto"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
           >
             Previous
           </button>
-          <span>
+          <span className="text-center mb-2 sm:mb-0">
             Page {currentPage} of {totalPages}
           </span>
           <button
-            className="btn btn-primary"
+            className="btn btn-primary w-full sm:w-auto"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
