@@ -44,6 +44,7 @@ export interface PurchasedLicense {
   notes?: string | null;
   License: License;
   userLicense?: UserLicense[];
+  locationLicense?: LocationLicense[]; // Add this new field
 }
 
 export interface UserLicense {
@@ -51,6 +52,16 @@ export interface UserLicense {
   userId: string;
   assignedAt: string | Date;
   expiresAt?: string | Date | null;
+  purchasedLicenseId: string;
+}
+
+// Add this new interface
+export interface LocationLicense {
+  id: string;
+  locationId: string;
+  assignedAt: string | Date;
+  expiresAt?: string | Date | null;
+  isActive: boolean;
   purchasedLicenseId: string;
 }
 

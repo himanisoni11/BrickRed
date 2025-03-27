@@ -3,64 +3,69 @@ import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { License, LicenseStatus, PurchasedLicense } from 'types/license';
 import SemiCircleProgress from '../shared/SemiCircleProgress';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { AssignLicenseToLocationModal } from './AssignLicenseToLocationModal';
+import { useLicenseContext } from 'contexts/LicenseContext';
 
 interface LicenseTilesProps {
-  licenses: License[];
-  purchasedLicenses: PurchasedLicense[] | undefined;
-  isLoading: boolean;
-  onEdit: (license: License) => void;
-  onPurchase: (license: License) => void;
-  onRefresh: () => void;
   mode: 'available' | 'purchased';
   searchTerm: string;
-  onAssignToLocation?: (license: License, purchasedLicense: PurchasedLicense) => void; // New prop
+  onEdit: (license: License) => void;
+  onPurchase: (license: License) => void;
 }
 
 export const LicenseTiles = ({ 
-  licenses, 
-  purchasedLicenses, 
-  isLoading, 
-  onEdit, 
-  onPurchase,
-  onRefresh, 
   mode = 'purchased',
   searchTerm = '',
-  onAssignToLocation
+  onEdit,
+  onPurchase
 }: LicenseTilesProps) => {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { slug } = router.query;
   
-  // Group purchased licenses by license ID to count them
-  const groupedPurchasedLicenses = purchasedLicenses?.reduce((acc, current) => {
-    const licenseId = current.License.id;
-    if (!acc[licenseId]) {
-      acc[licenseId] = {
-        license: current.License,
-        count: 1,
-        purchases: [current],
-        usedCount: current.userLicense?.length || 0
-      };
-    } else {
-      acc[licenseId].count++;
-      acc[licenseId].purchases.push(current);
-      acc[licenseId].usedCount += current.userLicense?.length || 0;
-    }
-    return acc;
-  }, {} as Record<string, {
-    license: License, 
-    count: number,
-    purchases: PurchasedLicense[],
-    usedCount: number
-  }>);
+  // Use the license context
+  const { 
+    licenses, 
+    purchasedLicenses, 
+    groupedLicenses,
+    isLoading, 
+    refreshLicenses,
+    calculateUsagePercentage,
+    getUsageColor
+  } = useLicenseContext();
+  
+  // State for managing assignment modal
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedLicense, setSelectedLicense] = useState<License | null>(null);
+  const [selectedPurchasedLicense, setSelectedPurchasedLicense] = useState<PurchasedLicense | null>(null);
+  
+  // Handle opening the assign modal
+  const handleAssignToLocation = (license: License, purchasedLicense: PurchasedLicense) => {
+    setSelectedLicense(license);
+    setSelectedPurchasedLicense(purchasedLicense);
+    setIsAssignModalOpen(true);
+  };
+  
+  // Handle closing the assign modal
+  const handleCloseAssignModal = () => {
+    setIsAssignModalOpen(false);
+    setSelectedLicense(null);
+    setSelectedPurchasedLicense(null);
+  };
+  
+  // Handle successful assignment
+  const handleAssignSuccess = () => {
+    refreshLicenses(); // Refresh data after successful assignment
+    handleCloseAssignModal();
+  };
 
   // Filter licenses based on search term
   const filteredLicenses = useMemo(() => {
-    if (!groupedPurchasedLicenses || !searchTerm.trim()) return groupedPurchasedLicenses;
+    if (!groupedLicenses || !searchTerm.trim()) return groupedLicenses;
     
     const lowerCaseSearch = searchTerm.toLowerCase();
-    return Object.entries(groupedPurchasedLicenses)
+    return Object.entries(groupedLicenses)
       .filter(([_, group]) => 
         group.license.name.toLowerCase().includes(lowerCaseSearch) || 
         group.license.description?.toLowerCase()?.includes(lowerCaseSearch) ||
@@ -70,13 +75,8 @@ export const LicenseTiles = ({
       .reduce((acc, [id, group]) => {
         acc[id] = group;
         return acc;
-      }, {} as Record<string, {
-        license: License, 
-        count: number,
-        purchases: PurchasedLicense[],
-        usedCount: number
-      }>);
-  }, [groupedPurchasedLicenses, searchTerm]);
+      }, {} as Record<string, typeof groupedLicenses[keyof typeof groupedLicenses]>);
+  }, [groupedLicenses, searchTerm]);
 
   const getStatusColor = (status: LicenseStatus) => {
     switch (status) {
@@ -99,19 +99,21 @@ export const LicenseTiles = ({
     return new Date(date).toLocaleDateString();
   };
 
-  // Calculate percentage of license usage - show 100% when no licenses are used
-  const calculateUsagePercentage = (used: number, total: number) => {
-    if (total === 0) return 0;
-    // If no licenses are used, show 100% available/unused
-    if (used === 0) return 100;
-    // Otherwise calculate normally and cap at 100%
-    return Math.min(Math.round((used / total) * 100), 100);
-  };
-
-  // Always use green for the usage color, regardless of percentage
-  const getUsageColor = (percentage: number) => {
-    return 'rgb(34, 197, 94)'; // green-500
-  };
+  // Add debug output for license data
+  useEffect(() => {
+    if (groupedLicenses) {
+      console.log('Grouped Licenses:', groupedLicenses);
+      Object.values(groupedLicenses).forEach(group => {
+        console.log(`License ${group.license.name}:`, {
+          locationAssignedCount: group.locationAssignedCount,
+          purchases: group.purchases.map(p => ({
+            id: p.id,
+            locationLicenseLength: p.locationLicense?.length || 0
+          }))
+        });
+      });
+    }
+  }, [groupedLicenses]);
 
   if (isLoading) {
     return (
@@ -171,7 +173,7 @@ export const LicenseTiles = ({
         </p>
         <button 
           className="btn btn-ghost btn-circle mt-4 dark:text-textColor dark:hover:bg-surfaceColor"
-          onClick={onRefresh}
+          onClick={refreshLicenses}
           aria-label="Refresh"
         >
           <FiRefreshCw className="w-5 h-5" />
@@ -182,17 +184,28 @@ export const LicenseTiles = ({
 
   return (
     <div>
-      {/* Remove the search bar since it's now in parent component */}
-      
       {/* Vertical layout for license tiles */}
       <div className="space-y-6">
         {Object.values(filteredLicenses || {}).map((group) => {
           const license = group.license;
           const count = group.count;
-          const purchasedLicense = group.purchases[0]; // Use first purchase for display
-          const usedCount = group.usedCount || 0;
+          const purchasedLicense = group.purchases[0]; 
+          
+          // Force loading location license data
+          const locationLicenses = purchasedLicense.locationLicense || [];
+          console.log(`Rendering license ${license.name}:`, { 
+            locationLicenses,
+            locationCount: locationLicenses.length
+          });
+
+          const locationAssignedCount = locationLicenses.length;
+          const usedCount = locationAssignedCount;
+          
           const usagePercentage = calculateUsagePercentage(usedCount, count);
           const usageColor = getUsageColor(usagePercentage);
+          
+          // Check if all licenses are assigned
+          const hasReachedLocationLimit = usedCount >= count;
           
           return (
             <div 
@@ -249,7 +262,7 @@ export const LicenseTiles = ({
                     />
                     <div className="flex flex-col items-center">
                       <div className="text-sm text-gray-600 dark:text-gray-400 mt-2 text-center font-light">
-                        <span className="font-medium">{usedCount}</span> / {count} {t('licenses used')}
+                        <span className="font-medium">{usedCount}</span> / {count} {t('licenses assigned')}
                       </div>
                       {/* Active status indicator */}
                       <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -305,14 +318,17 @@ export const LicenseTiles = ({
                   </div>
                 )}
                 
-                {/* Assign to Location Button */}
+                {/* Assign to Location Button - Always enabled */}
                 <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                   <button
-                    onClick={() => onAssignToLocation && onAssignToLocation(license, purchasedLicense)}
-                    className="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30 rounded-lg transition-colors"
+                    onClick={() => handleAssignToLocation(license, purchasedLicense)}
+                    className="flex items-center justify-center w-full px-4 py-2 text-sm font-medium rounded-lg transition-colors text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30"
                   >
                     <FiMapPin className="w-4 h-4 mr-2" />
-                    {t('Assign to Location')}
+                    {hasReachedLocationLimit 
+                      ? t('Manage Location Assignments')
+                      : t('Assign to Location')
+                    }
                   </button>
                 </div>
               </div>
@@ -326,6 +342,18 @@ export const LicenseTiles = ({
         <div className="p-8 text-center text-gray-500 dark:text-gray-400">
           {t('No licenses found matching')} <span className="font-medium">"{searchTerm}"</span>
         </div>
+      )}
+      
+      {/* Assignment Modal */}
+      {selectedLicense && selectedPurchasedLicense && (
+        <AssignLicenseToLocationModal
+          isOpen={isAssignModalOpen}
+          onClose={handleCloseAssignModal}
+          license={selectedLicense}
+          purchasedLicense={selectedPurchasedLicense}
+          teamSlug={slug as string}
+          onSuccess={handleAssignSuccess}
+        />
       )}
     </div>
   );

@@ -84,18 +84,19 @@ model License {
 }
 
 model PurchasedLicense {
-  id              String        @id @default(uuid())
+  id              String            @id @default(uuid())
   teamId          String
   licenseId       String
-  purchasedAt     DateTime      @default(now())
+  purchasedAt     DateTime          @default(now())
   expiresAt       DateTime?
   metadata        Json?
-  isActive        Boolean       @default(true)
+  isActive        Boolean           @default(true)
   lastRenewalDate DateTime?
   nextRenewalDate DateTime?
   notes           String?
-  License         License       @relation(fields: [licenseId], references: [id], onDelete: Cascade)
-  Team            Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  locationLicense LocationLicense[]
+  License         License           @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  Team            Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
   userLicense     UserLicense[]
 
   @@unique([teamId, licenseId])
@@ -105,22 +106,38 @@ model PurchasedLicense {
   @@index([isActive])
 }
 
+model LocationLicense {
+  id                 String           @id @default(uuid())
+  locationId         String
+  purchasedLicenseId String
+  assignedAt         DateTime         @default(now())
+  expiresAt          DateTime?
+  isActive           Boolean          @default(true)
+  location           Location         @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  purchasedLicense   PurchasedLicense @relation(fields: [purchasedLicenseId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, purchasedLicenseId])
+  @@index([locationId])
+  @@index([purchasedLicenseId])
+}
+
 model Location {
-  id           String         @id @default(uuid())
-  name         String
-  teamId       String
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @default(now())
-  addressL1    String
-  addressL2    String?
-  city         String
-  email        String?
-  phone        String
-  state        String
-  zip          String
-  Animal       Animal[]
-  Team         Team           @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  UserLocation UserLocation[]
+  id              String            @id @default(uuid())
+  name            String
+  teamId          String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @default(now())
+  addressL1       String
+  addressL2       String?
+  city            String
+  email           String?
+  phone           String
+  state           String
+  zip             String
+  Animal          Animal[]
+  Team            Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  LocationLicense LocationLicense[]
+  UserLocation    UserLocation[]
 }
 
 model PasswordReset {

@@ -51,7 +51,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   res.status(200).json({ data: licenses });
 };
 
-// Create a license
+// Create a license **NOT TO BE USED**
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'LICENSE', 'create');
@@ -98,6 +98,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       maxLocations,
       metadata: metadata || {},
       teamId: team.id,
+      vmIPAddress: "", //not creating licenses here in saas
     },
   });
 

@@ -22,10 +22,7 @@ export const SemiCircleProgress = ({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
   const { t } = useTranslation('common');
   
-  // Position for the used count text in center
-  const usedCountY = radius * 0.4;
-  // Position for the total count text at bottom
-  const totalCountY = radius - (strokeWidth * 0.6);
+  const centerY = radius * 0.6;
 
   return (
     <div className="relative flex flex-col items-center justify-center">
@@ -52,28 +49,22 @@ export const SemiCircleProgress = ({
           strokeLinecap="round"
         />
 
-        {/* Used count in the center */}
+        {/* Usage count in the center */}
         <text 
           x={radius} 
-          y={usedCountY} 
+          y={centerY} 
           textAnchor="middle"
           dominantBaseline="central"
-          className="text-2xl font-bold fill-current dark:text-textColor"
+          className="text-3xl font-bold fill-current dark:text-textColor"
         >
           {usedCount}
         </text>
-        
-        {/* Total count at the bottom */}
-        <text 
-          x={radius} 
-          y={totalCountY} 
-          textAnchor="middle"
-          dominantBaseline="central"
-          className="text-sm font-medium fill-current dark:text-gray-300"
-        >
-          {t('Total')}: {totalCount}
-        </text>
       </svg>
+      
+      {/* Description below the semicircle */}
+      <div className="text-xs text-gray-500 dark:text-gray-400 mt-3 text-center">
+        {t('Licenses Assigned')}
+      </div>
     </div>
   );
 };

@@ -394,7 +394,7 @@ const NotificationsPage: React.FC = () => {
         </div>
         
         {/* Debug Notification Testing Section */}
-        {/* {slug && <DebugNotifications teamSlug={slug as string} />} */}
+        {slug && <DebugNotifications teamSlug={slug as string} />}
       </div>
   );
 };
