@@ -42,7 +42,7 @@ const Payments = ({ teamFeatures }) => {
     <>
       {canAccess('team_payments', ['read']) && (
         // true
-        <>
+        <div className="py-5 lg:px-8">
           <TeamTab
             activeTab="payments"
             team={team}
@@ -59,7 +59,7 @@ const Payments = ({ teamFeatures }) => {
           </div>
 
           <ProductPricing plans={plans} subscriptions={subscriptions} />
-        </>
+        </div>
       )}
     </>
   );

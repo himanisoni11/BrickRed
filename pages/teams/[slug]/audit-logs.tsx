@@ -51,7 +51,7 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
   }
 
   return (
-    <>
+    <div className="py-5 lg:px-8">
       <TeamTab activeTab="audit-logs" team={team} teamFeatures={teamFeatures} />
       <Card>
         <Card.Body>
@@ -64,7 +64,7 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
           )}
         </Card.Body>
       </Card>
-    </>
+    </div>
   );
 };
 

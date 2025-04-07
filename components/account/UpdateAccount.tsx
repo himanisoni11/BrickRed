@@ -12,7 +12,7 @@ interface UpdateAccountProps {
 
 const UpdateAccount = ({ user, allowEmailChange }: UpdateAccountProps) => {
   return (
-    <div className="flex gap-6 flex-col">
+    <div className="flex gap-6 flex-col py-5 lg:px-8">
       <UpdateName user={user} />
       <UpdateEmail user={user} allowEmailChange={allowEmailChange} />
       <UploadAvatar user={user} />

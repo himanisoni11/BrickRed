@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'next-i18next';
 import { FiX, FiAlertCircle, FiMapPin } from 'react-icons/fi';
 import { License, PurchasedLicense } from 'types/license';
@@ -34,19 +34,11 @@ export const AssignLicenseToLocationModal = ({
     const [error, setError] = useState<string | null>(null);
     const [detailedLicense, setDetailedLicense] = useState<PurchasedLicense | null>(null);
 
-    // Get license limit information
     const maxLocations = license.maxLocations || 0;
-    
-    // Check if this license is already assigned to locations
     const locationAssignedCount = detailedLicense?.locationLicense?.length || purchasedLicense.locationLicense?.length || 0;
-    
-    // For this license, we can only assign to one location
     const remainingLocations = locationAssignedCount > 0 ? 0 : 1;
-    
-    // If the license is already assigned, it can't be assigned again
     const availableCount = remainingLocations;
-    
-    // Determine the limit message to display
+
     const getLimitMessage = () => {
         if (locationAssignedCount > 0) {
             return t('This license is already assigned to a location');
@@ -54,21 +46,17 @@ export const AssignLicenseToLocationModal = ({
         return '';
     };
 
-    // Reset state when modal opens and fetch already assigned locations
     useEffect(() => {
         if (isOpen) {
-            // Reset state
             setError(null);
             setLocationsToUnassign([]);
-            
-            // Fetch detailed license information including all assignments
+
             const getDetailedLicense = async () => {
                 try {
                     const details = await fetchLicenseDetails(purchasedLicense.id);
                     if (details) {
                         setDetailedLicense(details);
-                        
-                        // Set already assigned locations
+
                         if (details.locationLicense && details.locationLicense.length > 0) {
                             const assignedLocationIds = details.locationLicense.map(ll => ll.locationId);
                             setOriginalAssignedLocations(assignedLocationIds);
@@ -80,8 +68,7 @@ export const AssignLicenseToLocationModal = ({
                     }
                 } catch (err) {
                     console.error("Error fetching license details:", err);
-                    
-                    // Fallback to props data
+
                     if (purchasedLicense.locationLicense && purchasedLicense.locationLicense.length > 0) {
                         const assignedLocationIds = purchasedLicense.locationLicense.map(ll => ll.locationId);
                         setOriginalAssignedLocations(assignedLocationIds);
@@ -92,22 +79,19 @@ export const AssignLicenseToLocationModal = ({
                     }
                 }
             };
-            
+
             getDetailedLicense();
         }
     }, [isOpen, purchasedLicense, fetchLicenseDetails]);
 
-    // Count how many locations can be selected (based on total licenses)
-    const totalLicenseCount = 1; // Each purchased license can be assigned to exactly one location
-    
-    // Calculate how many new selections are allowed
+    const totalLicenseCount = 1;
     const availableSelections = Math.max(0, totalLicenseCount - selectedLocations.filter(id => 
-        // Only count selections that are not marked for unassignment
         originalAssignedLocations.includes(id) && !locationsToUnassign.includes(id)
     ).length);
 
-    // Handle toggling a location checkbox
-    const handleLocationToggle = (locationId: string) => {
+    const handleLocationToggle = useCallback((locationId: string) => {
+        setError(null); // Clear error on any interaction
+        
         setSelectedLocations(prev => {
             // If already selected, always allow unselecting
             if (prev.includes(locationId)) {
@@ -129,7 +113,6 @@ export const AssignLicenseToLocationModal = ({
             }
             
             // For new selections, enforce the license limit
-            // Count how many are already selected (excluding those marked for unassignment)
             const currentSelections = prev.filter(id => 
                 !originalAssignedLocations.includes(id) || !locationsToUnassign.includes(id)
             ).length;
@@ -140,27 +123,22 @@ export const AssignLicenseToLocationModal = ({
                 return prev;
             }
             
-            // Otherwise, allow selection
-            setError(null);
             return [...prev, locationId];
         });
-    };
+    }, [originalAssignedLocations, locationsToUnassign, totalLicenseCount, t]);
 
     const handleSave = async () => {
         try {
-            // Get newly selected locations (not originally assigned)
             const newlySelectedLocations = selectedLocations.filter(
                 id => !originalAssignedLocations.includes(id)
             );
-            
-            // Skip API call if nothing to change
+
             if (newlySelectedLocations.length === 0 && locationsToUnassign.length === 0) {
                 onSuccess();
                 onClose();
                 return;
             }
-            
-            // Make API call with both assignments and unassignments
+
             const response = await fetch(`/api/teams/${teamSlug}/licenses/${purchasedLicense.id}/assign-location`, {
                 method: 'POST',
                 headers: {
@@ -186,21 +164,81 @@ export const AssignLicenseToLocationModal = ({
         }
     };
 
+    const renderLocationItem = (location: LocationWithAnimals) => {
+        const isOriginallyAssigned = originalAssignedLocations.includes(location.id);
+        const isMarkedForUnassign = locationsToUnassign.includes(location.id);
+        const isSelected = selectedLocations.includes(location.id);
+        
+        return (
+            <div 
+                key={location.id} 
+                className={`flex items-center p-3 border rounded-lg transition-colors duration-150 ${
+                    isOriginallyAssigned && !isMarkedForUnassign
+                        ? 'border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/10' 
+                        : isOriginallyAssigned && isMarkedForUnassign
+                            ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
+                            : isSelected
+                                ? 'border-primary-100 dark:border-primary-900/5 bg-primary-25 dark:bg-primary-900/5'
+                                : 'border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/30'
+                }`}
+                onClick={() => handleLocationToggle(location.id)}
+                style={{ cursor: 'pointer' }}
+            >
+                <div className="flex items-center w-full">
+                    <div className="flex-shrink-0 mr-3">
+                        {/* Direct checkbox - onClick stopPropagation to prevent double-toggle */}
+                        <input
+                            type="checkbox"
+                            id={`location-${location.id}`}
+                            checked={isSelected}
+                            onChange={(e) => {
+                                e.stopPropagation(); // Prevent parent click from firing
+                                handleLocationToggle(location.id);
+                            }}
+                            onClick={(e) => e.stopPropagation()} // Also stop click propagation
+                            className="h-5 w-5 text-primary-600 focus:ring-primary-500 focus:ring-offset-1 border-gray-300 dark:border-gray-600 rounded transition-colors cursor-pointer"
+                        />
+                    </div>
+                    
+                    <div className="flex-1">
+                        <div className="flex justify-between items-start">
+                            <span className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                                {location.name}
+                            </span>
+                            {isOriginallyAssigned && !isMarkedForUnassign && (
+                                <span className="text-xs bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200 px-2 py-0.5 rounded-full">
+                                    {t('Assigned')}
+                                </span>
+                            )}
+                            {isOriginallyAssigned && isMarkedForUnassign && (
+                                <span className="text-xs bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200 px-2 py-0.5 rounded-full">
+                                    {t('Will be unassigned')}
+                                </span>
+                            )}
+                        </div>
+                        {location.city && (
+                            <span className="text-xs text-gray-500 dark:text-gray-400 block mt-0.5">
+                                {location.city}{location.state ? `, ${location.state}` : ''}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
     if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
             <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                {/* Backdrop with improved opacity transition */}
                 <div className="fixed inset-0 transition-opacity duration-300" aria-hidden="true">
                     <div className="absolute inset-0 bg-gray-500 dark:bg-gray-900 opacity-75 backdrop-blur-sm"></div>
                 </div>
 
                 <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
                 
-                {/* Modal container with refined styling */}
                 <div className="inline-block align-bottom bg-white dark:bg-backgroundColor rounded-xl text-left overflow-hidden shadow-xl transform transition-all duration-300 sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-100 dark:border-gray-800">
-                    {/* Header section with improved styling */}
                     <div className="px-6 pt-5 pb-4 border-b border-gray-100 dark:border-gray-800 relative">
                         <button
                             type="button"
@@ -248,7 +286,6 @@ export const AssignLicenseToLocationModal = ({
                                 </div>
                             )}
 
-                            {/* Location list with improved scrolling and card design */}
                             <div className="max-h-60 overflow-y-auto pr-1 -mr-1 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
                                 {isLoading ? (
                                     <div className="space-y-2.5">
@@ -264,68 +301,7 @@ export const AssignLicenseToLocationModal = ({
                                     </div>
                                 ) : locations && locations.length > 0 ? (
                                     <div className="space-y-2.5">
-                                        {locations.map((location: LocationWithAnimals) => {
-                                            const isOriginallyAssigned = originalAssignedLocations.includes(location.id);
-                                            const isMarkedForUnassign = locationsToUnassign.includes(location.id);
-                                            
-                                            // Debug information to help troubleshoot
-                                            console.log(`Location ${location.name}:`, {
-                                                id: location.id,
-                                                isOriginallyAssigned,
-                                                isMarkedForUnassign,
-                                                isSelected: selectedLocations.includes(location.id)
-                                            });
-                                            
-                                            return (
-                                                <div 
-                                                    key={location.id} 
-                                                    className={`flex items-center p-3 border rounded-lg transition-colors duration-150 ${
-                                                        isOriginallyAssigned && !isMarkedForUnassign
-                                                            ? 'border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/10' 
-                                                            : isOriginallyAssigned && isMarkedForUnassign
-                                                                ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
-                                                                : selectedLocations.includes(location.id)
-                                                                    ? 'border-primary-100 dark:border-primary-900/5 bg-primary-25 dark:bg-primary-900/5'
-                                                                    : 'border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/30'
-                                                    }`}
-                                                    onClick={() => handleLocationToggle(location.id)}
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        id={`location-${location.id}`}
-                                                        checked={selectedLocations.includes(location.id)}
-                                                        onChange={() => handleLocationToggle(location.id)}
-                                                        // Don't disable checkboxes for assigned locations
-                                                        className="h-4 w-4 text-primary-600 focus:ring-primary-500 focus:ring-offset-1 border-gray-300 dark:border-gray-600 rounded transition-colors"
-                                                    />
-                                                    <label 
-                                                        htmlFor={`location-${location.id}`} 
-                                                        className="ml-3 block flex-1 cursor-pointer"
-                                                    >
-                                                        <div className="flex justify-between items-start">
-                                                            <span className="block text-sm font-medium text-gray-700 dark:text-gray-200">
-                                                                {location.name}
-                                                            </span>
-                                                            {isOriginallyAssigned && !isMarkedForUnassign && (
-                                                                <span className="text-xs bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200 px-2 py-0.5 rounded-full">
-                                                                    {t('Assigned')}
-                                                                </span>
-                                                            )}
-                                                            {isOriginallyAssigned && isMarkedForUnassign && (
-                                                                <span className="text-xs bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200 px-2 py-0.5 rounded-full">
-                                                                    {t('Will be unassigned')}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        {location.city && (
-                                                            <span className="text-xs text-gray-500 dark:text-gray-400 block mt-0.5">
-                                                                {location.city}{location.state ? `, ${location.state}` : ''}
-                                                            </span>
-                                                        )}
-                                                    </label>
-                                                </div>
-                                            );
-                                        })}
+                                        {locations.map(renderLocationItem)}
                                     </div>
                                 ) : (
                                     <div className="py-8 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/30 rounded-lg border border-dashed border-gray-200 dark:border-gray-700">
@@ -337,14 +313,12 @@ export const AssignLicenseToLocationModal = ({
                         </div>
                     </div>
 
-                    {/* Footer with improved button styling */}
                     <div className="bg-gray-50 dark:bg-surfaceColor px-6 py-4 sm:px-6 border-t border-gray-100 dark:border-gray-800 sm:flex sm:flex-row-reverse">
                         <ButtonFromTheme
                             type="button"
                             className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={handleSave}
                             disabled={
-                                // Enable save button if we have either new assignments or unassignments
                                 (selectedLocations.filter(id => !originalAssignedLocations.includes(id)).length === 0 && 
                                  locationsToUnassign.length === 0)
                             }

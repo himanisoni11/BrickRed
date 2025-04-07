@@ -60,7 +60,6 @@ export const getAllLocations = async (teamSlug: string) => {
     },
     include: {
       Animal: true,
-      
     },
   });
 };
@@ -72,6 +71,7 @@ export const getLocationDetails = async (locationId: string) => {
     },
     include: {
       Animal: true,
+      Zone: true,
     },
   });
 };

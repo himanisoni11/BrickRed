@@ -43,6 +43,12 @@ export const getByCustomerId = async (
 export const getTeam = async (key: { id: string } | { slug: string }) => {
   return await prisma.team.findUniqueOrThrow({
     where: key,
+    include: {
+      TenantType: true,
+      _count: {
+        select: { members: true },
+      },
+    },
   });
 };
 
@@ -216,6 +222,7 @@ export const getTeams = async (userId: string) => {
       },
     },
     include: {
+      TenantType: true,
       _count: {
         select: { members: true },
       },

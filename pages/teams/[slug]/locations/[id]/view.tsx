@@ -131,7 +131,7 @@ const LocationSettings = () => {
   return (
     /* eslint-disable i18next/no-literal-string */
     <WithLoadingAndError isLoading={isLoading} error={isError}>
-      <div>
+      <div className='py-5 lg:px-8'>
         <div className="flex flex-col gap-4">
           <header className="flex justify-between mb-8">
             <div className="flex items-start">

@@ -26,7 +26,7 @@ const DirectorySync = ({ teamFeatures }) => {
   }
 
   return (
-    <>
+    <div className='py-5 lg:px-8'>
       <TeamTab
         activeTab="directory-sync"
         team={team}
@@ -76,7 +76,7 @@ const DirectorySync = ({ teamFeatures }) => {
         }}
         errorCallback={(errMessage) => toast.error(errMessage)}
       />
-    </>
+    </div>
   );
 };
 

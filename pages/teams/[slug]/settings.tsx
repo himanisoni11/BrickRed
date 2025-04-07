@@ -28,7 +28,7 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="space-y-6 py-5 lg:px-8">
         <TeamSettings team={team} />
         <AccessControl resource="team" actions={['update']}>
           <UpdateColors team={team} />

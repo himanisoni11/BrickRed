@@ -1,19 +1,44 @@
 import { Squares2X2Icon } from '@heroicons/react/24/solid';
 import { IoLocationOutline } from "react-icons/io5";
-import { FiMonitor } from "react-icons/fi";
 import { PiUserListFill } from "react-icons/pi";
 import useTeams from 'hooks/useTeams';
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import useCanAccess from 'hooks/useCanAccess';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { HiUserAdd } from "react-icons/hi";
 import { IoNewspaperOutline } from "react-icons/io5";
-import { LuFileCog } from "react-icons/lu";
 import { FaFileContract } from "react-icons/fa6";
+import { MdLiveTv, MdAnalytics } from "react-icons/md";
+import { AiFillHome } from "react-icons/ai";
+import { BsFileEarmarkBarGraph } from "react-icons/bs";
+import { IconType } from 'react-icons';
+import { ForwardRefExoticComponent, SVGProps, RefAttributes } from 'react';
+import { useTenantAccess } from 'utils/tenantAccess';
+import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
+// Define a type that can be either IconType or Heroicon component
+type IconComponent = IconType | ForwardRefExoticComponent<Omit<SVGProps<SVGSVGElement>, "ref"> & { 
+  title?: string; 
+  titleId?: string; 
+} & RefAttributes<SVGSVGElement>>;
+
+// Define a type for menu items
+interface MenuItem {
+  id: number;
+  name: string;
+  href: string;
+  icon: IconComponent;
+}
+
+// Define a type for menu sections
+interface MenuSection {
+  id: number;
+  name: string;
+  items: MenuItem[];
+}
 
 const DrawerMenuList = () => {
   const router = useRouter();
@@ -21,6 +46,8 @@ const DrawerMenuList = () => {
   const { t } = useTranslation('common');
   const { asPath } = useRouter();
   const { canAccess } = useCanAccess();
+  const [expandedSections, setExpandedSections] = useState<Record<number, boolean>>({});
+  const [hoveredSection, setHoveredSection] = useState<number | null>(null);
 
   const teamSlug = router.query.slug as string;
 
@@ -28,6 +55,45 @@ const DrawerMenuList = () => {
   const { theme } = useOrgTheme(teamSlug);
 
   const secondaryColor = theme?.secondaryColor;
+
+  // Use the tenant access hook to determine feature visibility
+  const { tenantType } = useTenantAccess('dashboard');
+
+  // Dashboard group menu items for PPE tenant type
+  const dashboardGroupItems = [
+    {
+      name: 'Home',
+      id: 1,
+      slug: 'home',
+      href: currentTeam ? `/teams/${currentTeam.slug}/home` : '#',
+      icon: AiFillHome,
+      tenantTypes: ['PPE'] 
+    },
+    {
+      name: 'Live Monitoring',
+      id: 2,
+      slug: 'live-monitoring',
+      href: currentTeam ? `/teams/${currentTeam.slug}/live-monitoring` : '#',
+      icon: MdLiveTv,
+      tenantTypes: ['PPE'] 
+    },
+    {
+      name: 'Analytics',
+      id: 3,
+      slug: 'analytics',
+      href: currentTeam ? `/teams/${currentTeam.slug}/analytics` : '#',
+      icon: MdAnalytics,
+      tenantTypes: ['PPE']
+    },
+    {
+      name: 'Reports',
+      id: 4,
+      slug: 'reports',
+      href: currentTeam ? `/teams/${currentTeam.slug}/reports` : '#',
+      icon: BsFileEarmarkBarGraph,
+      tenantTypes: ['PPE'] 
+    },
+  ];
 
   const locationItems = [
     {
@@ -44,13 +110,6 @@ const DrawerMenuList = () => {
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
       icon: IoLocationOutline,
     },
-    // {
-    //   name: 'Devices',
-    //   id: 3,
-    //   slug: 'locations',
-    //   href: currentTeam ? `/teams/${currentTeam.slug}/devices` : '#',
-    //   icon: FiMonitor,
-    // },
   ];
 
   const userSettingItems = [
@@ -73,24 +132,44 @@ const DrawerMenuList = () => {
   const billingItems = [
     { name: 'Billing Information', id: 1, slug: 'billing', icon: IoNewspaperOutline, href: 'billing' },
     { name: 'Licenses', id: 2, slug: 'licenses', icon: FaFileContract, href: 'licenses' },
-    // { name: 'ERP', id: 3, slug: 'erp', icon: LuFileCog, href: 'erp' },
   ];
 
-  const menus = [
-    {
-      id: 2,
-      name: t('locations'),
-      items: (locationItems || []).map((location) => ({
-        id: location.id,
-        name: location.name,
-        href: location.href,
-        icon: location.icon,
-      })),
-    },
-  ];
+  // Initialize with the correct type
+  const menus: MenuSection[] = [];
+
+  // Add dashboard group for tenant type if at least one item is accessible
+  if (tenantType) {
+    const filteredItems = dashboardGroupItems.filter(item => 
+      item.tenantTypes.includes(tenantType)
+    );
+    
+    if (filteredItems.length > 0) {
+      menus.push({
+        id: 1,
+        name: 'Dashboard',
+        items: filteredItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          href: item.href,
+          icon: item.icon,
+        })),
+      });
+    }
+  }
+
+  menus.push({
+    id: 3,
+    name: t('locations'),
+    items: (locationItems || []).map((location) => ({
+      id: location.id,
+      name: location.name,
+      href: location.href,
+      icon: location.icon,
+    })),
+  });
 
   const bilingTile = {
-    id: 4,
+    id: 5,
     name: 'billing & licensing',
     items: (billingItems || []).map((biling) => ({
       id: biling.id,
@@ -103,7 +182,7 @@ const DrawerMenuList = () => {
   };
 
   const userSettingTile = {
-    id: 1,
+    id: 2,
     name: 'User Settings',
     items: (userSettingItems || []).map((userSetting) => ({
       id: userSetting.id,
@@ -120,66 +199,115 @@ const DrawerMenuList = () => {
   if (canAccess('team_payments', ['create', 'update', 'read', 'delete'])) {
     menus.push(bilingTile);
   }
+
+  // Helper function to check if an item is active
+  const isItemActive = (item: MenuItem): boolean => {
+    if (item.name === 'User List') {
+      return asPath === item.href;
+    } else if (item.name === 'Add New User') {
+      return asPath === item.href;
+    } else {
+      return asPath.startsWith(item.href + '');
+    }
+  };
+
+  // Helper function to check if a section has any active item
+  const sectionHasActiveItem = (items: MenuItem[]): boolean => {
+    return items.some(item => isItemActive(item));
+  };
+
+  // Auto-expand sections with active items on initial render
+  useEffect(() => {
+    const newExpandedState: Record<number, boolean> = {};
+    
+    menus.forEach(menu => {
+      if (sectionHasActiveItem(menu.items)) {
+        newExpandedState[menu.id] = true;
+      }
+    });
+    
+    setExpandedSections(prev => ({...prev, ...newExpandedState}));
+  }, [asPath]);
+
+  // Toggle section expanded/collapsed state
+  const toggleSection = (sectionId: number) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [sectionId]: !prev[sectionId]
+    }));
+  };
+
   return (
-    <div className="w-full">
+    <div className="w-full overflow-hidden">
       <ul className="w-full rounded">
         {menus.map(({ id, name, items }) => {
+          const isExpanded = expandedSections[id] !== false; // Default to expanded
+          const isHovered = hoveredSection === id;
+          const hasActiveItem = sectionHasActiveItem(items);
+          
           return (
             <React.Fragment key={id}>
               {name && (
                 <li
-                  className="text-xs text-textColor dark:text-textColor py-1 px-2 pb-2"
+                  className="text-xs text-textColor dark:text-textColor py-1 px-2 relative cursor-pointer"
                   key={`${id}-name`}
+                  onClick={() => toggleSection(id)}
+                  onMouseEnter={() => setHoveredSection(id)}
+                  onMouseLeave={() => setHoveredSection(null)}
                 >
-                  {name.toUpperCase()}
+                  <div className="flex items-center justify-between">
+                    <span>{name.toUpperCase()}</span>
+                    <div className={`transition-opacity duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+                      {isExpanded ? (
+                        <ChevronDownIcon className="w-4 h-4" />
+                      ) : (
+                        <ChevronRightIcon className="w-4 h-4" />
+                      )}
+                    </div>
+                  </div>
                 </li>
               )}
-              {items.map((item) => {
-                let isActive = false;
-                
-                // Special case for User List and Add New User
-                if (item.name === 'User List') {
-                  isActive = asPath === item.href;
-                } else if (item.name === 'Add New User') {
-                  isActive = asPath === item.href;
-                } else {
-                  isActive = asPath.startsWith(item.href + '');
-                }
-                
-                return (
-                  <li key={`${id}-${item.id}`} className="pl-3">
-                    <Link href={item.href || '#'}>
-                      <div
-                        className={`flex ${isActive
-                          ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
-                          : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+              
+              {/* Single container for all items to maintain position */}
+              <div className="overflow-hidden">
+                {items.map((item) => {
+                  const isActive = isItemActive(item);
+                  
+                  // For non-active items, conditionally hide them when collapsed
+                  const visibility = isActive || isExpanded 
+                    ? 'block' 
+                    : 'hidden';
+                  
+                  return (
+                    <li key={`${id}-${item.id}`} className={`pl-3 ${visibility}`}>
+                      <Link href={item.href || '#'}>
+                        <div
+                          className={`flex ${isActive 
+                            ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]' 
+                            : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
                           } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
-                        style={{
-                          color: isActive ? secondaryColor : undefined,
-                          borderColor: isActive
-                            ? secondaryColor
-                            : 'transparent',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = secondaryColor;
-                          e.currentTarget.style.borderColor = secondaryColor;
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color = isActive
-                            ? secondaryColor
-                            : '';
-                          e.currentTarget.style.borderColor = isActive
-                            ? secondaryColor
-                            : 'transparent';
-                        }}
-                      >
-                        <item.icon className="w-5 h-5" /> {item.name}
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-              {name && <li className="mb-6 m-0" key={`${id}-divider`} />}
+                          style={{
+                            color: isActive ? secondaryColor : undefined,
+                            borderColor: isActive ? secondaryColor : 'transparent',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.color = secondaryColor;
+                            e.currentTarget.style.borderColor = secondaryColor;
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.color = isActive ? secondaryColor : '';
+                            e.currentTarget.style.borderColor = isActive ? secondaryColor : 'transparent';
+                          }}
+                        >
+                          <item.icon className="w-5 h-5" /> {item.name}
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </div>
+              
+              {name && <li className={`${isExpanded ? 'mb-6' : 'mb-2'} m-0`} key={`${id}-divider`} />}
             </React.Fragment>
           );
         })}

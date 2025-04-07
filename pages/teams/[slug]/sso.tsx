@@ -42,7 +42,7 @@ const TeamSSO = ({ teamFeatures, SPConfigURL }) => {
   }
 
   return (
-    <>
+    <div className='py-5 lg:px-8'>
       <TeamTab activeTab="sso" team={team} teamFeatures={teamFeatures} />
       <ConnectionsWrapper
         urls={{
@@ -82,7 +82,7 @@ const TeamSSO = ({ teamFeatures, SPConfigURL }) => {
           editSAMLConnection: { displayInfo: false },
         }}
       />
-    </>
+    </div>
   );
 };
 

@@ -3,7 +3,7 @@
   "version": "1.5.3",
   "private": true,
   "prisma": {
-    "seed": "ts-node ./prisma/seed.ts"
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} ./prisma/seed.ts"
   },
   "scripts": {
     "release": "git checkout release && git merge origin/main && release-it && git checkout main && git merge origin/release && git push origin main",
@@ -24,7 +24,10 @@
     "build-ci": "next build",
     "sync-stripe": "node --env-file .env sync-stripe.js",
     "check-locale": "node check-locale.js",
-    "delete-team": "node --env-file .env delete-team.js"
+    "delete-team": "node --env-file .env delete-team.js",
+    "seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
+    "db:push": "prisma db push"
   },
   "dependencies": {
     "@boxyhq/metrics": "0.2.9",
@@ -62,6 +65,7 @@
     "react-i18next": "15.1.1",
     "react-icons": "^5.4.0",
     "react-shimmer-effects": "^1.0.3",
+    "recharts": "^2.15.1",
     "sequelize": "^6.37.5",
     "sequelize-cli": "^6.6.2",
     "sharp": "0.33.5",

@@ -14,8 +14,8 @@ import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Brand from './Brand';
 import { useRouter } from 'next/router';
-import NotificationBell from '@/components/NotificationBell';
 import ThemeSwitch from '../ThemeSwitch';
+import NotificationBell from '@/components/notifications/NotificationBell';
 
 interface HeaderProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -57,7 +57,7 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
             <div className="flex items-center cursor-pointer" tabIndex={0}>
               <span className="hidden lg:flex lg:items-center">
                 <button
-                  className="ml-4 text-sm font-semibold leading-6 text-gray-900 dark:text-gray-50"
+                  className="ml-4 text-sm font-normal leading-6 text-gray-900 dark:text-gray-50"
                   aria-hidden="true"
                 >
                   {user.name}

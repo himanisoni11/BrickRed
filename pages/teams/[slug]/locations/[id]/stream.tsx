@@ -12,6 +12,7 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useRouter } from 'next/router';
 import { IoIosArrowBack } from 'react-icons/io';
+import { getWebvisUrl } from '@/lib/config/webvis';
 
 // Validation schema configuration
 const getValidationSchemas: Record<string, yup.AnySchema> = {
@@ -46,8 +47,11 @@ const generateValidationSchema = (fields: any[]) =>
 
 const StreamViewer = () => {
   const router = useRouter();
-  // Get WebVis URL from router query or fallback to hardcoded value
-  const WEBVIS_URL = (router.query.webvisUrl as string) || 'http://172.206.1.94:8001';
+  const { id: locationId } = router.query;
+
+  // Get WebVis URL from config instead of router query
+  const WEBVIS_URL = getWebvisUrl('STREAM', locationId as string);
+
   const metadata = useWebvisData(WEBVIS_URL);
   const { data: latestEntry, isLoading, isError } = useGetLatestEntry();
   const [connectionError, setConnectionError] = useState(false);
@@ -130,7 +134,7 @@ const StreamViewer = () => {
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <div className="w-full max-w-5xl mx-auto p-6 z-0">
+    <div className="w-full max-w-5xl mx-auto p-6 z-0 py-5 lg:px-8">
       <header className="flex justify-between mb-8">
         <div className="flex items-start">
           <button

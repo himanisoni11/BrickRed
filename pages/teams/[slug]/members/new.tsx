@@ -129,7 +129,7 @@ const NewUser = () => {
     /* eslint-disable i18next/no-literal-string */
     <form
       onSubmit={formik.handleSubmit}
-      className="bg-[#f6f6fa] dark:bg-backgroundColor"
+      className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
     >
       <div className="flex flex-col gap-4">
         <header className="flex justify-between mb-8">

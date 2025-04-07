@@ -144,7 +144,7 @@ const NewLocation = () => {
     <WithLoadingAndError isLoading={isCreating} error={createError}>
       <form
         onSubmit={formik.handleSubmit}
-        className="bg-[#f6f6fa] dark:bg-backgroundColor p-4 md:p-6"
+        className="bg-[#f6f6fa] dark:bg-backgroundColor p-4 md:p-6 py-5 lg:px-8"
       >
         <div className="flex flex-col gap-4 max-w-7xl mx-auto">
           <LocationHeader

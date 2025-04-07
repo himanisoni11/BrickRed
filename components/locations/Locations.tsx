@@ -14,6 +14,7 @@ import { exportToCSV } from '@/lib/exportToCSV';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import useTeam from 'hooks/useTeam';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
+import { useTenantType } from 'utils/tenantAccess';
 
 const Locations = () => {
   const router = useRouter();
@@ -22,11 +23,6 @@ const Locations = () => {
   const { team } = useTeam(slug as string);
   const { isLoading, isError, locations } = useLocations(team?.slug as string);
 
-  // Define WebVis URLs centrally in this parent component
-  // In future, these could come from a database call
-  const WEBVIS_STREAM_URL = 'http://172.206.1.94:8001';
-  const WEBVIS_DATA_URL = 'http://172.206.1.94:8002';
-
   const [searchTerm, setSearchTerm] = useState('');
 
   const { canAccess } = useCanAccess();
@@ -34,6 +30,9 @@ const Locations = () => {
   const isAccessible = canAccess('location', ['create']);
 
   const currentTeamSlug = slug as string;
+
+  // Check if the team's tenant type is 'ppe'
+  const isPPE = useTenantType('PPE');
 
   const {
     downloadCSV,
@@ -56,17 +55,11 @@ const Locations = () => {
   };
 
   const navigateToStream = (locationId: string) => {
-    router.push({
-      pathname: `/teams/${currentTeamSlug}/locations/${locationId}/stream`,
-      query: { webvisUrl: WEBVIS_STREAM_URL }
-    });
+    router.push(`/teams/${currentTeamSlug}/locations/${locationId}/stream`);
   };
 
   const navigateToHistory = (locationId: string) => {
-    router.push({
-      pathname: `/teams/${currentTeamSlug}/locations/${locationId}/history`,
-      query: { webvisUrl: WEBVIS_DATA_URL }
-    });
+    router.push(`/teams/${currentTeamSlug}/locations/${locationId}/history`);
   };
 
   const filteredLocations = locations
@@ -75,11 +68,25 @@ const Locations = () => {
       )
     : [];
 
+  // Define table columns based on tenant type
+  const tableColumns = isPPE
+    ? ['Location Name', t('City'), t('Address'), t('actions')]
+    : [
+        'Location Name',
+        t('City'),
+        t('Address'),
+        t('bulls'),
+        t('cows'),
+        t('calves'),
+        t('total'),
+        t('actions'),
+      ];
+
   return (
     /* eslint-disable i18next/no-literal-string */
 
     <WithLoadingAndError isLoading={isLoading} error={isError}>
-      <div className="space-y-3 h-full flex flex-col">
+      <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
           <div className="space-y-3">
             <h2 className="text-xl font-semibold leading-none tracking-tight font-montserrat">
@@ -113,101 +120,129 @@ const Locations = () => {
           <div className="min-w-full md:w-auto">
             <Table
               heading="Active Locations"
-              cols={[
-                'Location Name',
-                t('City'),
-                t('Address'),
-                t('bulls'),
-                t('cows'),
-                t('calves'),
-                t('total'),
-                t('actions'),
-              ]}
+              cols={tableColumns}
               body={filteredLocations.map((location) => {
                 const totalAnimals = location.Animal.reduce(
                   (sum, animal) =>
                     sum + animal.activeAnimal + animal.inactiveAnimal,
                   0
                 );
+
+                // Base cells that are always displayed
+                const baseCells = [
+                  {
+                    wrap: false,
+                    element: (
+                      <Link
+                        href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}
+                      >
+                        <div className="flex items-center justify-start space-x-2">
+                          <span
+                            className="underline max-w-[150px] truncate"
+                            title={location.name}
+                          >
+                            {location.name}
+                          </span>
+                        </div>
+                      </Link>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    element: (
+                      <div
+                        className="max-w-[120px] truncate"
+                        title={location.city}
+                      >
+                        {location.city}
+                      </div>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    element: (
+                      <div
+                        className="max-w-[150px] truncate"
+                        title={location.addressL1}
+                      >
+                        {location.addressL1}
+                      </div>
+                    ),
+                  },
+                ];
+
+                // Animal cells that are conditionally displayed
+                const animalCells = !isPPE
+                  ? [
+                      {
+                        wrap: false,
+                        text: String(
+                          location.Animal.filter((a) => a.name === 'Bulls')[0]
+                            ?.activeAnimal || '0'
+                        ),
+                      },
+                      {
+                        wrap: false,
+                        text: String(
+                          location.Animal.filter((a) => a.name === 'Cows')[0]
+                            ?.activeAnimal || '0'
+                        ),
+                      },
+                      {
+                        wrap: false,
+                        text: String(
+                          location.Animal.filter((a) => a.name === 'Calves')[0]
+                            ?.activeAnimal || '0'
+                        ),
+                      },
+                      { wrap: false, text: String(totalAnimals) },
+                    ]
+                  : [];
+
+                // Action cells are always displayed
+                const actionCells = [
+                  {
+                    wrap: false,
+                    actions: [
+                      {
+                        text: t('Watch Stream'),
+                        icon: (
+                          <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                        ),
+                        onClick: () => {
+                          navigateToStream(location.id);
+                        },
+                      },
+                      {
+                        text: t('Count History'),
+                        icon: (
+                          <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
+                        ),
+                        onClick: () => {
+                          navigateToHistory(location.id);
+                        },
+                      },
+                      {
+                        text: isCSVLoading
+                          ? t('Exporting...')
+                          : t('Export to CSV'),
+                        icon: isCSVLoading ? (
+                          <span className="text-[#606060] dark:text-textColor text-l ml-1">
+                            <Loading />
+                          </span>
+                        ) : (
+                          <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
+                        ),
+                        onClick: handleExport,
+                        disabled: isCSVLoading,
+                      },
+                    ],
+                  },
+                ];
+
                 return {
                   id: location.id,
-                  cells: [
-                    {
-                      wrap: false,
-                      element: (
-                        <Link
-                          href={`/teams/${currentTeamSlug}/locations/${location.id}/view`}
-                        >
-                          <div className="flex items-center justify-start space-x-2">
-                            <span className="underline max-w-[150px] truncate" title={location.name}>
-                              {location.name}
-                            </span>
-                          </div>
-                        </Link>
-                      ),
-                    },
-                    { wrap: false, element: <div className="max-w-[120px] truncate" title={location.city}>{location.city}</div> },
-                    { wrap: false, element: <div className="max-w-[150px] truncate" title={location.addressL1}>{location.addressL1}</div> },
-                    {
-                      wrap: false,
-                      text: String(
-                        location.Animal.filter((a) => a.name === 'Bulls')[0]
-                          ?.activeAnimal || '0'
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      text: String(
-                        location.Animal.filter((a) => a.name === 'Cows')[0]
-                          ?.activeAnimal || '0'
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      text: String(
-                        location.Animal.filter((a) => a.name === 'Calves')[0]
-                          ?.activeAnimal || '0'
-                      ),
-                    },
-                    { wrap: false, text: String(totalAnimals) },
-                    {
-                      wrap: false,
-                      actions: [
-                        {
-                          text: t('Watch Stream'),
-                          icon: (
-                            <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
-                          ),
-                          onClick: () => {
-                            navigateToStream(location.id);
-                          },
-                        },
-                        {
-                          text: t('Count History'),
-                          icon: (
-                            <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
-                          ),
-                          onClick: () => {
-                            navigateToHistory(location.id);
-                          },
-                        },
-                        {
-                          text: isCSVLoading
-                            ? t('Exporting...')
-                            : t('Export to CSV'),
-                          icon: isCSVLoading ? (
-                            <span className="text-[#606060] dark:text-textColor text-l ml-1">
-                              <Loading />
-                            </span>
-                          ) : (
-                            <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
-                          ),
-                          onClick: handleExport,
-                          disabled: isCSVLoading,
-                        },
-                      ],
-                    },
-                  ],
+                  cells: [...baseCells, ...animalCells, ...actionCells],
                 };
               })}
             />

@@ -24,10 +24,10 @@ const WebhookList = ({ teamFeatures }) => {
   }
 
   return (
-    <>
+    <div className="py-5 lg:px-8">
       <TeamTab activeTab="webhooks" team={team} teamFeatures={teamFeatures} />
       <Webhooks team={team} />
-    </>
+    </div>
   );
 };
 

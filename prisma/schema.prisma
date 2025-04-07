@@ -73,14 +73,17 @@ model License {
   features          String[]
   maxLocations      Int?
   maxUsers          Int?
-  vmIPAddress       String
+  vmIPAddress       String?
   status            LicenseStatus      @default(ACTIVE)
   renewalPeriod     RenewalPeriod
+  licenseTypeId     String?
+  LicenseType       LicenseType?       @relation(fields: [licenseTypeId], references: [id])
   team              Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
   purchasedLicenses PurchasedLicense[]
 
   @@index([teamId])
   @@index([status])
+  @@index([licenseTypeId])
 }
 
 model PurchasedLicense {
@@ -99,7 +102,6 @@ model PurchasedLicense {
   Team            Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
   userLicense     UserLicense[]
 
-  @@unique([teamId, licenseId])
   @@index([teamId])
   @@index([licenseId])
   @@index([expiresAt])
@@ -138,6 +140,7 @@ model Location {
   Team            Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
   LocationLicense LocationLicense[]
   UserLocation    UserLocation[]
+  Zone            Zone[]
 }
 
 model PasswordReset {
@@ -419,6 +422,53 @@ model NotificationRead {
   @@index([userId])
 }
 
+model LicenseType {
+  id             String    @id
+  name           String    @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime
+  description    String?
+  metadataSchema Json?
+  License        License[]
+}
+
+model Zone {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  locationId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  devices     Device[]
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, name])
+  @@index([locationId])
+}
+
+model Device {
+  id              String       @id @default(uuid())
+  name            String
+  deviceType      DeviceType
+  serialNumber    String?
+  model           String?
+  manufacturer    String?
+  ipAddress       String?
+  macAddress      String?
+  firmwareVersion String?
+  status          DeviceStatus @default(OFFLINE)
+  zoneId          String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+  lastPing        DateTime?
+  config          Json?
+  zone            Zone         @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  @@index([zoneId])
+  @@index([status])
+  @@index([deviceType])
+}
+
 enum RenewalPeriod {
   MONTHLY
   QUARTERLY
@@ -493,4 +543,18 @@ enum DigestFrequency {
   HOURLY
   DAILY
   WEEKLY
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  MAINTENANCE
+  ERROR
+}
+
+enum DeviceType {
+  CAMERA
+  SENSOR
+  ACCESS_CONTROL
+  OTHER
 }

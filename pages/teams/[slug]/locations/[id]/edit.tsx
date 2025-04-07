@@ -12,11 +12,7 @@ import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import AddUser from 'components/users/AddUser';
 import AssignUserModal from '@/components/locations/AssignUser';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
-
-// Import our custom hooks
 import { useLocationDetails, useLocationUsers, useUpdateLocation, useLocationUserManagement } from 'hooks/useLocationHooks';
-
-// Import our reusable components
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
@@ -186,7 +182,7 @@ const EditLocation = () => {
     <WithLoadingAndError isLoading={isUpdating || isUserUpdateProcessing} error={combinedError}>
       <form
         onSubmit={formik.handleSubmit}
-        className="bg-[#f6f6fa] dark:bg-backgroundColor"
+        className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
       >
         <div className="flex flex-col gap-4">
           <LocationHeader

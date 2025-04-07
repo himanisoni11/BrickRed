@@ -23,10 +23,10 @@ const APIKeysContainer = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
   }
 
   return (
-    <>
+    <div className='py-5 lg:px-8'>
       <TeamTab activeTab="api-keys" team={team} teamFeatures={teamFeatures} />
       <APIKeys team={team} />
-    </>
+    </div>
   );
 };
 

@@ -2,10 +2,10 @@ import { FiRefreshCw, FiUsers, FiHome, FiShoppingCart, FiSearch, FiMapPin } from
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { License, LicenseStatus, PurchasedLicense } from 'types/license';
-import SemiCircleProgress from '../shared/SemiCircleProgress';
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { AssignLicenseToLocationModal } from './AssignLicenseToLocationModal';
 import { useLicenseContext } from 'contexts/LicenseContext';
+import { LicenseTileItem } from './LicenseTileItem';
 
 interface LicenseTilesProps {
   mode: 'available' | 'purchased';
@@ -99,22 +99,6 @@ export const LicenseTiles = ({
     return new Date(date).toLocaleDateString();
   };
 
-  // Add debug output for license data
-  useEffect(() => {
-    if (groupedLicenses) {
-      console.log('Grouped Licenses:', groupedLicenses);
-      Object.values(groupedLicenses).forEach(group => {
-        console.log(`License ${group.license.name}:`, {
-          locationAssignedCount: group.locationAssignedCount,
-          purchases: group.purchases.map(p => ({
-            id: p.id,
-            locationLicenseLength: p.locationLicense?.length || 0
-          }))
-        });
-      });
-    }
-  }, [groupedLicenses]);
-
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -191,12 +175,7 @@ export const LicenseTiles = ({
           const count = group.count;
           const purchasedLicense = group.purchases[0]; 
           
-          // Force loading location license data
           const locationLicenses = purchasedLicense.locationLicense || [];
-          console.log(`Rendering license ${license.name}:`, { 
-            locationLicenses,
-            locationCount: locationLicenses.length
-          });
 
           const locationAssignedCount = locationLicenses.length;
           const usedCount = locationAssignedCount;
@@ -208,131 +187,20 @@ export const LicenseTiles = ({
           const hasReachedLocationLimit = usedCount >= count;
           
           return (
-            <div 
-              key={license.id} 
-              className="bg-white/50 dark:bg-surfaceColor backdrop-blur-sm border border-gray-100 dark:border-gray-800 rounded-xl shadow-sm overflow-hidden w-full transition-all duration-200 hover:shadow-md"
-            >
-              <div className="p-4 md:p-6">
-                {/* Top section with header and status */}
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 gap-2">
-                  <h3 className="text-2xl md:text-3xl font-semibold text-gray-800 dark:text-gray-100">
-                    {license.name}
-                  </h3>
-                  <span className={`text-xs font-medium px-2 py-1 rounded-full w-fit ${getStatusColor(license.status)}`}>
-                    {t(license.status.toLowerCase())}
-                  </span>
-                </div>
-                
-                {/* Main content area with description on left and semi-circle on right */}
-                <div className="flex flex-col md:flex-row gap-6 mb-6">
-                  <div className="w-full md:w-2/3 flex flex-col">
-                    {/* Description */}
-                    {license.description && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 max-w-prose">
-                        {license.description}
-                      </p>
-                    )}
-                    
-                    {/* Price section moved below description */}
-                    <div className="flex flex-col mt-auto">
-                      <div className="flex flex-wrap items-center gap-y-2 mb-1">
-                        <div className="text-2xl font-semibold text-gray-900 dark:text-gray-50">
-                          ${license.price.toFixed(2)}
-                        </div>
-                        <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-1">/ {t(license.renewalPeriod.toLowerCase())}</span>
-                        
-                      </div>
-                      
-                      {purchasedLicense.expiresAt && (
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          {t('Expires')}: {formatDate(purchasedLicense.expiresAt)}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  
-                  {/* Semi-Circle Progress Indicator */}
-                  <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
-                    <SemiCircleProgress 
-                      percentage={usagePercentage} 
-                      color={usageColor}
-                      size={120}
-                      usedCount={usedCount}
-                      totalCount={count}
-                    />
-                    <div className="flex flex-col items-center">
-                      <div className="text-sm text-gray-600 dark:text-gray-400 mt-2 text-center font-light">
-                        <span className="font-medium">{usedCount}</span> / {count} {t('licenses assigned')}
-                      </div>
-                      {/* Active status indicator */}
-                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        <span className={`inline-block w-2 h-2 rounded-full mr-1 ${purchasedLicense.isActive ? 'bg-green-500' : 'bg-red-500'}`}></span>
-                        {purchasedLicense.isActive ? t('Active') : t('Inactive')}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Details area with cleaner layout */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 w-20">{t('Type')}:</span>
-                      <span className="font-medium ml-2">{license.type}</span>
-                    </div>
-                    
-                    {license.maxUsers && (
-                      <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                        <span className="text-xs text-gray-500 dark:text-gray-400 w-20">{t('Max Users')}:</span>
-                        <span className="font-medium ml-2">{license.maxUsers}</span>
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="space-y-1.5">
-                    {license.maxLocations && (
-                      <div className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                        <span className="text-xs text-gray-500 dark:text-gray-400 w-20">{t('Max Locations')}:</span>
-                        <span className="font-medium ml-2">{license.maxLocations}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Features section with refined styling */}
-                {license.features && license.features.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <div className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">{t('Features')}:</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {license.features.slice(0, 3).map((feature, idx) => (
-                        <span key={idx} className="text-xs bg-gray-50 dark:bg-gray-800/70 px-2 py-0.5 rounded-full text-gray-600 dark:text-gray-300">
-                          {feature}
-                        </span>
-                      ))}
-                      {license.features.length > 3 && (
-                        <span className="text-xs bg-gray-50 dark:bg-gray-800/70 px-2 py-0.5 rounded-full text-gray-600 dark:text-gray-300">
-                          +{license.features.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-                
-                {/* Assign to Location Button - Always enabled */}
-                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                  <button
-                    onClick={() => handleAssignToLocation(license, purchasedLicense)}
-                    className="flex items-center justify-center w-full px-4 py-2 text-sm font-medium rounded-lg transition-colors text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30"
-                  >
-                    <FiMapPin className="w-4 h-4 mr-2" />
-                    {hasReachedLocationLimit 
-                      ? t('Manage Location Assignments')
-                      : t('Assign to Location')
-                    }
-                  </button>
-                </div>
-              </div>
-            </div>
+            <LicenseTileItem 
+              key={license.id}
+              license={license}
+              purchasedLicense={purchasedLicense}
+              count={count}
+              usedCount={usedCount}
+              locationLicenses={locationLicenses}
+              usagePercentage={usagePercentage}
+              usageColor={usageColor}
+              hasReachedLocationLimit={hasReachedLocationLimit}
+              onAssignToLocation={handleAssignToLocation}
+              getStatusColor={getStatusColor}
+              formatDate={formatDate}
+            />
           );
         })}
       </div>

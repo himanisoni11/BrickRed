@@ -12,6 +12,7 @@ import { useRouter } from 'next/router';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { IoIosArrowBack } from 'react-icons/io';
+import { getWebvisUrl } from '@/lib/config/webvis';
 
 const fetchTableData = async (query, webvisUrl) => {
   const { page, pageSize, filters } = query;
@@ -48,8 +49,8 @@ const HistoryPage = () => {
   const router = useRouter();
   const { slug, id } = router.query as { slug: string; id: string };
   
-  // Get WebVis URL from router query or fallback to hardcoded value
-  const WEBVIS_URL = (router.query.webvisUrl as string) || 'http://172.206.1.94:8002';
+  // Get WebVis URL from config instead of router query
+  const WEBVIS_URL = getWebvisUrl('DATA', id);
   
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
   interface TableData {
@@ -134,7 +135,7 @@ const HistoryPage = () => {
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={isError}>
-      <div className="p-4">
+      <div className="p-4 py-5 lg:px-8">
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
             <button
