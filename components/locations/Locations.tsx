@@ -6,15 +6,11 @@ import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 import useLocations from 'hooks/useLocationHooks';
 import { BsCameraVideo } from 'react-icons/bs';
-import { VscHistory } from 'react-icons/vsc';
-import { FaFileCsv } from 'react-icons/fa6';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
-import { exportToCSV } from '@/lib/exportToCSV';
-import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import useTeam from 'hooks/useTeam';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
-import { useTenantType } from 'utils/tenantAccess';
+import { useTenantAccess } from 'utils/tenantAccess';
 
 const Locations = () => {
   const router = useRouter();
@@ -31,35 +27,20 @@ const Locations = () => {
 
   const currentTeamSlug = slug as string;
 
-  // Check if the team's tenant type is 'ppe'
-  const isPPE = useTenantType('PPE');
+  // Get tenant information
+  const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+  const isPPE = tenantType === 'PPE';
+  const isFarm = tenantType === 'FARM';
 
-  const {
-    downloadCSV,
-    isLoading: isCSVLoading,
-    error: csvError,
-  } = useDownloadCSV({
-    params: { start: new Date('2022-01-01'), end: new Date(Date.now()) },
-  });
-
-  function handleNewLocation() {
-    router.push(`/teams/${currentTeamSlug}/locations/new`);
-  }
-
-  const handleExport = async () => {
-    try {
-      await exportToCSV(downloadCSV);
-    } catch (error) {
-      console.error('Error downloading CSV:', error);
-    }
+  // Determine appropriate title based on tenant type
+  const getLocationTitle = () => {
+    if (isPPE) return "Facilities";
+    if (isFarm) return "Farms";
+    return "Locations";
   };
 
   const navigateToStream = (locationId: string) => {
     router.push(`/teams/${currentTeamSlug}/locations/${locationId}/stream`);
-  };
-
-  const navigateToHistory = (locationId: string) => {
-    router.push(`/teams/${currentTeamSlug}/locations/${locationId}/history`);
   };
 
   const filteredLocations = locations
@@ -70,27 +51,24 @@ const Locations = () => {
 
   // Define table columns based on tenant type
   const tableColumns = isPPE
-    ? ['Location Name', t('City'), t('Address'), t('actions')]
+    ? ['Facility Name', t('City'), t('Address'), t('actions')]
     : [
-        'Location Name',
+        isFarm ? 'Farm Name' : 'Location Name',
         t('City'),
         t('Address'),
-        t('bulls'),
-        t('cows'),
-        t('calves'),
-        t('total'),
+        ...(isFarm ? [t('bulls'), t('cows'), t('calves'), t('total')] : []),
         t('actions'),
       ];
 
   return (
     /* eslint-disable i18next/no-literal-string */
 
-    <WithLoadingAndError isLoading={isLoading} error={isError}>
+    <WithLoadingAndError isLoading={isLoading || isTenantLoading} error={isError}>
       <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
           <div className="space-y-3">
             <h2 className="text-xl font-semibold leading-none tracking-tight font-montserrat">
-              Locations
+              {getLocationTitle()}
             </h2>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-10">
@@ -108,9 +86,9 @@ const Locations = () => {
             {isAccessible && (
               <ButtonFromTheme
                 className={`rounded-md text-white font-normal px-4 sm:px-11 h-10 flex items-center justify-center`}
-                onClick={() => handleNewLocation()}
+                onClick={() => router.push(`/teams/${currentTeamSlug}/locations/new`)}
               >
-                + Add New Location
+                + Add New {isPPE ? "Facility" : isFarm ? "Farm" : "Location"}
               </ButtonFromTheme>
             )}
           </div>
@@ -119,7 +97,7 @@ const Locations = () => {
         <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-220px)]">
           <div className="min-w-full md:w-auto">
             <Table
-              heading="Active Locations"
+              heading={`Active ${getLocationTitle()}`}
               cols={tableColumns}
               body={filteredLocations.map((location) => {
                 const totalAnimals = location.Animal.reduce(
@@ -172,7 +150,7 @@ const Locations = () => {
                 ];
 
                 // Animal cells that are conditionally displayed
-                const animalCells = !isPPE
+                const animalCells = isFarm
                   ? [
                       {
                         wrap: false,
@@ -199,42 +177,19 @@ const Locations = () => {
                     ]
                   : [];
 
-                // Action cells are always displayed
+                // Action cell - now only contains the Watch Stream action
                 const actionCells = [
                   {
                     wrap: false,
                     actions: [
                       {
-                        text: t('Watch Stream'),
+                        text: t('Live Monitoring'),
                         icon: (
                           <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
                         ),
                         onClick: () => {
                           navigateToStream(location.id);
                         },
-                      },
-                      {
-                        text: t('Count History'),
-                        icon: (
-                          <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
-                        ),
-                        onClick: () => {
-                          navigateToHistory(location.id);
-                        },
-                      },
-                      {
-                        text: isCSVLoading
-                          ? t('Exporting...')
-                          : t('Export to CSV'),
-                        icon: isCSVLoading ? (
-                          <span className="text-[#606060] dark:text-textColor text-l ml-1">
-                            <Loading />
-                          </span>
-                        ) : (
-                          <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
-                        ),
-                        onClick: handleExport,
-                        disabled: isCSVLoading,
                       },
                     ],
                   },
@@ -248,11 +203,6 @@ const Locations = () => {
             />
           </div>
         </div>
-        {csvError && (
-          <div className="text-red-500">
-            Error downloading CSV: {csvError.message}
-          </div>
-        )}
       </div>
     </WithLoadingAndError>
   );

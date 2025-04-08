@@ -185,7 +185,7 @@ export const LiveMonitoringPage: React.FC = () => {
     <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
       {/* Use DashboardHeader with calendar dropdown explicitly disabled */}
       <DashboardHeader 
-        title="Camera Monitoring"
+        title="Live Monitoring"
         primaryColor={primaryColor}
         currentTime={currentTime}
         formattedDate={formattedDate}

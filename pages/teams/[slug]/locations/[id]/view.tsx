@@ -1,17 +1,16 @@
-import { useLocationDetails, useLocationUsers, useLocationUserManagement } from 'hooks/useLocationHooks';
+import { useLocationDetails, useLocationUsers, useLocationUserManagement, UserWithUserLocations } from 'hooks/useLocationHooks';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Error, Loading, WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { defaultHeaders } from '@/lib/common';
-import { User } from '@prisma/client';
 import bulls from 'assets/icons/bulls.svg';
 import calves from 'assets/icons/calves.svg';
 import cows from 'assets/icons/cows.svg';
 import { IoIosArrowBack } from 'react-icons/io';
-import AssignUserModal from '@/components/locations/AssignUser';
+import AssignUserModal from '@/components/locations/AssignUserModal';
 import { ImPencil } from 'react-icons/im';
 import Switch from '@/components/shared/Switch';
 import { BsThreeDots } from 'react-icons/bs';
@@ -19,18 +18,63 @@ import Image from 'next/image';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
+import { useTenantAccess } from 'utils/tenantAccess';
+import ZoneViewSection from '@/components/locations/ZoneViewSection';
+import ZoneForm from '@/components/locations/ZoneForm';
+import { Zone } from 'services/zoneService';
 
 const LocationSettings = () => {
   const router = useRouter();
+  const defaultZone: Partial<Zone> = {
+    id: '',
+    name: '',
+    description: '',
+    locationId: '',
+    createdAt: '',
+    updatedAt: '',
+    devices: [],
+  };
 
   const { slug: teamSlug, id: locationId } = router.query;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [assignedUsers, setAssignedUsers] = useState<User[]>([]);
+  const [assignedUsers, setAssignedUsers] = useState<UserWithUserLocations[]>([]);
+  const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
+  const [selectedZone, setSelectedZone] = useState<Partial<Zone>>(defaultZone);
+  const [zones, setZones] = useState<Zone[]>([]);
+
+  // Get tenant type access information
+  const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+  const isFarmTenant = tenantType === 'FARM';
+  const isPPETenant = tenantType === 'PPE';
+
+  // Function to get location type name based on tenant
+  const getLocationTypeName = () => {
+    if (isPPETenant) return "Facility";
+    if (isFarmTenant) return "Farm";
+    return "Location";
+  };
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
     teamSlug as string,
     locationId as string
   );
+
+  // When locationDetails loads, extract zones if PPE tenant
+  useEffect(() => {
+    if (isPPETenant && locationDetails) {
+      // Zones might be stored in metadata or as direct relationship
+      const locationZones: Zone[] = (locationDetails.Zone || []).map(zone => ({
+        ...zone,
+        createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
+          new Date(zone.createdAt as any).toISOString() : 
+          zone.createdAt as string,
+        updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
+          new Date(zone.updatedAt as any).toISOString() : 
+          zone.updatedAt as string
+      }));
+      setZones(locationZones);
+    }
+  }, [locationDetails, isPPETenant]);
 
   const { locationUsers } = useLocationUsers(
     teamSlug as string,
@@ -43,10 +87,18 @@ const LocationSettings = () => {
     purchasedLicenses,
   } = usePurchasedLicense(teamSlug as string);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
 
-  const handleOpenModal = () => setIsModalOpen(true);
+  const handleOpenUserModal = () => setIsUserModalOpen(true);
+  const handleOpenZoneModal = (zone?: Partial<Zone> | null) => {
+    setSelectedZone(zone || defaultZone);
+    setIsZoneModalOpen(true);
+  };
+  const handleCloseZoneModal = () => {
+    setIsZoneModalOpen(false);
+    setSelectedZone(defaultZone);
+  };
   const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);
   const handleCloseLicenseModal = () => setIsLicenseModalOpen(false);
 
@@ -62,9 +114,9 @@ const LocationSettings = () => {
     setAssignedUsers(data);
   };
 
-  const handleCloseModal = () => {
+  const handleCloseUserModal = () => {
     fetchLocationUsers();
-    setIsModalOpen(false);
+    setIsUserModalOpen(false);
   };
 
   const { 
@@ -91,7 +143,27 @@ const LocationSettings = () => {
     });
   };
 
-  if (isLoading || isUpdatingUserStatus) {
+  const handleAddOrUpdateZone = (zoneData: Partial<Zone>) => {
+    if (selectedZone && selectedZone.id) {
+      // Update existing zone
+      setZones(zones.map(zone => zone.id === selectedZone.id ? { ...zone, ...zoneData } : zone));
+    } else {
+      // Add new zone
+      const newZone: Zone = {
+        ...zoneData,
+        id: `temp-${Date.now()}`, // Temporary ID until saved to the server
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        locationId: locationId as string,
+        name: zoneData.name || '',
+      };
+      setZones([...zones, newZone]);
+    }
+    setIsZoneModalOpen(false);
+    setSelectedZone(defaultZone);
+  };
+
+  if (isLoading || isUpdatingUserStatus || isTenantLoading) {
     return <Loading />;
   }
 
@@ -128,6 +200,7 @@ const LocationSettings = () => {
         return bulls.src;
     }
   };
+  
   return (
     /* eslint-disable i18next/no-literal-string */
     <WithLoadingAndError isLoading={isLoading} error={isError}>
@@ -145,7 +218,7 @@ const LocationSettings = () => {
                 <h1 className="text-4xl font-semibold font-montserrat">
                   {locationDetails.name}
                 </h1>
-                <p className="text-[#5E6C84]">Location Details</p>
+                <p className="text-[#5E6C84]">{getLocationTypeName()} Details</p>
               </div>
             </div>
             <ButtonFromTheme
@@ -157,7 +230,7 @@ const LocationSettings = () => {
           </header>
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <h2 className="font-bold">Location Information</h2>
+            <h2 className="font-bold">{getLocationTypeName()} Information</h2>
             <div className="flex flex-col w-1/2 gap-2">
               <div className="flex flex-col">
                 <p>Location Name</p>
@@ -196,61 +269,74 @@ const LocationSettings = () => {
             </div>
           </div>
 
-          {/* Animal Information */}
-          <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
-            <div>
-              <h2 className="text-poppins font-semibold">Animal Information</h2>
-              <p className="text-poppins font-normal">
-                Please Enter number of Active Animals
-              </p>
-            </div>
-            <div className="flex gap-6">
-              {animals.map((animal, index) => (
-                <div
-                  key={index}
-                  className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6 dark:bg-surfaceColor"
-                >
-                  <div className="flex gap-6 items-center justify-start">
-                    <Image
-                      src={animalIcon(animal.name)}
-                      width={15}
-                      height={15}
-                      alt={animal.name}
-                      className="w-20 h-20"
-                    />
-                    <p className="text-poppins font-semibold text-[#17355D] dark:text-textColor text-2xl">
-                      {animal.name}
-                    </p>
-                  </div>
-                  <div className="flex">
-                    <div className="flex-1">
-                      <p>Active</p>
-                      <p className="text-[#17355D] dark:text-textColor font-semibold text-2xl">
-                        {animal.activeAnimal}
+          {/* Animal Information - only for FARM tenant type */}
+          {isFarmTenant && (
+            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
+              <div>
+                <h2 className="text-poppins font-semibold">Animal Information</h2>
+                <p className="text-poppins font-normal">
+                  Please Enter number of Active Animals
+                </p>
+              </div>
+              <div className="flex gap-6">
+                {animals.map((animal, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6 dark:bg-surfaceColor"
+                  >
+                    <div className="flex gap-6 items-center justify-start">
+                      <Image
+                        src={animalIcon(animal.name)}
+                        width={15}
+                        height={15}
+                        alt={animal.name}
+                        className="w-20 h-20"
+                      />
+                      <p className="text-poppins font-semibold text-[#17355D] dark:text-textColor text-2xl">
+                        {animal.name}
                       </p>
                     </div>
-                    <div className="flex-1">
-                      <p>Inactive</p>
-                      <p className="text-[#17355D] dark:text-textColor font-semibold text-2xl">
-                        {animal.inactiveAnimal}
-                      </p>
+                    <div className="flex">
+                      <div className="flex-1">
+                        <p>Active</p>
+                        <p className="text-[#17355D] dark:text-textColor font-semibold text-2xl">
+                          {animal.activeAnimal}
+                        </p>
+                      </div>
+                      <div className="flex-1">
+                        <p>Inactive</p>
+                        <p className="text-[#17355D] dark:text-textColor font-semibold text-2xl">
+                          {animal.inactiveAnimal}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-6 font-medium text-left">
+                      {`Total ${animal.name}: ${animal.activeAnimal + animal.inactiveAnimal}`}
                     </div>
                   </div>
-                  <div className="mt-6 font-medium text-left">
-                    {`Total ${animal.name}: ${animal.activeAnimal + animal.inactiveAnimal}`}
-                  </div>
+                ))}
+              </div>
+              <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col dark:bg-backgroundColor">
+                <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
+                <div className="flex gap-2">
+                  <p>{`Total Active Animals: ${activeAnimal}`}</p>
+                  <p> | </p>
+                  <p>{`Total Inactive Animals: ${inactiveAnimal}`}</p>
                 </div>
-              ))}
-            </div>
-            <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col dark:bg-backgroundColor">
-              <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
-              <div className="flex gap-2">
-                <p>{`Total Active Animals: ${activeAnimal}`}</p>
-                <p> | </p>
-                <p>{`Total Inactive Animals: ${inactiveAnimal}`}</p>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* Zones Information - only for PPE tenant type */}
+          {isPPETenant && (
+            <ZoneViewSection
+              zones={zones}
+              onAddZone={() => handleOpenZoneModal(null)}
+              onEditZone={handleOpenZoneModal}
+              locationId={locationId as string}
+              teamSlug={teamSlug as string}
+            />
+          )}
 
           {/* Users Section */}
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
@@ -259,7 +345,7 @@ const LocationSettings = () => {
               <ButtonFromTheme
                 outline={true}
                 className={`py-2 px-10 border rounded-md hover:text-white`}
-                onClick={handleOpenModal}
+                onClick={handleOpenUserModal}
               >
                 Assign User
               </ButtonFromTheme>
@@ -383,8 +469,8 @@ const LocationSettings = () => {
         </div>
         <AssignUserModal
           setAssignedUsers={setAssignedUsers}
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
+          isOpen={isUserModalOpen}
+          onClose={handleCloseUserModal}
           teamSlug={`${teamSlug}`}
           locationName={locationDetails.name}
           locationId={`${locationId}`}
@@ -394,6 +480,18 @@ const LocationSettings = () => {
           onClose={handleCloseLicenseModal}
           purchasedLicenses={purchasedLicenses}
         />
+        
+        {/* Zone modal for PPE tenant type */}
+        {isPPETenant && (
+          <ZoneForm
+            isOpen={isZoneModalOpen}
+            onClose={handleCloseZoneModal}
+            onSave={handleAddOrUpdateZone}
+            initialValues={selectedZone}
+            locationId={locationId as string}
+            isEdit={!!selectedZone.id}
+          />
+        )}
       </div>
     </WithLoadingAndError>
     /* eslint-enable i18next/no-literal-string */

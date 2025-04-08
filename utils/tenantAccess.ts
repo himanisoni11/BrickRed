@@ -36,6 +36,7 @@ export const TENANT_FEATURES: TenantFeatureMap = {
   PPE: ['dashboard', 'live-monitoring', 'analytics', 'reports'],
   CLINICAL: ['patients', 'appointments', 'medical-records', 'dashboard'],
   RETAIL: ['inventory', 'pos', 'customers', 'dashboard'],
+  FARM: ['dashboard', 'crop-management', 'equipment-tracking'],
   DEFAULT: ['dashboard'] // Fallback features for all tenant types
 };
 

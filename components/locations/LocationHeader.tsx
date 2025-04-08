@@ -1,48 +1,50 @@
 import React from 'react';
 import { IoIosArrowBack } from 'react-icons/io';
-import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
+import { useTenantAccess } from 'utils/tenantAccess';
 
 interface LocationHeaderProps {
   title: string;
   subtitle: string;
   onBack: () => void;
   actionLabel?: string;
-  onAction?: () => void;
-  isEditMode?: boolean;
 }
 
 const LocationHeader: React.FC<LocationHeaderProps> = ({
   title,
   subtitle,
   onBack,
-  actionLabel = 'Cancel',
-  onAction,
-  isEditMode = false,
+  actionLabel = "Back",
 }) => {
+  const { tenantType } = useTenantAccess();
+  
+  // Modify the title based on tenant type
+  const getFormattedTitle = (originalTitle: string) => {
+    // If the title contains "Location" (case-insensitive)
+    if (originalTitle.toLowerCase().includes('location')) {
+      if (tenantType === 'PPE') {
+        return originalTitle.replace(/location/i, 'Facility');
+      } else if (tenantType === 'FARM') {
+        return originalTitle.replace(/location/i, 'Farm');
+      }
+    }
+    return originalTitle;
+  };
+
   return (
-    <header className="flex flex-col md:flex-row md:justify-between mb-8 w-full">
-      <div className="flex items-start mb-4 md:mb-0 w-full">
+    <header className="flex justify-between">
+      <div className="flex items-start">
         <button
           onClick={onBack}
-          className="text-3xl mt-1 text-[#5E6C84]"
+          className="text-3xl text-[#5E6C84]"
         >
           <IoIosArrowBack />
         </button>
-        <div className="flex flex-col ml-2 w-full">
-          <h1 className="text-3xl md:text-4xl font-semibold font-montserrat">
-            {title}
+        <div className="ml-2">
+          <h1 className="text-2xl md:text-4xl font-semibold font-montserrat">
+            {getFormattedTitle(title)}
           </h1>
-          <p className="text-[#5E6C84]">{subtitle}</p>
+          <p className="text-[#5E6C84]">{getFormattedTitle(subtitle)}</p>
         </div>
-      </div>
-      <div className="hidden md:block">
-        <ButtonFromTheme
-          outline={true}
-          className="border border-solid rounded-md my-2.5 px-10 hover:text-white"
-          onClick={onAction || onBack}
-        >
-          {actionLabel}
-        </ButtonFromTheme>
       </div>
     </header>
   );

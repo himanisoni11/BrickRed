@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getLocationDetails, updateLocation } from 'models/locations';
+import { 
+  getLocationDetails, 
+  updateLocation,
+  getTeamTenantType 
+} from 'models/locations';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 
@@ -37,7 +41,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   throwIfNotAllowed(teamMember, 'LOCATION', 'read');
 
   const locations = await getLocationDetails(req.query.id as string);
-
   res.status(200).json({ data: locations });
 };
 
@@ -62,7 +65,13 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     cowsInactive,
     calvesActive,
     calvesInactive,
+    zones,
   } = req.body;
+
+  // Get the team's tenant type
+  const tenantType = await getTeamTenantType(teamMember.teamId);
+  const isFarmTenant = tenantType === 'FARM';
+  const isPPETenant = tenantType === 'PPE';
 
   // Update the location
   const updatedLocation = await updateLocation(locationId, {
@@ -74,11 +83,13 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phone: phoneNumber,
     email,
-    animals: [
+    tenantType,
+    animals: isFarmTenant ? [
       { name: 'Bulls', activeAnimal: bullsActive, inactiveAnimal: bullsInactive },
       { name: 'Cows', activeAnimal: cowsActive, inactiveAnimal: cowsInactive },
       { name: 'Calves', activeAnimal: calvesActive, inactiveAnimal: calvesInactive }
-    ]
+    ] : [],
+    zones: isPPETenant && zones ? zones : []
   });
 
   res.status(200).json({ data: updatedLocation });

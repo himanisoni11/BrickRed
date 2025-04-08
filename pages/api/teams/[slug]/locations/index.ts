@@ -7,6 +7,7 @@ import {
   createLocation,
   getAllLocations,
 } from 'models/locations';
+import { prisma } from '@/lib/prisma';
 
 export default async function handler(
   req: NextApiRequest,
@@ -66,48 +67,77 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     cowsInactive,
     calvesActive,
     calvesInactive,
+    zones,
   } = req.body;
+  
   const user = await getCurrentUser(req, res);
   const teams = await getTeams(user.id);
   const teamId = teams[0].id;
 
-  const animals = [
-    {
-      name: 'Bulls',
-      activeAnimal: bullsActive,
-      inactiveAnimal: bullsInactive,
-      icon: 'bulls.svg',
-    },
-    {
-      name: 'Cows',
-      activeAnimal: cowsActive,
-      inactiveAnimal: cowsInactive,
-      icon: 'cows.svg',
-    },
-    {
-      name: 'Calves',
-      activeAnimal: calvesActive,
-      inactiveAnimal: calvesInactive,
-      icon: 'calves.svg',
-    },
-  ];
-
-  const location = await createLocation({
-    name: locationName,
-    addressL1: address1,
-    addressL2: address2,
-    zip,
-    state,
-    city,
-    phone: phoneNumber,
-    email,
-    teamId,
-    animals: {
-      create: animals,
-    },
+  // Get tenant type
+  const teamWithTenant = await prisma.team.findUnique({
+    where: { id: teamId },
+    include: { TenantType: true },
   });
 
-  await addUserLocation(location.id, user.id);
+  const tenantType = teamWithTenant?.TenantType?.name || 'DEFAULT';
+  const isFarmTenant = tenantType === 'FARM';
+  const isPPETenant = tenantType === 'PPE';
 
-  res.status(200).json({ data: location });
+  try {
+    // Prepare animal data if it's a FARM tenant
+    const animals = isFarmTenant ? [
+      {
+        name: 'Bulls',
+        activeAnimal: bullsActive || 0,
+        inactiveAnimal: bullsInactive || 0,
+        icon: 'bulls.svg',
+      },
+      {
+        name: 'Cows',
+        activeAnimal: cowsActive || 0,
+        inactiveAnimal: cowsInactive || 0,
+        icon: 'cows.svg',
+      },
+      {
+        name: 'Calves',
+        activeAnimal: calvesActive || 0,
+        inactiveAnimal: calvesInactive || 0,
+        icon: 'calves.svg',
+      },
+    ] : [];
+
+    // Create location with tenant-specific data
+    const newLocation = await createLocation({
+      name: locationName,
+      addressL1: address1,
+      addressL2: address2 || '',
+      city,
+      state,
+      zip,
+      phone: phoneNumber,
+      email: email || '',
+      teamId,
+      tenantType,
+      animals,
+      zones: isPPETenant && zones ? zones : [],
+    });
+
+    // Get the location with its relationships
+    const locationWithRelations = await prisma.location.findUnique({
+      where: { id: newLocation.id },
+      include: {
+        Animal: true,
+        Zone: true,
+      },
+    });
+
+    // Associate the current user with the location
+    await addUserLocation(newLocation.id, user.id);
+
+    res.status(201).json(locationWithRelations);
+  } catch (error) {
+    console.error('Error creating location:', error);
+    res.status(500).json({ error: 'Failed to create location' });
+  }
 };

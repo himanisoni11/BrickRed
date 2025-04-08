@@ -1,5 +1,15 @@
 import { prisma } from '@/lib/prisma';
 
+// Add this new function to get team tenant type
+export const getTeamTenantType = async (teamId: string): Promise<string> => {
+  const team = await prisma.team.findUnique({
+    where: { id: teamId },
+    include: { TenantType: true },
+  });
+
+  return team?.TenantType?.name || 'DEFAULT';
+};
+
 export const createLocation = async (param: {
   name: string;
   addressL1: string;
@@ -10,14 +20,17 @@ export const createLocation = async (param: {
   phone: string;
   email?: string;
   teamId: string;
-  animals: {
-    create: {
-      icon: string;
-      name: string;
-      activeAnimal: number;
-      inactiveAnimal: number;
-    }[];
-  };
+  tenantType?: string;
+  animals?: {
+    name: string;
+    activeAnimal: number;
+    inactiveAnimal: number;
+    icon: string;
+  }[];
+  zones?: {
+    name: string;
+    description?: string;
+  }[];
 }) => {
   const {
     name,
@@ -29,7 +42,9 @@ export const createLocation = async (param: {
     phone,
     email,
     teamId,
-    animals,
+    tenantType = 'DEFAULT',
+    animals = [],
+    zones = [],
   } = param;
 
   const location = await prisma.location.create({
@@ -46,7 +61,17 @@ export const createLocation = async (param: {
     },
   });
 
-  await createAnimals(location.id, animals.create);
+  // Handle tenant-specific data
+  if (tenantType === 'FARM' && animals.length > 0) {
+    await createAnimals(location.id, animals);
+  }
+
+  // Create zones if PPE tenant
+  if (tenantType === 'PPE' && zones.length > 0) {
+    for (const zone of zones) {
+      await createZone(location.id, zone.name, zone.description);
+    }
+  }
 
   return location;
 };
@@ -60,6 +85,7 @@ export const getAllLocations = async (teamSlug: string) => {
     },
     include: {
       Animal: true,
+      Zone: true,
     },
   });
 };
@@ -145,9 +171,9 @@ export const createAnimals = async (
   const createdAnimals = await prisma.animal.createMany({
     data: animals.map((animal) => ({
       name: animal.name,
-      icon: '',
-      activeAnimal: animal.activeAnimal,
-      inactiveAnimal: animal.inactiveAnimal,
+      icon: animal.icon || '',
+      activeAnimal: animal.activeAnimal || 0,
+      inactiveAnimal: animal.inactiveAnimal || 0,
       locationId,
     })),
   });
@@ -164,49 +190,206 @@ export async function updateLocation(locationId: string, data: {
   city: string;
   phone: string;
   email?: string;
-  animals: {
+  tenantType?: string;
+  animals?: {
     name: string;
     activeAnimal: number;
     inactiveAnimal: number;
   }[];
+  zones?: any[];
 }) {
+  const {
+    name,
+    addressL1,
+    addressL2,
+    zip,
+    state,
+    city,
+    phone,
+    email,
+    tenantType = 'DEFAULT',
+    animals = [],
+    zones = []
+  } = data;
+
   // First update the location details
   const updatedLocation = await prisma.location.update({
     where: { id: locationId },
     data: {
-      name: data.name,
-      addressL1: data.addressL1,
-      addressL2: data.addressL2 || '',
-      zip: data.zip,
-      state: data.state,
-      city: data.city,
-      phone: data.phone,
-      email: data.email || '',
+      name,
+      addressL1,
+      addressL2: addressL2 || '',
+      zip,
+      state,
+      city,
+      phone,
+      email: email || '',
     },
   });
 
-  // Then update the animals
-  if (data.animals && Array.isArray(data.animals)) {
+  // Then update tenant-specific data
+  if (tenantType === 'FARM' && animals.length > 0) {
     // Update each animal type
-    for (const animal of data.animals) {
-      await prisma.animal.updateMany({
+    for (const animal of animals) {
+      const existingAnimal = await prisma.animal.findFirst({
         where: {
           locationId,
           name: animal.name
-        },
-        data: {
-          activeAnimal: animal.activeAnimal,
-          inactiveAnimal: animal.inactiveAnimal
         }
       });
+
+      if (existingAnimal) {
+        await prisma.animal.update({
+          where: { id: existingAnimal.id },
+          data: {
+            activeAnimal: animal.activeAnimal || 0,
+            inactiveAnimal: animal.inactiveAnimal || 0
+          }
+        });
+      } else {
+        await prisma.animal.create({
+          data: {
+            name: animal.name,
+            icon: '',
+            activeAnimal: animal.activeAnimal || 0,
+            inactiveAnimal: animal.inactiveAnimal || 0,
+            locationId,
+          }
+        });
+      }
     }
   }
 
-  // Return the updated location with animals
+  // Handle zones for PPE tenant
+  if (tenantType === 'PPE' && zones.length > 0) {
+    for (const zone of zones) {
+      if (zone.id && !zone.id.startsWith('temp-')) {
+        // Update existing zone
+        await prisma.zone.update({
+          where: { id: zone.id },
+          data: {
+            name: zone.name,
+            description: zone.description || '',
+          },
+        });
+      } else if (!zone.id || zone.id.startsWith('temp-')) {
+        // Check if a zone with this name already exists
+        const existingZone = await prisma.zone.findUnique({
+          where: {
+            locationId_name: {
+              locationId,
+              name: zone.name,
+            },
+          },
+        });
+
+        if (!existingZone) {
+          // Create new zone
+          await prisma.zone.create({
+            data: {
+              name: zone.name,
+              description: zone.description || '',
+              locationId,
+            },
+          });
+        }
+      }
+    }
+  }
+
+  // Return the updated location with related data
   return await prisma.location.findUnique({
     where: { id: locationId },
     include: {
-      Animal: true
+      Animal: true,
+      Zone: true,
     }
   });
 }
+
+// Zone management functions
+export const createZone = async (
+  locationId: string,
+  name: string,
+  description?: string
+) => {
+  return await prisma.zone.create({
+    data: {
+      name,
+      description,
+      locationId,
+    },
+  });
+};
+
+export const updateZone = async (
+  zoneId: string,
+  data: {
+    name?: string;
+    description?: string;
+  }
+) => {
+  return await prisma.zone.update({
+    where: { id: zoneId },
+    data,
+  });
+};
+
+export const deleteZone = async (zoneId: string) => {
+  return await prisma.zone.delete({
+    where: { id: zoneId },
+  });
+};
+
+export const getZonesByLocation = async (locationId: string) => {
+  return await prisma.zone.findMany({
+    where: { locationId },
+    include: { devices: true },
+  });
+};
+
+export const getZoneById = async (zoneId: string) => {
+  return await prisma.zone.findUnique({
+    where: { id: zoneId },
+    include: { devices: true },
+  });
+};
+
+// Add these new functions for zone validation
+
+export const checkZoneExists = async (zoneId: string, locationId: string, teamSlug: string): Promise<boolean> => {
+  const zone = await prisma.zone.findFirst({
+    where: { 
+      id: zoneId,
+      locationId,
+      location: {
+        Team: {
+          slug: teamSlug
+        }
+      }
+    }
+  });
+  
+  return !!zone;
+};
+
+export const checkZoneNameExists = async (
+  locationId: string, 
+  name: string, 
+  excludeZoneId?: string
+): Promise<boolean> => {
+  const whereClause: any = {
+    locationId,
+    name
+  };
+  
+  if (excludeZoneId) {
+    whereClause.id = { not: excludeZoneId };
+  }
+  
+  const existingZone = await prisma.zone.findFirst({
+    where: whereClause
+  });
+  
+  return !!existingZone;
+};

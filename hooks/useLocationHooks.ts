@@ -11,6 +11,7 @@ import type { ApiResponse } from 'types';
 import { defaultHeaders } from '@/lib/common';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import { Zone } from '../services/zoneService';
 
 export type UserLocationWithDetails = UserLocation & { User: User };
 
@@ -18,7 +19,10 @@ export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
   TeamMember: TeamMember;
 };
 
-export type LocationWithAnimals = Location & { Animal: Animal[] };
+export type LocationWithAnimals = Location & { 
+  Animal: Animal[];
+  Zone: Zone[];
+};
 
 const useLocations = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/locations`;
@@ -117,6 +121,7 @@ interface LocationData {
   cowsInactive: number;
   calvesActive: number;
   calvesInactive: number;
+  zones?: Zone[];
 }
 
 // Hook for creating a new location
@@ -124,25 +129,92 @@ export const useCreateLocation = (teamSlug: string) => {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  const createLocation = async (locationData: LocationData) => {
+  const createLocation = async (data: LocationData) => {
     setIsCreating(true);
     setError(null);
 
     try {
+      const { 
+        locationName, 
+        address1, 
+        address2, 
+        zip, 
+        state, 
+        city, 
+        phoneNumber, 
+        email,
+        bullsActive, 
+        bullsInactive, 
+        cowsActive, 
+        cowsInactive, 
+        calvesActive, 
+        calvesInactive,
+        zones = [] 
+      } = data;
+
       const response = await fetch(`/api/teams/${teamSlug}/locations`, {
         method: 'POST',
-        headers: defaultHeaders,
-        body: JSON.stringify(locationData),
+        headers: {
+          ...defaultHeaders,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: locationName,
+          addressL1: address1,
+          addressL2: address2,
+          zip,
+          state,
+          city,
+          phone: phoneNumber,
+          email,
+          animals: [
+            {
+              name: 'Bulls',
+              icon: 'bull',
+              activeAnimal: bullsActive || 0,
+              inactiveAnimal: bullsInactive || 0,
+            },
+            {
+              name: 'Cows',
+              icon: 'cow',
+              activeAnimal: cowsActive || 0,
+              inactiveAnimal: cowsInactive || 0,
+            },
+            {
+              name: 'Calves',
+              icon: 'calf',
+              activeAnimal: calvesActive || 0,
+              inactiveAnimal: calvesInactive || 0,
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error?.message || 'Failed to create location');
+        throw new Error(errorData.error || 'Failed to create location');
       }
 
-      const result = await response.json();
+      const newLocation = await response.json();
+
+      if (zones.length > 0) {
+        for (const zone of zones) {
+          await fetch(`/api/teams/${teamSlug}/locations/${newLocation.id}/zones`, {
+            method: 'POST',
+            headers: {
+              ...defaultHeaders,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              name: zone.name,
+              description: zone.description || '',
+            }),
+          });
+        }
+      }
+
       toast.success('Location created successfully');
-      return result;
+      return newLocation;
     } catch (err: any) {
       setError(err);
       toast.error(`Failed to create location: ${err.message}`);
@@ -160,25 +232,115 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  const updateLocation = async (locationData: LocationData) => {
+  const updateLocation = async (data: LocationData) => {
     setIsUpdating(true);
     setError(null);
 
     try {
+      const { 
+        locationName, 
+        address1, 
+        address2, 
+        zip, 
+        state, 
+        city, 
+        phoneNumber, 
+        email,
+        bullsActive, 
+        bullsInactive, 
+        cowsActive, 
+        cowsInactive, 
+        calvesActive, 
+        calvesInactive,
+        zones = [] 
+      } = data;
+
       const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}`, {
         method: 'PUT',
-        headers: defaultHeaders,
-        body: JSON.stringify(locationData),
+        headers: {
+          ...defaultHeaders,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: locationName,
+          addressL1: address1,
+          addressL2: address2,
+          zip,
+          state,
+          city,
+          phone: phoneNumber,
+          email,
+          animals: [
+            {
+              name: 'Bulls',
+              icon: 'bull',
+              activeAnimal: bullsActive || 0,
+              inactiveAnimal: bullsInactive || 0,
+            },
+            {
+              name: 'Cows',
+              icon: 'cow',
+              activeAnimal: cowsActive || 0,
+              inactiveAnimal: cowsInactive || 0,
+            },
+            {
+              name: 'Calves',
+              icon: 'calf',
+              activeAnimal: calvesActive || 0,
+              inactiveAnimal: calvesInactive || 0,
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error?.message || 'Failed to update location');
+        throw new Error(errorData.error || 'Failed to update location');
       }
 
-      const result = await response.json();
+      const updatedLocation = await response.json();
+
+      if (zones.length > 0) {
+        const zonesResponse = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones`, {
+          headers: defaultHeaders,
+        });
+
+        let existingZones: Zone[] = [];
+        if (zonesResponse.ok) {
+          existingZones = await zonesResponse.json();
+        }
+
+        for (const zone of zones) {
+          if (zone.id && !zone.id.startsWith('temp-')) {
+            await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${zone.id}`, {
+              method: 'PUT',
+              headers: {
+                ...defaultHeaders,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                name: zone.name,
+                description: zone.description || '',
+              }),
+            });
+          } else if (!existingZones.some(ez => ez.name === zone.name)) {
+            await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones`, {
+              method: 'POST',
+              headers: {
+                ...defaultHeaders,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                name: zone.name,
+                description: zone.description || '',
+              }),
+            });
+          }
+        }
+      }
+
       toast.success('Location updated successfully');
-      return result;
+      return updatedLocation;
     } catch (err: any) {
       setError(err);
       toast.error(`Failed to update location: ${err.message}`);

@@ -62,7 +62,7 @@ const RepeatOffenders: React.FC = () => {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm">
+    <div className="overflow-hidden rounded-lg border border-gray-200 pb-10 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)]">
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex justify-between items-center">
           <h3 className="text-xl leading-6 font-semibold text-gray-900 dark:text-textColor">
@@ -121,8 +121,8 @@ const RepeatOffenders: React.FC = () => {
         </p>
       </div>
       
-      {/* Tiles column layout with improved spacing */}
-      <div className="p-4">
+      {/* Offenders list - fixed height with scrollbar */}
+      <div className="h-[450px] overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
         <div className="flex flex-col space-y-3">
           {offenders.map((offender) => (
             <div 
@@ -134,7 +134,7 @@ const RepeatOffenders: React.FC = () => {
                   {/* Avatar */}
                   <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
                     <span className="text-base font-medium text-gray-700 dark:text-gray-300">
-                      {offender.name.charAt(0)}
+                      {offender.employeeId.charAt(0)}
                     </span>
                   </div>
                   
@@ -145,18 +145,13 @@ const RepeatOffenders: React.FC = () => {
                       {offender.employeeId}
                     </h4>
                     
-                    {/* Name */}
-                    <p className="text-sm text-gray-700 dark:text-gray-300 mb-1">
-                      {offender.name}
-                    </p>
-                    
                     {/* Zone on separate line with icon */}
                     <div className="flex items-center text-xs text-gray-600 dark:text-gray-400">
                       <FiMapPin className="h-3 w-3 mr-1 flex-shrink-0" />
                       <span>{offender.zone}</span>
                     </div>
                     
-                    {/* Last violation on separate line with icon - enhanced as second subheading */}
+                    {/* Last violation on separate line with icon */}
                     <div className="flex items-center text-xs font-medium mt-1.5">
                       <FiCalendar className="h-3 w-3 mr-1 flex-shrink-0 text-gray-500 dark:text-gray-400" />
                       <div>
@@ -172,7 +167,7 @@ const RepeatOffenders: React.FC = () => {
                   </div>
                 </div>
                 
-                {/* Violations flag on right side - removed risk level flag */}
+                {/* Violations flag on right side */}
                 <div className="flex flex-col items-end">
                   <div className={`
                     px-2.5 py-1 rounded-md text-sm font-medium
@@ -180,23 +175,21 @@ const RepeatOffenders: React.FC = () => {
                   `}>
                     {offender.violations} violations
                   </div>
-                  
-                  {/* Removed risk level badge */}
                 </div>
               </div>
             </div>
           ))}
+          
+          {/* Empty state when no results are found */}
+          {offenders.length === 0 && (
+            <div className="bg-gray-50 dark:bg-gray-800/20 rounded-lg p-8 text-center">
+              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-200">No offenders found</h3>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                There are currently no repeat offenders to display.
+              </p>
+            </div>
+          )}
         </div>
-        
-        {/* Empty state when no results are found */}
-        {offenders.length === 0 && (
-          <div className="bg-gray-50 dark:bg-gray-800/20 rounded-lg p-8 text-center">
-            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-200">No offenders found</h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              There are currently no repeat offenders to display.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

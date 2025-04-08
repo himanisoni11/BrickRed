@@ -10,9 +10,9 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import AddUser from 'components/users/AddUser';
-import AssignUserModal from '@/components/locations/AssignUser';
+import AssignUserModal from '@/components/locations/AssignUserModal';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
-import { useLocationDetails, useLocationUsers, useUpdateLocation, useLocationUserManagement } from 'hooks/useLocationHooks';
+import { useLocationDetails, useLocationUsers, useUpdateLocation, useLocationUserManagement, UserWithUserLocations } from 'hooks/useLocationHooks';
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
@@ -20,15 +20,33 @@ import AnimalCountForm from '@/components/locations/AnimalCountForm';
 import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
+import { useTenantAccess } from 'utils/tenantAccess';
+import ZonesSection from '@/components/locations/ZonesSection';
+import ZoneForm from '@/components/locations/ZoneForm';
+import { Zone } from 'services/zoneService';
 
 const EditLocation = () => {
   const router = useRouter();
   const { slug, id: locationId } = router.query;
 
   const [showAddUserModal, setShowAddUserModal] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
+  const [selectedZone, setSelectedZone] = useState<Partial<Zone>>({} as Partial<Zone>);
   const { canAccess } = useCanAccess();
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
+
+  // Get tenant type access information
+  const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+  const isFarmTenant = tenantType === 'FARM';
+  const isPPETenant = tenantType === 'PPE';
+
+  // Function to get location type name based on tenant
+  const getLocationTypeName = () => {
+    if (isPPETenant) return "Facility";
+    if (isFarmTenant) return "Farm";
+    return "Location";
+  };
 
   // Custom hooks for data management
   const { 
@@ -36,6 +54,27 @@ const EditLocation = () => {
     isError: isLocationError, 
     locationDetails 
   } = useLocationDetails(slug as string, locationId as string);
+
+  const [zones, setZones] = useState<Zone[]>([]);
+
+  // When locationDetails loads, extract zones from it if PPE tenant
+  useEffect(() => {
+    if (isPPETenant && locationDetails) {
+      // Zones might be stored in metadata or as direct relationship
+      // Convert Date objects to strings for Zone type compatibility
+      const locationZones: Zone[] = (locationDetails.Zone || []).map(zone => ({
+        ...zone,
+        createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
+          new Date(zone.createdAt as any).toISOString() : 
+          zone.createdAt as string,
+        updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
+          new Date(zone.updatedAt as any).toISOString() : 
+          zone.updatedAt as string
+      }));
+      
+      setZones(locationZones);
+    }
+  }, [locationDetails, isPPETenant]);
 
   const { 
     locationUsers, 
@@ -60,16 +99,38 @@ const EditLocation = () => {
     purchasedLicenses,
   } = usePurchasedLicense(slug as string);
 
-  const [teamUsers, setTeamUsers] = useState<User[]>([]);
+  const [teamUsers, setTeamUsers] = useState<UserWithUserLocations[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const handleOpenModal = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
+  const handleOpenUserModal = () => setIsUserModalOpen(true);
+  const handleCloseUserModal = () => setIsUserModalOpen(false);
+  
+  const handleOpenZoneModal = (zone: Partial<Zone> | null = null) => {
+    // If zone exists, convert Date objects to strings for compatibility
+    if (zone) {
+      const formattedZone: Partial<Zone> = {
+        ...zone,
+        createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
+          new Date(zone.createdAt as any).toISOString() : 
+          zone.createdAt as string,
+        updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
+          new Date(zone.updatedAt as any).toISOString() : 
+          zone.updatedAt as string
+      };
+      setSelectedZone(formattedZone);
+    } else {
+      setSelectedZone({} as Partial<Zone>);
+    }
+    setIsZoneModalOpen(true);
+  };
+  
+  const handleCloseZoneModal = () => setIsZoneModalOpen(false);
   const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);
   const handleCloseLicenseModal = () => setIsLicenseModalOpen(false);
 
   useEffect(() => {
     if (locationUsers && !isUsersLoading) {
+      // Ensure locationUsers matches the UserWithUserLocations type
       setTeamUsers(locationUsers);
       setIsLoading(false);
     }
@@ -131,7 +192,13 @@ const EditLocation = () => {
       email: Yup.string().email('Invalid email format'),
     }),
     onSubmit: async (values) => {
-      const result = await updateLocation(values);
+      // Include zones in the update data if we're a PPE tenant
+      const updateData = {
+        ...values,
+        ...(isPPETenant ? { zones } : {})
+      };
+      
+      const result = await updateLocation(updateData);
       if (result) {
         router.push(`/teams/${slug}/locations/${locationId}/view`);
       }
@@ -162,9 +229,29 @@ const EditLocation = () => {
     await toggleUserStatus(userId, isActive);
   };
 
+  const handleAddOrUpdateZone = (zoneData: Partial<Zone>) => {
+    if (selectedZone && selectedZone.id) {
+      // Update existing zone
+      setZones(zones.map(zone => zone.id === selectedZone.id ? { ...zone, ...zoneData } : zone));
+    } else {
+      // Add new zone
+      const newZone: Zone = {
+        ...zoneData,
+        id: `temp-${Date.now()}`, // Temporary ID until saved to the server
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        locationId: locationId as string,
+        name: zoneData.name || '',
+      };
+      setZones([...zones, newZone]);
+    }
+    setIsZoneModalOpen(false);
+    setSelectedZone({} as Partial<Zone>);
+  };
+
   const isAccessible = canAccess('location', ['update']);
 
-  if (isLocationLoading || isLoading || isUpdating || isUserUpdateProcessing) {
+  if (isLocationLoading || isLoading || isUpdating || isUserUpdateProcessing || isTenantLoading) {
     return <Loading />;
   }
 
@@ -186,7 +273,7 @@ const EditLocation = () => {
       >
         <div className="flex flex-col gap-4">
           <LocationHeader
-            title="Edit Location"
+            title={`Edit ${getLocationTypeName()}`}
             subtitle={`Update the details of ${locationDetails?.name}`}
             onBack={() => router.back()}
             actionLabel="Cancel"
@@ -204,19 +291,35 @@ const EditLocation = () => {
             groupFieldClass={groupFieldClass}
           />
           
-          <AnimalCountForm 
-            formik={formik}
-            groupFieldClass={groupFieldClass}
-            totalAnimals={totalAnimals}
-            totalActive={totalActive}
-            totalInactive={totalInactive}
-          />
+          {/* Show animal count form only for FARM tenant type */}
+          {isFarmTenant && (
+            <AnimalCountForm 
+              formik={formik}
+              groupFieldClass={groupFieldClass}
+              totalAnimals={totalAnimals}
+              totalActive={totalActive}
+              totalInactive={totalInactive}
+            />
+          )}
+          
+          {/* Show zones section only for PPE tenant type */}
+          {isPPETenant && (
+            <ZonesSection
+              zones={zones}
+              groupFieldClass={groupFieldClass}
+              onAddZone={() => handleOpenZoneModal()}
+              onEditZone={handleOpenZoneModal}
+              setZones={setZones}
+              locationId={locationId as string}
+              slug={slug as string}
+            />
+          )}
           
           <UsersSection
             users={teamUsers}
             groupFieldClass={groupFieldClass}
             onAddUser={() => setShowAddUserModal(true)}
-            onAssignUser={handleOpenModal}
+            onAssignUser={handleOpenUserModal}
             toggleUserStatus={handleToggleUserStatus}
             slug={slug as string}
             locationId={locationId as string}
@@ -243,8 +346,8 @@ const EditLocation = () => {
 
         <AssignUserModal
           setAssignedUsers={setTeamUsers}
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
+          isOpen={isUserModalOpen}
+          onClose={handleCloseUserModal}
           teamSlug={`${slug}`}
           locationName={locationDetails?.name || ''}
           locationId={`${locationId}`}
@@ -255,6 +358,18 @@ const EditLocation = () => {
           onClose={handleCloseLicenseModal}
           purchasedLicenses={purchasedLicenses}
         />
+        
+        {/* Zone modal for PPE tenant type */}
+        {isPPETenant && (
+          <ZoneForm
+            isOpen={isZoneModalOpen}
+            onClose={handleCloseZoneModal}
+            onSave={handleAddOrUpdateZone}
+            initialValues={selectedZone}
+            locationId={locationId as string}
+            isEdit={!!selectedZone}
+          />
+        )}
       </form>
     </WithLoadingAndError>
   );

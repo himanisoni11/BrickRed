@@ -59,6 +59,13 @@ const DrawerMenuList = () => {
   // Use the tenant access hook to determine feature visibility
   const { tenantType } = useTenantAccess('dashboard');
 
+  // Get the location section name based on tenant type
+  const getLocationSectionName = (): string => {
+    if (tenantType === 'PPE') return 'Facilities';
+    if (tenantType === 'FARM') return 'Farm';
+    return t('locations');
+  };
+
   // Dashboard group menu items for PPE tenant type
   const dashboardGroupItems = [
     {
@@ -95,16 +102,17 @@ const DrawerMenuList = () => {
     },
   ];
 
+  // Update location items to use tenant-specific naming
   const locationItems = [
     {
-      name: 'All Locations',
+      name: `All ${getLocationSectionName()}`,
       id: 1,
       slug: 'all-locations',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
       icon: Squares2X2Icon,
     },
     {
-      name: 'Locations',
+      name: getLocationSectionName(),
       id: 2,
       slug: 'locations',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
@@ -159,7 +167,7 @@ const DrawerMenuList = () => {
 
   menus.push({
     id: 3,
-    name: t('locations'),
+    name: getLocationSectionName(), // Use tenant-specific name
     items: (locationItems || []).map((location) => ({
       id: location.id,
       name: location.name,
@@ -238,8 +246,8 @@ const DrawerMenuList = () => {
   };
 
   return (
-    <div className="w-full overflow-hidden">
-      <ul className="w-full rounded">
+    <div className="w-full overflow-hidden flex flex-col">
+      <ul className="w-full rounded flex-grow">
         {menus.map(({ id, name, items }) => {
           const isExpanded = expandedSections[id] !== false; // Default to expanded
           const isHovered = hoveredSection === id;
@@ -251,11 +259,13 @@ const DrawerMenuList = () => {
                 <li
                   className="text-xs text-textColor dark:text-textColor py-1 px-2 relative cursor-pointer"
                   key={`${id}-name`}
-                  onClick={() => toggleSection(id)}
                   onMouseEnter={() => setHoveredSection(id)}
                   onMouseLeave={() => setHoveredSection(null)}
                 >
-                  <div className="flex items-center justify-between">
+                  <div 
+                    className="flex items-center justify-between w-full"
+                    onClick={() => toggleSection(id)}
+                  >
                     <span>{name.toUpperCase()}</span>
                     <div className={`transition-opacity duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
                       {isExpanded ? (
@@ -268,50 +278,48 @@ const DrawerMenuList = () => {
                 </li>
               )}
               
-              {/* Single container for all items to maintain position */}
+              {/* Container with fixed positioning to prevent layout shifts */}
               <div className="overflow-hidden">
-                {items.map((item) => {
-                  const isActive = isItemActive(item);
-                  
-                  // For non-active items, conditionally hide them when collapsed
-                  const visibility = isActive || isExpanded 
-                    ? 'block' 
-                    : 'hidden';
-                  
-                  return (
-                    <li key={`${id}-${item.id}`} className={`pl-3 ${visibility}`}>
-                      <Link href={item.href || '#'}>
-                        <div
-                          className={`flex ${isActive 
-                            ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]' 
-                            : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                          } my-3 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
-                          style={{
-                            color: isActive ? secondaryColor : undefined,
-                            borderColor: isActive ? secondaryColor : 'transparent',
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.color = secondaryColor;
-                            e.currentTarget.style.borderColor = secondaryColor;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.color = isActive ? secondaryColor : '';
-                            e.currentTarget.style.borderColor = isActive ? secondaryColor : 'transparent';
-                          }}
-                        >
-                          <item.icon className="w-5 h-5" /> {item.name}
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
+                <div className={`transition-all duration-200 ${isExpanded ? 'max-h-96' : 'max-h-0'}`}>
+                  {items.map((item) => {
+                    const isActive = isItemActive(item);
+                    
+                    return (
+                      <li key={`${id}-${item.id}`} className="pl-3">
+                        <Link href={item.href || '#'}>
+                          <div
+                            className={`flex ${isActive 
+                              ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]' 
+                              : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+                            } my-1 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                            style={{
+                              color: isActive ? secondaryColor : undefined,
+                              borderColor: isActive ? secondaryColor : 'transparent',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.color = secondaryColor;
+                              e.currentTarget.style.borderColor = secondaryColor;
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.color = isActive ? secondaryColor : '';
+                              e.currentTarget.style.borderColor = isActive ? secondaryColor : 'transparent';
+                            }}
+                          >
+                            <item.icon className="w-5 h-5" /> {item.name}
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </div>
               </div>
               
-              {name && <li className={`${isExpanded ? 'mb-6' : 'mb-2'} m-0`} key={`${id}-divider`} />}
+              {name && <li className="mb-2 m-0" key={`${id}-divider`} />}
             </React.Fragment>
           );
         })}
       </ul>
+      <div className="mt-auto"></div>
     </div>
   );
 };
