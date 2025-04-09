@@ -132,7 +132,7 @@ const ViolationAnalysis: React.FC = () => {
                   <XAxis
                     dataKey="week"
                     stroke="#000"
-                    tick={{ fill: '#000', fontSize: 16 }}
+                    tick={{ fill: '#000', fontSize: 10 }}
                     tickLine={{ stroke: '#9CA3AF' }}
                     axisLine={{ stroke: '#4B5563' }}
                     padding={{ left: 50, right: 50 }}
@@ -142,7 +142,7 @@ const ViolationAnalysis: React.FC = () => {
                   <YAxis
                     domain={[0, 'auto']}
                     stroke="#000"
-                    tick={{ fill: '#000', fontSize: 16 }}
+                    tick={{ fill: '#000', fontSize: 10 }}
                     tickLine={{ stroke: '#9CA3AF' }}
                     axisLine={{ stroke: '#4B5563' }}
                     padding={{ bottom: 0 }}

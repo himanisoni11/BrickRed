@@ -2,12 +2,12 @@ import useOrgTheme from 'hooks/useOrgTheme';
 import useColors from 'hooks/useColors';
 import { useRouter } from 'next/router';
 import { ShimmerButton } from 'react-shimmer-effects';
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import Spinner from './Spinner';
 
-interface ButtonFromTheme {
+interface ButtonFromThemeProps {
   className?: string;
-  onClick?: (e?) => void;
+  onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
   children: React.ReactNode;
   primaryColor?: string;
   secondaryColor?: string;
@@ -15,11 +15,11 @@ interface ButtonFromTheme {
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
   loading?: boolean;
-  icon?: React.ReactNode; // Add icon property
-  iconClassName?: string; // Add iconClassName property
+  icon?: React.ReactNode;
+  iconClassName?: string;
 }
 
-const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
+const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
   className = '',
   onClick,
   children,
@@ -29,41 +29,54 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
   disabled = false,
   type = 'button',
   loading = false,
-  icon, // Add icon to destructured props
-  iconClassName = '', // Add iconClassName to destructured props
+  icon,
+  iconClassName = '',
 }) => {
   const router = useRouter();
   const { slug } = router.query;
   const {
-    theme: {
-      primaryColor: themePrimaryColor,
-      secondaryColor: themeSecondaryColor,
-    },
+    theme: { primaryColor: themePrimaryColor, secondaryColor: themeSecondaryColor },
     loading: themeLoading,
-  } = useOrgTheme(slug as string);
-  const {
-    primaryColor: selectedPrimaryColor,
-    secondaryColor: selectedSecondaryColor,
-  } = useColors();
+  } = useOrgTheme((slug as string) || '');
+  
+  const { primaryColor: selectedPrimaryColor, secondaryColor: selectedSecondaryColor } = useColors();
 
-  const [primaryColor, setPrimaryColor] = useState(
-    propPrimaryColor || selectedPrimaryColor || themePrimaryColor
+  // Calculate final colors with proper priority (props > selected > theme)
+  const primaryColor = useMemo(() => 
+    propPrimaryColor || selectedPrimaryColor || themePrimaryColor,
+    [propPrimaryColor, selectedPrimaryColor, themePrimaryColor]
   );
-  const [secondaryColor, setSecondaryColor] = useState(
-    propSecondaryColor || selectedSecondaryColor || themeSecondaryColor
+  
+  const secondaryColor = useMemo(() => 
+    propSecondaryColor || selectedSecondaryColor || themeSecondaryColor,
+    [propPrimaryColor, selectedPrimaryColor, themePrimaryColor]
   );
 
-  useEffect(() => {
-    setPrimaryColor(
-      propPrimaryColor || selectedPrimaryColor || themePrimaryColor
-    );
-  }, [themePrimaryColor, propPrimaryColor, selectedPrimaryColor]);
+  // Button styles based on outline and color props
+  const baseStyles = {
+    backgroundColor: outline ? 'transparent' : primaryColor,
+    borderColor: primaryColor,
+    color: outline ? primaryColor : 'white',
+  };
 
-  useEffect(() => {
-    setSecondaryColor(
-      propSecondaryColor || selectedSecondaryColor || themeSecondaryColor
-    );
-  }, [themeSecondaryColor, propSecondaryColor, selectedSecondaryColor]);
+  // Hover styles for onMouseEnter
+  const hoverStyles = {
+    backgroundColor: secondaryColor,
+    borderColor: secondaryColor,
+    color: 'white',
+  };
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!disabled && !loading) {
+      Object.assign(e.currentTarget.style, hoverStyles);
+    }
+  };
+
+  const handleMouseLeave = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!disabled && !loading) {
+      Object.assign(e.currentTarget.style, baseStyles);
+    }
+  };
 
   if (themeLoading) {
     return <ShimmerButton size="md" />;
@@ -71,35 +84,21 @@ const ButtonFromTheme: React.FC<ButtonFromTheme> = ({
 
   return (
     <button
-      disabled={disabled || loading} // Disable button when loading
-      className={`${className} btn dark:text-textColor text-textColor border ${disabled || loading ? 'opacity-60 cursor-not-allowed' : ''}`}
-      style={{
-        backgroundColor: outline ? 'transparent' : primaryColor,
-        borderColor: primaryColor,
-        color: outline ? primaryColor : 'white',
-      }}
+      disabled={disabled || loading}
+      className={`${className} btn dark:text-textColor text-textColor border ${
+        disabled || loading ? 'opacity-60 cursor-not-allowed' : ''
+      }`}
+      style={baseStyles}
       type={type}
-      onMouseEnter={(e) => {
-        if (!disabled) {
-          e.currentTarget.style.backgroundColor = secondaryColor;
-          e.currentTarget.style.borderColor = secondaryColor;
-          e.currentTarget.style.color = 'white';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!disabled) {
-          e.currentTarget.style.backgroundColor = outline
-            ? 'transparent'
-            : primaryColor;
-          e.currentTarget.style.borderColor = primaryColor;
-          e.currentTarget.style.color = outline ? primaryColor : 'white';
-        }
-      }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       onClick={onClick}
     >
-      {loading ? <Spinner /> : (
+      {loading ? (
+        <Spinner />
+      ) : (
         <>
-          {icon && <span className={`icon ${iconClassName}`}>{icon}</span>} {/* Show icon if provided */}
+          {icon && <span className={`icon ${iconClassName}`}>{icon}</span>}
           {children}
         </>
       )}

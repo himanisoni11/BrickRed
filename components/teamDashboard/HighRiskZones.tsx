@@ -82,9 +82,9 @@ const HighRiskZones: React.FC = () => {
     <div className="overflow-hidden rounded-lg border border-gray-200 pb-10 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)]">
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex justify-between items-center">
-          <h3 className="text-xl leading-6 font-semibold text-gray-900 dark:text-textColor">
+          <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
             High Risk Zones
-          </h3>
+          </h2>
           
           {/* Location filter dropdown */}
           <div className="relative" ref={locationDropdownRef}>
@@ -115,7 +115,7 @@ const HighRiskZones: React.FC = () => {
             )}
           </div>
         </div>
-        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-3">
           Zones with high violation rates that need attention
         </p>
       </div>
@@ -133,7 +133,7 @@ const HighRiskZones: React.FC = () => {
                   <div className="flex items-start space-x-3">
                     {/* Icon */}
                     <div className="h-10 w-10 rounded-full bg-[#1D62F0]/10 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                      <FiMapPin className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+                      <FiMapPin className="h-5 w-5 text-gray-600 dark:text-gray-300" />"
                     </div>
                     
                     {/* Info */}

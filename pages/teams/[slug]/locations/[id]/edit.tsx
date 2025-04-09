@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
-import { User } from '@prisma/client';
 import { Error, Loading, WithLoadingAndError } from '@/components/shared';
 import useCanAccess from 'hooks/useCanAccess';
 import { GetServerSidePropsContext } from 'next';

@@ -65,9 +65,9 @@ const RepeatOffenders: React.FC = () => {
     <div className="overflow-hidden rounded-lg border border-gray-200 pb-10 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)]">
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex justify-between items-center">
-          <h3 className="text-xl leading-6 font-semibold text-gray-900 dark:text-textColor">
+          <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
             Repeat Offenders
-          </h3>
+          </h2>
           
           {/* Sort dropdown with updated text */}
           <div className="relative" ref={sortDropdownRef}>
@@ -116,7 +116,7 @@ const RepeatOffenders: React.FC = () => {
             )}
           </div>
         </div>
-        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-3">
           Employees with multiple PPE compliance violations
         </p>
       </div>

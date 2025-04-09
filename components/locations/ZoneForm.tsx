@@ -2,7 +2,7 @@ import React from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
-import { IoClose } from 'react-icons/io5';
+import ModalRightScreen from '@/components/shared/ModalRightScreen';
 import { Zone } from '../../services/zoneService';
 
 interface ZoneFormProps {
@@ -46,8 +46,7 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
     onSubmit: async (values) => {
       if (isEdit && initialValues?.id) {
         try {
-          // If we have a real location ID and zone ID, update on the server
-          if (locationId && !locationId.startsWith('temp-')) {
+          if (locationId) {
             const teamSlug = getTeamSlug();
             await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${initialValues.id}`, {
               method: 'PUT',
@@ -58,8 +57,14 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
             });
           }
           
-          // Call parent's onSave function
-          onSave(values);
+          // Call parent's onSave function with merged data to preserve ID and other fields
+          onSave({
+            ...initialValues,
+            ...values,
+          });
+          
+          // Reset form state after successful submission
+          formik.resetForm();
         } catch (error) {
           console.error('Failed to update zone:', error);
           alert('Failed to update zone. Please try again.');
@@ -80,92 +85,107 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
             if (response.ok) {
               const newZone = await response.json();
               onSave(newZone);
+              formik.resetForm();
               return;
             }
           }
           
           // If server save fails or we're working with a temp location, use the values directly
           onSave(values);
+          formik.resetForm();
         } catch (error) {
           console.error('Failed to create zone:', error);
           // Still save locally if API call fails
           onSave(values);
+          formik.resetForm();
         }
       }
     },
   });
 
-  if (!isOpen) return null;
+  // Handle cancel with proper form reset
+  const handleCancel = () => {
+    formik.resetForm();
+    onClose();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center">
-      <div className="relative bg-white dark:bg-backgroundColor dark:border dark:border-borderColor w-full max-w-md mx-auto rounded-lg shadow-lg">
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold">
-              {isEdit ? 'Edit Zone' : 'Add New Zone'}
-            </h2>
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400"
-            >
-              <IoClose size={24} />
-            </button>
+    <ModalRightScreen 
+      isOpen={isOpen} 
+      onClose={handleCancel}
+      width="w-1/3"
+    >
+      <ModalRightScreen.Header>
+        <div>
+          <ModalRightScreen.Title>
+            {isEdit ? 'Edit Zone' : 'Add New Zone'}
+          </ModalRightScreen.Title>
+          {isEdit && (
+            <ModalRightScreen.Subtitle>
+              Editing zone "{initialValues?.name}"
+            </ModalRightScreen.Subtitle>
+          )}
+        </div>
+      </ModalRightScreen.Header>
+
+      <ModalRightScreen.Content>
+        <form id="zoneForm" onSubmit={formik.handleSubmit}>
+          <div className="mb-4">
+            <label htmlFor="name" className="block mb-2 font-medium">
+              Zone Name*
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              value={formik.values.name}
+              placeholder={isEdit ? initialValues?.name || "" : "Enter zone name"}
+              className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
+              autoFocus={isEdit}
+            />
+            {formik.touched.name && formik.errors.name ? (
+              <div className="text-red-500 mt-1">{formik.errors.name}</div>
+            ) : null}
           </div>
 
-          <form onSubmit={formik.handleSubmit}>
-            <div className="mb-4">
-              <label htmlFor="name" className="block mb-2 font-medium">
-                Zone Name*
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                value={formik.values.name}
-                className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
-              />
-              {formik.touched.name && formik.errors.name ? (
-                <div className="text-red-500 mt-1">{formik.errors.name}</div>
-              ) : null}
-            </div>
+          <div className="mb-6">
+            <label htmlFor="description" className="block mb-2 font-medium">
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows={3}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              value={formik.values.description ?? ""}
+              placeholder={isEdit ? "Original description: " + (initialValues?.description || "None") : "Enter zone description"}
+              className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
+            />
+          </div>
+        </form>
+      </ModalRightScreen.Content>
 
-            <div className="mb-6">
-              <label htmlFor="description" className="block mb-2 font-medium">
-                Description
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                rows={3}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                value={formik.values.description ?? ""}
-                className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 dark:bg-surfaceColor dark:text-gray-300 rounded-md hover:bg-gray-200"
-              >
-                Cancel
-              </button>
-              <ButtonFromTheme 
-                type="submit" 
-                className="px-4 py-2 text-sm font-medium text-white rounded-md"
-              >
-                {isEdit ? 'Update Zone' : 'Add Zone'}
-              </ButtonFromTheme>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+      <ModalRightScreen.Footer>
+        <ButtonFromTheme 
+          type="submit"
+          onClick={() => formik.handleSubmit()} 
+          className="px-4 py-2 text-sm font-medium text-white rounded-md"
+        >
+          {isEdit ? 'Update Zone' : 'Add Zone'}
+        </ButtonFromTheme>
+        <ButtonFromTheme 
+          type="button" 
+          onClick={handleCancel}
+          outline={true}
+          className="px-4 py-2 text-sm font-medium rounded-md"
+        >
+          Cancel
+        </ButtonFromTheme>
+      </ModalRightScreen.Footer>
+    </ModalRightScreen>
   );
 };
 

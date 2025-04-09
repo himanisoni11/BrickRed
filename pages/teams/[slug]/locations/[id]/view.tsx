@@ -62,16 +62,21 @@ const LocationSettings = () => {
   // When locationDetails loads, extract zones if PPE tenant
   useEffect(() => {
     if (isPPETenant && locationDetails) {
+      
       // Zones might be stored in metadata or as direct relationship
-      const locationZones: Zone[] = (locationDetails.Zone || []).map(zone => ({
-        ...zone,
-        createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
-          new Date(zone.createdAt as any).toISOString() : 
-          zone.createdAt as string,
-        updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
-          new Date(zone.updatedAt as any).toISOString() : 
-          zone.updatedAt as string
-      }));
+      const locationZones: Zone[] = (locationDetails.Zone || []).map(zone => {
+        
+        return {
+          ...zone,
+          createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
+            new Date(zone.createdAt as any).toISOString() : 
+            zone.createdAt as string,
+          updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
+            new Date(zone.updatedAt as any).toISOString() : 
+            zone.updatedAt as string
+        };
+      });
+      
       setZones(locationZones);
     }
   }, [locationDetails, isPPETenant]);
@@ -144,9 +149,34 @@ const LocationSettings = () => {
   };
 
   const handleAddOrUpdateZone = (zoneData: Partial<Zone>) => {
+    // Check if we're updating an existing zone
     if (selectedZone && selectedZone.id) {
-      // Update existing zone
-      setZones(zones.map(zone => zone.id === selectedZone.id ? { ...zone, ...zoneData } : zone));
+      // First check if this zone already exists in our array (to prevent duplicates)
+      const zoneExists = zones.some(zone => zone.id === selectedZone.id);
+      
+      if (zoneExists) {
+        // Update existing zone without creating a duplicate
+        setZones(zones.map(zone => {
+          if (zone.id === selectedZone.id) {
+            return {
+              ...zone,
+              ...zoneData,
+              // Preserve the devices array
+              devices: zone.devices || []
+            };
+          }
+          return zone;
+        }));
+      } else {
+        // const updatedZone: Zone = {
+        //   ...selectedZone,
+        //   ...zoneData,
+        //   id: selectedZone.id,
+        //   locationId: locationId as string,
+        //   devices: selectedZone.devices || [],
+        // };
+        // setZones([...zones, updatedZone]);
+      }
     } else {
       // Add new zone
       const newZone: Zone = {
@@ -156,11 +186,17 @@ const LocationSettings = () => {
         updatedAt: new Date().toISOString(),
         locationId: locationId as string,
         name: zoneData.name || '',
+        devices: [], // Initialize with empty devices array
       };
       setZones([...zones, newZone]);
     }
     setIsZoneModalOpen(false);
     setSelectedZone(defaultZone);
+  };
+
+  // Add function to update zones with new device data
+  const updateZonesWithDevices = (updatedZones: Zone[]) => {
+    setZones(updatedZones);
   };
 
   if (isLoading || isUpdatingUserStatus || isTenantLoading) {
@@ -206,7 +242,7 @@ const LocationSettings = () => {
     <WithLoadingAndError isLoading={isLoading} error={isError}>
       <div className='py-5 lg:px-8'>
         <div className="flex flex-col gap-4">
-          <header className="flex justify-between mb-8">
+          <header className="flex justify-between mb-2">
             <div className="flex items-start">
               <button
                 onClick={() => router.back()}
@@ -230,18 +266,18 @@ const LocationSettings = () => {
           </header>
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <h2 className="font-bold">{getLocationTypeName()} Information</h2>
-            <div className="flex flex-col w-1/2 gap-2">
-              <div className="flex flex-col">
+            <h2 className="font-semibold text-xl">{getLocationTypeName()} Information</h2>
+            <div className="flex flex-1 gap-2">
+              <div className="flex flex-col flex-1">
                 <p>Location Name</p>
-                <p className="text-[#464A53] font-[600]">
+                <p className="text-[#464A53] text-xl font-[600]">
                   {' '}
                   {locationDetails.name}
                 </p>
               </div>
-              <div className="flex flex-col">
+              <div className="flex flex-col flex-1">
                 <p>Address</p>
-                <p className="text-[#464A53] font-[600]">
+                <p className="text-[#464A53] text-xl font-[600]">
                   {locationDetails.addressL1}, {locationDetails.addressL2}{' '}
                   <br /> {locationDetails.city}, {locationDetails.state} <br />{' '}
                   {locationDetails.zip}
@@ -252,17 +288,17 @@ const LocationSettings = () => {
 
           {/* Contact Information */}
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <h2 className="text-poppins font-semibold">Contact Information</h2>
+            <h2 className="font-semibold text-xl">Contact Information</h2>
             <div className="flex flex-1 gap-2">
               <div className="flex-1">
                 <p>Phone Number</p>
-                <p className="text-[#464A53] font-[600]">
+                <p className="text-[#464A53] text-xl font-[600]">
                   {locationDetails.phone}
                 </p>
               </div>
               <div className="flex-1">
                 <p>Email</p>
-                <p className="text-[#464A53] font-[600]">
+                <p className="text-[#464A53] text-xl font-[600]">
                   {locationDetails.email}
                 </p>
               </div>
@@ -273,7 +309,7 @@ const LocationSettings = () => {
           {isFarmTenant && (
             <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
               <div>
-                <h2 className="text-poppins font-semibold">Animal Information</h2>
+                <h2 className="text-poppins font-semibold text-xl">Animal Information</h2>
                 <p className="text-poppins font-normal">
                   Please Enter number of Active Animals
                 </p>
@@ -341,7 +377,7 @@ const LocationSettings = () => {
           {/* Users Section */}
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <div className="flex justify-between border-b pb-3 items-center">
-              <h2 className="font-semibold">Users</h2>
+              <h2 className="font-semibold text-xl">Users</h2>
               <ButtonFromTheme
                 outline={true}
                 className={`py-2 px-10 border rounded-md hover:text-white`}
@@ -411,7 +447,7 @@ const LocationSettings = () => {
           {/* License Section */}
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <div className="flex justify-between border-b pb-3 items-center">
-              <h2 className="font-semibold">License</h2>
+              <h2 className="font-semibold text-xl">License</h2>
               <ButtonFromTheme
                 outline={true}
                 className={`py-2 px-10 border rounded-md hover:text-white`}

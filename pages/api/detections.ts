@@ -10,7 +10,7 @@ interface Detection {
   timeAgo: string;
   zone: string;
   camera: string;
-  eventType: 'Helmet Missing' | 'Vest Missing' | 'Gloves Missing' | 'Safety Glasses Missing' | 'All PPE Compliant';
+  eventType: 'Helmet Missing' | 'Vest Missing' | 'Gloves Missing' | 'All PPE Compliant';
   image: string;
   personId: string;
   severity: 'high' | 'medium' | 'low' | 'none';
@@ -32,7 +32,6 @@ export default async function handler(
         { type: 'Helmet Missing', severity: 'high' },
         { type: 'Vest Missing', severity: 'high' },
         { type: 'Gloves Missing', severity: 'medium' },
-        { type: 'Safety Glasses Missing', severity: 'medium' },
         { type: 'All PPE Compliant', severity: 'none' }
       ];
       
@@ -50,7 +49,7 @@ export default async function handler(
         const cameraNumber = Math.floor(Math.random() * 4) + 1; // 1-4 for each zone
         
         // Select event type - more probability of violations than compliant
-        const eventTypeIndex = Math.random() > 0.3 ? Math.floor(Math.random() * 4) : 4;
+        const eventTypeIndex = Math.random() > 0.3 ? Math.floor(Math.random() * 3) : 3;
         const selectedEvent = eventTypes[eventTypeIndex];
         
         detections.push({

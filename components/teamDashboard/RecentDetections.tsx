@@ -21,6 +21,9 @@ const RecentDetections: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   
+  // State for visible detection count
+  const [visibleCount, setVisibleCount] = useState(5);
+  
   // Fetch detection data from API with sorting params
   const { data: detections, error, isLoading } = useSWR<Detection[]>(
     `/api/detections?sortBy=${sortBy}&order=${sortOrder}`, 
@@ -60,6 +63,12 @@ const RecentDetections: React.FC = () => {
     setShowSortDropdown(false);
   };
   
+  // Handle load more detections
+  const handleLoadMore = () => {
+    const nextBatch = Math.min((detections?.length || 0), visibleCount + 5);
+    setVisibleCount(nextBatch);
+  };
+  
   // Function to get appropriate badge color based on event type
   const getEventBadgeColor = (eventType: Detection['eventType'], severity: Detection['severity']) => {
     if (severity === 'high') return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-900/30';
@@ -71,61 +80,63 @@ const RecentDetections: React.FC = () => {
   return (
     <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm">
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex justify-between items-center">
-          <h3 className="text-xl leading-6 font-semibold text-gray-900 dark:text-textColor">
-            Recent Detections
-          </h3>
-          
-          {/* Sort dropdown */}
-          <div className="relative" ref={sortDropdownRef}>
-            <button
-              className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
-              onClick={() => setShowSortDropdown(!showSortDropdown)}
-            >
-              <FiFilter className="h-4 w-4 mr-1.5" />
-              Sort by: {sortBy.charAt(0).toUpperCase() + sortBy.slice(1)}
-              <FiChevronDown className="ml-1.5 h-4 w-4" />
-            </button>
+        <div className="flex flex-col">
+          <div className="flex justify-between items-center">
+            <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
+              Recent Detections
+            </h2>
+            
+            {/* Sort dropdown */}
+            <div className="relative" ref={sortDropdownRef}>
+              <button
+                className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
+                onClick={() => setShowSortDropdown(!showSortDropdown)}
+              >
+                <FiFilter className="h-4 w-4 mr-1.5" />
+                Sort by: {sortBy.charAt(0).toUpperCase() + sortBy.slice(1)}
+                <FiChevronDown className="ml-1.5 h-4 w-4" />
+              </button>
 
-            {showSortDropdown && (
-              <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
-                <button
-                  onClick={() => handleSortSelect('time')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Time {sortBy === 'time' && (sortOrder === 'desc' ? '(Newest)' : '(Oldest)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('zone')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Zone {sortBy === 'zone' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('camera')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Camera {sortBy === 'camera' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('eventType')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Event Type {sortBy === 'eventType' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('severity')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Severity {sortBy === 'severity' && (sortOrder === 'desc' ? '(High-Low)' : '(Low-High)')}
-                </button>
-              </div>
-            )}
+              {showSortDropdown && (
+                <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
+                  <button
+                    onClick={() => handleSortSelect('time')}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Time {sortBy === 'time' && (sortOrder === 'desc' ? '(Newest)' : '(Oldest)')}
+                  </button>
+                  <button
+                    onClick={() => handleSortSelect('zone')}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Zone {sortBy === 'zone' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
+                  </button>
+                  <button
+                    onClick={() => handleSortSelect('camera')}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Camera {sortBy === 'camera' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
+                  </button>
+                  <button
+                    onClick={() => handleSortSelect('eventType')}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Event Type {sortBy === 'eventType' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
+                  </button>
+                  <button
+                    onClick={() => handleSortSelect('severity')}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Severity {sortBy === 'severity' && (sortOrder === 'desc' ? '(High-Low)' : '(Low-High)')}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 mb-3">
+            Real-time PPE compliance detection events
+          </p>
         </div>
-        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          Real-time PPE compliance detection events
-        </p>
       </div>
       
       {/* Table with improved styling */}
@@ -160,7 +171,7 @@ const RecentDetections: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {detections.slice(0, 10).map((detection) => (
+              {detections.slice(0, visibleCount).map((detection) => (
                 <tr key={detection.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors duration-150">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300">
                     <div className="flex items-center">
@@ -180,10 +191,10 @@ const RecentDetections: React.FC = () => {
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="h-12 w-12 rounded-md bg-gray-200 dark:bg-gray-700 overflow-hidden flex items-center justify-center shadow-sm">
-                      {/* Placeholder for actual image */}
+                    <div className="h-12 w-16 bg-gray-200 dark:bg-gray-700 overflow-hidden flex items-center justify-center shadow-sm">
+                      {/* Updated rectangular placeholder for ID only */}
                       <div className="text-center text-xs text-gray-500 dark:text-gray-400 p-1">
-                        Person<br/>{detection.personId}
+                        {detection.personId}
                       </div>
                     </div>
                   </td>
@@ -198,13 +209,20 @@ const RecentDetections: React.FC = () => {
         )}
       </div>
       
-      {/* Show more button with improved styling */}
+      {/* Show more button with improved styling and functionality */}
       <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/20 flex justify-center">
-        <button
-          className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150 shadow-sm"
-        >
-          View more detections
-        </button>
+        {detections && detections.length > visibleCount ? (
+          <button
+            onClick={handleLoadMore}
+            className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150 shadow-sm"
+          >
+            View more detections
+          </button>
+        ) : detections && detections.length > 0 && visibleCount > 5 ? (
+          <span className="text-sm text-gray-500 dark:text-gray-400">
+            Showing all {detections.length} detections
+          </span>
+        ) : null}
       </div>
     </div>
   );

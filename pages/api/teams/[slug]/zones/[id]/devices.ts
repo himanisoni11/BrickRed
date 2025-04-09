@@ -17,8 +17,11 @@ export default async function handler(
       case 'GET':
         await handleGET(req, res);
         break;
+      case 'POST':
+        await handlePOST(req, res);
+        break;
       default:
-        res.setHeader('Allow', ['GET']);
+        res.setHeader('Allow', ['GET', 'POST']);
         res.status(405).json({
           error: { message: `Method ${method} Not Allowed` },
         });
@@ -135,5 +138,85 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   } catch (error: any) {
     console.error('Unexpected error in handleGET:', error);
     throw error;  // Let the main handler catch and format this error
+  }
+};
+
+// Create a new device for a zone
+const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const { slug, id: zoneId } = req.query;
+  const deviceData = req.body;
+  
+  try {
+    // Basic validation
+    if (!zoneId || typeof zoneId !== 'string') {
+      return res.status(400).json({ error: { message: 'Zone ID is required' } });
+    }
+    
+    if (!slug || typeof slug !== 'string') {
+      return res.status(400).json({ error: { message: 'Team slug is required' } });
+    }
+    
+    // Check if zone exists
+    const zone = await prisma.zone.findUnique({
+      where: { id: zoneId },
+      include: { location: true }
+    });
+
+    if (!zone) {
+      return res.status(404).json({ error: { message: 'Zone not found' } });
+    }
+    
+    // Authentication and authorization check
+    try {
+      const teamMember = await throwIfNoTeamAccess(req, res);
+      throwIfNotAllowed(teamMember, 'LOCATION', 'create');
+    } catch (authError: any) {
+      return res.status(authError.status || 401).json({ 
+        error: { message: authError.message || 'Authorization failed' } 
+      });
+    }
+    
+    // Validate required device data
+    if (!deviceData.name) {
+      return res.status(400).json({ error: { message: 'Device name is required' } });
+    }
+    
+    if (!deviceData.deviceType) {
+      return res.status(400).json({ error: { message: 'Device type is required' } });
+    }
+    
+    // Ensure device type is valid for Prisma enum
+    if (!Object.values(DeviceType).includes(deviceData.deviceType)) {
+      return res.status(400).json({ 
+        error: { message: `Invalid device type. Must be one of: ${Object.values(DeviceType).join(', ')}` } 
+      });
+    }
+    
+    // Create device in database
+    const device = await prisma.device.create({
+      data: {
+        name: deviceData.name,
+        deviceType: deviceData.deviceType as DeviceType,
+        serialNumber: deviceData.serialNumber || null,
+        model: deviceData.model || null,
+        manufacturer: deviceData.manufacturer || null,
+        ipAddress: deviceData.ipAddress || null,
+        macAddress: deviceData.macAddress || null,
+        firmwareVersion: deviceData.firmwareVersion || null,
+        status: deviceData.status || 'OFFLINE',
+        config: deviceData.config || {},
+        zoneId: zoneId
+      }
+    });
+    
+    return res.status(201).json({
+      success: true,
+      data: device
+    });
+  } catch (error: any) {
+    console.error('Error creating device:', error);
+    return res.status(error.status || 500).json({ 
+      error: { message: error.message || 'Failed to create device' } 
+    });
   }
 };

@@ -4,6 +4,8 @@ import { useRouter } from 'next/router';
 import { Loading, WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
+import { VscHistory } from 'react-icons/vsc';
+import { FaFileCsv } from 'react-icons/fa6';
 import useLocations from 'hooks/useLocationHooks';
 import { BsCameraVideo } from 'react-icons/bs';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
@@ -11,6 +13,8 @@ import useCanAccess from 'hooks/useCanAccess';
 import useTeam from 'hooks/useTeam';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
+import { useDownloadCSV } from 'hooks/useDownloadCSV';
+import { exportToCSV } from '@/lib/exportToCSV';
 
 const Locations = () => {
   const router = useRouter();
@@ -27,6 +31,17 @@ const Locations = () => {
 
   const currentTeamSlug = slug as string;
 
+  const {
+    downloadCSV,
+    isLoading: isCSVLoading,
+    error: csvError,
+  } = useDownloadCSV({
+    params: { start: new Date('2022-01-01'), end: new Date(Date.now()) },
+  });
+
+  const WEBVIS_STREAM_URL = 'http://172.206.1.94:8001';
+  const WEBVIS_DATA_URL = 'http://172.206.1.94:8002';
+
   // Get tenant information
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
   const isPPE = tenantType === 'PPE';
@@ -39,26 +54,48 @@ const Locations = () => {
     return "Locations";
   };
 
+  const handleExport = async () => {
+    try {
+      await exportToCSV(downloadCSV);
+    } catch (error) {
+      console.error('Error downloading CSV:', error);
+    }
+  };
+
   const navigateToStream = (locationId: string) => {
-    router.push(`/teams/${currentTeamSlug}/locations/${locationId}/stream`);
+    router.push({
+      pathname: `/teams/${currentTeamSlug}/locations/${locationId}/stream`,
+      query: { webvisUrl: WEBVIS_STREAM_URL }
+    });
+  };
+
+  const navigateToHistory = (locationId: string) => {
+    router.push({
+      pathname: `/teams/${currentTeamSlug}/locations/${locationId}/history`,
+      query: { webvisUrl: WEBVIS_DATA_URL }
+    });
+  };
+
+  const navigateToLiveMonitoring = () => {
+    router.push({ pathname: `/teams/${slug}/live-monitoring` });
   };
 
   const filteredLocations = locations
     ? locations.filter((location) =>
-        location.name.toLowerCase().includes(searchTerm.toLowerCase())
-      )
+      location.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
     : [];
 
   // Define table columns based on tenant type
   const tableColumns = isPPE
     ? ['Facility Name', t('City'), t('Address'), t('actions')]
     : [
-        isFarm ? 'Farm Name' : 'Location Name',
-        t('City'),
-        t('Address'),
-        ...(isFarm ? [t('bulls'), t('cows'), t('calves'), t('total')] : []),
-        t('actions'),
-      ];
+      isFarm ? 'Farm Name' : 'Location Name',
+      t('City'),
+      t('Address'),
+      ...(isFarm ? [t('bulls'), t('cows'), t('calves'), t('total')] : []),
+      t('actions'),
+    ];
 
   return (
     /* eslint-disable i18next/no-literal-string */
@@ -67,7 +104,7 @@ const Locations = () => {
       <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
           <div className="space-y-3">
-            <h2 className="text-xl font-semibold leading-none tracking-tight font-montserrat">
+            <h2 className="text-2xl font-semibold leading-none tracking-tight font-montserrat">
               {getLocationTitle()}
             </h2>
           </div>
@@ -152,46 +189,79 @@ const Locations = () => {
                 // Animal cells that are conditionally displayed
                 const animalCells = isFarm
                   ? [
-                      {
-                        wrap: false,
-                        text: String(
-                          location.Animal.filter((a) => a.name === 'Bulls')[0]
-                            ?.activeAnimal || '0'
-                        ),
-                      },
-                      {
-                        wrap: false,
-                        text: String(
-                          location.Animal.filter((a) => a.name === 'Cows')[0]
-                            ?.activeAnimal || '0'
-                        ),
-                      },
-                      {
-                        wrap: false,
-                        text: String(
-                          location.Animal.filter((a) => a.name === 'Calves')[0]
-                            ?.activeAnimal || '0'
-                        ),
-                      },
-                      { wrap: false, text: String(totalAnimals) },
-                    ]
+                    {
+                      wrap: false,
+                      text: String(
+                        location.Animal.filter((a) => a.name === 'Bulls')[0]
+                          ?.activeAnimal || '0'
+                      ),
+                    },
+                    {
+                      wrap: false,
+                      text: String(
+                        location.Animal.filter((a) => a.name === 'Cows')[0]
+                          ?.activeAnimal || '0'
+                      ),
+                    },
+                    {
+                      wrap: false,
+                      text: String(
+                        location.Animal.filter((a) => a.name === 'Calves')[0]
+                          ?.activeAnimal || '0'
+                      ),
+                    },
+                    { wrap: false, text: String(totalAnimals) },
+                  ]
                   : [];
 
-                // Action cell - now only contains the Watch Stream action
+                // Action cell - conditionally rendered based on tenant type
                 const actionCells = [
                   {
                     wrap: false,
-                    actions: [
-                      {
-                        text: t('Live Monitoring'),
-                        icon: (
-                          <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
-                        ),
-                        onClick: () => {
-                          navigateToStream(location.id);
+                    actions: isPPE
+                      ? [
+                        {
+                          text: t('Live Monitoring'),
+                          icon: (
+                            <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                          ),
+                          onClick: navigateToLiveMonitoring,
                         },
-                      },
-                    ],
+                      ]
+                      : [
+                        {
+                          text: t('Watch Stream'),
+                          icon: (
+                            <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                          ),
+                          onClick: () => {
+                            navigateToStream(location.id);
+                          },
+                        },
+                        {
+                          text: t('Count History'),
+                          icon: (
+                            <VscHistory className="text-[#606060] dark:text-textColor text-l ml-1" />
+                          ),
+                          onClick: () => {
+                            navigateToHistory(location.id);
+                          },
+                        },
+                        {
+                          text: isCSVLoading
+                            ? t('Exporting...')
+                            : t('Export to CSV'),
+                          icon: isCSVLoading ? (
+                            <span className="text-[#606060] dark:text-textColor text-l ml-1">
+                              <Loading />
+                            </span>
+                          ) : (
+                            <FaFileCsv className="text-[#606060] dark:text-textColor text-l ml-1" />
+                          ),
+                          onClick: handleExport,
+                          disabled: isCSVLoading,
+                        },
+                      ],
                   },
                 ];
 

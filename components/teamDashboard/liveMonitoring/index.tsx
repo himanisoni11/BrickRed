@@ -8,6 +8,7 @@ import StatusTiles from './StatusTiles';
 import CameraFilters from './CameraFilters';
 import CameraGrid from './CameraGrid';
 import CameraDetailView from './CameraDetailView';
+import DashboardSection from '@/components/common/DashboardSection';
 import { 
   useStatusSummary, 
   useAllLocationZones,
@@ -193,30 +194,28 @@ export const LiveMonitoringPage: React.FC = () => {
       />
 
       <div className="px-4 sm:px-6 lg:px-8 relative" style={{ marginTop: '-100px' }}>
-        <div className="mb-3">
-          <h2 className="text-xl font-thin text-white mb-1 ml-1">Overview</h2>
-        </div>
-
-        {/* Status Tiles with loading state */}
-        {isStatusLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 relative z-10">
-            {[1, 2, 3, 4].map((index) => (
-              <div key={index} className="rounded-xl p-4 bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 h-[84px] w-full overflow-hidden">
-                <div className="flex items-center h-full">
-                  <div className="mr-4 flex-shrink-0">
-                    <div className="h-12 w-12 rounded-full bg-gray-200 dark:bg-gray-700 shimmer-effect"></div>
-                  </div>
-                  <div className="flex flex-col space-y-2 flex-grow">
-                    <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded shimmer-effect"></div>
-                    <div className="h-6 w-12 bg-gray-200 dark:bg-gray-700 rounded shimmer-effect"></div>
+        <DashboardSection title="Overview">
+          {/* Status Tiles with loading state */}
+          {isStatusLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 relative z-10">
+              {[1, 2, 3, 4].map((index) => (
+                <div key={index} className="rounded-xl p-4 bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 h-[84px] w-full overflow-hidden">
+                  <div className="flex items-center h-full">
+                    <div className="mr-4 flex-shrink-0">
+                      <div className="h-12 w-12 rounded-full bg-gray-200 dark:bg-gray-700 shimmer-effect"></div>
+                    </div>
+                    <div className="flex flex-col space-y-2 flex-grow">
+                      <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded shimmer-effect"></div>
+                      <div className="h-6 w-12 bg-gray-200 dark:bg-gray-700 rounded shimmer-effect"></div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <StatusTiles tiles={statusTiles} />
-        )}
+              ))}
+            </div>
+          ) : (
+            <StatusTiles tiles={statusTiles} />
+          )}
+        </DashboardSection>
 
         {/* Main Content */}
         {selectedCamera ? (

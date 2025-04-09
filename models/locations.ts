@@ -97,7 +97,10 @@ export const getLocationDetails = async (locationId: string) => {
     },
     include: {
       Animal: true,
-      Zone: true,
+      Zone: {
+        include: {
+          devices: true,
+      },}
     },
   });
 };

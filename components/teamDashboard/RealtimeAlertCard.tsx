@@ -96,7 +96,7 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve
     return (
         <div className="bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 overflow-hidden rounded-md">
             {/* Header with title, subtitle, and filter */}
-            <div className="p-4 border-gray-200 dark:border-gray-700">
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex flex-col">
                     {/* Title with Tailwind font styling instead of precise values */}
                     <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">

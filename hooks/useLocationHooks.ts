@@ -19,7 +19,7 @@ export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
   TeamMember: TeamMember;
 };
 
-export type LocationWithAnimals = Location & { 
+export type LocationWithAnimalsAndZones = Location & { 
   Animal: Animal[];
   Zone: Zone[];
 };
@@ -27,7 +27,7 @@ export type LocationWithAnimals = Location & {
 const useLocations = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/locations`;
 
-  const { data, error } = useSWR<ApiResponse<LocationWithAnimals[]>>(
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZones[]>>(
     url,
     fetcher
   );
@@ -68,7 +68,7 @@ export const useUserLocations = (teamSlug: string, locationId: string) => {
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
 
-  const { data, error } = useSWR<ApiResponse<LocationWithAnimals>>(
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZones>>(
     url,
     fetcher
   );

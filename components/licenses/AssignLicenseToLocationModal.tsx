@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'next-i18next';
 import { FiX, FiAlertCircle, FiMapPin } from 'react-icons/fi';
 import { License, PurchasedLicense } from 'types/license';
-import useLocations, { LocationWithAnimals } from 'hooks/useLocationHooks';
+import useLocations, { LocationWithAnimalsAndZones } from 'hooks/useLocationHooks';
 import { toast } from '@/lib/toast';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useLicenseContext } from 'contexts/LicenseContext';
@@ -164,7 +164,7 @@ export const AssignLicenseToLocationModal = ({
         }
     };
 
-    const renderLocationItem = (location: LocationWithAnimals) => {
+    const renderLocationItem = (location: LocationWithAnimalsAndZones) => {
         const isOriginallyAssigned = originalAssignedLocations.includes(location.id);
         const isMarkedForUnassign = locationsToUnassign.includes(location.id);
         const isSelected = selectedLocations.includes(location.id);
