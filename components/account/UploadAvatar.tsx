@@ -159,7 +159,7 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
         <Card.Footer>
           <ButtonFromTheme
             loading={loading}
-            onClick={handleSubmit}
+            type="submit"
             disabled={!image || image === user.image}
           >
             {t('save-changes')}
