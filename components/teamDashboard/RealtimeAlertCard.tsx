@@ -29,8 +29,8 @@ const StatCircle: React.FC<StatCircleProps> = ({
 }) => {
   return (
     <div className="flex flex-col items-center">
-      <div className={`h-8 w-8 rounded-full ${color} mb-1 flex items-center justify-center`} aria-label={label}>
-        {icon && React.cloneElement(icon as React.ReactElement, { className: 'h-4 w-4 text-gray-600 dark:text-gray-300' })}
+      <div className={`h-8 w-[2rem] rounded-full ${color} mb-1 flex items-center justify-center`} aria-label={label}>
+        {icon && React.cloneElement(icon as React.ReactElement, { className: 'h-4 w-[1rem] text-gray-600 dark:text-gray-300' })}
       </div>
       <span className="text-xs font-medium text-gray-600 dark:text-gray-400">{value}</span>
     </div>
@@ -117,7 +117,7 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve
                                 onClick={toggleFilterDropdown}
                             >
                                 {alertFilter}
-                                <svg className="ml-2 h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="ml-2 h-4 w-[1rem] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                 </svg>
                             </button>

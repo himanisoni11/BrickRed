@@ -132,8 +132,8 @@ const HighRiskZones: React.FC = () => {
                 <div className="flex items-start justify-between">
                   <div className="flex items-start space-x-3">
                     {/* Icon */}
-                    <div className="h-10 w-10 rounded-full bg-[#1D62F0]/10 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                      <FiMapPin className="h-5 w-5 text-gray-600 dark:text-gray-300" />"
+                    <div className="h-10 w-[2.5rem] rounded-full bg-[#1D62F0]/10 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                      <FiMapPin size={5} className="h-5 w-[1.25rem] text-gray-600 dark:text-gray-300" />
                     </div>
                     
                     {/* Info */}

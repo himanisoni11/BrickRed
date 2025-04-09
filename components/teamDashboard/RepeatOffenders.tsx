@@ -132,7 +132,7 @@ const RepeatOffenders: React.FC = () => {
               <div className="p-4 flex items-center justify-between">
                 <div className="flex items-start space-x-3">
                   {/* Avatar */}
-                  <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                  <div className="h-10 w-[2.5rem] rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
                     <span className="text-base font-medium text-gray-700 dark:text-gray-300">
                       {offender.employeeId.charAt(0)}
                     </span>

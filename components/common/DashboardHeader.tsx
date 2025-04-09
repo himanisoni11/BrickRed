@@ -132,7 +132,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         height: '180px'
       }}
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="mx-auto">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-semibold text-white">{title}</h1>
@@ -145,7 +145,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                   className="relative cursor-pointer flex gap-2 items-center justify-center p-2.5 rounded-full bg-gray-500/20 mr-3"
                   onClick={handleCalendarClick}
                 >
-                  <FiCalendar className="h-5 w-5 text-white" />
+                  <FiCalendar className="h-5 w-[1.25rem] text-white" />
                 
                   <span 
                     className="text-white text-sm cursor-pointer"
@@ -157,7 +157,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 {isDatePickerVisible && (
                   <div 
                     ref={datePickerRef}
-                    className="absolute top-12 right-0 z-50 bg-white dark:bg-surfaceColor rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 w-64 py-2"
+                    className="absolute top-12 right-0 z-50 bg-white dark:bg-surfaceColor rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 w-[16rem] py-2"
                     style={{ maxHeight: '400px' }}
                   >
                     <div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 dark:border-gray-700">
@@ -165,7 +165,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                         onClick={prevMonth}
                         className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
                       >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                         </svg>
                       </button>
@@ -174,7 +174,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                         onClick={nextMonth}
                         className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
                       >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                         </svg>
                       </button>
