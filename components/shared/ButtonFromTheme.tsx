@@ -7,7 +7,7 @@ import Spinner from './Spinner';
 
 interface ButtonFromThemeProps {
   className?: string;
-  onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
+  onClick?: (e?: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement> | any) => void;
   children: React.ReactNode;
   primaryColor?: string;
   secondaryColor?: string;

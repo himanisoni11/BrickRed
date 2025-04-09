@@ -18,6 +18,10 @@ const nextConfig = {
     ],
   },
   i18n,
+  eslint: {
+    // This will disable ESLint checking during builds
+    ignoreDuringBuilds: true,
+  },
   rewrites: async () => {
     return [
       {

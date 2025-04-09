@@ -1,5 +1,5 @@
 {
-  "name": "saas-starter-kit",
+  "name": "br-saas",
   "version": "1.5.3",
   "private": true,
   "prisma": {
