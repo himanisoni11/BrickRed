@@ -35,6 +35,10 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
     ? totalCameras
     : safeCamerasData.filter(cam => cam.location === locationName).length;
 
+  // Find the index of the selected camera among online cameras
+  const onlineCameras = safeCamerasData.filter(cam => cam.status === 'online');
+  const onlineCameraIndex = onlineCameras.findIndex(cam => cam.id === selectedCamera);
+
   return (
     <div>
       {/* Back button positioned outside the grid to not affect vertical alignment */}
@@ -66,6 +70,9 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
                 onZoneChange={() => { }}
                 cameraName={selectedCameraDetails?.name || 'Unknown Camera'}
                 cameraId={selectedCamera || 'unknown'}
+                status={selectedCameraDetails?.status || 'offline'}
+                cameraIndex={onlineCameraIndex !== -1 ? onlineCameraIndex : 0}
+                cameraConnection={selectedCameraDetails?.connection}
               />
             </div>
           </div>
