@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiClock, FiFilter, FiChevronDown } from 'react-icons/fi';
-import useSWR from 'swr';
-import fetcher from '@/lib/fetcher';
+import { useRecentDetections } from 'hooks/useRecentDetections';
+import { useRouter } from 'next/router';
 
 interface Detection {
   id: string;
@@ -9,13 +9,16 @@ interface Detection {
   timeAgo: string;
   zone: string;
   camera: string;
-  eventType: 'Helmet Missing' | 'Vest Missing' | 'Gloves Missing' | 'Safety Glasses Missing' | 'All PPE Compliant';
-  image: string;
-  personId: string;
+  eventType: string;
   severity: 'high' | 'medium' | 'low' | 'none';
+  personId: string;
 }
 
 const RecentDetections: React.FC = () => {
+  // Get team slug from router
+  const router = useRouter();
+  const teamSlug = router.query.slug as string | undefined;
+  
   // State for sorting
   const [sortBy, setSortBy] = useState<'time' | 'zone' | 'camera' | 'eventType' | 'severity'>('time');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -24,13 +27,10 @@ const RecentDetections: React.FC = () => {
   // State for visible detection count
   const [visibleCount, setVisibleCount] = useState(5);
   
-  // Fetch detection data from API with sorting params
-  const { data: detections, error, isLoading } = useSWR<Detection[]>(
-    `/api/detections?sortBy=${sortBy}&order=${sortOrder}`, 
-    fetcher, 
-    {
-      refreshInterval: 10000, // Refresh every 10 seconds to get new detections
-    }
+  // Fetch detection data from our custom hook
+  const { data: detections, error, isLoading } = useRecentDetections(
+    teamSlug, 
+    { sortBy, sortOrder, limit: 50 }
   );
   
   // Reference for dropdown
@@ -70,7 +70,7 @@ const RecentDetections: React.FC = () => {
   };
   
   // Function to get appropriate badge color based on event type
-  const getEventBadgeColor = (eventType: Detection['eventType'], severity: Detection['severity']) => {
+  const getEventBadgeColor = (eventType: string, severity: Detection['severity']) => {
     if (severity === 'high') return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-900/30';
     if (severity === 'medium') return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-900/30';
     if (severity === 'low') return 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-900/30';

@@ -1,0 +1,54 @@
+Summary
+Total Violations,43045
+Violation Rate,79.0%
+Date Range,4/1/2025 to 4/16/2025
+
+Violation by Type
+PPE Type,Violations
+Hard Hat,10904
+Safety Glasses,10753
+Vest,10913
+
+Daily Violations
+Date,Total Detections,Violations
+2025-04-01,3868,3059
+2025-04-02,4088,3207
+2025-04-03,3853,3025
+2025-04-04,3928,3085
+2025-04-05,3834,3060
+2025-04-06,3743,2905
+2025-04-07,3896,3082
+2025-04-08,3772,2983
+2025-04-09,3849,3022
+2025-04-10,3926,3125
+2025-04-11,3928,3156
+2025-04-12,4025,3179
+2025-04-13,4124,3265
+2025-04-14,3666,2888
+2025-04-15,5,4
+
+High Risk Zones
+Zone,Location,Total,Violations,Violation Rate
+West Zone,Avonmouth ERF,1634,1285,78.6%
+North Zone,Peterborough ERF,1502,1162,77.4%
+South Zone,Runcorn ERF,1436,1129,78.6%
+West Zone,Runcorn ERF,1351,1069,79.1%
+East Zone,Lakeside ERF,1327,1062,80.0%
+West Zone,Lakeside ERF,1311,1056,80.5%
+West Zone,Beddington ERF,1290,1054,81.7%
+South Zone,Avonmouth ERF,1331,1051,79.0%
+West Zone,Glasgow RREC,1321,1044,79.0%
+North Zone,Lakeside ERF,1330,1040,78.2%
+
+Hourly Violations
+Hour,Total,Violations,Violation Rate
+8:00,5392,4240,78.6%
+9:00,5518,4383,79.4%
+10:00,5495,4358,79.3%
+11:00,5511,4366,79.2%
+12:00,5494,4326,78.7%
+13:00,5392,4271,79.2%
+14:00,5426,4275,78.8%
+15:00,5322,4174,78.4%
+16:00,5463,4310,78.9%
+17:00,5492,4342,79.1%

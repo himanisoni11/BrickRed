@@ -21,12 +21,12 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
   onBackClick,
   onCameraSelect
 }) => {
-  // Ensure camerasData is an array
-  const safeCamerasData = Array.isArray(camerasData) ? camerasData : [];
-
+  
   // Get the location name from the selected camera
   const locationName = selectedCameraDetails?.location || 'All Locations';
-
+  
+  // Ensure camerasData is an array
+  const safeCamerasData = Array.isArray(camerasData) ? camerasData.filter(cam => cam.location === locationName) : [];
   // Count total cameras
   const totalCameras = safeCamerasData.length;
 
@@ -93,7 +93,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
                   Camera Status
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-3">
-                  {locationName} ({locationCameras} cameras)
+                  {locationName} ({locationCameras})
                 </p>
               </div>
             </div>

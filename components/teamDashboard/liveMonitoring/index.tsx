@@ -18,6 +18,7 @@ import {
 export const LiveMonitoringPage: React.FC = () => {
   const router = useRouter();
   const teamSlug = router.query.slug as string;
+  const deviceId = router.query.device as string;
   const { theme } = useOrgTheme(teamSlug);
   const primaryColor = theme?.primaryColor || '#16355D';
   
@@ -46,7 +47,7 @@ export const LiveMonitoringPage: React.FC = () => {
   });
 
   // Use custom hooks for data fetching
-  const { data: statusSummary, error: statusError, isLoading: statusLoading } = useStatusSummary();
+  const { data: statusSummary, error: statusError, isLoading: statusLoading } = useStatusSummary(teamSlug);
   
   // Fetch all locations with their zones
   const { 
@@ -116,17 +117,42 @@ export const LiveMonitoringPage: React.FC = () => {
   // Add loading state for status tiles section
   const isStatusLoading = statusLoading || !statusSummary;
 
+  // Set selectedCamera from URL query param if provided
+  useEffect(() => {
+    if (deviceId) {
+      setSelectedCamera(deviceId);
+    }
+  }, [deviceId]);
+
   // Handle filters change
   const handleFilterChange = (newLocationFilter: string, newZoneFilter: string) => {
-    setLocationFilter(newLocationFilter);
-    setZoneFilter(newZoneFilter);
-    // Reset to first page when filters change
-    setCurrentPage(1);
+    // Only change filters and reset camera selection if not showing a specific camera
+    if (!deviceId) {
+      setLocationFilter(newLocationFilter);
+      setZoneFilter(newZoneFilter);
+      // Reset to first page when filters change
+      setCurrentPage(1);
+    }
   };
 
-  // Handle camera selection
+  // Handle camera selection with URL update
   const handleCameraSelect = (cameraId: string) => {
+    // Update the URL with the selected camera
+    router.push({
+      pathname: `/teams/${teamSlug}/live-monitoring`,
+      query: { device: cameraId }
+    }, undefined, { shallow: true });
+    
     setSelectedCamera(cameraId);
+  };
+
+  // Handle back click - also update URL
+  const handleBackClick = () => {
+    router.push({
+      pathname: `/teams/${teamSlug}/live-monitoring`,
+    }, undefined, { shallow: true });
+    
+    setSelectedCamera(null);
   };
 
   // Handle page change - this will trigger the hook to fetch a new page of cameras
@@ -158,10 +184,13 @@ export const LiveMonitoringPage: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Reset selected camera when changing filters
+  // Modify this effect to not reset camera selection when coming from a direct URL
   useEffect(() => {
-    setSelectedCamera(null);
-  }, [locationFilter, zoneFilter]);
+    // Only reset selected camera when filter changes if we're not viewing from URL
+    if (!router.query.device) {
+      setSelectedCamera(null);
+    }
+  }, [locationFilter, zoneFilter, router.query.device]);
 
   // Find selected camera details
   const selectedCameraDetails = camerasData?.data?.find(cam => cam.id === selectedCamera);
@@ -190,12 +219,12 @@ export const LiveMonitoringPage: React.FC = () => {
         primaryColor={primaryColor}
         currentTime={currentTime}
         formattedDate={formattedDate}
-        showDatePicker={false} // Explicitly set to false to disable calendar
+        showDatePicker={false}
       />
 
       <div className="px-4 sm:px-6 lg:px-8 relative" style={{ marginTop: '-100px' }}>
+        {/* Always show the Overview section with StatusTiles - removed conditional rendering */}
         <DashboardSection title="Overview">
-          {/* Status Tiles with loading state */}
           {isStatusLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 relative z-10">
               {[1, 2, 3, 4].map((index) => (
@@ -223,7 +252,7 @@ export const LiveMonitoringPage: React.FC = () => {
             selectedCamera={selectedCamera}
             selectedCameraDetails={selectedCameraDetails}
             camerasData={camerasData?.data}
-            onBackClick={() => setSelectedCamera(null)}
+            onBackClick={handleBackClick}
             onCameraSelect={handleCameraSelect}
           />
         ) : (

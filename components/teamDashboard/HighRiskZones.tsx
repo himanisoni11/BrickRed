@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { FiMapPin, FiFilter, FiChevronDown } from 'react-icons/fi';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
+import useHighRiskZones from 'hooks/useHighRiskZones';
 
 // Interface for zone risk data
 interface ZoneRiskData {
@@ -12,7 +13,7 @@ interface ZoneRiskData {
   complianceRate: number;
 }
 
-// Mock data for high risk zones
+// Mock data for high risk zones (fallback data)
 const mockZoneData: ZoneRiskData[] = [
   { id: '1', name: 'North Zone', location: 'Main Building', violations: 28, complianceRate: 72 },
   { id: '2', name: 'South Zone', location: 'Main Building', violations: 35, complianceRate: 65 },
@@ -26,9 +27,9 @@ const mockZoneData: ZoneRiskData[] = [
   { id: '10', name: 'Testing Zone', location: 'Production', violations: 16, complianceRate: 84 },
 ];
 
-// Get unique locations from the mock data
-const getLocations = (): string[] => {
-  const uniqueLocations = new Set<string>(mockZoneData.map(zone => zone.location));
+// Get unique locations from zone data
+const getLocations = (zoneData: ZoneRiskData[]): string[] => {
+  const uniqueLocations = new Set<string>(zoneData.map(zone => zone.location));
   return ['All', ...Array.from(uniqueLocations)];
 };
 
@@ -37,6 +38,12 @@ const HighRiskZones: React.FC = () => {
   const teamSlug = router.query.slug as string;
   const { theme } = useOrgTheme(teamSlug);
   const primaryColor = theme?.primaryColor || '#16355D';
+  
+  // Use the API hook to fetch risk zone data
+  const { zones, isLoading, isError } = useHighRiskZones(teamSlug);
+
+  // Use real data from API if available, otherwise fall back to mock data
+  const zoneData = zones.length > 0 ? zones : mockZoneData;
 
   // State for location filter
   const [locationFilter, setLocationFilter] = useState<string>('All');
@@ -60,10 +67,10 @@ const HighRiskZones: React.FC = () => {
   // Filter zones based on location
   const filteredZones = React.useMemo(() => {
     if (locationFilter === 'All') {
-      return mockZoneData;
+      return zoneData;
     }
-    return mockZoneData.filter(zone => zone.location === locationFilter);
-  }, [locationFilter]);
+    return zoneData.filter(zone => zone.location === locationFilter);
+  }, [locationFilter, zoneData]);
 
   // Sort zones by compliance rate (lowest first)
   const sortedZones = React.useMemo(() => {
@@ -99,7 +106,7 @@ const HighRiskZones: React.FC = () => {
 
             {showLocationDropdown && (
               <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
-                {getLocations().map(location => (
+                {getLocations(zoneData).map(location => (
                   <button
                     key={location}
                     onClick={() => {
@@ -122,72 +129,96 @@ const HighRiskZones: React.FC = () => {
       
       {/* Zone cards - fixed height with scrollbar */}
       <div className="h-[450px] overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
-        <div className="flex flex-col space-y-3">
-          {sortedZones.map((zone) => (
-            <div 
-              key={zone.id} 
-              className="bg-white dark:bg-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden w-full"
-            >
-              <div className="p-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-3">
-                    {/* Icon */}
-                    <div className="h-10 w-[2.5rem] rounded-full bg-[#1D62F0]/10 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                      <FiMapPin size={5} className="h-5 w-[1.25rem] text-gray-600 dark:text-gray-300" />
-                    </div>
-                    
-                    {/* Info */}
-                    <div>
-                      <h4 className="text-base font-medium text-gray-900 dark:text-gray-100">
-                        {zone.name}
-                      </h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {zone.location}
-                      </p>
-                      
-                      {/* Violations count */}
-                      <div className="mt-1.5 flex items-center">
-                        <span className="text-sm font-medium text-red-600 dark:text-red-400">
-                          {zone.violations} violations
-                        </span>
-                      </div>
-                    </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <div className="animate-pulse flex space-x-4">
+              <div className="flex-1 space-y-6 py-1">
+                <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded col-span-2"></div>
+                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded col-span-1"></div>
                   </div>
-                  
-                  {/* Compliance percentage */}
-                  <div className="text-right">
-                    <span className="text-base font-medium text-gray-900 dark:text-gray-100">
-                      {zone.complianceRate}%
-                    </span>
-                  </div>
-                </div>
-                
-                {/* Progress bar */}
-                <div className="mt-2">
-                  <div className="bg-gray-200 dark:bg-gray-700 h-1.5 w-full overflow-hidden rounded-full">
-                    <div
-                      className="h-1.5 transition-all duration-500 ease-in-out"
-                      style={{ 
-                        width: `${zone.complianceRate}%`,
-                        backgroundColor: primaryColor
-                      }}
-                    ></div>
-                  </div>
+                  <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded"></div>
                 </div>
               </div>
             </div>
-          ))}
-          
-          {/* Empty state */}
-          {sortedZones.length === 0 && (
-            <div className="bg-gray-50 dark:bg-gray-800/20 rounded-lg p-8 text-center">
-              <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-200">No zones found</h3>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                No zones match the current filter criteria.
-              </p>
-            </div>
-          )}
-        </div>
+          </div>
+        ) : isError ? (
+          <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-8 text-center">
+            <h3 className="mt-2 text-sm font-medium text-red-800 dark:text-red-200">Error loading data</h3>
+            <p className="mt-1 text-sm text-red-700 dark:text-red-300">
+              There was an error loading the zone data. Using fallback data instead.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col space-y-3">
+            {sortedZones.map((zone) => (
+              <div 
+                key={zone.id} 
+                className="bg-white dark:bg-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden w-full"
+              >
+                <div className="p-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start space-x-3">
+                      {/* Icon */}
+                      <div className="h-10 w-[2.5rem] rounded-full bg-[#1D62F0]/10 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                        <FiMapPin size={5} className="h-5 w-[1.25rem] text-gray-600 dark:text-gray-300" />
+                      </div>
+                      
+                      {/* Info */}
+                      <div>
+                        <h4 className="text-base font-medium text-gray-900 dark:text-gray-100">
+                          {zone.name}
+                        </h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {zone.location}
+                        </p>
+                        
+                        {/* Violations count */}
+                        <div className="mt-1.5 flex items-center">
+                          <span className="text-sm font-medium text-red-600 dark:text-red-400">
+                            {zone.violations} violations
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Compliance percentage */}
+                    <div className="text-right">
+                      <span className="text-base font-medium text-gray-900 dark:text-gray-100">
+                        {zone.complianceRate}%
+                      </span>
+                    </div>
+                  </div>
+                  
+                  {/* Progress bar */}
+                  <div className="mt-2">
+                    <div className="bg-gray-200 dark:bg-gray-700 h-1.5 w-full overflow-hidden rounded-full">
+                      <div
+                        className="h-1.5 transition-all duration-500 ease-in-out"
+                        style={{ 
+                          width: `${zone.complianceRate}%`,
+                          backgroundColor: primaryColor
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+            
+            {/* Empty state */}
+            {sortedZones.length === 0 && (
+              <div className="bg-gray-50 dark:bg-gray-800/20 rounded-lg p-8 text-center">
+                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-200">No zones found</h3>
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  No zones match the current filter criteria.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

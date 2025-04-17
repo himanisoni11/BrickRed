@@ -4,6 +4,8 @@ import { useTranslation } from 'next-i18next';
 import NavigationItems from './NavigationItems';
 import { NavigationProps, MenuItem } from './NavigationItems';
 import { signOut } from 'next-auth/react';
+import { ShieldCheckIcon } from '@heroicons/react/24/solid';
+import { useTenantType } from 'utils/tenantAccess';
 
 interface NavigationItemsProps extends NavigationProps {
   slug: string;
@@ -11,8 +13,22 @@ interface NavigationItemsProps extends NavigationProps {
 
 const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
   const { t } = useTranslation('common');
+  const { hasAccess: isPPETenant } = useTenantType('PPE');
 
-  const menus: MenuItem[] = [
+  const menus: MenuItem[] = [];
+
+  // Only add Validate PPE menu item if the tenant type is PPE
+  if (isPPETenant) {
+    menus.push({
+      name: 'Configure PPE',
+      href: `/teams/${slug}/configure-ppe`,
+      icon: ShieldCheckIcon,
+      active: activePathname === `/teams/${slug}/configure-ppe`,
+    });
+  }
+
+  // Always add these menu items
+  menus.push(
     {
       name: t('team-settings'),
       href: `/teams/${slug}/settings`,
@@ -26,8 +42,8 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       action: () => {
         signOut({ redirect: false });
       },
-    },
-  ];
+    }
+  );
 
   return <NavigationItems menus={menus} />;
 };

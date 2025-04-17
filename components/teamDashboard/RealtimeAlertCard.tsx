@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import RealtimeAlertTile from './RealtimeAlert';
-import { FaHand, FaHelmetSafety, FaShirt } from 'react-icons/fa6';
+import { FaHand, FaHelmetSafety, FaShirt, FaHeadSideMask, FaEarListen, FaBootstrap, FaGlasses } from 'react-icons/fa6';
+import { ViolationStats } from 'hooks/useAlerts';
 
 interface Alert {
   id: number;
@@ -11,7 +12,19 @@ interface Alert {
   time: string;
   severity: 'low' | 'medium' | 'high';
   resolved?: boolean;
+  _originalId?: string; // Add optional field to store original ID
 }
+
+// PPE item icon mapping
+const PPE_ICONS: Record<string, React.ReactNode> = {
+  'Hard Hat': <FaHelmetSafety className="h-4 w-[1rem]" />,
+  'Vest': <FaShirt className="h-4 w-[1rem]" />,
+  'Gloves': <FaHand className="h-4 w-[1rem]" />,
+  'Respiratory Mask': <FaHeadSideMask className="h-4 w-[1rem]" />,
+  'Ear Protection': <FaEarListen className="h-4 w-[1rem]" />,
+  'Steel-toe Boots': <FaBootstrap className="h-4 w-[1rem]" />,
+  'Safety Glasses': <FaGlasses className="h-4 w-[1rem]" />,
+};
 
 // Reusable StatCircle component
 interface StatCircleProps {
@@ -40,15 +53,24 @@ const StatCircle: React.FC<StatCircleProps> = ({
 interface RealtimeAlertCardProps {
     alerts: Alert[];
     onResolve: (id: number) => void;
+    violationStats?: ViolationStats;
 }
 
-const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve }) => {
+const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve, violationStats = {} }) => {
     // Filter state
     const [alertFilter, setAlertFilter] = useState<string>("All");
     const [isFilterOpen, setIsFilterOpen] = useState<boolean>(false);
 
     // State to store resolved alerts
     const [resolvedAlerts, setResolvedAlerts] = useState<Alert[]>([]);
+
+    // Get the top 3 most common violations for the StatCircles
+    const topViolations = useMemo(() => {
+        return Object.entries(violationStats)
+            .sort(([, countA], [, countB]) => countB - countA)
+            .slice(0, 3)
+            .map(([item, count]) => ({ item, count }));
+    }, [violationStats]);
 
     // Toggle filter dropdown
     const toggleFilterDropdown = () => {
@@ -58,11 +80,6 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve
     // Handle filter selection
     const handleFilterSelect = (filter: string) => {
         setAlertFilter(filter);
-        setIsFilterOpen(false);
-    };
-
-    // Close dropdown when clicking outside
-    const closeDropdown = () => {
         setIsFilterOpen(false);
     };
 
@@ -105,7 +122,7 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve
 
                     {/* Subheading */}
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-3">
-                        PPE compliance violations detected today
+                        PPE compliance violations detected in the last hour
                     </p>
 
                     {/* Filter and Missing indicators in a row - aligned horizontally */}
@@ -170,9 +187,22 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({ alerts, onResolve
                                 Missing:
                             </div>
                             <div className="flex space-x-4">
-                                <StatCircle value={100} label="Helmet missing" icon={<FaHelmetSafety />} />
-                                <StatCircle value={23} label="Vest missing" icon={<FaShirt />} />
-                                <StatCircle value={45} label="Glasses missing" icon={<FaHand />} />
+                                {topViolations.length > 0 ? (
+                                    topViolations.map((violation, index) => (
+                                        <StatCircle 
+                                            key={index}
+                                            value={violation.count}
+                                            label={`${violation.item} missing`}
+                                            icon={PPE_ICONS[violation.item] || <FaHelmetSafety />}
+                                        />
+                                    ))
+                                ) : (
+                                    <>
+                                        <StatCircle value={0} label="No violations" icon={<FaHelmetSafety />} />
+                                        <StatCircle value={0} label="No violations" icon={<FaShirt />} />
+                                        <StatCircle value={0} label="No violations" icon={<FaHand />} />
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>

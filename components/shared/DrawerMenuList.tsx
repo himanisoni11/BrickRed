@@ -112,10 +112,10 @@ const DrawerMenuList = () => {
       icon: Squares2X2Icon,
     },
     {
-      name: getLocationSectionName(),
+      name: 'Zones',
       id: 2,
-      slug: 'locations',
-      href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
+      slug: 'zones',
+      href: currentTeam ? `/teams/${currentTeam.slug}/zones` : '#',
       icon: IoLocationOutline,
     },
   ];

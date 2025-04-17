@@ -20,9 +20,9 @@ import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
-import ZoneForm from '@/components/locations/ZoneForm';
+import ZoneForm from '@/components/zones/ZoneForm';
 import AssignUserModal from '@/components/locations/AssignUserModal';
-import ZonesSection from '@/components/locations/ZonesSection';
+import ZonesSection from '@/components/zones/ZonesSection';
 
 const NewLocation = () => {
   const router = useRouter();

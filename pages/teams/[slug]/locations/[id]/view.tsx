@@ -19,8 +19,7 @@ import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
-import ZoneViewSection from '@/components/locations/ZoneViewSection';
-import ZoneForm from '@/components/locations/ZoneForm';
+import ZoneViewSection from '@/components/zones/ZoneViewSection';
 import { Zone } from 'services/zoneService';
 
 const LocationSettings = () => {
@@ -38,8 +37,6 @@ const LocationSettings = () => {
   const { slug: teamSlug, id: locationId } = router.query;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [assignedUsers, setAssignedUsers] = useState<UserWithUserLocations[]>([]);
-  const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
-  const [selectedZone, setSelectedZone] = useState<Partial<Zone>>(defaultZone);
   const [zones, setZones] = useState<Zone[]>([]);
 
   // Get tenant type access information
@@ -96,14 +93,6 @@ const LocationSettings = () => {
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
 
   const handleOpenUserModal = () => setIsUserModalOpen(true);
-  const handleOpenZoneModal = (zone?: Partial<Zone> | null) => {
-    setSelectedZone(zone || defaultZone);
-    setIsZoneModalOpen(true);
-  };
-  const handleCloseZoneModal = () => {
-    setIsZoneModalOpen(false);
-    setSelectedZone(defaultZone);
-  };
   const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);
   const handleCloseLicenseModal = () => setIsLicenseModalOpen(false);
 
@@ -148,55 +137,25 @@ const LocationSettings = () => {
     });
   };
 
-  const handleAddOrUpdateZone = (zoneData: Partial<Zone>) => {
-    // Check if we're updating an existing zone
-    if (selectedZone && selectedZone.id) {
-      // First check if this zone already exists in our array (to prevent duplicates)
-      const zoneExists = zones.some(zone => zone.id === selectedZone.id);
-      
-      if (zoneExists) {
-        // Update existing zone without creating a duplicate
-        setZones(zones.map(zone => {
-          if (zone.id === selectedZone.id) {
-            return {
-              ...zone,
-              ...zoneData,
-              // Preserve the devices array
-              devices: zone.devices || []
-            };
-          }
-          return zone;
-        }));
-      } else {
-        // const updatedZone: Zone = {
-        //   ...selectedZone,
-        //   ...zoneData,
-        //   id: selectedZone.id,
-        //   locationId: locationId as string,
-        //   devices: selectedZone.devices || [],
-        // };
-        // setZones([...zones, updatedZone]);
-      }
-    } else {
-      // Add new zone
-      const newZone: Zone = {
-        ...zoneData,
-        id: `temp-${Date.now()}`, // Temporary ID until saved to the server
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        locationId: locationId as string,
-        name: zoneData.name || '',
-        devices: [], // Initialize with empty devices array
-      };
-      setZones([...zones, newZone]);
-    }
-    setIsZoneModalOpen(false);
-    setSelectedZone(defaultZone);
+  // Add function to navigate to zone view page
+  const handleNavigateToZone = (zone: Zone) => {
+    router.push(`/teams/${teamSlug}/zones/${zone.id}/view`);
   };
 
-  // Add function to update zones with new device data
-  const updateZonesWithDevices = (updatedZones: Zone[]) => {
-    setZones(updatedZones);
+  // Add function to navigate to zone devices
+  const handleViewZoneDevices = (zoneId: string) => {
+    // Find the zone to get its first device (if any)
+    const zone = zones.find(z => z.id === zoneId);
+    if (zone && zone.devices && zone.devices.length > 0) {
+      // Navigate to live monitoring with first device
+      router.push({
+        pathname: `/teams/${teamSlug}/live-monitoring`,
+        query: { device: zone.devices[0].id }
+      });
+    } else {
+      // If no devices, just navigate to zone view page
+      router.push(`/teams/${teamSlug}/zones/${zoneId}/view`);
+    }
   };
 
   if (isLoading || isUpdatingUserStatus || isTenantLoading) {
@@ -367,8 +326,10 @@ const LocationSettings = () => {
           {isPPETenant && (
             <ZoneViewSection
               zones={zones}
-              onAddZone={() => handleOpenZoneModal(null)}
-              onEditZone={handleOpenZoneModal}
+              onAddZone={() => {}}
+              onEditZone={() => {}}
+              onZoneClick={handleNavigateToZone}
+              onViewDevices={handleViewZoneDevices}
               locationId={locationId as string}
               teamSlug={teamSlug as string}
             />
@@ -516,18 +477,6 @@ const LocationSettings = () => {
           onClose={handleCloseLicenseModal}
           purchasedLicenses={purchasedLicenses}
         />
-        
-        {/* Zone modal for PPE tenant type */}
-        {isPPETenant && (
-          <ZoneForm
-            isOpen={isZoneModalOpen}
-            onClose={handleCloseZoneModal}
-            onSave={handleAddOrUpdateZone}
-            initialValues={selectedZone}
-            locationId={locationId as string}
-            isEdit={!!selectedZone.id}
-          />
-        )}
       </div>
     </WithLoadingAndError>
     /* eslint-enable i18next/no-literal-string */

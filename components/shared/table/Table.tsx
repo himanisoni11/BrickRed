@@ -13,6 +13,8 @@ export const Table = ({
   noMoreResults,
   onPageChange,
   totalPages,
+  showDropdown = true, // New prop to control dropdown visibility
+  customDropdown = null, // New prop for custom dropdown component
 }: {
   heading?: string | ReactNode;
   cols: string[];
@@ -20,6 +22,8 @@ export const Table = ({
   noMoreResults?: boolean;
   onPageChange?: (page: number) => void;
   totalPages?: number;
+  showDropdown?: boolean;
+  customDropdown?: ReactNode;
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -42,27 +46,38 @@ export const Table = ({
               heading
             )}
           </div>
-          <div className="relative w-full sm:w-32">
-            <select className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
-              <option value="">All</option>
-              <option value="">Some</option>
-              {/* Add options here */}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-textColor">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="h-4"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                  clipRule="evenodd"
-                />
-              </svg>
+          
+          {/* Render custom dropdown if provided */}
+          {customDropdown && (
+            <div>
+              {customDropdown}
             </div>
-          </div>
+          )}
+          
+          {/* Render default dropdown if showDropdown is true and no custom dropdown */}
+          {showDropdown && !customDropdown && (
+            <div className="relative w-full sm:w-32">
+              <select className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
+                <option value="">All</option>
+                <option value="">Some</option>
+                {/* Add options here */}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-textColor">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-4"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
+            </div>
+          )}
         </div>
       )}
       <div className="overflow-x-auto w-full">

@@ -1,18 +1,36 @@
 import React from 'react';
 import { BsCameraVideoFill, BsLockFill, BsPeopleFill, BsServer, BsLightningChargeFill } from 'react-icons/bs';
 import { IconType } from 'react-icons';
+import { useSystemStatus } from 'hooks/useSystemStatus';
 
 interface IntegrationItem {
   title: string;
   description: string;
   status: 'connected' | 'optimal';
-  icon: IconType; // Keep in interface for compatibility but don't use it
+  icon: IconType;
 }
 
-const SystemIntegrationsCard: React.FC = () => {
+interface SystemIntegrationsCardProps {
+  teamSlug?: string;
+}
+
+const SystemIntegrationsCard: React.FC<SystemIntegrationsCardProps> = ({ teamSlug }) => {
+  // Call the hook to log data, but don't use it for UI yet
+  const { data, error } = useSystemStatus(teamSlug);
+  
+  React.useEffect(() => {
+    if (data) {
+      console.log('System Status from team API:', data);
+    }
+    if (error) {
+      console.error('System Status Error:', error);
+    }
+  }, [data, error]);
+  
+  // Static data for UI display
   const integrations: IntegrationItem[] = [
     {
-      title: 'CCTV & IP Cameras',
+      title: 'IP Cameras & Devices',
       description: '12 cameras online, 0.4s avg. latency',
       status: 'connected',
       icon: BsCameraVideoFill,

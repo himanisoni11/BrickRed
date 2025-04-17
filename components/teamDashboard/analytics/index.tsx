@@ -4,10 +4,9 @@ import RepeatOffenders from '../RepeatOffenders';
 import HighRiskZones from '../HighRiskZones';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
-import useSWR from 'swr';
-import fetcher from '@/lib/fetcher';
 import DashboardHeader from '@/components/common/DashboardHeader';
-import ComplianceOverview, { ComplianceData } from '@/components/common/ComplianceOverview';
+import ComplianceOverview, { ComplianceData as UIComplianceData } from '@/components/common/ComplianceOverview';
+import { useComplianceData } from 'hooks/useComplianceData';
 
 export const Analytics: React.FC = () => {
   const router = useRouter();
@@ -16,19 +15,23 @@ export const Analytics: React.FC = () => {
   const primaryColor = theme?.primaryColor || '#16355D';
   
   // Fetch compliance data from API
-  const { data: complianceData, error, isLoading } = useSWR<ComplianceData>(
-    '/api/compliance-data',
-    fetcher,
-    {
-      refreshInterval: 30000, // Refresh every 30 seconds
-      fallbackData: {
-        overall: 87.5,
-        hardHat: 92.3,
-        vest: 85.7,
-        safetyGlasses: 78.4
-      }
-    }
-  );
+  const { data: apiComplianceData, error, isLoading } = useComplianceData(teamSlug);
+  
+  // Transform API compliance data to match expected format for ComplianceOverview
+  const transformedComplianceData: UIComplianceData | undefined = React.useMemo(() => {
+    if (!apiComplianceData) return undefined;
+    
+    // Create the expected format with ppeCompliance and activePpeItems
+    return {
+      overall: apiComplianceData.overall,
+      ppeCompliance: {
+        'Hard Hat': apiComplianceData.hardHat,
+        'Vest': apiComplianceData.vest,
+        'Safety Glasses': apiComplianceData.safetyGlasses
+      },
+      activePpeItems: ['Hard Hat', 'Vest', 'Safety Glasses']
+    };
+  }, [apiComplianceData]);
   
   // Add state for current time
   const [currentTime, setCurrentTime] = useState<string>(
@@ -72,9 +75,10 @@ export const Analytics: React.FC = () => {
 
       <div className="px-2 sm:px-3 lg:px-4 relative" style={{ marginTop: '-100px' }}>
         <ComplianceOverview 
-          complianceData={complianceData}
+          complianceData={transformedComplianceData}
           isLoading={isLoading}
           primaryColor={primaryColor}
+          teamSlug={teamSlug} // Pass the teamSlug
         />
 
         <div className="space-y-6">
@@ -89,7 +93,7 @@ export const Analytics: React.FC = () => {
                 </p>
               </div>
               <div className="bg-white dark:bg-surfaceColor shadow overflow-hidden rounded-md p-6">
-                <ViolationAnalysis />
+                <ViolationAnalysis teamSlug={teamSlug} />
               </div>
             </div>
           </div>

@@ -53,7 +53,7 @@ const nextConfig = {
           },
           {
             key: 'X-Forwarded-Host',
-            value: '2democattleusa.azurewebsites.net',
+            value: 'cusadev.azurewebsites.net',
           },
         ],
         source: '/api/login/signin',

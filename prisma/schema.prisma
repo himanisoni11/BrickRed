@@ -217,8 +217,10 @@ model Team {
   locations         Location[]
   Notification      Notification[]
   purchasedLicenses PurchasedLicense[]
+  reports           Report[]
   TenantType        TenantType?        @relation(fields: [tenantTypeId], references: [id])
   members           TeamMember[]
+  teamPPEItem       TeamPPEItem[]
   teamRoles         TeamRole[]
   theme             Theme?
 
@@ -259,6 +261,7 @@ model User {
   Account                Account[]
   Invitation             Invitation[]
   notificationsRead      NotificationRead[]
+  reportDownloads        ReportDownload[]
   Session                Session[]
   TeamMember             TeamMember[]
   UserLicense            UserLicense[]
@@ -447,7 +450,7 @@ model Zone {
 }
 
 model Device {
-  id              String       @id @default(uuid())
+  id              String        @id @default(uuid())
   name            String
   deviceType      DeviceType
   serialNumber    String?
@@ -456,17 +459,133 @@ model Device {
   ipAddress       String?
   macAddress      String?
   firmwareVersion String?
-  status          DeviceStatus @default(OFFLINE)
+  status          DeviceStatus  @default(OFFLINE)
   zoneId          String
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @default(now()) @updatedAt
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @default(now()) @updatedAt
   lastPing        DateTime?
   config          Json?
-  zone            Zone         @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  zone            Zone          @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  ppeItems        DevicePPE[]
+  filterDevice    FilterDevice?
 
   @@index([zoneId])
   @@index([status])
   @@index([deviceType])
+}
+
+model FilterDevice {
+  id         String          @id @default(uuid())
+  filterId   String          @unique
+  deviceId   String          @unique
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  device     Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  compliance PPECompliance[]
+
+  @@index([filterId])
+}
+
+model PPECompliance {
+  id           String       @id @default(uuid())
+  workerId     String
+  filterId     String
+  timestamp    DateTime
+  compliances  Json
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  filterDevice FilterDevice @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
+
+  @@index([workerId])
+  @@index([filterId])
+  @@index([timestamp])
+}
+
+model DevicePPE {
+  id            String      @id @default(uuid())
+  deviceId      String
+  createdAt     DateTime    @default(now())
+  teamPPEItemId String
+  device        Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  teamPPEItem   TeamPPEItem @relation(fields: [teamPPEItemId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, teamPPEItemId])
+  @@index([deviceId])
+  @@index([teamPPEItemId])
+}
+
+model PPEItem {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  description String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  teamPPEItem TeamPPEItem[]
+}
+
+model TeamPPEItem {
+  id        String      @id @default(uuid())
+  teamId    String
+  ppeItemId String
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  devicePPE DevicePPE[]
+  ppeItem   PPEItem     @relation(fields: [ppeItemId], references: [id], onDelete: Cascade)
+  team      Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, ppeItemId])
+  @@index([teamId])
+  @@index([ppeItemId])
+}
+
+model Report {
+  id          String           @id @default(uuid())
+  title       String
+  description String?
+  teamId      String
+  type        ReportType       @default(COMPLIANCE_SUMMARY)
+  formats     ReportFormat[]   @default([PDF])
+  filePath    String?
+  fileSize    Int?
+  pages       Int              @default(1)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  generatedOn DateTime         @default(now())
+  team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  downloads   ReportDownload[]
+  parameters  ReportParameter?
+
+  @@index([teamId])
+  @@index([type])
+  @@index([generatedOn])
+}
+
+model ReportDownload {
+  id           String   @id @default(uuid())
+  reportId     String
+  userId       String
+  downloadedAt DateTime @default(now())
+  report       Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([userId])
+  @@index([downloadedAt])
+}
+
+model ReportParameter {
+  id         String   @id @default(uuid())
+  reportId   String   @unique
+  startDate  DateTime
+  endDate    DateTime
+  locationId String?
+  zoneId     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
 }
 
 enum RenewalPeriod {
@@ -557,4 +676,17 @@ enum DeviceType {
   SENSOR
   ACCESS_CONTROL
   OTHER
+}
+
+enum ReportType {
+  COMPLIANCE_SUMMARY
+  VIOLATION_TREND
+  REPEAT_OFFENDERS_ANALYSIS
+  ZONE_LOCATION_ANALYSIS
+}
+
+enum ReportFormat {
+  PDF
+  EXCEL
+  CSV
 }

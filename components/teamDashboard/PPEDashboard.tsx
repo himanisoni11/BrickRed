@@ -6,28 +6,12 @@ import SystemIntegrationsCard from './SystemIntegrations';
 import CameraStatusCard from './CameraStatus';
 import ViolationAnalysis from './ViolationAnalysis';
 import RealtimeAlertCard from './RealtimeAlertCard';
-import useSWR from 'swr';
-import fetcher from '@/lib/fetcher';
-import ComplianceOverview, { ComplianceData } from '../common/ComplianceOverview';
-
-// Define Alert interface
-interface Alert {
-  id: number;
-  type: string;
-  message?: string;
-  location: string;
-  user: string;
-  time: string;
-  severity: 'low' | 'medium' | 'high';
-}
-
-// Define calendar day interface
-interface CalendarDay {
-  date: Date;
-  isCurrentMonth: boolean;
-  isToday: boolean;
-  isSelected: boolean;
-}
+import ComplianceOverview, { ComplianceData as UIComplianceData } from '../common/ComplianceOverview';
+import { useComplianceData, ComplianceData as APIComplianceData } from 'hooks/useComplianceData';
+import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
+import { useAlerts, useResolveAlert, } from 'hooks/useAlerts';
+import { useTrends } from 'hooks/useTrends';
+import { useSystemStatus } from 'hooks/useSystemStatus';
 
 const PPEDashboard: React.FC = () => {
   const router = useRouter();
@@ -39,22 +23,103 @@ const PPEDashboard: React.FC = () => {
   const [trendFilter, setTrendFilter] = useState<string>("All");
   const [showTrendFilter, setShowTrendFilter] = useState<boolean>(false);
 
-  // Fetch compliance data from API
-  const { data: complianceData, error: complianceError, isLoading: complianceLoading } = 
-    useSWR<ComplianceData>('/api/compliance-data', fetcher, {
-      fallbackData: {
-        overall: 87.5,
-        hardHat: 92.3,
-        vest: 85.7,
-        safetyGlasses: 78.4
+  // Keep existing API calls for UI display
+  const { data: apiComplianceData, error: complianceError, isLoading: complianceLoading } = 
+    useComplianceData(teamSlug);
+
+  // Get active team PPE items using the new hook
+  const { teamPPEItems, isLoading: ppeItemsLoading } = useTeamPPEItems(teamSlug);
+
+  // Transform API data format to match UI component requirements - now fully dynamic
+  const transformedComplianceData: UIComplianceData | undefined = React.useMemo(() => {
+    if (!apiComplianceData) return undefined;
+    
+    // Extract active PPE items from the team data
+    const activeItems = teamPPEItems
+      .filter(item => item.active)
+      .map(item => item.ppeItem.name);
+    
+    // Create a dynamic mapping for all PPE items from the API response
+    const ppeCompliance: Record<string, number> = {};
+    
+    // Map all PPE items from the API response - using a more comprehensive approach
+    const complianceMapping: Record<string, string> = {
+      'Hard Hat': 'hardHat',
+      'Vest': 'vest',
+      'Safety Glasses': 'safetyGlasses',
+      'Gloves': 'gloves',
+      'Ear Protection': 'earProtection',
+      'Steel-toe Boots': 'steelToeBoots',
+      'Respiratory Mask': 'respiratoryMask'
+    };
+    
+    // Add available compliance data from the API
+    activeItems.forEach(item => {
+      const apiField = complianceMapping[item];
+      if (apiField && apiComplianceData[apiField] !== undefined) {
+        ppeCompliance[item] = apiComplianceData[apiField];
+      } else {
+        console.warn(`No compliance data found for PPE item: ${item}`);
+        ppeCompliance[item] = 0; // Default to 0 if data is missing
       }
     });
-
-  // Fetch alerts data from API
-  const { data: alerts, error: alertsError, isLoading: alertsLoading, mutate: reloadAlerts } = 
-    useSWR('/api/alerts', fetcher, {
-      fallbackData: [] // Empty array as fallback
+    
+    // Map any additional PPE items that might be in the API response but not in the active items
+    Object.entries(apiComplianceData).forEach(([key, value]) => {
+      if (key !== 'overall' && typeof value === 'number') {
+        // Find the display name for this field
+        const displayName = Object.entries(complianceMapping).find(([_, apiKey]) => apiKey === key)?.[0];
+        
+        if (displayName && !ppeCompliance[displayName]) {
+          ppeCompliance[displayName] = value;
+        }
+      }
     });
+    
+    return {
+      overall: apiComplianceData.overall,
+      ppeCompliance,
+      // Ensure all active items from the team data are included
+      activePpeItems: activeItems.length > 0 ? activeItems : Object.keys(ppeCompliance)
+    };
+  }, [apiComplianceData, teamPPEItems]);
+
+  // Get alerts data from the updated API
+  const { alerts: apiAlerts, stats: violationStats, error: alertsError, isLoading: alertsLoading, mutate: reloadAlerts } = 
+    useAlerts(teamSlug);
+
+  // Generate a unique numeric ID for each alert
+  let numericId = 1;
+  
+  // Convert the new API alerts format to the legacy format for UI compatibility
+  // Ensure numeric IDs for compatibility with RealtimeAlertCard
+  const alerts = apiAlerts ? apiAlerts.map(alert => ({
+    id: numericId++, // Use incrementing numeric ID
+    type: `Missing PPE: ${alert.violations.join(', ')}`, // More descriptive type instead of generic "ppe_violation"
+    message: `Worker failed to wear required safety items: ${alert.violations.join(', ')}`,
+    location: `${alert.zone}, ${alert.location}`,
+    user: alert.workerId,
+    time: new Date(alert.timestamp).toLocaleTimeString(),
+    severity: getSeverityFromViolations(alert.violations),
+    _originalId: alert.id // Store original ID for reference
+  })) : [];
+
+  // Create a mapping of numeric IDs to original string IDs
+  const idMapping = new Map<number, string>();
+  apiAlerts?.forEach((alert, index) => {
+    idMapping.set(index + 1, alert.id);
+  });
+
+  // Helper function to determine severity based on violation count
+  function getSeverityFromViolations(violations: string[]): 'low' | 'medium' | 'high' {
+    if (violations.length >= 3) return 'high';
+    if (violations.length === 2) return 'medium';
+    return 'low';
+  }
+
+  const resolveAlertFromAPI = useResolveAlert(teamSlug);
+  useTrends(teamSlug, 'week');
+  useSystemStatus(teamSlug);
 
   const formatDateForDisplay = (date: Date) => {
     return date.toLocaleDateString('en-US', {
@@ -81,20 +146,42 @@ const PPEDashboard: React.FC = () => {
   }, []);
 
   const handleResolveAlert = (id: number) => {
+    // Find the original string ID from our mapping
+    const originalId = idMapping.get(id);
+    
+    if (!originalId) {
+      console.error(`Could not find original ID for numeric ID ${id}`);
+      return;
+    };
+    
     // Update local state to remove the resolved alert
     if (alerts) {
       const updatedAlerts = alerts.filter((alert) => alert.id !== id);
       
-      // Optimistically update the UI
-      reloadAlerts(updatedAlerts, false);
+      // Find the API alert with this original ID
+      const apiUpdatedAlerts = apiAlerts.filter(alert => alert.id !== originalId);
       
-      // Update the backend through API
+      // Optimistically update the UI with correct type including stats
+      reloadAlerts({ 
+        alerts: apiUpdatedAlerts, 
+        total: apiUpdatedAlerts.length,
+        limit: 10,
+        offset: 0,
+        stats: violationStats // Include stats property to match AlertsResponse type
+      }, false);
+      
+      // Call the legacy API handler
       fetch(`/api/alerts/${id}/resolve`, {
         method: 'POST',
       }).catch(error => {
-        console.error('Error resolving alert:', error);
+        console.error('Error resolving alert (legacy):', error);
         // On error, revert the optimistic update
         reloadAlerts();
+      });
+      
+      // Call the new API handler with the original string ID
+      resolveAlertFromAPI(originalId).then(success => {
+        console.log(`Team API resolve alert result: ${success ? 'success' : 'failed'}`);
       });
     }
   };
@@ -117,93 +204,8 @@ const PPEDashboard: React.FC = () => {
     };
   }, []);
 
-  // Loading state
-  const isLoading = complianceLoading || alertsLoading;
-
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const datePickerRef = useRef<HTMLDivElement>(null);
-
-  const generateCalendarDays = (date: Date): CalendarDay[] => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const days: CalendarDay[] = [];
-
-    const firstDayOfWeek = firstDay.getDay();
-    for (let i = firstDayOfWeek; i > 0; i--) {
-      const prevMonthDay = new Date(year, month, 1 - i);
-      days.push({
-        date: prevMonthDay,
-        isCurrentMonth: false,
-        isToday: isSameDay(prevMonthDay, new Date()),
-        isSelected: isSameDay(prevMonthDay, selectedDate)
-      });
-    }
-    for (let i = 1; i <= lastDay.getDate(); i++) {
-      const currentDate = new Date(year, month, i);
-      days.push({
-        date: currentDate,
-        isCurrentMonth: true,
-        isToday: isSameDay(currentDate, new Date()),
-        isSelected: isSameDay(currentDate, selectedDate)
-      });
-    }
-    const lastDayOfWeek = lastDay.getDay();
-    for (let i = 1; i < 7 - lastDayOfWeek; i++) {
-      const nextMonthDay = new Date(year, month + 1, i);
-      days.push({
-        date: nextMonthDay,
-        isCurrentMonth: false,
-        isToday: isSameDay(nextMonthDay, new Date()),
-        isSelected: isSameDay(nextMonthDay, selectedDate)
-      });
-    }
-    return days;
-  };
-
-  const isSameDay = (date1: Date, date2: Date) => {
-    return (
-      date1.getFullYear() === date2.getFullYear() &&
-      date1.getMonth() === date2.getMonth() &&
-      date1.getDate() === date2.getDate()
-    );
-  };
-
-  const [viewedMonth, setViewedMonth] = useState(new Date());
-  const calendarDays: CalendarDay[] = generateCalendarDays(viewedMonth);
-
-  const prevMonth = () => {
-    setViewedMonth(new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() - 1, 1));
-  };
-
-  const nextMonth = () => {
-    setViewedMonth(new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() + 1, 1));
-  };
-
-  const handleDateSelect = (date: Date) => {
-    setSelectedDate(date);
-    setShowDatePicker(false);
-  };
-
-  const monthYearDisplay = viewedMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (datePickerRef.current && !datePickerRef.current.contains(event.target as Node)) {
-        setShowDatePicker(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
-  const handleCalendarClick = () => {
-    setViewedMonth(new Date(selectedDate));
-    setShowDatePicker(!showDatePicker);
-  };
+  // Update loading state to include PPE items loading
+  const isLoading = complianceLoading || alertsLoading || ppeItemsLoading;
 
   return (
     <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
@@ -219,9 +221,10 @@ const PPEDashboard: React.FC = () => {
 
       <div className="px-2 sm:px-3 lg:px-4 relative" style={{ marginTop: '-100px' }}>
         <ComplianceOverview 
-          complianceData={complianceData}
-          isLoading={complianceLoading}
+          complianceData={transformedComplianceData}
+          isLoading={isLoading}
           primaryColor={primaryColor}
+          teamSlug={teamSlug} // Pass the teamSlug
         />
         
         <div className='mb-4'>
@@ -237,7 +240,7 @@ const PPEDashboard: React.FC = () => {
                   onClick={() => setShowTrendFilter(!showTrendFilter)}
                 >
                   {trendFilter}
-                  <svg className="ml-2 h-4 w-[1rem] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="ml-2 h-4 w-[1rem] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
@@ -281,15 +284,15 @@ const PPEDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-6 gap-3">
           <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4">
             <div className="mb-3">
-              <ViolationAnalysis />
+              <ViolationAnalysis teamSlug={teamSlug} />
             </div>
             
             <div className="mb-3">
-              <CameraStatusCard />
+              <CameraStatusCard teamSlug={teamSlug} />
             </div>
             
             <div className="mb-3">
-              <SystemIntegrationsCard />
+              <SystemIntegrationsCard teamSlug={teamSlug} />
             </div>
           </div>
           
@@ -297,6 +300,7 @@ const PPEDashboard: React.FC = () => {
             <RealtimeAlertCard 
               alerts={alerts || []}
               onResolve={handleResolveAlert}
+              violationStats={violationStats}
             />
           </div>
         </div>

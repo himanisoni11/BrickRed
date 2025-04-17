@@ -20,8 +20,8 @@ import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
 import { useTenantAccess } from 'utils/tenantAccess';
-import ZonesSection from '@/components/locations/ZonesSection';
-import ZoneForm from '@/components/locations/ZoneForm';
+import ZonesSection from '@/components/zones/ZonesSection';
+import ZoneForm from '@/components/zones/ZoneForm';
 import { Zone } from 'services/zoneService';
 
 const EditLocation = () => {

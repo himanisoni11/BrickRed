@@ -1,7 +1,7 @@
 import React from 'react';
 import { BsCameraVideoFill, BsCameraVideo, BsCameraVideoOff } from 'react-icons/bs';
-import useSWR from 'swr';
-import fetcher from '@/lib/fetcher';
+import { useRouter } from 'next/router';
+import { useStatusSummary } from './liveMonitoring/hooks';
 
 // Define the interface directly in this file
 interface CameraStatusData {
@@ -10,24 +10,25 @@ interface CameraStatusData {
   offline: number;
 }
 
-const CameraStatusCard: React.FC = () => {
-  // Fetch camera status data from API
-  const { data: cameraStatus, error, isLoading } = useSWR<CameraStatusData>(
-    '/api/devices/status-summary', 
-    async (url) => {
-      const data = await fetcher(url);
-      return data.cameras;
-    },
-    {
-      refreshInterval: 30000, // Refresh every 30 seconds
-      fallbackData: { total: 0, online: 0, offline: 0 } // Default values
-    }
-  );
+interface CameraStatusCardProps {
+  teamSlug?: string;
+}
+
+const CameraStatusCard: React.FC<CameraStatusCardProps> = ({ teamSlug }) => {
+  // Use the teamSlug prop if provided, otherwise get it from router
+  const router = useRouter();
+  const slug = teamSlug || (router.query.slug as string);
+  
+  // Fetch camera status data from API using the existing hook
+  const { data, error, isLoading } = useStatusSummary(slug);
+  
+  // Extract camera status from the response or use fallback values if data is not available yet
+  const cameraStatus: CameraStatusData = data?.cameras || { total: 0, online: 0, offline: 0 };
   
   // Define the camera status tiles
   const statusTiles = [
     {
-      title: 'Total Cameras',
+      title: 'Total Devices',
       value: cameraStatus?.total || 0,
       icon: BsCameraVideoFill,
       bgColor: 'bg-gray-50 dark:bg-surfaceColor',
@@ -39,7 +40,7 @@ const CameraStatusCard: React.FC = () => {
       headingColor: 'text-gray-800 dark:text-textColor'
     },
     {
-      title: 'Online Cameras',
+      title: 'Online Devices',
       value: cameraStatus?.online || 0,
       icon: BsCameraVideo,
       bgColor: 'bg-[#F6FBF8] dark:bg-[#1E3A2A]/20',
@@ -52,7 +53,7 @@ const CameraStatusCard: React.FC = () => {
       headingColor: 'text-[#2FCD00] dark:text-[#2FCD00]'
     },
     {
-      title: 'Offline Cameras',
+      title: 'Offline Devices',
       value: cameraStatus?.offline || 0,
       icon: BsCameraVideoOff,
       bgColor: 'bg-[#FFF7F0] dark:bg-[#3A2A1E]/20',
@@ -70,7 +71,7 @@ const CameraStatusCard: React.FC = () => {
     <div className="overflow-hidden rounded-md">
       <div className="px-4 py-2 sm:px-1 border-gray-200 dark:border-gray-700">
         <h3 className="text-2xl leading-6 font-semibold text-black dark:text-textColor">
-          Camera Status
+          Device Status
         </h3>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Smart insight of current performance of your work

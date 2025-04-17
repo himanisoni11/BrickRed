@@ -6,6 +6,7 @@ interface RealtimeAlertTileProps {
   alert: {
     id: number;
     type: string;
+    message?: string;
     location: string;
     user: string;
     time: string;
@@ -56,11 +57,15 @@ const RealtimeAlertTile: React.FC<RealtimeAlertTileProps> = ({ alert, onResolve 
         <div className="flex items-start p-3 h-full">
           {/* Left side icon - optimized size */}
           <div className="mr-3 flex-shrink-0">
-            <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+            <div className={`h-10 w-10 rounded-full ${alert.resolved ? 'bg-green-100 dark:bg-green-900/30' : 'bg-gray-200 dark:bg-gray-700'} flex items-center justify-center`}>
               {alert.resolved ? (
-                <FaCheckCircle className="h-5 w-5" />
+                <FaCheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
               ) : (
-                <FaExclamationTriangle className="h-5 w-5" />
+                <FaExclamationTriangle className={`h-5 w-5 
+                  ${alert.severity === 'high' ? 'text-red-500 dark:text-red-400' : 
+                    alert.severity === 'medium' ? 'text-orange-500 dark:text-orange-400' : 
+                    'text-yellow-500 dark:text-yellow-400'}`} 
+                />
               )}
             </div>
           </div>
