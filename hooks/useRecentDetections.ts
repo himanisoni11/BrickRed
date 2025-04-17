@@ -21,7 +21,7 @@ interface UseRecentDetectionsOptions {
 
 /**
  * Hook to fetch recent PPE compliance detections for a team
- * @param teamSlug The team slug to fetch detections for 
+ * @param teamSlug The team slug to fetch detections for
  * @param options Optional configuration options
  */
 export function useRecentDetections(
@@ -29,11 +29,13 @@ export function useRecentDetections(
   options: UseRecentDetectionsOptions = {}
 ) {
   const { sortBy = 'time', sortOrder = 'desc', limit = 50, camera } = options;
-  
+
   const cameraParam = camera ? `&camera=${encodeURIComponent(camera)}` : '';
-  
+
   const { data, error, isLoading, mutate } = useSWR<Detection[]>(
-    teamSlug ? `/api/teams/${teamSlug}/detections?sortBy=${sortBy}&order=${sortOrder}&limit=${limit}${cameraParam}` : null,
+    teamSlug
+      ? `/api/teams/${teamSlug}/detections?sortBy=${sortBy}&order=${sortOrder}&limit=${limit}${cameraParam}`
+      : null,
     fetcher,
     { refreshInterval: 10000 } // refresh every 10 seconds
   );
@@ -42,6 +44,6 @@ export function useRecentDetections(
     data,
     isLoading,
     error,
-    mutate
+    mutate,
   };
 }

@@ -13,10 +13,10 @@ const LocationHeader: React.FC<LocationHeaderProps> = ({
   title,
   subtitle,
   onBack,
-  actionLabel = "Back",
+  actionLabel = 'Back',
 }) => {
   const { tenantType } = useTenantAccess();
-  
+
   // Modify the title based on tenant type
   const getFormattedTitle = (originalTitle: string) => {
     // If the title contains "Location" (case-insensitive)
@@ -33,10 +33,7 @@ const LocationHeader: React.FC<LocationHeaderProps> = ({
   return (
     <header className="flex justify-between">
       <div className="flex items-start">
-        <button
-          onClick={onBack}
-          className="text-3xl text-[#5E6C84]"
-        >
+        <button onClick={onBack} className="text-3xl text-[#5E6C84]">
           <IoIosArrowBack />
         </button>
         <div className="ml-2">

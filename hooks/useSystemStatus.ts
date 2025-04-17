@@ -51,6 +51,6 @@ export function useSystemStatus(teamSlug: string | undefined) {
   return {
     data,
     isLoading,
-    error
+    error,
   };
 }

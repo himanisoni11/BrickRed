@@ -5,7 +5,9 @@ import HighRiskZones from '../HighRiskZones';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
 import DashboardHeader from '@/components/common/DashboardHeader';
-import ComplianceOverview, { ComplianceData as UIComplianceData } from '@/components/common/ComplianceOverview';
+import ComplianceOverview, {
+  ComplianceData as UIComplianceData,
+} from '@/components/common/ComplianceOverview';
 import { useComplianceData } from 'hooks/useComplianceData';
 
 export const Analytics: React.FC = () => {
@@ -13,50 +15,55 @@ export const Analytics: React.FC = () => {
   const teamSlug = router.query.slug as string;
   const { theme } = useOrgTheme(teamSlug);
   const primaryColor = theme?.primaryColor || '#16355D';
-  
+
   // Fetch compliance data from API
-  const { data: apiComplianceData, error, isLoading } = useComplianceData(teamSlug);
-  
+  const {
+    data: apiComplianceData,
+    error,
+    isLoading,
+  } = useComplianceData(teamSlug);
+
   // Transform API compliance data to match expected format for ComplianceOverview
-  const transformedComplianceData: UIComplianceData | undefined = React.useMemo(() => {
-    if (!apiComplianceData) return undefined;
-    
-    // Create the expected format with ppeCompliance and activePpeItems
-    return {
-      overall: apiComplianceData.overall,
-      ppeCompliance: {
-        'Hard Hat': apiComplianceData.hardHat,
-        'Vest': apiComplianceData.vest,
-        'Safety Glasses': apiComplianceData.safetyGlasses
-      },
-      activePpeItems: ['Hard Hat', 'Vest', 'Safety Glasses']
-    };
-  }, [apiComplianceData]);
-  
+  const transformedComplianceData: UIComplianceData | undefined =
+    React.useMemo(() => {
+      if (!apiComplianceData) return undefined;
+
+      // Create the expected format with ppeCompliance and activePpeItems
+      return {
+        overall: apiComplianceData.overall,
+        ppeCompliance: {
+          'Hard Hat': apiComplianceData.hardHat,
+          Vest: apiComplianceData.vest,
+          'Safety Glasses': apiComplianceData.safetyGlasses,
+        },
+        activePpeItems: ['Hard Hat', 'Vest', 'Safety Glasses'],
+      };
+    }, [apiComplianceData]);
+
   // Add state for current time
   const [currentTime, setCurrentTime] = useState<string>(
-    new Date().toLocaleString('en-US', { 
-      hour: 'numeric', 
+    new Date().toLocaleString('en-US', {
+      hour: 'numeric',
       minute: '2-digit',
-      hour12: true 
+      hour12: true,
     })
   );
-  
+
   // Format today's date in the required format
   const formattedDate = new Date().toLocaleDateString('en-US', {
     day: '2-digit',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
   });
-  
+
   // Update time every minute
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(
-        new Date().toLocaleString('en-US', { 
-          hour: 'numeric', 
+        new Date().toLocaleString('en-US', {
+          hour: 'numeric',
           minute: '2-digit',
-          hour12: true 
+          hour12: true,
         })
       );
     }, 60000);
@@ -65,7 +72,7 @@ export const Analytics: React.FC = () => {
 
   return (
     <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
-      <DashboardHeader 
+      <DashboardHeader
         title="Analytics"
         primaryColor={primaryColor}
         showDatePicker={false}
@@ -73,8 +80,11 @@ export const Analytics: React.FC = () => {
         formattedDate={formattedDate}
       />
 
-      <div className="px-2 sm:px-3 lg:px-4 relative" style={{ marginTop: '-100px' }}>
-        <ComplianceOverview 
+      <div
+        className="px-2 sm:px-3 lg:px-4 relative"
+        style={{ marginTop: '-100px' }}
+      >
+        <ComplianceOverview
           complianceData={transformedComplianceData}
           isLoading={isLoading}
           primaryColor={primaryColor}

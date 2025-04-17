@@ -34,7 +34,9 @@ export default async function handler(
   try {
     if (req.method !== 'GET') {
       res.setHeader('Allow', ['GET']);
-      return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
+      return res
+        .status(405)
+        .json({ error: `Method ${req.method} Not Allowed` });
     }
 
     // Authenticate request
@@ -48,11 +50,11 @@ export default async function handler(
         zone: {
           location: {
             Team: {
-              slug: slug as string
-            }
-          }
-        }
-      }
+              slug: slug as string,
+            },
+          },
+        },
+      },
     });
 
     // Get camera count with 'online' status
@@ -63,11 +65,11 @@ export default async function handler(
         zone: {
           location: {
             Team: {
-              slug: slug as string
-            }
-          }
-        }
-      }
+              slug: slug as string,
+            },
+          },
+        },
+      },
     });
 
     // Get worker count from compliance records
@@ -78,20 +80,20 @@ export default async function handler(
             zone: {
               location: {
                 Team: {
-                  slug: slug as string
-                }
-              }
-            }
-          }
+                  slug: slug as string,
+                },
+              },
+            },
+          },
         },
         timestamp: {
-          gte: new Date(Date.now() - 24 * 60 * 60 * 1000) // Last 24 hours
-        }
+          gte: new Date(Date.now() - 24 * 60 * 60 * 1000), // Last 24 hours
+        },
       },
       select: {
-        workerId: true
+        workerId: true,
       },
-      distinct: ['workerId']
+      distinct: ['workerId'],
     });
 
     // Calculate some realistic metrics based on data
@@ -100,7 +102,7 @@ export default async function handler(
     const entryPoints = Math.max(2, Math.floor(cameraCount * 0.3)); // About 30% of cameras are at entry points
     const fps = 25 + Math.random() * 10; // Between 25 and 35 FPS
     const accuracy = 97 + Math.random() * 2; // Between 97% and 99% accuracy
-    
+
     // Format last sync time (randomly within last hour)
     const minutes = Math.floor(Math.random() * 60);
     const lastSync = minutes <= 1 ? 'just now' : `${minutes} minutes ago`;
@@ -110,25 +112,25 @@ export default async function handler(
       device: {
         status: onlineCameraCount === cameraCount ? 'optimal' : 'connected',
         cameras: onlineCameraCount,
-        latency: parseFloat(latency.toFixed(1))
+        latency: parseFloat(latency.toFixed(1)),
       },
       accessControl: {
         status: 'connected',
-        entryPoints
+        entryPoints,
       },
       workforce: {
         status: 'connected',
-        workers: workerCount || 87 // Fallback if no workers found
+        workers: workerCount || 87, // Fallback if no workers found
       },
       database: {
         status: 'connected',
-        lastSync
+        lastSync,
       },
       aiEngine: {
         status: 'optimal',
         fps: Math.round(fps),
-        accuracy: parseFloat(accuracy.toFixed(1))
-      }
+        accuracy: parseFloat(accuracy.toFixed(1)),
+      },
     };
 
     // console.log(`Team ${slug} system status:`, systemStatus);

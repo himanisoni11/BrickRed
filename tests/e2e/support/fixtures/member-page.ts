@@ -23,7 +23,9 @@ export class MemberPage {
     this.inviteMemberButton = this.page.getByRole('button', {
       name: 'Invite Member',
     });
-    this.inviteEmailField = this.page.getByPlaceholder('example@brickredsys.com');
+    this.inviteEmailField = this.page.getByPlaceholder(
+      'example@brickredsys.com'
+    );
     this.inviteButton = this.page.getByRole('button', {
       name: 'Invite',
       exact: true,

@@ -1,9 +1,8 @@
 import React from 'react';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import { exportToCSV } from '@/lib/exportToCSV';
-import { PiExportBold } from "react-icons/pi";
+import { PiExportBold } from 'react-icons/pi';
 import ButtonFromTheme from './ButtonFromTheme';
-
 
 interface ExportToCSVButtonProps {
   filters: any;
@@ -27,7 +26,7 @@ const ExportToCSVButton: React.FC<ExportToCSVButtonProps> = ({ filters }) => {
         outline={true}
         icon={<PiExportBold />}
         onClick={handleExport}
-        iconClassName='text-lg'
+        iconClassName="text-lg"
         className="btn btn-secondary"
         disabled={isLoading}
       >

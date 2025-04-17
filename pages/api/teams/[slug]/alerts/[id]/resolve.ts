@@ -9,7 +9,9 @@ export default async function handler(
   try {
     if (req.method !== 'POST') {
       res.setHeader('Allow', ['POST']);
-      return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
+      return res
+        .status(405)
+        .json({ error: `Method ${req.method} Not Allowed` });
     }
 
     // Authenticate request
@@ -29,13 +31,13 @@ export default async function handler(
             zone: {
               location: {
                 Team: {
-                  slug: slug as string
-                }
-              }
-            }
-          }
-        }
-      }
+                  slug: slug as string,
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!alertRecord) {
@@ -45,9 +47,11 @@ export default async function handler(
     // For now, since we don't have a "resolved" field in the database model,
     // we'll just return a success response.
     // In a real-world scenario, you would update a resolution status in the database.
-    
+
     console.log(`Alert ${id} marked as resolved for team ${slug}`);
-    res.status(200).json({ success: true, message: `Alert ${id} marked as resolved` });
+    res
+      .status(200)
+      .json({ success: true, message: `Alert ${id} marked as resolved` });
   } catch (error) {
     console.error('Error resolving alert:', error);
     res.status(500).json({ error: 'Failed to resolve alert' });

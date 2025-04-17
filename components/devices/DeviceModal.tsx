@@ -22,7 +22,7 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
   teamSlug,
   locationId,
   onAddDevice,
-  initialDevice = null
+  initialDevice = null,
 }) => {
   const [editingDevice, setEditingDevice] = useState<any | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,7 +37,7 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
   const handleSubmitDevice = async (formData: DeviceFormData) => {
     try {
       setIsSubmitting(true);
-      
+
       // Prepare device data for API
       const deviceData = {
         name: formData.name,
@@ -51,38 +51,48 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
         status: formData.status,
         config: {
           ...formData.config,
-          fps: typeof formData.config.fps === 'string' ? parseInt(formData.config.fps as string) : formData.config.fps
-        }
+          fps:
+            typeof formData.config.fps === 'string'
+              ? parseInt(formData.config.fps as string)
+              : formData.config.fps,
+        },
       };
 
       if (editingDevice?.id) {
         // This is an update request - Updated endpoint path
-        const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${zone.id}/devices/${editingDevice.id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(deviceData),
-        });
+        const response = await fetch(
+          `/api/teams/${teamSlug}/locations/${locationId}/zones/${zone.id}/devices/${editingDevice.id}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(deviceData),
+          }
+        );
 
         if (!response.ok) {
           const errorData = await response.json();
-          throw new Error(errorData.error?.message || 'Failed to update device');
+          throw new Error(
+            errorData.error?.message || 'Failed to update device'
+          );
         }
 
         const result = await response.json();
-        
+
         // Update the device in the UI
         onAddDevice(zone.id, result.data);
-        toast.success("Device updated successfully");
+        toast.success('Device updated successfully');
         handleModalClose();
       } else {
         // This shouldn't happen in edit-only mode, but handle just in case
-        toast.error("Cannot create new device in edit mode");
+        toast.error('Cannot create new device in edit mode');
       }
     } catch (error) {
       console.error('Error updating device:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to update device');
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to update device'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -101,36 +111,39 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
     <ModalRightScreen isOpen={isOpen} onClose={handleModalClose} width="w-2/5">
       <ModalRightScreen.Header>
         <div>
-          <ModalRightScreen.Title>
-            Edit Device
-          </ModalRightScreen.Title>
-          <ModalRightScreen.Subtitle className='mt-1'>
-            Update device details in zone: <span className="text-[#DB282E]">{zone.name}</span>
+          <ModalRightScreen.Title>Edit Device</ModalRightScreen.Title>
+          <ModalRightScreen.Subtitle className="mt-1">
+            Update device details in zone:{' '}
+            <span className="text-[#DB282E]">{zone.name}</span>
           </ModalRightScreen.Subtitle>
         </div>
       </ModalRightScreen.Header>
 
       <ModalRightScreen.Content>
-        <DeviceForm 
+        <DeviceForm
           onSubmit={handleSubmitDevice}
           onCancel={handleCancelForm}
-          initialData={editingDevice ? {
-            name: editingDevice.name,
-            type: editingDevice.deviceType,
-            serialNumber: editingDevice.serialNumber,
-            status: editingDevice.status,
-            model: editingDevice.model,
-            manufacturer: editingDevice.manufacturer,
-            ipAddress: editingDevice.ipAddress,
-            macAddress: editingDevice.macAddress,
-            firmwareVersion: editingDevice.firmwareVersion,
-            config: editingDevice.config || {
-              connectionType: 'rtsp',
-              authenticated: true,
-              fps: 30,
-              resolution: '1920x1080'
-            }
-          } : undefined}
+          initialData={
+            editingDevice
+              ? {
+                  name: editingDevice.name,
+                  type: editingDevice.deviceType,
+                  serialNumber: editingDevice.serialNumber,
+                  status: editingDevice.status,
+                  model: editingDevice.model,
+                  manufacturer: editingDevice.manufacturer,
+                  ipAddress: editingDevice.ipAddress,
+                  macAddress: editingDevice.macAddress,
+                  firmwareVersion: editingDevice.firmwareVersion,
+                  config: editingDevice.config || {
+                    connectionType: 'rtsp',
+                    authenticated: true,
+                    fps: 30,
+                    resolution: '1920x1080',
+                  },
+                }
+              : undefined
+          }
           isEdit={true}
           isSubmitting={isSubmitting}
         />

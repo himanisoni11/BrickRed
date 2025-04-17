@@ -19,25 +19,31 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
   selectedCameraDetails,
   camerasData,
   onBackClick,
-  onCameraSelect
+  onCameraSelect,
 }) => {
-  
   // Get the location name from the selected camera
   const locationName = selectedCameraDetails?.location || 'All Locations';
-  
+
   // Ensure camerasData is an array
-  const safeCamerasData = Array.isArray(camerasData) ? camerasData.filter(cam => cam.location === locationName) : [];
+  const safeCamerasData = Array.isArray(camerasData)
+    ? camerasData.filter((cam) => cam.location === locationName)
+    : [];
   // Count total cameras
   const totalCameras = safeCamerasData.length;
 
   // Count cameras by location
-  const locationCameras = locationName === 'All Locations'
-    ? totalCameras
-    : safeCamerasData.filter(cam => cam.location === locationName).length;
+  const locationCameras =
+    locationName === 'All Locations'
+      ? totalCameras
+      : safeCamerasData.filter((cam) => cam.location === locationName).length;
 
   // Find the index of the selected camera among online cameras
-  const onlineCameras = safeCamerasData.filter(cam => cam.status === 'online');
-  const onlineCameraIndex = onlineCameras.findIndex(cam => cam.id === selectedCamera);
+  const onlineCameras = safeCamerasData.filter(
+    (cam) => cam.status === 'online'
+  );
+  const onlineCameraIndex = onlineCameras.findIndex(
+    (cam) => cam.id === selectedCamera
+  );
 
   return (
     <div>
@@ -48,7 +54,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
           className="flex items-start md:text-lg text-gray-600 dark:text-gray-300"
         >
           <IoIosArrowBack className="h-5 w-5 md:text-lg mr-2 mt-1" />
-          <div className='flex flex-col items-start'>
+          <div className="flex flex-col items-start">
             <p className="text-lg font-semibold text-gray-900 dark:text-textColor">
               {selectedCameraDetails?.name || 'Unknown Camera'}
             </p>
@@ -67,7 +73,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
             <div className="p-6">
               <LiveMonitoring
                 selectedZone={selectedCameraDetails?.zone || 'Unknown Zone'}
-                onZoneChange={() => { }}
+                onZoneChange={() => {}}
                 cameraName={selectedCameraDetails?.name || 'Unknown Camera'}
                 cameraId={selectedCamera || 'unknown'}
                 status={selectedCameraDetails?.status || 'offline'}
@@ -102,7 +108,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
             <div className="p-4">
               <div className="max-h-[600px] overflow-y-auto pr-1">
                 {safeCamerasData.length > 0 ? (
-                  safeCamerasData.map(camera => (
+                  safeCamerasData.map((camera) => (
                     <CameraStatusTile
                       key={camera.id || 'unknown'}
                       id={camera.id || 'unknown'}

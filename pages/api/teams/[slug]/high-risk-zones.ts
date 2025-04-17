@@ -6,13 +6,13 @@ const prisma = new PrismaClient();
 
 // Mapping between PPE item names and compliance field names
 const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Vest': 'VestCompliance',
-  'Gloves': 'GlovesCompliance',
+  Vest: 'VestCompliance',
+  Gloves: 'GlovesCompliance',
   'Hard Hat': 'HardHatCompliance',
   'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance'
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
 };
 
 interface ZoneRiskData {
@@ -48,9 +48,9 @@ export default async function handler(
       include: {
         teamPPEItem: {
           where: { active: true },
-          include: { ppeItem: true }
-        }
-      }
+          include: { ppeItem: true },
+        },
+      },
     });
 
     if (!team) {
@@ -59,14 +59,16 @@ export default async function handler(
 
     // Create a set of active compliance fields
     const activeComplianceFields = new Set<string>();
-    team.teamPPEItem.forEach(item => {
+    team.teamPPEItem.forEach((item) => {
       const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
       if (complianceField) {
         activeComplianceFields.add(complianceField);
       }
     });
 
-    console.log(`Active compliance fields for team ${slug}: ${Array.from(activeComplianceFields).join(', ')}`);
+    console.log(
+      `Active compliance fields for team ${slug}: ${Array.from(activeComplianceFields).join(', ')}`
+    );
 
     // Configuration - minimum number of non-compliant records to be considered high risk
     // You can adjust this threshold as needed
@@ -82,25 +84,25 @@ export default async function handler(
               include: {
                 filterDevice: {
                   include: {
-                    compliance: true
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+                    compliance: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     console.log(`Found ${locations.length} locations for team ${slug}`);
-    
+
     // Calculate high-risk zones based on compliance data
     const highRiskZones: ZoneRiskData[] = [];
     const zoneViolationCounts: Record<string, Record<string, number>> = {};
 
     for (const location of locations) {
       // console.log(`Processing location: ${location.name} with ${location.Zone.length} zones`);
-      
+
       for (const zone of location.Zone) {
         // Skip zones with no devices
         if (zone.devices.length === 0) continue;
@@ -108,7 +110,7 @@ export default async function handler(
         let totalViolations = 0;
         let complianceCount = 0;
         let totalComplianceChecks = 0;
-        
+
         // Initialize violation tracking for this zone
         if (!zoneViolationCounts[zone.id]) {
           zoneViolationCounts[zone.id] = {};
@@ -120,29 +122,29 @@ export default async function handler(
 
           // Get compliance data for this device
           const complianceData = device.filterDevice.compliance;
-          
+
           if (complianceData.length === 0) continue;
-          
+
           // Process compliance data
           for (const record of complianceData) {
             // Parse the JSON compliance data
             const compliances = record.compliances as Record<string, string>;
-            
+
             // Count compliances and violations only for active PPE items
             for (const [key, value] of Object.entries(compliances)) {
               // Skip if not an active compliance field
               if (!activeComplianceFields.has(key)) continue;
-              
+
               totalComplianceChecks++;
-              
+
               // Check if the value is compliant ("Yes" means compliant, anything else is non-compliant)
-              const isCompliant = value === "Yes";
-              
+              const isCompliant = value === 'Yes';
+
               if (isCompliant) {
                 complianceCount++;
               } else {
                 totalViolations++;
-                
+
                 // Track violations by type for this zone
                 if (!zoneViolationCounts[zone.id][key]) {
                   zoneViolationCounts[zone.id][key] = 0;
@@ -155,32 +157,36 @@ export default async function handler(
 
         // Only include zones with compliance checks
         if (totalComplianceChecks > 0) {
-          const complianceRate = Math.round((complianceCount / totalComplianceChecks) * 100);
-          
+          const complianceRate = Math.round(
+            (complianceCount / totalComplianceChecks) * 100
+          );
+
           // Check if any type of violation exceeds the threshold
           let isHighRiskZone = false;
-          for (const [_, count] of Object.entries(zoneViolationCounts[zone.id])) {
+          for (const [_, count] of Object.entries(
+            zoneViolationCounts[zone.id]
+          )) {
             if (count >= MIN_VIOLATIONS_THRESHOLD) {
               isHighRiskZone = true;
               break;
             }
           }
-          
+
           // Check if total violations exceed threshold
           const meetsThreshold = totalViolations >= MIN_VIOLATIONS_THRESHOLD;
-          
+
           // Only include zones that meet the threshold
           if (isHighRiskZone || meetsThreshold) {
             // console.log(`Adding high risk zone ${zone.name}: ${totalViolations} violations, ${complianceRate}% compliance rate`);
-            
+
             highRiskZones.push({
               id: zone.id,
               name: zone.name,
               location: location.name,
               violations: totalViolations,
-              complianceRate: complianceRate
+              complianceRate: complianceRate,
             });
-            
+
             // Log detailed violation counts for debugging
             // console.log(`Violation details for ${zone.name}:`, zoneViolationCounts[zone.id]);
           } else {
@@ -193,9 +199,12 @@ export default async function handler(
     // Log summary of violations by zone
     // console.log(`Found ${highRiskZones.length} high risk zones meeting the threshold of ${MIN_VIOLATIONS_THRESHOLD} violations`);
     Object.entries(zoneViolationCounts).forEach(([zoneId, violations]) => {
-      const zone = highRiskZones.find(z => z.id === zoneId);
+      const zone = highRiskZones.find((z) => z.id === zoneId);
       if (zone) {
-        const violationSum = Object.values(violations).reduce((sum, count) => sum + count, 0);
+        const violationSum = Object.values(violations).reduce(
+          (sum, count) => sum + count,
+          0
+        );
         // console.log(`${zone.name} in ${zone.location}: ${violationSum} total violations`, violations);
       }
     });

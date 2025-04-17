@@ -20,7 +20,7 @@ export default async function handler(
     // Get team info
     const team = await prisma.team.findUnique({
       where: { slug },
-      select: { id: true }
+      select: { id: true },
     });
 
     if (!team) {
@@ -35,19 +35,21 @@ export default async function handler(
           device: {
             zone: {
               location: {
-                teamId: team.id
-              }
-            }
-          }
-        }
-      }
+                teamId: team.id,
+              },
+            },
+          },
+        },
+      },
     });
 
     // Return the compliance count
     return res.status(200).json({ count: complianceCount || 0 });
   } catch (error) {
     console.error('Error fetching compliance count:', error);
-    return res.status(500).json({ error: { message: 'Internal server error' } });
+    return res
+      .status(500)
+      .json({ error: { message: 'Internal server error' } });
   } finally {
     await prisma.$disconnect();
   }

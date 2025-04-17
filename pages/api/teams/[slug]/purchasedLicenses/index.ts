@@ -63,8 +63,8 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // Check if body exists and is valid
     if (!req.body || typeof req.body !== 'object') {
-      return res.status(400).json({ 
-        error: { message: 'Invalid request body' }
+      return res.status(400).json({
+        error: { message: 'Invalid request body' },
       });
     }
 
@@ -74,37 +74,37 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     // Basic validation
     if (!licenseId) {
       return res.status(400).json({
-        error: { message: 'License ID is required' }
+        error: { message: 'License ID is required' },
       });
     }
 
     // Check if the license exists
     const license = await prisma.license.findUnique({
-      where: { 
+      where: {
         id: licenseId,
-      }
+      },
     });
 
     if (!license) {
       return res.status(404).json({
-        error: { message: 'License not found' }
+        error: { message: 'License not found' },
       });
     }
 
     const team = await prisma.team.findUnique({
-      where: { slug: slug as string }
+      where: { slug: slug as string },
     });
 
     if (!team) {
       return res.status(404).json({
-        error: { message: 'Team not found' }
+        error: { message: 'Team not found' },
       });
     }
 
     // Calculate expiration date based on renewal period
     const now = new Date();
     let expiresAt = new Date();
-    
+
     switch (license.renewalPeriod) {
       case 'MONTHLY':
         expiresAt.setMonth(now.getMonth() + 1);
@@ -130,17 +130,17 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       where: {
         teamId: team.id,
         licenseId: license.id,
-      }
+      },
     });
 
     // Create multiple license purchases based on quantity
-    const purchasedLicenses:PurchasedLicense[] = [];
+    const purchasedLicenses: PurchasedLicense[] = [];
 
     // Create licenses individually without a transaction for unique metadata
     for (let i = 0; i < quantity; i++) {
       // Create unique identifier for each license
       const instanceId = `${existingPurchaseCount + i + 1}`;
-      
+
       // Create the purchased license with unique notes field
       try {
         const purchasedLicense = await prisma.purchasedLicense.create({
@@ -154,32 +154,31 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
             notes: `Instance ${instanceId} - ${new Date().toISOString()}`,
           },
           include: {
-            License: true
-          }
+            License: true,
+          },
         });
-        
+
         purchasedLicenses.push(purchasedLicense);
       } catch (err) {
         // Log error but continue with other licenses
-        console.log(`Error creating license instance ${i+1}:`, err);
+        console.log(`Error creating license instance ${i + 1}:`, err);
       }
     }
 
     if (purchasedLicenses.length === 0) {
       return res.status(500).json({
-        error: { message: 'Failed to purchase any licenses' }
+        error: { message: 'Failed to purchase any licenses' },
       });
     }
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       data: purchasedLicenses,
-      message: `Successfully purchased ${purchasedLicenses.length} license(s)` 
+      message: `Successfully purchased ${purchasedLicenses.length} license(s)`,
     });
-    
   } catch (error: any) {
     console.log('Error in purchasedLicenses POST:', error);
     return res.status(error.status || 500).json({
-      error: { message: error.message || 'Failed to purchase license' }
+      error: { message: error.message || 'Failed to purchase license' },
     });
   }
 };

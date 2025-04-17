@@ -79,7 +79,6 @@ export type PPEItem = {
 
 export type TeamPPEItemWithDetails = TeamPPEItem & { ppeItem: PPEItem };
 
-
 interface DeviceFormProps {
   onSubmit: (formData: DeviceFormData) => void;
   onCancel: () => void;
@@ -99,7 +98,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 }) => {
   const router = useRouter();
   const { slug } = router.query as { slug: string };
-  const [teamPPEItems, setTeamPPEItems] = useState<TeamPPEItemWithDetails[]>([]);
+  const [teamPPEItems, setTeamPPEItems] = useState<TeamPPEItemWithDetails[]>(
+    []
+  );
 
   useEffect(() => {
     // If availablePPEItems is provided as prop, use it
@@ -112,11 +113,13 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
           const response = await fetch(`/api/teams/${slug}/ppe-items`);
           if (response.ok) {
             const data = await response.json();
-            const activeItems = data.data.filter((item: TeamPPEItemWithDetails) => item.active);
+            const activeItems = data.data.filter(
+              (item: TeamPPEItemWithDetails) => item.active
+            );
             setTeamPPEItems(activeItems);
           }
         } catch (error) {
-          console.error("Failed to fetch team PPE items:", error);
+          console.error('Failed to fetch team PPE items:', error);
         }
       };
       fetchTeamPPE();
@@ -151,30 +154,35 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
   // Initialize form with Formik
   const formik = useFormik({
-    initialValues: initialData ? {
-      name: initialData.name || '',
-      type: initialData.type || 'CAMERA',
-      serialNumber: initialData.serialNumber || '',
-      status: initialData.status || 'OFFLINE',
-      model: initialData.model || '',
-      manufacturer: initialData.manufacturer || '',
-      ipAddress: initialData.ipAddress || '',
-      macAddress: initialData.macAddress || '',
-      firmwareVersion: initialData.firmwareVersion || '',
-      config: {
-        connectionType: initialData.config?.connectionType || 'rtsp',
-        rtspUrl: initialData.config?.rtspUrl || '',
-        username: initialData.config?.username || '',
-        password: initialData.config?.password || '',
-        fps: initialData.config?.fps || 30,
-        resolution: initialData.config?.resolution || '1920x1080',
-        authenticated: initialData.config?.authenticated !== undefined ? initialData.config.authenticated : true,
-        apiEndpoint: initialData.config?.apiEndpoint || '',
-        apiKey: initialData.config?.apiKey || '',
-        webSocketUrl: initialData.config?.webSocketUrl || '',
-      },
-      ppeItems: initialData.ppeItems || [],
-    } : defaultValues,
+    initialValues: initialData
+      ? {
+          name: initialData.name || '',
+          type: initialData.type || 'CAMERA',
+          serialNumber: initialData.serialNumber || '',
+          status: initialData.status || 'OFFLINE',
+          model: initialData.model || '',
+          manufacturer: initialData.manufacturer || '',
+          ipAddress: initialData.ipAddress || '',
+          macAddress: initialData.macAddress || '',
+          firmwareVersion: initialData.firmwareVersion || '',
+          config: {
+            connectionType: initialData.config?.connectionType || 'rtsp',
+            rtspUrl: initialData.config?.rtspUrl || '',
+            username: initialData.config?.username || '',
+            password: initialData.config?.password || '',
+            fps: initialData.config?.fps || 30,
+            resolution: initialData.config?.resolution || '1920x1080',
+            authenticated:
+              initialData.config?.authenticated !== undefined
+                ? initialData.config.authenticated
+                : true,
+            apiEndpoint: initialData.config?.apiEndpoint || '',
+            apiKey: initialData.config?.apiKey || '',
+            webSocketUrl: initialData.config?.webSocketUrl || '',
+          },
+          ppeItems: initialData.ppeItems || [],
+        }
+      : defaultValues,
     validationSchema: Yup.object({
       name: Yup.string().required('Device name is required'),
       serialNumber: Yup.string().required('Serial number is required'),
@@ -187,14 +195,25 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
           alert('RTSP URL is required for RTSP connection type');
           return;
         }
-        if (values.config.authenticated && (!values.config.username || !values.config.password)) {
-          alert('Username and Password are required when authentication is enabled');
+        if (
+          values.config.authenticated &&
+          (!values.config.username || !values.config.password)
+        ) {
+          alert(
+            'Username and Password are required when authentication is enabled'
+          );
           return;
         }
-      } else if (values.config.connectionType === 'http' && !values.config.apiEndpoint) {
+      } else if (
+        values.config.connectionType === 'http' &&
+        !values.config.apiEndpoint
+      ) {
         alert('API Endpoint is required for HTTP connection type');
         return;
-      } else if (values.config.connectionType === 'ws' && !values.config.webSocketUrl) {
+      } else if (
+        values.config.connectionType === 'ws' &&
+        !values.config.webSocketUrl
+      ) {
         alert('WebSocket URL is required for WebSocket connection type');
         return;
       }
@@ -212,13 +231,16 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
   // Function to handle PPE item checkbox changes
   const handlePPEItemChange = (id: string, checked: boolean) => {
     const currentPPEItems = [...formik.values.ppeItems];
-    
+
     if (checked) {
       if (!currentPPEItems.includes(id)) {
         formik.setFieldValue('ppeItems', [...currentPPEItems, id]);
       }
     } else {
-      formik.setFieldValue('ppeItems', currentPPEItems.filter(itemId => itemId !== id));
+      formik.setFieldValue(
+        'ppeItems',
+        currentPPEItems.filter((itemId) => itemId !== id)
+      );
     }
   };
 
@@ -231,7 +253,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         return (
           <>
             <div className="col-span-2">
-              <label className="block text-sm font-medium mb-1">RTSP URL*</label>
+              <label className="block text-sm font-medium mb-1">
+                RTSP URL*
+              </label>
               <input
                 type="text"
                 id="config.rtspUrl"
@@ -242,7 +266,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
                 placeholder="rtsp://username:password@ip:port/stream"
               />
-              <p className="text-xs text-gray-500 mt-1">Format: rtsp://username:password@ip:port/stream</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Format: rtsp://username:password@ip:port/stream
+              </p>
             </div>
 
             <div className="col-span-2 mb-2">
@@ -255,7 +281,10 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                   onChange={formik.handleChange}
                   className="mr-2"
                 />
-                <label htmlFor="config.authenticated" className="text-sm font-medium">
+                <label
+                  htmlFor="config.authenticated"
+                  className="text-sm font-medium"
+                >
                   Requires Authentication
                 </label>
               </div>
@@ -264,7 +293,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {formik.values.config.authenticated && (
               <div className="grid grid-cols-2 gap-4 col-span-2">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Username*</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Username*
+                  </label>
                   <input
                     type="text"
                     id="config.username"
@@ -277,7 +308,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Password*</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Password*
+                  </label>
                   <input
                     type="password"
                     id="config.password"
@@ -297,7 +330,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         return (
           <>
             <div className="col-span-2">
-              <label className="block text-sm font-medium mb-1">API Endpoint*</label>
+              <label className="block text-sm font-medium mb-1">
+                API Endpoint*
+              </label>
               <input
                 type="text"
                 id="config.apiEndpoint"
@@ -327,7 +362,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
       case 'ws':
         return (
           <div className="col-span-2">
-            <label className="block text-sm font-medium mb-1">WebSocket URL*</label>
+            <label className="block text-sm font-medium mb-1">
+              WebSocket URL*
+            </label>
             <input
               type="text"
               id="config.webSocketUrl"
@@ -357,7 +394,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
       <div className="flex flex-col gap-4">
         {/* Basic Information Section */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">Basic Information</h2>
+          <h2 className="font-semibold text-xl dark:text-gray-300">
+            Basic Information
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
@@ -374,10 +413,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 placeholder="Enter device name"
               />
               {formik.touched.name && formik.errors.name && (
-                <div className="text-red-500 mt-1 text-sm">{formik.errors.name}</div>
+                <div className="text-red-500 mt-1 text-sm">
+                  {formik.errors.name}
+                </div>
               )}
             </div>
-            
+
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 Type
@@ -390,14 +431,14 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 onBlur={formik.handleBlur}
                 className={inputClass}
               >
-                {deviceTypes.map(type => (
+                {deviceTypes.map((type) => (
                   <option key={type.value} value={type.value}>
                     {type.label}
                   </option>
                 ))}
               </select>
             </div>
-            
+
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 Serial Number*
@@ -413,10 +454,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 placeholder="Enter serial number"
               />
               {formik.touched.serialNumber && formik.errors.serialNumber && (
-                <div className="text-red-500 mt-1 text-sm">{formik.errors.serialNumber}</div>
+                <div className="text-red-500 mt-1 text-sm">
+                  {formik.errors.serialNumber}
+                </div>
               )}
             </div>
-            
+
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 Status
@@ -429,7 +472,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 onBlur={formik.handleBlur}
                 className={inputClass}
               >
-                {statusOptions.map(status => (
+                {statusOptions.map((status) => (
                   <option key={status.value} value={status.value}>
                     {status.label}
                   </option>
@@ -441,7 +484,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
         {/* Additional Details Section */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">Additional Details</h2>
+          <h2 className="font-semibold text-xl dark:text-gray-300">
+            Additional Details
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
@@ -458,7 +503,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 placeholder="e.g., DH-SD59230U-HNI"
               />
             </div>
-            
+
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 Manufacturer
@@ -474,7 +519,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 placeholder="e.g., Dahua"
               />
             </div>
-            
+
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 IP Address
@@ -490,7 +535,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 placeholder="e.g., 192.168.1.100"
               />
             </div>
-            
+
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 MAC Address
@@ -511,7 +556,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
         {/* Connection Settings Section */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">Connection Settings</h2>
+          <h2 className="font-semibold text-xl dark:text-gray-300">
+            Connection Settings
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
@@ -583,7 +630,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         {/* PPE Section - Only show for PPE tenants */}
         {teamPPEItems.length > 0 && (
           <div className={groupFieldClass}>
-            <h2 className="font-semibold text-xl dark:text-gray-300">Required PPE Equipment</h2>
+            <h2 className="font-semibold text-xl dark:text-gray-300">
+              Required PPE Equipment
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {teamPPEItems.map((item) => (
                 <div key={item.id} className="flex items-center">
@@ -593,9 +642,14 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     type="checkbox"
                     className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                     checked={formik.values.ppeItems.includes(item.id)}
-                    onChange={(e) => handlePPEItemChange(item.id, e.target.checked)}
+                    onChange={(e) =>
+                      handlePPEItemChange(item.id, e.target.checked)
+                    }
                   />
-                  <label htmlFor={`ppe-${item.id}`} className="ml-3 block text-sm font-medium leading-6 text-gray-700 dark:text-gray-300">
+                  <label
+                    htmlFor={`ppe-${item.id}`}
+                    className="ml-3 block text-sm font-medium leading-6 text-gray-700 dark:text-gray-300"
+                  >
                     {item.ppeItem?.name || 'Unknown Item'}
                   </label>
                 </div>
@@ -620,7 +674,11 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             className="px-4 py-2 text-sm font-medium rounded-md"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Saving...' : isEdit ? 'Update Device' : 'Save Device'}
+            {isSubmitting
+              ? 'Saving...'
+              : isEdit
+                ? 'Update Device'
+                : 'Save Device'}
           </ButtonFromTheme>
         </div>
       </div>

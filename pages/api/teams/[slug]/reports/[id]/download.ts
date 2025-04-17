@@ -26,7 +26,7 @@ type ComplianceFilter = {
         location: {
           teamId: string;
           id?: string;
-        }
+        };
       };
       zoneId?: string;
     };
@@ -42,18 +42,20 @@ export default async function handler(
   }
 
   const session = await getSession(req, res);
-  
+
   if (!session?.user) {
     return res.status(401).json({ message: 'Unauthorized' });
   }
-  
+
   const { slug, id } = req.query;
-  const format = (req.query.format as string || 'PDF').toUpperCase() as ReportFormat;
-  
+  const format = (
+    (req.query.format as string) || 'PDF'
+  ).toUpperCase() as ReportFormat;
+
   if (!slug || Array.isArray(slug) || !id || Array.isArray(id)) {
     return res.status(400).json({ message: 'Invalid parameters' });
   }
-  
+
   try {
     // Find team and verify membership
     const team = await prisma.team.findUnique({
@@ -64,24 +66,28 @@ export default async function handler(
         },
       },
     });
-    
+
     if (!team || team.members.length === 0) {
-      return res.status(404).json({ message: 'Team not found or you are not a member' });
+      return res
+        .status(404)
+        .json({ message: 'Team not found or you are not a member' });
     }
 
     // Find the report with its parameters and verify it belongs to this team
     const report = await prisma.report.findFirst({
       where: {
         id: id as string,
-        teamId: team.id // This ensures the report belongs to the team
+        teamId: team.id, // This ensures the report belongs to the team
       },
       include: {
-        parameters: true // Include stored parameters
-      }
+        parameters: true, // Include stored parameters
+      },
     });
 
     if (!report) {
-      return res.status(404).json({ message: 'Report not found or unauthorized access' });
+      return res
+        .status(404)
+        .json({ message: 'Report not found or unauthorized access' });
     }
 
     // Record the download
@@ -89,8 +95,8 @@ export default async function handler(
       data: {
         reportId: report.id,
         userId: session.user.id,
-        downloadedAt: new Date()
-      }
+        downloadedAt: new Date(),
+      },
     });
 
     let filePath = report.filePath;
@@ -110,16 +116,23 @@ export default async function handler(
     if (!fileExists) {
       // Fetch the report data using stored parameters or fall back to team-filtered data
       const reportData = await fetchReportData(report, team.id);
-      
+
       // Generate the report file in the requested format
-      const fileInfo = await generateReportFile(report.type, format, reportData);
+      const fileInfo = await generateReportFile(
+        report.type,
+        format,
+        reportData
+      );
       filePath = fileInfo.filePath;
 
       // Update the report record with the new file path if it's PDF (default format)
-      if (format === 'PDF' && (!report.filePath || !fs.existsSync(report.filePath))) {
+      if (
+        format === 'PDF' &&
+        (!report.filePath || !fs.existsSync(report.filePath))
+      ) {
         await prisma.report.update({
           where: { id: report.id },
-          data: { filePath: filePath, fileSize: fileInfo.fileSize }
+          data: { filePath: filePath, fileSize: fileInfo.fileSize },
         });
       }
     }
@@ -130,7 +143,7 @@ export default async function handler(
     // Set appropriate content type and headers
     // Create a cleaned version of the title (no spaces, special chars)
     const cleanTitle = report.title.replace(/[^a-zA-Z0-9]/g, '_');
-    
+
     // Use correct file extension for each format
     let fileExtension: string;
     switch (format) {
@@ -140,7 +153,10 @@ export default async function handler(
         break;
       case 'EXCEL':
         fileExtension = 'xlsx'; // Corrected from 'excel' to 'xlsx'
-        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader(
+          'Content-Type',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
         break;
       case 'PDF':
       default:
@@ -148,14 +164,14 @@ export default async function handler(
         res.setHeader('Content-Type', 'application/pdf');
         break;
     }
-    
+
     const fileName = `${cleanTitle}_${currentDate}.${fileExtension}`;
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
-    
+
     // Stream the file to the client
     const fileStream = fs.createReadStream(filePath!);
     fileStream.pipe(res);
-    
+
     // Handle file streaming errors
     fileStream.on('error', (err) => {
       console.error('Error streaming file:', err);
@@ -164,37 +180,46 @@ export default async function handler(
         res.status(500).json({ message: 'Error streaming file', error: err });
       }
     });
-    
   } catch (error) {
     console.error('Error downloading report:', error);
-    return res.status(500).json({ message: 'Failed to download report', error });
+    return res
+      .status(500)
+      .json({ message: 'Failed to download report', error });
   }
 }
 
 // Function to fetch report data for regeneration
-async function fetchReportData(report: Report & { parameters?: any }, teamId: string): Promise<any> {
+async function fetchReportData(
+  report: Report & { parameters?: any },
+  teamId: string
+): Promise<any> {
   try {
     // Create the base filter to ensure we only access data belonging to this team
     const baseFilter: ComplianceFilter = {
       timestamp: {
         // Default to last 30 days if no parameters
-        gte: report.parameters?.startDate ? new Date(report.parameters.startDate) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-        lte: report.parameters?.endDate ? new Date(report.parameters.endDate) : new Date(),
+        gte: report.parameters?.startDate
+          ? new Date(report.parameters.startDate)
+          : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        lte: report.parameters?.endDate
+          ? new Date(report.parameters.endDate)
+          : new Date(),
       },
       filterDevice: {
         device: {
           zone: {
             location: {
-              teamId // Always enforce team scoping
-            }
-          }
-        }
-      }
+              teamId, // Always enforce team scoping
+            },
+          },
+        },
+      },
     };
 
     // Add location filter if specified in parameters
     if (report.parameters?.locationId) {
-      baseFilter.filterDevice.device.zone.location.id = report.parameters.locationId;
+      baseFilter.filterDevice.device.zone.location.id =
+        report.parameters.locationId;
     }
 
     // Add zone filter if specified in parameters
@@ -211,12 +236,16 @@ async function fetchReportData(report: Report & { parameters?: any }, teamId: st
       case 'REPEAT_OFFENDERS_ANALYSIS':
         return await generateRepeatOffendersAnalysis(baseFilter);
       case 'ZONE_LOCATION_ANALYSIS':
-        return await generateZoneLocationAnalysis(baseFilter, teamId, report.parameters?.locationId);
+        return await generateZoneLocationAnalysis(
+          baseFilter,
+          teamId,
+          report.parameters?.locationId
+        );
       default:
         throw new Error(`Unsupported report type: ${report.type}`);
     }
   } catch (error) {
-    console.error("Error creating report data:", error);
+    console.error('Error creating report data:', error);
     throw error;
   }
 }
@@ -226,7 +255,7 @@ async function fetchReportData(report: Report & { parameters?: any }, teamId: st
 
 async function generateComplianceSummary(filter: any): Promise<any> {
   const totalCompliance = await prisma.pPECompliance.count({
-    where: filter
+    where: filter,
   });
 
   const complianceRecords = await prisma.pPECompliance.findMany({
@@ -248,12 +277,12 @@ async function generateComplianceSummary(filter: any): Promise<any> {
       totalViolations: calculateTotalViolations(complianceByDate),
       dateRange: {
         start: filter.timestamp.gte,
-        end: filter.timestamp.lte
-      }
+        end: filter.timestamp.lte,
+      },
     },
     dailyCompliance: complianceByDate,
     ppeItemCompliance,
-    hourlyCompliance
+    hourlyCompliance,
   };
 }
 
@@ -277,10 +306,10 @@ async function generateViolationTrend(filter: any): Promise<any> {
                   locationId: true,
                   location: {
                     select: {
-                      name: true
-                    }
-                  }
-                }
+                      name: true,
+                    },
+                  },
+                },
               },
               ppeItems: {
                 select: {
@@ -288,17 +317,17 @@ async function generateViolationTrend(filter: any): Promise<any> {
                     select: {
                       ppeItem: {
                         select: {
-                          name: true
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+                          name: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     },
   });
 
@@ -313,13 +342,13 @@ async function generateViolationTrend(filter: any): Promise<any> {
       violationRate: calculateViolationRate(violationsByDate),
       dateRange: {
         start: filter.timestamp.gte,
-        end: filter.timestamp.lte
-      }
+        end: filter.timestamp.lte,
+      },
     },
     dailyViolations: violationsByDate,
     violationTypes,
     hourlyViolations,
-    highRiskZones
+    highRiskZones,
   };
 }
 
@@ -343,10 +372,10 @@ async function generateRepeatOffendersAnalysis(filter: any): Promise<any> {
                   locationId: true,
                   location: {
                     select: {
-                      name: true
-                    }
-                  }
-                }
+                      name: true,
+                    },
+                  },
+                },
               },
               ppeItems: {
                 select: {
@@ -354,17 +383,17 @@ async function generateRepeatOffendersAnalysis(filter: any): Promise<any> {
                     select: {
                       ppeItem: {
                         select: {
-                          name: true
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+                          name: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     },
   });
 
@@ -377,36 +406,44 @@ async function generateRepeatOffendersAnalysis(filter: any): Promise<any> {
         totalIncidents: 0,
         dateRange: {
           start: filter.timestamp.gte,
-          end: filter.timestamp.lte
-        }
+          end: filter.timestamp.lte,
+        },
       },
-      repeatOffenders: []
+      repeatOffenders: [],
     };
   }
 
-  const offenderDetails = processOffenderDetails(complianceRecords, repeatOffenders);
+  const offenderDetails = processOffenderDetails(
+    complianceRecords,
+    repeatOffenders
+  );
 
   return {
     summary: {
       totalOffenders: repeatOffenders.length,
-      totalIncidents: repeatOffenders.reduce((acc, curr) => acc + curr.violations, 0),
+      totalIncidents: repeatOffenders.reduce(
+        (acc, curr) => acc + curr.violations,
+        0
+      ),
       dateRange: {
         start: filter.timestamp.gte,
-        end: filter.timestamp.lte
-      }
+        end: filter.timestamp.lte,
+      },
     },
     repeatOffenders: repeatOffenders.map((offender, index) => ({
       ...offender,
       rank: index + 1,
-      ...(offenderDetails.find(d => d.workerId === offender.workerId) || {})
-    }))
+      ...(offenderDetails.find((d) => d.workerId === offender.workerId) || {}),
+    })),
   };
 }
 
-async function generateZoneLocationAnalysis(filter: any, teamId: string, locationId?: string): Promise<any> {
-  const locationFilter = locationId 
-    ? { id: locationId }
-    : { teamId };
+async function generateZoneLocationAnalysis(
+  filter: any,
+  teamId: string,
+  locationId?: string
+): Promise<any> {
+  const locationFilter = locationId ? { id: locationId } : { teamId };
 
   const locations = await prisma.location.findMany({
     where: locationFilter,
@@ -426,16 +463,16 @@ async function generateZoneLocationAnalysis(filter: any, teamId: string, locatio
                     where: {
                       timestamp: {
                         gte: filter.timestamp.gte,
-                        lte: filter.timestamp.lte
-                      }
+                        lte: filter.timestamp.lte,
+                      },
                     },
                     select: {
                       id: true,
                       compliances: true,
-                      timestamp: true
-                    }
-                  }
-                }
+                      timestamp: true,
+                    },
+                  },
+                },
               },
               ppeItems: {
                 select: {
@@ -443,37 +480,43 @@ async function generateZoneLocationAnalysis(filter: any, teamId: string, locatio
                     select: {
                       ppeItem: {
                         select: {
-                          name: true
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
+                          name: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   });
 
   const zonesData = processZoneAnalysisData(locations);
-  const zonesArray = Object.values(zonesData).sort((a: any, b: any) => a.complianceRate - b.complianceRate);
+  const zonesArray = Object.values(zonesData).sort(
+    (a: any, b: any) => a.complianceRate - b.complianceRate
+  );
 
   return {
     summary: {
       totalZones: zonesArray.length,
-      averageComplianceRate: zonesArray.length > 0 
-        ? zonesArray.reduce((sum: number, zone: any) => sum + zone.complianceRate, 0) / zonesArray.length
-        : 0,
+      averageComplianceRate:
+        zonesArray.length > 0
+          ? zonesArray.reduce(
+              (sum: number, zone: any) => sum + zone.complianceRate,
+              0
+            ) / zonesArray.length
+          : 0,
       worstPerformingZone: zonesArray[0]?.zoneName || 'N/A',
       bestPerformingZone: zonesArray[zonesArray.length - 1]?.zoneName || 'N/A',
       dateRange: {
         start: filter.timestamp.gte,
-        end: filter.timestamp.lte
-      }
+        end: filter.timestamp.lte,
+      },
     },
-    zones: zonesArray
+    zones: zonesArray,
   };
 }
 
@@ -482,29 +525,39 @@ function isRecordCompliant(compliances: any): boolean {
   if (typeof compliances !== 'object' || compliances === null) {
     return false;
   }
-  return !Object.values(compliances).some(value => value === "No");
+  return !Object.values(compliances).some((value) => value === 'No');
 }
 
-function processComplianceByDate(records: any[]): Array<{date: string; total: number; compliant: number; violations: number}> {
-  const byDate: Record<string, {date: string; total: number; compliant: number; violations: number}> = {};
-  
-  records.forEach(record => {
+function processComplianceByDate(
+  records: any[]
+): Array<{
+  date: string;
+  total: number;
+  compliant: number;
+  violations: number;
+}> {
+  const byDate: Record<
+    string,
+    { date: string; total: number; compliant: number; violations: number }
+  > = {};
+
+  records.forEach((record) => {
     const date = new Date(record.timestamp).toISOString().split('T')[0];
     if (!byDate[date]) {
       byDate[date] = { date, total: 0, compliant: 0, violations: 0 };
     }
-    
+
     byDate[date].total++;
-    
+
     const recordCompliant = isRecordCompliant(record.compliances);
-    
+
     if (recordCompliant) {
       byDate[date].compliant++;
     } else {
       byDate[date].violations++;
     }
   });
-  
+
   return Object.values(byDate);
 }
 
@@ -516,11 +569,11 @@ async function getPPEItemCompliance(filter: any): Promise<Array<any>> {
           some: {
             timestamp: {
               gte: filter.timestamp.gte,
-              lte: filter.timestamp.lte
-            }
-          }
-        }
-      }
+              lte: filter.timestamp.lte,
+            },
+          },
+        },
+      },
     },
     select: {
       id: true,
@@ -532,12 +585,12 @@ async function getPPEItemCompliance(filter: any): Promise<Array<any>> {
               ppeItem: {
                 select: {
                   id: true,
-                  name: true
-                }
-              }
-            }
-          }
-        }
+                  name: true,
+                },
+              },
+            },
+          },
+        },
       },
       filterDevice: {
         select: {
@@ -545,67 +598,75 @@ async function getPPEItemCompliance(filter: any): Promise<Array<any>> {
             where: {
               timestamp: {
                 gte: filter.timestamp.gte,
-                lte: filter.timestamp.lte
-              }
+                lte: filter.timestamp.lte,
+              },
             },
             select: {
-              compliances: true
-            }
-          }
-        }
-      }
-    }
+              compliances: true,
+            },
+          },
+        },
+      },
+    },
   });
 
-  const ppeCompliance: Record<string, { name: string; total: number; compliant: number }> = {};
-  
-  devices.forEach(device => {
-    device.ppeItems.forEach(item => {
+  const ppeCompliance: Record<
+    string,
+    { name: string; total: number; compliant: number }
+  > = {};
+
+  devices.forEach((device) => {
+    device.ppeItems.forEach((item) => {
       const ppeName = item.teamPPEItem.ppeItem.name;
       if (!ppeCompliance[ppeName]) {
         ppeCompliance[ppeName] = { name: ppeName, total: 0, compliant: 0 };
       }
-      
-      device.filterDevice?.compliance.forEach(compliance => {
+
+      device.filterDevice?.compliance.forEach((compliance) => {
         ppeCompliance[ppeName].total++;
-        
+
         const complianceKey = getPPEComplianceKey(ppeName);
-        
-        if (compliance.compliances && 
-            typeof compliance.compliances === 'object' &&
-            complianceKey &&
-            compliance.compliances[complianceKey] === "Yes") {
+
+        if (
+          compliance.compliances &&
+          typeof compliance.compliances === 'object' &&
+          complianceKey &&
+          compliance.compliances[complianceKey] === 'Yes'
+        ) {
           ppeCompliance[ppeName].compliant++;
         }
       });
     });
   });
-  
-  return Object.values(ppeCompliance).map(item => ({
+
+  return Object.values(ppeCompliance).map((item) => ({
     ...item,
-    complianceRate: item.total > 0 ? (item.compliant / item.total) * 100 : 0
+    complianceRate: item.total > 0 ? (item.compliant / item.total) * 100 : 0,
   }));
 }
 
 function calculateHourlyCompliance(records: any[]): Array<any> {
-  const byHour: Record<number, { hour: number; total: number; compliant: number }> = {};
-  
-  records.forEach(record => {
+  const byHour: Record<
+    number,
+    { hour: number; total: number; compliant: number }
+  > = {};
+
+  records.forEach((record) => {
     const hour = new Date(record.timestamp).getHours();
     if (!byHour[hour]) {
       byHour[hour] = { hour, total: 0, compliant: 0 };
     }
-    
+
     byHour[hour].total++;
-    
+
     if (isRecordCompliant(record.compliances)) {
       byHour[hour].compliant++;
     }
   });
-  
-  return Object.values(byHour).map(item => ({
+
+  return Object.values(byHour).map((item) => ({
     ...item,
-    complianceRate: item.total > 0 ? (item.compliant / item.total) * 100 : 0
+    complianceRate: item.total > 0 ? (item.compliant / item.total) * 100 : 0,
   }));
 }
 
@@ -613,7 +674,7 @@ function calculateComplianceRate(complianceData: Array<any>): number {
   let totalCompliant = 0;
   let totalDetections = 0;
 
-  complianceData.forEach(day => {
+  complianceData.forEach((day) => {
     totalCompliant += Number(day.compliant || 0);
     totalDetections += Number(day.total || 0);
   });
@@ -622,55 +683,75 @@ function calculateComplianceRate(complianceData: Array<any>): number {
 }
 
 function calculateTotalViolations(complianceData: Array<any>): number {
-  return complianceData.reduce((sum, day) => sum + Number(day.violations || 0), 0);
+  return complianceData.reduce(
+    (sum, day) => sum + Number(day.violations || 0),
+    0
+  );
 }
 
 function getPPEComplianceKey(ppeName: string): string | undefined {
   const mapping: Record<string, string> = {
-    'Vest': 'VestCompliance',
-    'Gloves': 'GlovesCompliance',
+    Vest: 'VestCompliance',
+    Gloves: 'GlovesCompliance',
     'Hard Hat': 'HardHatCompliance',
     'Ear Protection': 'EarProtectionCompliance',
     'Safety Glasses': 'SafetyGlassesCompliance',
     'Steel-toe Boots': 'Steel-toeBootsCompliance',
-    'Respiratory Mask': 'RespiratoryMaskCompliance'
+    'Respiratory Mask': 'RespiratoryMaskCompliance',
   };
-  
-  return mapping[ppeName] || Object.values(mapping).find(key => ppeName.includes(key.replace('Compliance', '')));
+
+  return (
+    mapping[ppeName] ||
+    Object.values(mapping).find((key) =>
+      ppeName.includes(key.replace('Compliance', ''))
+    )
+  );
 }
 
-function processViolationsByDate(records: any[]): Array<{date: string; total_detections: number; violations: number}> {
-  const byDate: Record<string, {date: string; total_detections: number; violations: number}> = {};
-  
-  records.forEach(record => {
+function processViolationsByDate(
+  records: any[]
+): Array<{ date: string; total_detections: number; violations: number }> {
+  const byDate: Record<
+    string,
+    { date: string; total_detections: number; violations: number }
+  > = {};
+
+  records.forEach((record) => {
     const date = new Date(record.timestamp).toISOString().split('T')[0];
     if (!byDate[date]) {
       byDate[date] = { date, total_detections: 0, violations: 0 };
     }
-    
+
     byDate[date].total_detections++;
-    
+
     if (!isRecordCompliant(record.compliances)) {
       byDate[date].violations++;
     }
   });
-  
+
   return Object.values(byDate);
 }
 
-function processViolationTypes(records: any[]): Array<{name: string; violations: number}> {
-  const violationsByType: Record<string, {name: string; violations: number}> = {};
-  
-  records.forEach(record => {
-    if (!isRecordCompliant(record.compliances) && record.filterDevice?.device?.ppeItems) {
+function processViolationTypes(
+  records: any[]
+): Array<{ name: string; violations: number }> {
+  const violationsByType: Record<string, { name: string; violations: number }> =
+    {};
+
+  records.forEach((record) => {
+    if (
+      !isRecordCompliant(record.compliances) &&
+      record.filterDevice?.device?.ppeItems
+    ) {
       record.filterDevice.device.ppeItems.forEach((item: any) => {
         const ppeName = item.teamPPEItem.ppeItem.name;
         const complianceKey = getPPEComplianceKey(ppeName);
-        
-        if (complianceKey && 
-            record.compliances && 
-            record.compliances[complianceKey] === "No") {
-          
+
+        if (
+          complianceKey &&
+          record.compliances &&
+          record.compliances[complianceKey] === 'No'
+        ) {
           if (!violationsByType[ppeName]) {
             violationsByType[ppeName] = { name: ppeName, violations: 0 };
           }
@@ -679,77 +760,90 @@ function processViolationTypes(records: any[]): Array<{name: string; violations:
       });
     }
   });
-  
+
   return Object.values(violationsByType);
 }
 
 function processHourlyViolations(records: any[]): Array<any> {
-  const byHour: Record<number, { hour: number; total: number; violations: number }> = {};
-  
-  records.forEach(record => {
+  const byHour: Record<
+    number,
+    { hour: number; total: number; violations: number }
+  > = {};
+
+  records.forEach((record) => {
     const hour = new Date(record.timestamp).getHours();
     if (!byHour[hour]) {
       byHour[hour] = { hour, total: 0, violations: 0 };
     }
-    
+
     byHour[hour].total++;
-    
+
     if (!isRecordCompliant(record.compliances)) {
       byHour[hour].violations++;
     }
   });
-  
-  return Object.values(byHour).map(item => ({
+
+  return Object.values(byHour).map((item) => ({
     ...item,
-    violationRate: item.total > 0 ? (item.violations / item.total) * 100 : 0
+    violationRate: item.total > 0 ? (item.violations / item.total) * 100 : 0,
   }));
 }
 
 function processHighRiskZones(records: any[]): Array<any> {
-  const zoneViolations: Record<string, {
-    zone: string;
-    location: string;
-    total: number;
-    violations: number;
-  }> = {};
-  
-  records.forEach(record => {
+  const zoneViolations: Record<
+    string,
+    {
+      zone: string;
+      location: string;
+      total: number;
+      violations: number;
+    }
+  > = {};
+
+  records.forEach((record) => {
     if (record.filterDevice?.device?.zone) {
       const zoneName = record.filterDevice.device.zone.name;
       const locationName = record.filterDevice.device.zone.location.name;
       const key = `${zoneName}_${locationName}`;
-      
+
       if (!zoneViolations[key]) {
-        zoneViolations[key] = { 
-          zone: zoneName, 
-          location: locationName, 
-          total: 0, 
-          violations: 0 
+        zoneViolations[key] = {
+          zone: zoneName,
+          location: locationName,
+          total: 0,
+          violations: 0,
         };
       }
-      
+
       zoneViolations[key].total++;
-      
+
       if (!isRecordCompliant(record.compliances)) {
         zoneViolations[key].violations++;
       }
     }
   });
-  
+
   return Object.values(zoneViolations)
-    .map(zone => ({
+    .map((zone) => ({
       ...zone,
-      violationRate: zone.total > 0 ? (zone.violations / zone.total) * 100 : 0
+      violationRate: zone.total > 0 ? (zone.violations / zone.total) * 100 : 0,
     }))
     .sort((a, b) => b.violations - a.violations)
     .slice(0, 10);
 }
 
-function calculateTotalViolationsFromArray(violationData: Array<{violations: number}>): number {
-  return violationData.reduce((sum, item) => sum + Number(item.violations || 0), 0);
+function calculateTotalViolationsFromArray(
+  violationData: Array<{ violations: number }>
+): number {
+  return violationData.reduce(
+    (sum, item) => sum + Number(item.violations || 0),
+    0
+  );
 }
 
-function calculateViolationRate(violationData: Array<{total_detections: number; violations: number}>): number {
+function calculateViolationRate(
+  violationData: Array<{ total_detections: number; violations: number }>
+): number {
   let totalViolations = 0;
   let totalDetections = 0;
 
@@ -762,75 +856,97 @@ function calculateViolationRate(violationData: Array<{total_detections: number; 
 }
 
 function processRepeatOffenders(records: any[]): Array<any> {
-  const offenders: Record<string, {
-    workerId: string;
-    total_detections: number;
-    violations: number;
-  }> = {};
-  
-  records.forEach(record => {
+  const offenders: Record<
+    string,
+    {
+      workerId: string;
+      total_detections: number;
+      violations: number;
+    }
+  > = {};
+
+  records.forEach((record) => {
     const workerId = record.workerId;
     if (!workerId) return; // Skip records without workerId
-    
+
     if (!offenders[workerId]) {
-      offenders[workerId] = { 
-        workerId, 
-        total_detections: 0, 
-        violations: 0 
+      offenders[workerId] = {
+        workerId,
+        total_detections: 0,
+        violations: 0,
       };
     }
-    
+
     offenders[workerId].total_detections++;
-    
+
     if (!isRecordCompliant(record.compliances)) {
       offenders[workerId].violations++;
     }
   });
-  
+
   return Object.values(offenders)
-    .filter(offender => offender.violations > 1)
-    .map(offender => ({
+    .filter((offender) => offender.violations > 1)
+    .map((offender) => ({
       ...offender,
-      violationRate: offender.total_detections > 0 ? (offender.violations / offender.total_detections) * 100 : 0
+      violationRate:
+        offender.total_detections > 0
+          ? (offender.violations / offender.total_detections) * 100
+          : 0,
     }))
     .sort((a, b) => b.violations - a.violations)
     .slice(0, 20);
 }
 
-function processOffenderDetails(records: any[], repeatOffenders: any[]): Array<{
+function processOffenderDetails(
+  records: any[],
+  repeatOffenders: any[]
+): Array<{
   workerId: string;
   totalDetections: number;
-  violationsByType: Array<{type: string; count: number}>;
-  violationsByLocation: Array<{location: string; zone: string; violations: number}>;
+  violationsByType: Array<{ type: string; count: number }>;
+  violationsByLocation: Array<{
+    location: string;
+    zone: string;
+    violations: number;
+  }>;
 }> {
-  const topWorkerIds = repeatOffenders.slice(0, 10).map(o => o.workerId);
+  const topWorkerIds = repeatOffenders.slice(0, 10).map((o) => o.workerId);
   const offenderDetails: Array<{
     workerId: string;
     totalDetections: number;
-    violationsByType: Array<{type: string; count: number}>;
-    violationsByLocation: Array<{location: string; zone: string; violations: number}>;
+    violationsByType: Array<{ type: string; count: number }>;
+    violationsByLocation: Array<{
+      location: string;
+      zone: string;
+      violations: number;
+    }>;
   }> = [];
-  
+
   for (const workerId of topWorkerIds) {
     if (!workerId) continue; // Skip invalid workerIds
-    
-    const workerRecords = records.filter(r => r.workerId === workerId);
-    
-    const violationsByType: Record<string, {type: string; count: number}> = {};
-    const violationsByLocation: Record<string, {location: string; zone: string; violations: number}> = {};
-    
-    workerRecords.forEach(record => {
+
+    const workerRecords = records.filter((r) => r.workerId === workerId);
+
+    const violationsByType: Record<string, { type: string; count: number }> =
+      {};
+    const violationsByLocation: Record<
+      string,
+      { location: string; zone: string; violations: number }
+    > = {};
+
+    workerRecords.forEach((record) => {
       if (!isRecordCompliant(record.compliances)) {
         // Process violations by type
         if (record.filterDevice?.device?.ppeItems) {
           record.filterDevice.device.ppeItems.forEach((item: any) => {
             const ppeName = item.teamPPEItem.ppeItem.name;
             const complianceKey = getPPEComplianceKey(ppeName);
-            
-            if (complianceKey && 
-                record.compliances && 
-                record.compliances[complianceKey] === "No") {
-              
+
+            if (
+              complianceKey &&
+              record.compliances &&
+              record.compliances[complianceKey] === 'No'
+            ) {
               if (!violationsByType[ppeName]) {
                 violationsByType[ppeName] = { type: ppeName, count: 0 };
               }
@@ -838,106 +954,114 @@ function processOffenderDetails(records: any[], repeatOffenders: any[]): Array<{
             }
           });
         }
-        
+
         // Process violations by location
         if (record.filterDevice?.device?.zone) {
           const locationName = record.filterDevice.device.zone.location.name;
           const zoneName = record.filterDevice.device.zone.name;
           const key = `${locationName}_${zoneName}`;
-          
+
           if (!violationsByLocation[key]) {
-            violationsByLocation[key] = { 
-              location: locationName, 
-              zone: zoneName, 
-              violations: 0 
+            violationsByLocation[key] = {
+              location: locationName,
+              zone: zoneName,
+              violations: 0,
             };
           }
-          
+
           violationsByLocation[key].violations++;
         }
       }
     });
-    
+
     offenderDetails.push({
       workerId,
       totalDetections: workerRecords.length,
       violationsByType: Object.values(violationsByType),
-      violationsByLocation: Object.values(violationsByLocation)
+      violationsByLocation: Object.values(violationsByLocation),
     });
   }
-  
+
   return offenderDetails;
 }
 
 function processZoneAnalysisData(locations: any[]): Record<string, any> {
   const zonesData: Record<string, any> = {};
-  
-  locations.forEach(location => {
+
+  locations.forEach((location) => {
     if (!location.Zone) return;
-    
+
     location.Zone.forEach((zone: any) => {
       if (!zone.devices) return;
-      
+
       let totalDetections = 0;
       let compliant = 0;
       let violations = 0;
-      const ppeCompliance: Record<string, {
-        ppeName: string;
-        totalDetections: number;
-        compliant: number;
-      }> = {};
-      const timeSeriesData: Record<string, {
-        date: string;
-        totalDetections: number;
-        compliant: number;
-      }> = {};
-      
+      const ppeCompliance: Record<
+        string,
+        {
+          ppeName: string;
+          totalDetections: number;
+          compliant: number;
+        }
+      > = {};
+      const timeSeriesData: Record<
+        string,
+        {
+          date: string;
+          totalDetections: number;
+          compliant: number;
+        }
+      > = {};
+
       zone.devices.forEach((device: any) => {
         if (device.filterDevice?.compliance) {
           device.filterDevice.compliance.forEach((record: any) => {
             totalDetections++;
-            
+
             const recordCompliant = isRecordCompliant(record.compliances);
-            
+
             if (recordCompliant) {
               compliant++;
             } else {
               violations++;
             }
-            
+
             // Process PPE compliance
             if (device.ppeItems) {
               device.ppeItems.forEach((item: any) => {
                 const ppeName = item.teamPPEItem.ppeItem.name;
                 if (!ppeCompliance[ppeName]) {
-                  ppeCompliance[ppeName] = { 
-                    ppeName, 
-                    totalDetections: 0, 
-                    compliant: 0 
+                  ppeCompliance[ppeName] = {
+                    ppeName,
+                    totalDetections: 0,
+                    compliant: 0,
                   };
                 }
-                
+
                 ppeCompliance[ppeName].totalDetections++;
-                
+
                 const complianceKey = getPPEComplianceKey(ppeName);
-                if (complianceKey && 
-                    record.compliances && 
-                    record.compliances[complianceKey] === "Yes") {
+                if (
+                  complianceKey &&
+                  record.compliances &&
+                  record.compliances[complianceKey] === 'Yes'
+                ) {
                   ppeCompliance[ppeName].compliant++;
                 }
               });
             }
-            
+
             // Process time series data
             const date = new Date(record.timestamp).toISOString().split('T')[0];
             if (!timeSeriesData[date]) {
-              timeSeriesData[date] = { 
-                date, 
-                totalDetections: 0, 
-                compliant: 0 
+              timeSeriesData[date] = {
+                date,
+                totalDetections: 0,
+                compliant: 0,
               };
             }
-            
+
             timeSeriesData[date].totalDetections++;
             if (recordCompliant) {
               timeSeriesData[date].compliant++;
@@ -945,7 +1069,7 @@ function processZoneAnalysisData(locations: any[]): Record<string, any> {
           });
         }
       });
-      
+
       // Only add zones with data
       if (totalDetections > 0) {
         zonesData[zone.id] = {
@@ -956,23 +1080,26 @@ function processZoneAnalysisData(locations: any[]): Record<string, any> {
           totalDetections,
           compliant,
           violations,
-          complianceRate: totalDetections > 0 ? (compliant / totalDetections) * 100 : 0,
-          ppeCompliance: Object.values(ppeCompliance).map(item => ({
+          complianceRate:
+            totalDetections > 0 ? (compliant / totalDetections) * 100 : 0,
+          ppeCompliance: Object.values(ppeCompliance).map((item) => ({
             ...item,
-            complianceRate: item.totalDetections > 0 
-              ? (item.compliant / item.totalDetections) * 100 
-              : 0
+            complianceRate:
+              item.totalDetections > 0
+                ? (item.compliant / item.totalDetections) * 100
+                : 0,
           })),
-          timeSeriesData: Object.values(timeSeriesData).map(item => ({
+          timeSeriesData: Object.values(timeSeriesData).map((item) => ({
             ...item,
-            complianceRate: item.totalDetections > 0 
-              ? (item.compliant / item.totalDetections) * 100 
-              : 0
-          }))
+            complianceRate:
+              item.totalDetections > 0
+                ? (item.compliant / item.totalDetections) * 100
+                : 0,
+          })),
         };
       }
     });
   });
-  
+
   return zonesData;
 }

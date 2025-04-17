@@ -6,24 +6,24 @@ const prisma = new PrismaClient();
 
 // The compliance field mapping between display names and DB field names
 const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Vest': 'VestCompliance',
-  'Gloves': 'GlovesCompliance',
+  Vest: 'VestCompliance',
+  Gloves: 'GlovesCompliance',
   'Hard Hat': 'HardHatCompliance',
   'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance'
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
 };
 
 // Reverse mapping for API response fields
 const API_FIELD_MAP: Record<string, string> = {
-  'VestCompliance': 'vest',
-  'GlovesCompliance': 'gloves',
-  'HardHatCompliance': 'hardHat',
-  'EarProtectionCompliance': 'earProtection',
-  'SafetyGlassesCompliance': 'safetyGlasses',
+  VestCompliance: 'vest',
+  GlovesCompliance: 'gloves',
+  HardHatCompliance: 'hardHat',
+  EarProtectionCompliance: 'earProtection',
+  SafetyGlassesCompliance: 'safetyGlasses',
   'Steel-toeBootsCompliance': 'steelToeBoots',
-  'RespiratoryMaskCompliance': 'respiratoryMask'
+  RespiratoryMaskCompliance: 'respiratoryMask',
 };
 
 export default async function handler(
@@ -42,13 +42,13 @@ export default async function handler(
     // Get team info
     const team = await prisma.team.findUnique({
       where: { slug },
-      select: { 
+      select: {
         id: true,
         teamPPEItem: {
           where: { active: true },
-          include: { ppeItem: true }
-        }
-      }
+          include: { ppeItem: true },
+        },
+      },
     });
 
     if (!team) {
@@ -56,8 +56,8 @@ export default async function handler(
     }
 
     // Get active PPE item names for this team
-    const activePPEItems = team.teamPPEItem.map(item => item.ppeItem.name);
-    
+    const activePPEItems = team.teamPPEItem.map((item) => item.ppeItem.name);
+
     // Get compliance data for the active PPE items
     const complianceRecords = await prisma.pPECompliance.findMany({
       where: {
@@ -65,29 +65,32 @@ export default async function handler(
           device: {
             zone: {
               location: {
-                teamId: team.id
-              }
-            }
-          }
-        }
+                teamId: team.id,
+              },
+            },
+          },
+        },
       },
       orderBy: { timestamp: 'desc' },
-      take: 1000 // Limit to recent records for performance
+      take: 1000, // Limit to recent records for performance
     });
 
     // Process compliance data
-    const complianceStats: Record<string, { total: number, compliant: number }> = {};
-    
+    const complianceStats: Record<
+      string,
+      { total: number; compliant: number }
+    > = {};
+
     // Initialize counts for all potential compliance fields
-    Object.keys(PPE_COMPLIANCE_MAP).forEach(item => {
+    Object.keys(PPE_COMPLIANCE_MAP).forEach((item) => {
       const dbField = PPE_COMPLIANCE_MAP[item];
       complianceStats[dbField] = { total: 0, compliant: 0 };
     });
 
     // Count compliances
-    complianceRecords.forEach(record => {
+    complianceRecords.forEach((record) => {
       const compliances = record.compliances as Record<string, string>;
-      
+
       Object.entries(compliances).forEach(([field, value]) => {
         if (complianceStats[field]) {
           complianceStats[field].total++;
@@ -109,7 +112,7 @@ export default async function handler(
         if (apiField) {
           result[apiField] = (counts.compliant / counts.total) * 100;
         }
-        
+
         // Add to overall totals
         overallTotal += counts.total;
         overallCompliant += counts.compliant;
@@ -117,14 +120,15 @@ export default async function handler(
     });
 
     // Calculate overall compliance
-    result.overall = overallTotal > 0 
-      ? (overallCompliant / overallTotal) * 100 
-      : 0;
+    result.overall =
+      overallTotal > 0 ? (overallCompliant / overallTotal) * 100 : 0;
 
     return res.status(200).json(result);
   } catch (error) {
     console.error('Error fetching compliance data:', error);
-    return res.status(500).json({ error: { message: 'Internal server error' } });
+    return res
+      .status(500)
+      .json({ error: { message: 'Internal server error' } });
   } finally {
     await prisma.$disconnect();
   }

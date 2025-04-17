@@ -29,12 +29,14 @@ interface AlertsResponse {
  * @param offset Pagination offset
  */
 export function useAlerts(
-  teamSlug: string | undefined, 
+  teamSlug: string | undefined,
   limit: number = 10,
   offset: number = 0
 ) {
   const { data, error, isLoading, mutate } = useSWR<AlertsResponse>(
-    teamSlug ? `/api/teams/${teamSlug}/alerts?limit=${limit}&offset=${offset}` : null,
+    teamSlug
+      ? `/api/teams/${teamSlug}/alerts?limit=${limit}&offset=${offset}`
+      : null,
     fetcher,
     { refreshInterval: 30000 } // refresh every 30 seconds
   );
@@ -47,7 +49,7 @@ export function useAlerts(
     offset: data?.offset || offset,
     isLoading,
     error,
-    mutate
+    mutate,
   };
 }
 
@@ -63,9 +65,12 @@ export function useResolveAlert(teamSlug: string | undefined) {
     }
 
     try {
-      const response = await fetch(`/api/teams/${teamSlug}/alerts/${alertId}/resolve`, {
-        method: 'POST',
-      });
+      const response = await fetch(
+        `/api/teams/${teamSlug}/alerts/${alertId}/resolve`,
+        {
+          method: 'POST',
+        }
+      );
 
       if (!response.ok) {
         const error = await response.json();

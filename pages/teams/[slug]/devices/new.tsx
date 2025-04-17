@@ -6,7 +6,10 @@ import Head from 'next/head';
 import { getSession } from '@/lib/session';
 import { getUserBySession } from 'models/user';
 import { prisma } from 'lib/prisma';
-import DeviceForm, { DeviceFormData, TeamPPEItemWithDetails } from 'components/devices/DeviceForm';
+import DeviceForm, {
+  DeviceFormData,
+  TeamPPEItemWithDetails,
+} from 'components/devices/DeviceForm';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useTenantType } from 'utils/tenantAccess';
 import { toast } from '@/lib/toast';
@@ -16,39 +19,49 @@ import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/h
 
 export default function NewDevicePage() {
   const router = useRouter();
-  const { slug, zoneId: urlZoneId } = router.query as { slug: string; zoneId?: string };
+  const { slug, zoneId: urlZoneId } = router.query as {
+    slug: string;
+    zoneId?: string;
+  };
   const { theme } = useOrgTheme(slug || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [activePPEItems, setActivePPEItems] = useState<TeamPPEItemWithDetails[]>([]);
+  const [activePPEItems, setActivePPEItems] = useState<
+    TeamPPEItemWithDetails[]
+  >([]);
   const { hasAccess: isPPETenant } = useTenantType('PPE');
   const [selectedZoneId, setSelectedZoneId] = useState<string>('');
-  
+
   // Use the hook to get all zones from all locations
-  const { allZones, isLoading: zonesLoading, error: zonesError } = useAllLocationZones(slug);
-  
+  const {
+    allZones,
+    isLoading: zonesLoading,
+    error: zonesError,
+  } = useAllLocationZones(slug);
+
   useEffect(() => {
     // Pre-select zone if provided in URL
     if (urlZoneId && !selectedZoneId) {
       setSelectedZoneId(urlZoneId);
     }
-    
+
     // Only fetch PPE items if this is a PPE tenant
     if (isPPETenant && slug) {
       fetchPPEItems();
     }
   }, [slug, isPPETenant, urlZoneId, selectedZoneId]);
 
-  
   const fetchPPEItems = async () => {
     try {
       const response = await fetch(`/api/teams/${slug}/ppe-items`);
       if (!response.ok) {
         throw new Error(`Failed to fetch PPE items: ${response.statusText}`);
       }
-      
+
       const data = await response.json();
       // Only use items that are active in the team
-      const activeItems = data.data.filter((item: TeamPPEItemWithDetails) => item.active);
+      const activeItems = data.data.filter(
+        (item: TeamPPEItemWithDetails) => item.active
+      );
       setActivePPEItems(activeItems);
     } catch (error: any) {
       console.error('Failed to fetch PPE items:', error);
@@ -61,16 +74,16 @@ export default function NewDevicePage() {
       toast.error('Please select a zone for the device');
       return;
     }
-    
+
     setIsSubmitting(true);
-    
+
     try {
       // Find the location ID from the selected zone
-      const selectedZone = allZones.find(zone => zone.id === selectedZoneId);
+      const selectedZone = allZones.find((zone) => zone.id === selectedZoneId);
       if (!selectedZone) {
         throw new Error('Selected zone not found');
       }
-      
+
       // Convert deviceType to enum value expected by API
       const deviceData = {
         ...formData,
@@ -81,13 +94,16 @@ export default function NewDevicePage() {
 
       console.log('Device data to be sent:', deviceData);
 
-      const response = await fetch(`/api/teams/${slug}/locations/${selectedZone.locationId}/zones/${selectedZoneId}/devices`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(deviceData),
-      });
+      const response = await fetch(
+        `/api/teams/${slug}/locations/${selectedZone.locationId}/zones/${selectedZoneId}/devices`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(deviceData),
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -97,7 +113,9 @@ export default function NewDevicePage() {
       toast.success('Device created successfully');
       router.push(`/teams/${slug}/devices`);
     } catch (error: any) {
-      toast.error(error.message || 'An error occurred while creating the device');
+      toast.error(
+        error.message || 'An error occurred while creating the device'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -152,7 +170,9 @@ export default function NewDevicePage() {
 
         {/* Zone Selection */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">Select Zone</h2>
+          <h2 className="font-semibold text-xl dark:text-gray-300">
+            Select Zone
+          </h2>
           <div className="flex flex-col gap-2">
             <div className="flex flex-col">
               <label htmlFor="zoneId" className="mb-1 dark:text-gray-300">
@@ -165,14 +185,16 @@ export default function NewDevicePage() {
                 required
               >
                 <option value="">Select a zone</option>
-                {allZones.map(zone => (
+                {allZones.map((zone) => (
                   <option key={zone.id} value={zone.id}>
                     {zone.name} ({zone.locationName || 'Unknown Location'})
                   </option>
                 ))}
               </select>
               {!selectedZoneId && (
-                <p className="mt-1 text-sm text-red-500">Please select a zone for this device</p>
+                <p className="mt-1 text-sm text-red-500">
+                  Please select a zone for this device
+                </p>
               )}
             </div>
           </div>
@@ -180,9 +202,9 @@ export default function NewDevicePage() {
 
         {/* Device Form */}
         {selectedZoneId && (
-          <DeviceForm 
-            onSubmit={handleSubmit} 
-            onCancel={handleCancel} 
+          <DeviceForm
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
             isSubmitting={isSubmitting}
             availablePPEItems={activePPEItems}
           />

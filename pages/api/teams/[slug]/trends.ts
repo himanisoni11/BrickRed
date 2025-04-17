@@ -1,17 +1,27 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { throwIfNoTeamAccess } from 'models/team';
 import { prisma } from '@/lib/prisma';
-import { format, subWeeks, subMonths, startOfWeek, startOfMonth, endOfWeek, endOfMonth, eachWeekOfInterval, eachMonthOfInterval } from 'date-fns';
+import {
+  format,
+  subWeeks,
+  subMonths,
+  startOfWeek,
+  startOfMonth,
+  endOfWeek,
+  endOfMonth,
+  eachWeekOfInterval,
+  eachMonthOfInterval,
+} from 'date-fns';
 
 // Mapping between PPE item names and compliance field names
 const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Vest': 'VestCompliance',
-  'Gloves': 'GlovesCompliance',
+  Vest: 'VestCompliance',
+  Gloves: 'GlovesCompliance',
   'Hard Hat': 'HardHatCompliance',
   'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance'
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
 };
 
 export interface TrendDataPoint {
@@ -27,7 +37,9 @@ export default async function handler(
   try {
     if (req.method !== 'GET') {
       res.setHeader('Allow', ['GET']);
-      return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
+      return res
+        .status(405)
+        .json({ error: `Method ${req.method} Not Allowed` });
     }
 
     // Authenticate request
@@ -36,26 +48,27 @@ export default async function handler(
 
     // Determine date range based on period
     const today = new Date();
-    const startDate = period === 'week' ? subWeeks(today, 5) : subMonths(today, 5);
-    
+    const startDate =
+      period === 'week' ? subWeeks(today, 5) : subMonths(today, 5);
+
     // Get team and active PPE items
     const team = await prisma.team.findUnique({
       where: { slug: slug as string },
       include: {
         teamPPEItem: {
           where: { active: true },
-          include: { ppeItem: true }
-        }
-      }
+          include: { ppeItem: true },
+        },
+      },
     });
-    
+
     if (!team) {
       return res.status(404).json({ error: 'Team not found' });
     }
-    
+
     // Create a map of active PPE items for tracking violations
     const activePPEItems = new Map<string, string>(); // Map from compliance field to display name
-    team.teamPPEItem.forEach(item => {
+    team.teamPPEItem.forEach((item) => {
       const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
       if (complianceField) {
         // Use short name for display (without "Compliance")
@@ -71,18 +84,18 @@ export default async function handler(
             zone: {
               location: {
                 Team: {
-                  slug: slug as string
-                }
-              }
-            }
-          }
+                  slug: slug as string,
+                },
+              },
+            },
+          },
         },
-        timestamp: { gte: startDate }
+        timestamp: { gte: startDate },
       },
       select: {
         compliances: true,
-        timestamp: true
-      }
+        timestamp: true,
+      },
     });
 
     let trendData: TrendDataPoint[] = [];
@@ -91,15 +104,15 @@ export default async function handler(
       // Get all weeks in the interval
       const weeks = eachWeekOfInterval({
         start: startDate,
-        end: today
+        end: today,
       });
 
       trendData = weeks.map((weekStart, index) => {
         // Get week range
         const weekEnd = endOfWeek(weekStart);
-        
+
         // Filter records for this week
-        const weekRecords = complianceRecords.filter(record => {
+        const weekRecords = complianceRecords.filter((record) => {
           const recordDate = new Date(record.timestamp);
           return recordDate >= weekStart && recordDate <= weekEnd;
         });
@@ -107,19 +120,22 @@ export default async function handler(
         // Initialize the data point with common properties
         const dataPoint: TrendDataPoint = {
           week: `Week ${index + 1}`,
-          date: format(weekStart, 'MMM d')
+          date: format(weekStart, 'MMM d'),
         };
 
         // If no data in DB, generate some fake data with a decreasing trend
         if (weekRecords.length === 0) {
           const weekFactor = 6 - index; // Higher for earlier weeks
-          
+
           // Add a data point for each active PPE item
           for (const [complianceField, itemName] of activePPEItems.entries()) {
             const shortName = itemName.toLowerCase(); // Use lowercase item name as property
-            dataPoint[shortName] = Math.max(2, Math.floor(5 + weekFactor * 0.8));
+            dataPoint[shortName] = Math.max(
+              2,
+              Math.floor(5 + weekFactor * 0.8)
+            );
           }
-          
+
           return dataPoint;
         }
 
@@ -127,15 +143,15 @@ export default async function handler(
         for (const [complianceField, itemName] of activePPEItems.entries()) {
           const shortName = itemName.toLowerCase();
           let violations = 0;
-          
+
           // Count violations in records
-          weekRecords.forEach(record => {
+          weekRecords.forEach((record) => {
             const compliances = record.compliances as Record<string, string>;
             if (compliances[complianceField] === 'No') {
               violations++;
             }
           });
-          
+
           dataPoint[shortName] = violations;
         }
 
@@ -145,15 +161,15 @@ export default async function handler(
       // Monthly data
       const months = eachMonthOfInterval({
         start: startDate,
-        end: today
+        end: today,
       });
 
       trendData = months.map((monthStart, index) => {
         // Get month range
         const monthEnd = endOfMonth(monthStart);
-        
+
         // Filter records for this month
-        const monthRecords = complianceRecords.filter(record => {
+        const monthRecords = complianceRecords.filter((record) => {
           const recordDate = new Date(record.timestamp);
           return recordDate >= monthStart && recordDate <= monthEnd;
         });
@@ -161,19 +177,22 @@ export default async function handler(
         // Initialize the data point with common properties
         const dataPoint: TrendDataPoint = {
           week: format(monthStart, 'MMM yyyy'),
-          date: format(monthStart, 'MMM yyyy')
+          date: format(monthStart, 'MMM yyyy'),
         };
 
         // If no data in DB, generate some fake data with a decreasing trend
         if (monthRecords.length === 0) {
           const monthFactor = 6 - index; // Higher for earlier months
-          
+
           // Add a data point for each active PPE item
           for (const [complianceField, itemName] of activePPEItems.entries()) {
             const shortName = itemName.toLowerCase(); // Use lowercase item name as property
-            dataPoint[shortName] = Math.max(10, Math.floor(20 + monthFactor * 3));
+            dataPoint[shortName] = Math.max(
+              10,
+              Math.floor(20 + monthFactor * 3)
+            );
           }
-          
+
           return dataPoint;
         }
 
@@ -181,15 +200,15 @@ export default async function handler(
         for (const [complianceField, itemName] of activePPEItems.entries()) {
           const shortName = itemName.toLowerCase();
           let violations = 0;
-          
+
           // Count violations in records
-          monthRecords.forEach(record => {
+          monthRecords.forEach((record) => {
             const compliances = record.compliances as Record<string, string>;
             if (compliances[complianceField] === 'No') {
               violations++;
             }
           });
-          
+
           dataPoint[shortName] = violations;
         }
 

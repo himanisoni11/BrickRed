@@ -18,38 +18,44 @@ const RecentDetections: React.FC = () => {
   // Get team slug from router
   const router = useRouter();
   const teamSlug = router.query.slug as string | undefined;
-  
+
   // State for sorting
-  const [sortBy, setSortBy] = useState<'time' | 'zone' | 'camera' | 'eventType' | 'severity'>('time');
+  const [sortBy, setSortBy] = useState<
+    'time' | 'zone' | 'camera' | 'eventType' | 'severity'
+  >('time');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [showSortDropdown, setShowSortDropdown] = useState(false);
-  
+
   // State for visible detection count
   const [visibleCount, setVisibleCount] = useState(5);
-  
+
   // Fetch detection data from our custom hook
-  const { data: detections, error, isLoading } = useRecentDetections(
-    teamSlug, 
-    { sortBy, sortOrder, limit: 50 }
-  );
-  
+  const {
+    data: detections,
+    error,
+    isLoading,
+  } = useRecentDetections(teamSlug, { sortBy, sortOrder, limit: 50 });
+
   // Reference for dropdown
   const sortDropdownRef = useRef<HTMLDivElement>(null);
-  
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+      if (
+        sortDropdownRef.current &&
+        !sortDropdownRef.current.contains(event.target as Node)
+      ) {
         setShowSortDropdown(false);
       }
     };
-    
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
-  
+
   // Handle sort selection
   const handleSortSelect = (newSortBy: typeof sortBy) => {
     if (newSortBy === sortBy) {
@@ -62,18 +68,24 @@ const RecentDetections: React.FC = () => {
     }
     setShowSortDropdown(false);
   };
-  
+
   // Handle load more detections
   const handleLoadMore = () => {
-    const nextBatch = Math.min((detections?.length || 0), visibleCount + 5);
+    const nextBatch = Math.min(detections?.length || 0, visibleCount + 5);
     setVisibleCount(nextBatch);
   };
-  
+
   // Function to get appropriate badge color based on event type
-  const getEventBadgeColor = (eventType: string, severity: Detection['severity']) => {
-    if (severity === 'high') return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-900/30';
-    if (severity === 'medium') return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-900/30';
-    if (severity === 'low') return 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-900/30';
+  const getEventBadgeColor = (
+    eventType: string,
+    severity: Detection['severity']
+  ) => {
+    if (severity === 'high')
+      return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-900/30';
+    if (severity === 'medium')
+      return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-900/30';
+    if (severity === 'low')
+      return 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-900/30';
     return 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-900/30';
   };
 
@@ -85,7 +97,7 @@ const RecentDetections: React.FC = () => {
             <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
               Recent Detections
             </h2>
-            
+
             {/* Sort dropdown */}
             <div className="relative" ref={sortDropdownRef}>
               <button
@@ -103,31 +115,41 @@ const RecentDetections: React.FC = () => {
                     onClick={() => handleSortSelect('time')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Time {sortBy === 'time' && (sortOrder === 'desc' ? '(Newest)' : '(Oldest)')}
+                    Time{' '}
+                    {sortBy === 'time' &&
+                      (sortOrder === 'desc' ? '(Newest)' : '(Oldest)')}
                   </button>
                   <button
                     onClick={() => handleSortSelect('zone')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Zone {sortBy === 'zone' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
+                    Zone{' '}
+                    {sortBy === 'zone' &&
+                      (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
                   </button>
                   <button
                     onClick={() => handleSortSelect('camera')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Camera {sortBy === 'camera' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
+                    Camera{' '}
+                    {sortBy === 'camera' &&
+                      (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
                   </button>
                   <button
                     onClick={() => handleSortSelect('eventType')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Event Type {sortBy === 'eventType' && (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
+                    Event Type{' '}
+                    {sortBy === 'eventType' &&
+                      (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
                   </button>
                   <button
                     onClick={() => handleSortSelect('severity')}
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    Severity {sortBy === 'severity' && (sortOrder === 'desc' ? '(High-Low)' : '(Low-High)')}
+                    Severity{' '}
+                    {sortBy === 'severity' &&
+                      (sortOrder === 'desc' ? '(High-Low)' : '(Low-High)')}
                   </button>
                 </div>
               )}
@@ -138,7 +160,7 @@ const RecentDetections: React.FC = () => {
           </p>
         </div>
       </div>
-      
+
       {/* Table with improved styling */}
       <div className="overflow-x-auto">
         {isLoading ? (
@@ -153,26 +175,44 @@ const RecentDetections: React.FC = () => {
           <table className="min-w-full">
             <thead className="bg-gray-50 dark:bg-gray-800/30">
               <tr>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
                   Time
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
                   Zone
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
                   Camera
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
                   Event Type
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th
+                  scope="col"
+                  className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >
                   Image
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {detections.slice(0, visibleCount).map((detection) => (
-                <tr key={detection.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors duration-150">
+                <tr
+                  key={detection.id}
+                  className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors duration-150"
+                >
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300">
                     <div className="flex items-center">
                       <FiClock className="h-4 w-4 mr-2 text-gray-400" />
@@ -186,7 +226,9 @@ const RecentDetections: React.FC = () => {
                     {detection.camera}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getEventBadgeColor(detection.eventType, detection.severity)}`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getEventBadgeColor(detection.eventType, detection.severity)}`}
+                    >
                       {detection.eventType}
                     </span>
                   </td>
@@ -208,7 +250,7 @@ const RecentDetections: React.FC = () => {
           </div>
         )}
       </div>
-      
+
       {/* Show more button with improved styling and functionality */}
       <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/20 flex justify-center">
         {detections && detections.length > visibleCount ? (

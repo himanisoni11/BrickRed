@@ -75,7 +75,9 @@ export const Licenses = () => {
                 title={t('Refresh')}
                 disabled={isRefreshing}
               >
-                <FiRefreshCw className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <FiRefreshCw
+                  className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`}
+                />
               </button>
             </div>
           </div>

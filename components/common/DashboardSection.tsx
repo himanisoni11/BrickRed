@@ -11,7 +11,7 @@ const DashboardSection: React.FC<DashboardSectionProps> = ({
   title,
   titleColor = 'text-white',
   children,
-  className = ''
+  className = '',
 }) => {
   return (
     <section className={className}>

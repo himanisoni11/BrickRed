@@ -27,52 +27,53 @@ export const useLocationDetails = (
   teamSlug: string | undefined,
   locationId: string | undefined
 ) => {
-  return useSWR(
-    () => {
-      if (!teamSlug || !locationId) return null;
-      return `/api/teams/${teamSlug}/locations/${locationId}`;
-    },
-    fetcher
-  );
+  return useSWR(() => {
+    if (!teamSlug || !locationId) return null;
+    return `/api/teams/${teamSlug}/locations/${locationId}`;
+  }, fetcher);
 };
 
 /**
  * Hook to fetch all team locations with their zones
  */
 export const useAllLocationZones = (teamSlug: string | undefined) => {
-  const { data: locationsResponse, error: locationsError, isLoading: locationsLoading } = 
-    useTeamLocations(teamSlug);
-  
-  const { data: zonesResponse, error: zonesError, isLoading: zonesLoading } = useSWR(
-    () => {
-      if (!teamSlug) return null;
-      return `/api/teams/${teamSlug}/all-location-zones`;
-    },
-    fetcher
-  );
-  
+  const {
+    data: locationsResponse,
+    error: locationsError,
+    isLoading: locationsLoading,
+  } = useTeamLocations(teamSlug);
+
+  const {
+    data: zonesResponse,
+    error: zonesError,
+    isLoading: zonesLoading,
+  } = useSWR(() => {
+    if (!teamSlug) return null;
+    return `/api/teams/${teamSlug}/all-location-zones`;
+  }, fetcher);
+
   // Extract location data for reference
   const locationsData = locationsResponse?.data || [];
-  
+
   // Process zones data from the efficient API endpoint
   const allZones = zonesResponse?.data || [];
-  
+
   // Group zones by location for compatibility with existing code
   const locationsWithZones = React.useMemo(() => {
     if (!allZones.length || !locationsData.length) return [];
-    
-    return locationsData.map(location => ({
+
+    return locationsData.map((location) => ({
       locationId: location.id,
       locationName: location.name,
-      zones: allZones.filter(zone => zone.locationId === location.id)
+      zones: allZones.filter((zone) => zone.locationId === location.id),
     }));
   }, [allZones, locationsData]);
-  
+
   return {
     locationsWithZones,
     allZones,
     isLoading: locationsLoading || zonesLoading,
-    error: locationsError || zonesError
+    error: locationsError || zonesError,
   };
 };
 
@@ -81,7 +82,7 @@ export const useAllLocationZones = (teamSlug: string | undefined) => {
  */
 const mapDeviceToCamera = (device: Device): Camera => {
   // Use location from top-level property if zone.location doesn't exist
-  
+
   if (!device) {
     console.error('Invalid device data: device is undefined');
     return {
@@ -92,28 +93,32 @@ const mapDeviceToCamera = (device: Device): Camera => {
       status: 'offline' as const,
       ipAddress: undefined,
       connection: undefined,
-      lastSnapshot: undefined
+      lastSnapshot: undefined,
     };
   }
-  
+
   // Extract location name, checking both top-level and nested properties
   let locationName = 'Unknown Location';
   let zoneName = 'Unknown Zone';
-  
+
   // If the device has a direct 'location' property, use it (from API response)
   if (device.location && typeof device.location === 'string') {
     locationName = device.location;
     console.log(`Using location from top-level property: ${locationName}`);
   }
   // If zone is an object with location, use that
-  else if (device.zone && typeof device.zone === 'object' && device.zone.location) {
+  else if (
+    device.zone &&
+    typeof device.zone === 'object' &&
+    device.zone.location
+  ) {
     if (typeof device.zone.location === 'object' && device.zone.location.name) {
       locationName = device.zone.location.name;
     } else if (typeof device.zone.location === 'string') {
       locationName = device.zone.location;
     }
   }
-  
+
   // Handle zone name - could be a string or an object
   if (device.zone) {
     if (typeof device.zone === 'string') {
@@ -122,14 +127,14 @@ const mapDeviceToCamera = (device: Device): Camera => {
       zoneName = device.zone.name;
     }
   }
-  
+
   // Handle status in a case-insensitive way
   const normalizedStatus = String(device.status || '').toUpperCase();
-  const status: 'online' | 'offline' = 
-    normalizedStatus.includes('ONLINE') || normalizedStatus.includes('ACTIVE') 
-      ? 'online' 
+  const status: 'online' | 'offline' =
+    normalizedStatus.includes('ONLINE') || normalizedStatus.includes('ACTIVE')
+      ? 'online'
       : 'offline';
-  
+
   const mappedCamera: Camera = {
     id: device.id,
     name: device.name,
@@ -138,9 +143,10 @@ const mapDeviceToCamera = (device: Device): Camera => {
     status,
     ipAddress: device.ipAddress,
     connection: device.config || device.connection,
-    lastSnapshot: status === 'online' ? '/images/camera-placeholder-1.jpg' : undefined
+    lastSnapshot:
+      status === 'online' ? '/images/camera-placeholder-1.jpg' : undefined,
   };
-  
+
   // console.log('FINAL MAPPED CAMERA:', JSON.stringify(mappedCamera, null, 2));
   return mappedCamera;
 };
@@ -170,79 +176,83 @@ export const useZoneDetails = (
   useEffect(() => {
     const fetchZoneDetails = async () => {
       if (!teamSlug || !zoneId) return;
-      
+
       try {
         setIsLoading(true);
-        
+
         // First, fetch all locations
-        const locationsResponse = await fetch(`/api/teams/${teamSlug}/locations`);
-        
+        const locationsResponse = await fetch(
+          `/api/teams/${teamSlug}/locations`
+        );
+
         if (!locationsResponse.ok) {
           throw new Error('Failed to fetch locations');
         }
-        
+
         const locationsData = await locationsResponse.json();
         const locations = locationsData.data || [];
-        
+
         // Find which location contains our zone
         let foundLocationId: string | null = null;
         let zoneDetail: ZoneDetail | null = null;
-        
+
         for (const location of locations) {
-          const zonesResponse = await fetch(`/api/teams/${teamSlug}/locations/${location.id}/zones`);
-          
+          const zonesResponse = await fetch(
+            `/api/teams/${teamSlug}/locations/${location.id}/zones`
+          );
+
           if (zonesResponse.ok) {
             const zonesData = await zonesResponse.json();
             // Explicitly type zones as an array of ZoneDetail
             const zones = (zonesData.data || []) as ZoneDetail[];
-            
-            const foundZone = zones.find(zone => zone.id === zoneId);
+
+            const foundZone = zones.find((zone) => zone.id === zoneId);
             if (foundZone) {
               foundLocationId = location.id;
-              
+
               // Get full zone details with devices
               const zoneResponse = await fetch(
                 `/api/teams/${teamSlug}/locations/${location.id}/zones/${zoneId}`
               );
-              
+
               if (zoneResponse.ok) {
                 const zoneData = await zoneResponse.json();
                 // Explicitly cast to ZoneDetail type
                 zoneDetail = zoneData.data as ZoneDetail;
-                
+
                 // Now TypeScript knows zoneDetail is a ZoneDetail object with location and devices properties
                 if (zoneDetail) {
                   // Get location details
                   const locationResponse = await fetch(
                     `/api/teams/${teamSlug}/locations/${location.id}`
                   );
-                  
+
                   if (locationResponse.ok) {
                     const locationData = await locationResponse.json();
                     zoneDetail.location = locationData.data;
                   }
-                  
+
                   // Get devices in zone
                   const devicesResponse = await fetch(
                     `/api/teams/${teamSlug}/locations/${location.id}/zones/${zoneId}/devices`
                   );
-                  
+
                   if (devicesResponse.ok) {
                     const devicesData = await devicesResponse.json();
                     zoneDetail.devices = devicesData.data || [];
                   }
                 }
               }
-              
+
               break;
             }
           }
         }
-        
+
         if (!zoneDetail) {
           throw new Error('Zone not found');
         }
-        
+
         setZoneDetails(zoneDetail);
         setError(null);
       } catch (err) {
@@ -252,7 +262,7 @@ export const useZoneDetails = (
         setIsLoading(false);
       }
     };
-    
+
     fetchZoneDetails();
   }, [teamSlug, zoneId]);
 
@@ -265,15 +275,18 @@ export const useZoneDetails = (
 export const useUpdateZone = (teamSlug: string, zoneId: string) => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  
-  const updateZone = async (data: { name: string; description?: string }, locationId: string) => {
+
+  const updateZone = async (
+    data: { name: string; description?: string },
+    locationId: string
+  ) => {
     if (!teamSlug || !zoneId || !locationId) {
       throw new Error('Required parameters missing');
     }
-    
+
     try {
       setIsUpdating(true);
-      
+
       const response = await fetch(
         `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}`,
         {
@@ -284,12 +297,12 @@ export const useUpdateZone = (teamSlug: string, zoneId: string) => {
           body: JSON.stringify(data),
         }
       );
-      
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error?.message || 'Failed to update zone');
       }
-      
+
       const updatedData = await response.json();
       setError(null);
       return updatedData.data;
@@ -301,7 +314,7 @@ export const useUpdateZone = (teamSlug: string, zoneId: string) => {
       setIsUpdating(false);
     }
   };
-  
+
   return { updateZone, isUpdating, error };
 };
 
@@ -320,24 +333,28 @@ export const useCamerasFiltered = (
 ) => {
   const relevantZones = React.useMemo(() => {
     const safeZones = Array.isArray(zones) ? zones : [];
-    return safeZones.filter(zone => 
-      (locationFilter === 'All' || (zone?.locationName && zone.locationName === locationFilter)) &&
-      (zoneFilter === 'All' || (zone?.name && zone.name === zoneFilter))
+    return safeZones.filter(
+      (zone) =>
+        (locationFilter === 'All' ||
+          (zone?.locationName && zone.locationName === locationFilter)) &&
+        (zoneFilter === 'All' || (zone?.name && zone.name === zoneFilter))
     );
   }, [zones, locationFilter, zoneFilter]);
 
   // Determine if we need to use the single-zone endpoint or the all-devices endpoint
   const useSpecificZone = zoneFilter !== 'All' && locationFilter !== 'All';
-  
-  const zoneId = useSpecificZone ? 
-    relevantZones.find(z => z.name === zoneFilter)?.id : 
-    null;
-  
+
+  const zoneId = useSpecificZone
+    ? relevantZones.find((z) => z.name === zoneFilter)?.id
+    : null;
+
   const specificZoneResult = useSWR(
     () => {
       if (!teamSlug || !useSpecificZone || !zoneId) return null;
       // Updated API path to include locationId
-      const targetLocationId = relevantZones.find(z => z.id === zoneId)?.locationId;
+      const targetLocationId = relevantZones.find(
+        (z) => z.id === zoneId
+      )?.locationId;
       if (!targetLocationId) return null;
       return `/api/teams/${teamSlug}/locations/${targetLocationId}/zones/${zoneId}/devices?page=${page}&pageSize=${pageSize}`;
     },
@@ -345,69 +362,69 @@ export const useCamerasFiltered = (
       try {
         const response = await fetcher(url);
         console.log('Zone API response structure:', JSON.stringify(response));
-        
+
         if (!response || !response.data) {
           console.error('Invalid response format from API:', response);
           return {
             data: [],
-            meta: { totalCount: 0, currentPage: page, pageSize, totalPages: 0 }
+            meta: { totalCount: 0, currentPage: page, pageSize, totalPages: 0 },
           };
         }
-        
+
         return {
           data: response.data.map(mapDeviceToCamera),
-          meta: response.meta || { 
-            totalCount: response.data.length, 
-            currentPage: page, 
-            pageSize, 
-            totalPages: Math.ceil(response.data.length / pageSize) 
-          }
+          meta: response.meta || {
+            totalCount: response.data.length,
+            currentPage: page,
+            pageSize,
+            totalPages: Math.ceil(response.data.length / pageSize),
+          },
         };
       } catch (error) {
         console.error('Error fetching zone data:', error);
         throw error;
       }
     },
-    { 
-      refreshInterval: 30000, 
+    {
+      refreshInterval: 30000,
       revalidateOnFocus: false,
-      dedupingInterval: 5000
+      dedupingInterval: 5000,
     }
   );
-  
+
   const multiZoneResult = useSWR(
     () => {
       if (!teamSlug || useSpecificZone) return null;
-      
+
       // Always use the all-devices endpoint for multi-zone or multi-location requests
       return `/api/teams/${teamSlug}/all-devices?page=${page}&pageSize=${pageSize}&location=${locationFilter}&zone=${zoneFilter}`;
     },
     async (url) => {
       try {
         const response = await fetcher(url);
-        
+
         if (!response || !response.data) {
           console.error('Invalid response format from API:', response);
           return {
             data: [],
-            meta: { totalCount: 0, currentPage: page, pageSize, totalPages: 0 }
+            meta: { totalCount: 0, currentPage: page, pageSize, totalPages: 0 },
           };
         }
-        
+
         // Map the devices to camera format
         const allCameras = (response.data || []).map(mapDeviceToCamera);
-        
+
         // Use pagination metadata from the API response if available
         const meta = response.meta || {
           totalCount: allCameras.length,
           currentPage: page,
           pageSize,
-          totalPages: Math.ceil(allCameras.length / pageSize)
+          totalPages: Math.ceil(allCameras.length / pageSize),
         };
-        
+
         return {
           data: allCameras,
-          meta
+          meta,
         };
       } catch (error) {
         console.error('Error in multiZone fetching:', error);
@@ -418,29 +435,29 @@ export const useCamerasFiltered = (
             totalCount: 0,
             currentPage: page,
             pageSize,
-            totalPages: 0
-          }
+            totalPages: 0,
+          },
         };
       }
     },
-    { 
-      refreshInterval: 30000, 
+    {
+      refreshInterval: 30000,
       revalidateOnFocus: false,
       dedupingInterval: 5000,
       onError: (error) => {
         console.error('SWR error in multiZone fetching:', error);
-      }
+      },
     }
   );
-  
+
   // Use the appropriate result based on whether we need a specific zone or multi-zone
   const result = useSpecificZone ? specificZoneResult : multiZoneResult;
-  
+
   const transformedData = React.useMemo(() => {
     if (!result.data) return undefined;
-    
+
     console.log('Raw result data:', JSON.stringify(result.data, null, 2));
-    
+
     if (result.data.data && result.data.meta) {
       // Map each device explicitly to ensure location is properly set
       const transformedCameras = result.data.data.map((device: any) => {
@@ -449,30 +466,32 @@ export const useCamerasFiltered = (
         console.log('Transformed to camera with location:', camera.location);
         return camera;
       });
-      
+
       return {
         data: transformedCameras,
-        meta: result.data.meta
+        meta: result.data.meta,
       };
     }
-    
-    const cameras = Array.isArray(result.data) ? result.data.map(mapDeviceToCamera) : [];
-    
+
+    const cameras = Array.isArray(result.data)
+      ? result.data.map(mapDeviceToCamera)
+      : [];
+
     return {
       data: cameras,
       meta: {
         totalCount: cameras.length,
         currentPage: page,
         pageSize,
-        totalPages: Math.ceil(cameras.length / pageSize)
-      }
+        totalPages: Math.ceil(cameras.length / pageSize),
+      },
     };
   }, [result.data, page, pageSize]);
-  
+
   return {
     data: transformedData,
     error: result.error,
     isLoading: result.isLoading,
-    mutate: result.mutate
+    mutate: result.mutate,
   };
 };

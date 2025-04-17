@@ -23,21 +23,29 @@ const GenericDashboard = ({ tenantType }: GenericDashboardProps) => {
             <div className="mt-5">
               <div className="rounded-md bg-gray-50 dark:bg-gray-800 px-6 py-5 sm:flex sm:items-center">
                 <div className="sm:flex-1">
-                  <h4 className="text-sm font-medium text-gray-900 dark:text-textColor">Dashboard for {tenantType || 'Default'} tenant type</h4>
+                  <h4 className="text-sm font-medium text-gray-900 dark:text-textColor">
+                    Dashboard for {tenantType || 'Default'} tenant type
+                  </h4>
                   <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    This is a placeholder dashboard for the {tenantType || 'default'} tenant type. You can customize this dashboard based on your specific requirements.
+                    This is a placeholder dashboard for the{' '}
+                    {tenantType || 'default'} tenant type. You can customize
+                    this dashboard based on your specific requirements.
                   </p>
                 </div>
               </div>
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="relative rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-surfaceColor px-6 py-5 shadow-sm hover:border-gray-400 dark:hover:border-gray-600 hover:ring-1 hover:ring-gray-400 dark:hover:ring-gray-600">
                   <div className="flex items-center justify-center h-32">
-                    <span className="text-gray-500 dark:text-gray-400">Widget 1</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      Widget 1
+                    </span>
                   </div>
                 </div>
                 <div className="relative rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-surfaceColor px-6 py-5 shadow-sm hover:border-gray-400 dark:hover:border-gray-600 hover:ring-1 hover:ring-gray-400 dark:hover:ring-gray-600">
                   <div className="flex items-center justify-center h-32">
-                    <span className="text-gray-500 dark:text-gray-400">Widget 2</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      Widget 2
+                    </span>
                   </div>
                 </div>
               </div>

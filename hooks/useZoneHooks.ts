@@ -13,7 +13,9 @@ interface Zone {
 
 interface UseZoneManagementReturn {
   fetchZones: () => Promise<Zone[]>;
-  createZone: (zoneData: Omit<Zone, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Zone>;
+  createZone: (
+    zoneData: Omit<Zone, 'id' | 'createdAt' | 'updatedAt'>
+  ) => Promise<Zone>;
   updateZone: (zoneId: string, zoneData: Partial<Zone>) => Promise<Zone>;
   deleteZone: (zoneId: string) => Promise<boolean>;
   isLoading: boolean;

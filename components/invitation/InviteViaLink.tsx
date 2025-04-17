@@ -137,7 +137,7 @@ const InviteViaLink = ({ team }: InviteViaLinkProps) => {
           onChange={formik.handleChange}
           value={formik.values.domains}
           placeholder="Restrict domain: brickredsys.com"
-          className="text-sm w-1/2 dark:bg-surfaceColor dark:border-surfaceColor" 
+          className="text-sm w-1/2 dark:bg-surfaceColor dark:border-surfaceColor"
         />
         <select
           className="select-bordered select rounded dark:bg-surfaceColor dark:border-surfaceColor"

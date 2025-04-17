@@ -1,15 +1,29 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
 } from 'recharts';
-import { FaHelmetSafety, FaShirt, FaHand, FaHeadSideMask, FaEarListen, FaBootstrap, FaGlasses } from 'react-icons/fa6';
+import {
+  FaHelmetSafety,
+  FaShirt,
+  FaHand,
+  FaHeadSideMask,
+  FaEarListen,
+  FaBootstrap,
+  FaGlasses,
+} from 'react-icons/fa6';
 import { useTrends, TrendDataPoint } from 'hooks/useTrends';
 
 // PPE item icon mapping
 const PPE_ICONS: Record<string, React.ReactNode> = {
   'hard hat': <FaHelmetSafety className="h-3.5 w-3.5" />,
-  'vest': <FaShirt className="h-3.5 w-3.5" />,
-  'gloves': <FaHand className="h-3.5 w-3.5" />,
+  vest: <FaShirt className="h-3.5 w-3.5" />,
+  gloves: <FaHand className="h-3.5 w-3.5" />,
   'respiratory mask': <FaHeadSideMask className="h-3.5 w-3.5" />,
   'ear protection': <FaEarListen className="h-3.5 w-3.5" />,
   'steel-toe boots': <FaBootstrap className="h-3.5 w-3.5" />,
@@ -17,10 +31,10 @@ const PPE_ICONS: Record<string, React.ReactNode> = {
 };
 
 // PPE item color mapping
-const PPE_COLORS: Record<string, { bg: string, text: string }> = {
+const PPE_COLORS: Record<string, { bg: string; text: string }> = {
   'hard hat': { bg: 'bg-yellow-100', text: 'text-yellow-600' },
-  'vest': { bg: 'bg-[#71D2F6]', text: 'text-[#2563EB]' },
-  'gloves': { bg: 'bg-pink-100', text: 'text-pink-600' },
+  vest: { bg: 'bg-[#71D2F6]', text: 'text-[#2563EB]' },
+  gloves: { bg: 'bg-pink-100', text: 'text-pink-600' },
   'respiratory mask': { bg: 'bg-green-100', text: 'text-green-600' },
   'ear protection': { bg: 'bg-purple-100', text: 'text-purple-600' },
   'steel-toe boots': { bg: 'bg-orange-100', text: 'text-orange-600' },
@@ -30,8 +44,8 @@ const PPE_COLORS: Record<string, { bg: string, text: string }> = {
 // Line color mapping
 const LINE_COLORS: Record<string, string> = {
   'hard hat': '#EAB308',
-  'vest': '#2563EB',
-  'gloves': '#EC4899',
+  vest: '#2563EB',
+  gloves: '#EC4899',
   'respiratory mask': '#10B981',
   'ear protection': '#8B5CF6',
   'steel-toe boots': '#F97316',
@@ -44,9 +58,13 @@ interface ViolationAnalysisProps {
 
 const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month'>('week');
+  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month'>(
+    'week'
+  );
   // Initialize with empty object for visible indicators
-  const [visibleIndicators, setVisibleIndicators] = useState<Record<string, boolean>>({});
+  const [visibleIndicators, setVisibleIndicators] = useState<
+    Record<string, boolean>
+  >({});
 
   // Get data from API
   const { data: trendData, isLoading } = useTrends(teamSlug, selectedPeriod);
@@ -54,18 +72,19 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
   // Extract available PPE items from trend data
   const availablePPEItems = useMemo(() => {
     if (!trendData || trendData.length === 0) return [];
-    
+
     // Get all keys from the first data point, excluding 'week' and 'date'
     const firstDataPoint = trendData[0];
-    return Object.keys(firstDataPoint)
-      .filter(key => key !== 'week' && key !== 'date');
+    return Object.keys(firstDataPoint).filter(
+      (key) => key !== 'week' && key !== 'date'
+    );
   }, [trendData]);
 
   // Initialize visible indicators when PPE items are determined
   useEffect(() => {
     if (availablePPEItems.length > 0) {
       const initialVisibleState: Record<string, boolean> = {};
-      availablePPEItems.forEach(item => {
+      availablePPEItems.forEach((item) => {
         initialVisibleState[item] = true;
       });
       setVisibleIndicators(initialVisibleState);
@@ -74,9 +93,9 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
 
   // Toggle indicator visibility
   const toggleIndicator = (indicator: string) => {
-    setVisibleIndicators(prev => ({
+    setVisibleIndicators((prev) => ({
       ...prev,
-      [indicator]: !prev[indicator]
+      [indicator]: !prev[indicator],
     }));
   };
 
@@ -110,23 +129,32 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
       <div className="p-4 sm:p-6">
         <div className="w-full bg-white dark:bg-surfaceColor rounded-md">
           <div className="mb-6 flex items-center justify-between px-4">
-            <div className='text-lg font-medium text-gray-700 dark:text-textColor'>
+            <div className="text-lg font-medium text-gray-700 dark:text-textColor">
               No. of incidents
             </div>
             <div className="flex items-center gap-3 flex-wrap">
               {availablePPEItems.map((item) => {
-                const colorConfig = PPE_COLORS[item] || { bg: 'bg-gray-100', text: 'text-gray-600' };
-                const icon = PPE_ICONS[item] || <FaHelmetSafety className="h-3.5 w-3.5" />;
+                const colorConfig = PPE_COLORS[item] || {
+                  bg: 'bg-gray-100',
+                  text: 'text-gray-600',
+                };
+                const icon = PPE_ICONS[item] || (
+                  <FaHelmetSafety className="h-3.5 w-3.5" />
+                );
                 return (
-                  <div 
+                  <div
                     key={item}
                     className={`${visibleIndicators[item] ? 'bg-white' : 'bg-gray-100'} border border-gray-300 rounded-full flex gap-2 py-1.5 px-3 items-center shadow-sm cursor-pointer transition-colors`}
                     onClick={() => toggleIndicator(item)}
                   >
-                    <div className={`${visibleIndicators[item] ? colorConfig.bg + ' ' + colorConfig.text : 'bg-gray-200 text-gray-500'} rounded-full p-1.5 transition-colors`}>
+                    <div
+                      className={`${visibleIndicators[item] ? colorConfig.bg + ' ' + colorConfig.text : 'bg-gray-200 text-gray-500'} rounded-full p-1.5 transition-colors`}
+                    >
                       {icon}
                     </div>
-                    <span className={`text-sm ${visibleIndicators[item] ? 'text-gray-600' : 'text-gray-400'} dark:text-gray-400 transition-colors capitalize`}>
+                    <span
+                      className={`text-sm ${visibleIndicators[item] ? 'text-gray-600' : 'text-gray-400'} dark:text-gray-400 transition-colors capitalize`}
+                    >
                       {item}
                     </span>
                   </div>
@@ -134,7 +162,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
               })}
             </div>
           </div>
-          
+
           {isLoading ? (
             <div className="h-64 flex items-center justify-center">
               <div className="w-10 h-10 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
@@ -168,7 +196,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
                   <Tooltip content={<CustomTooltip />} />
                   {availablePPEItems.map((item, index) => {
                     const lineColor = LINE_COLORS[item] || '#000000';
-                    
+
                     // Only render line if the indicator is visible
                     return visibleIndicators[item] ? (
                       <Line

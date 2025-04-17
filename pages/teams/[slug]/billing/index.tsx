@@ -86,14 +86,17 @@ const BillingForm: React.FC<{
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     // Format card number with spaces
     if (name === 'cardNumber') {
-      const formatted = value.replace(/\s/g, '').replace(/(\d{4})/g, '$1 ').trim();
+      const formatted = value
+        .replace(/\s/g, '')
+        .replace(/(\d{4})/g, '$1 ')
+        .trim();
       setFormData((prev) => ({ ...prev, [name]: formatted }));
       return;
     }
-    
+
     // Format expiry date with slash
     if (name === 'expiryDate') {
       const cleaned = value.replace(/\D/g, '');
@@ -104,7 +107,7 @@ const BillingForm: React.FC<{
       setFormData((prev) => ({ ...prev, [name]: formatted }));
       return;
     }
-    
+
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -115,12 +118,17 @@ const BillingForm: React.FC<{
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">Add Billing Information</h2>
-      
+      <h2 className="text-xl font-semibold text-gray-800 mb-4">
+        Add Billing Information
+      </h2>
+
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label htmlFor="cardholderName" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="cardholderName"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Cardholder Name
             </label>
             <input
@@ -137,7 +145,10 @@ const BillingForm: React.FC<{
           </div>
 
           <div className="col-span-2 md:col-span-1">
-            <label htmlFor="cardNumber" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="cardNumber"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Card Number
             </label>
             <input
@@ -155,7 +166,10 @@ const BillingForm: React.FC<{
 
           <div className="flex space-x-4">
             <div className="flex-1">
-              <label htmlFor="expiryDate" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="expiryDate"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 Expiry Date
               </label>
               <input
@@ -171,7 +185,10 @@ const BillingForm: React.FC<{
               />
             </div>
             <div className="flex-1">
-              <label htmlFor="cvv" className="block text-sm font-medium text-gray-700 mb-1">
+              <label
+                htmlFor="cvv"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
                 CVV
               </label>
               <input
@@ -189,11 +206,16 @@ const BillingForm: React.FC<{
           </div>
 
           <div className="col-span-2 border-t border-gray-200 pt-4 mt-2">
-            <h3 className="text-lg font-medium text-gray-800 mb-3">Billing Address</h3>
+            <h3 className="text-lg font-medium text-gray-800 mb-3">
+              Billing Address
+            </h3>
           </div>
 
           <div className="col-span-2">
-            <label htmlFor="billingAddress" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="billingAddress"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Street Address
             </label>
             <input
@@ -208,7 +230,10 @@ const BillingForm: React.FC<{
           </div>
 
           <div>
-            <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="city"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               City
             </label>
             <input
@@ -223,7 +248,10 @@ const BillingForm: React.FC<{
           </div>
 
           <div>
-            <label htmlFor="state" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="state"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               State/Province
             </label>
             <input
@@ -238,7 +266,10 @@ const BillingForm: React.FC<{
           </div>
 
           <div>
-            <label htmlFor="zipCode" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="zipCode"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               ZIP/Postal Code
             </label>
             <input
@@ -253,7 +284,10 @@ const BillingForm: React.FC<{
           </div>
 
           <div>
-            <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="country"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Country
             </label>
             <input
@@ -288,7 +322,9 @@ const BillingInfo: React.FC<{
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-gray-800">Billing Information</h2>
+        <h2 className="text-xl font-semibold text-gray-800">
+          Billing Information
+        </h2>
         <button
           onClick={onEdit}
           className="text-blue-600 hover:text-blue-800 font-medium focus:outline-none"
@@ -300,16 +336,22 @@ const BillingInfo: React.FC<{
         <div>
           <h3 className="text-sm font-medium text-gray-500">Payment Method</h3>
           <div className="mt-1">
-            <p className="text-gray-800 font-medium">{billingInfo.cardholderName}</p>
-            <p className="text-gray-600">{billingInfo.cardNumber} • Expires {billingInfo.expiryDate}</p>
+            <p className="text-gray-800 font-medium">
+              {billingInfo.cardholderName}
+            </p>
+            <p className="text-gray-600">
+              {billingInfo.cardNumber} • Expires {billingInfo.expiryDate}
+            </p>
           </div>
         </div>
 
         <div>
           <h3 className="text-sm font-medium text-gray-500">Billing Address</h3>
           <address className="mt-1 not-italic text-gray-800">
-            {billingInfo.billingAddress}<br />
-            {billingInfo.city}, {billingInfo.state} {billingInfo.zipCode}<br />
+            {billingInfo.billingAddress}
+            <br />
+            {billingInfo.city}, {billingInfo.state} {billingInfo.zipCode}
+            <br />
             {billingInfo.country}
           </address>
         </div>
@@ -323,24 +365,41 @@ const PurchaseHistory: React.FC<{
 }> = ({ purchases }) => {
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">Purchase History</h2>
+      <h2 className="text-xl font-semibold text-gray-800 mb-4">
+        Purchase History
+      </h2>
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 Invoice
               </th>
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 Date
               </th>
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 Description
               </th>
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 Amount
               </th>
-              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
                 Status
               </th>
             </tr>
@@ -361,17 +420,28 @@ const PurchaseHistory: React.FC<{
                   ${purchase.amount.toFixed(2)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full
-                    ${purchase.status === 'completed' ? 'bg-green-100 text-green-800' : 
-                      purchase.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
-                    {purchase.status.charAt(0).toUpperCase() + purchase.status.slice(1)}
+                  <span
+                    className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                    ${
+                      purchase.status === 'completed'
+                        ? 'bg-green-100 text-green-800'
+                        : purchase.status === 'pending'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-red-100 text-red-800'
+                    }`}
+                  >
+                    {purchase.status.charAt(0).toUpperCase() +
+                      purchase.status.slice(1)}
                   </span>
                 </td>
               </tr>
             ))}
             {purchases.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-6 py-4 text-center text-sm text-gray-500">
+                <td
+                  colSpan={5}
+                  className="px-6 py-4 text-center text-sm text-gray-500"
+                >
                   No purchase history available.
                 </td>
               </tr>
@@ -386,8 +456,10 @@ const PurchaseHistory: React.FC<{
 const BillingPage: NextPage = () => {
   const router = useRouter();
   const { slug } = router.query;
-  
-  const [billingInfo, setBillingInfo] = useState<BillingInformation | null>(dummyBillingInfo);
+
+  const [billingInfo, setBillingInfo] = useState<BillingInformation | null>(
+    dummyBillingInfo
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [purchases] = useState<Purchase[]>(dummyPurchaseHistory);
 
@@ -405,11 +477,15 @@ const BillingPage: NextPage = () => {
       <Head>
         <title>Billing | {slug} Team</title>
       </Head>
-      
+
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Billing & Payments</h1>
-          <p className="text-gray-600 mt-1">Manage your billing information and view purchase history</p>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Billing & Payments
+          </h1>
+          <p className="text-gray-600 mt-1">
+            Manage your billing information and view purchase history
+          </p>
         </div>
 
         <div className="space-y-6">

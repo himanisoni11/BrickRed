@@ -4,11 +4,11 @@ import path from 'path';
 import { promisify } from 'util';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
-import { 
-  getReportTemplate, 
-  PDFTemplateOptions, 
-  ExcelTemplateOptions, 
-  CSVTemplateOptions 
+import {
+  getReportTemplate,
+  PDFTemplateOptions,
+  ExcelTemplateOptions,
+  CSVTemplateOptions,
 } from '../lib/reports/reportsTemplates';
 
 const mkdir = promisify(fs.mkdir);
@@ -45,10 +45,10 @@ export async function generateReportFile(
 ): Promise<GeneratedFileInfo> {
   // Make sure the reports directory exists
   await ensureReportsDirectory();
-  
+
   // Format the data according to report type
   const formattedData = formatReportData(reportType, data);
-  
+
   switch (format) {
     case 'PDF':
       return await generatePDFReport(reportType, formattedData);
@@ -82,47 +82,55 @@ function formatReportData(reportType: ReportType, data: any): any {
 /**
  * Generate PDF report
  */
-async function generatePDFReport(reportType: ReportType, data: any): Promise<GeneratedFileInfo> {
+async function generatePDFReport(
+  reportType: ReportType,
+  data: any
+): Promise<GeneratedFileInfo> {
   const filename = `${Date.now()}-${reportType}.pdf`;
   const filePath = path.join(REPORTS_DIR, filename);
-  
+
   return new Promise((resolve, reject) => {
     try {
       const doc = new PDFDocument({ margin: 50 });
       const stream = fs.createWriteStream(filePath);
-      
+
       // Handle stream errors
       stream.on('error', reject);
-      
+
       // When the document is finished, resolve the promise
       stream.on('finish', () => {
         const stats = fs.statSync(filePath);
         resolve({
           filePath,
-          fileSize: stats.size
+          fileSize: stats.size,
         });
       });
-      
+
       // Pipe the PDF document to the file
       doc.pipe(stream);
-      
+
       // Get the appropriate template function with proper casting
       const templateFn = getReportTemplate(reportType, 'PDF');
-      
+
       if (templateFn) {
         // Apply the template with correctly typed parameters
-        const pdfTemplateFn = templateFn as (options: PDFTemplateOptions) => void;
+        const pdfTemplateFn = templateFn as (
+          options: PDFTemplateOptions
+        ) => void;
         pdfTemplateFn({ doc, data });
       } else {
         // Fallback for unsupported report types
         doc.fontSize(20).text(`${reportType} Report`, { align: 'center' });
         doc.moveDown(2);
-        doc.fontSize(12).text('No specific template for this report type.', { align: 'center' });
+        doc
+          .fontSize(12)
+          .text('No specific template for this report type.', {
+            align: 'center',
+          });
       }
-      
+
       // Finalize the PDF
       doc.end();
-      
     } catch (err) {
       reject(err);
     }
@@ -132,19 +140,24 @@ async function generatePDFReport(reportType: ReportType, data: any): Promise<Gen
 /**
  * Generate Excel report
  */
-async function generateExcelReport(reportType: ReportType, data: any): Promise<GeneratedFileInfo> {
+async function generateExcelReport(
+  reportType: ReportType,
+  data: any
+): Promise<GeneratedFileInfo> {
   const filename = `${Date.now()}-${reportType}.xlsx`;
   const filePath = path.join(REPORTS_DIR, filename);
-  
+
   try {
     const workbook = new ExcelJS.Workbook();
-    
+
     // Get the appropriate template function with proper casting
     const templateFn = getReportTemplate(reportType, 'EXCEL');
-    
+
     if (templateFn) {
       // Apply the template with correctly typed parameters
-      const excelTemplateFn = templateFn as (options: ExcelTemplateOptions) => Promise<void>;
+      const excelTemplateFn = templateFn as (
+        options: ExcelTemplateOptions
+      ) => Promise<void>;
       await excelTemplateFn({ workbook, data });
     } else {
       // Fallback for unsupported report types
@@ -152,16 +165,16 @@ async function generateExcelReport(reportType: ReportType, data: any): Promise<G
       sheet.addRow([`${reportType} Report`]);
       sheet.addRow(['No specific template for this report type.']);
     }
-    
+
     // Save the workbook
     await workbook.xlsx.writeFile(filePath);
-    
+
     // Get the file size
     const stats = fs.statSync(filePath);
-    
+
     return {
       filePath,
-      fileSize: stats.size
+      fileSize: stats.size,
     };
   } catch (err) {
     console.error('Error generating Excel report:', err);
@@ -172,33 +185,38 @@ async function generateExcelReport(reportType: ReportType, data: any): Promise<G
 /**
  * Generate CSV report
  */
-async function generateCSVReport(reportType: ReportType, data: any): Promise<GeneratedFileInfo> {
+async function generateCSVReport(
+  reportType: ReportType,
+  data: any
+): Promise<GeneratedFileInfo> {
   const filename = `${Date.now()}-${reportType}.csv`;
   const filePath = path.join(REPORTS_DIR, filename);
-  
+
   try {
     // Get the appropriate template function with proper casting
     const templateFn = getReportTemplate(reportType, 'CSV');
-    
+
     let csvContent = '';
     if (templateFn) {
       // Apply the template with correctly typed parameters
-      const csvTemplateFn = templateFn as (options: CSVTemplateOptions) => string;
+      const csvTemplateFn = templateFn as (
+        options: CSVTemplateOptions
+      ) => string;
       csvContent = csvTemplateFn({ data });
     } else {
       // Fallback for unsupported report types
       csvContent = `Report Type,${reportType}\nNo specific template for this report type.`;
     }
-    
+
     // Write the CSV content to a file
     await writeFile(filePath, csvContent);
-    
+
     // Get the file size
     const stats = fs.statSync(filePath);
-    
+
     return {
       filePath,
-      fileSize: stats.size
+      fileSize: stats.size,
     };
   } catch (err) {
     console.error('Error generating CSV report:', err);
@@ -218,29 +236,35 @@ export function formatComplianceSummaryData(data: any): any {
       totalViolations: data.summary?.totalViolations || 0,
       dateRange: {
         start: data.summary?.dateRange?.start || new Date(),
-        end: data.summary?.dateRange?.end || new Date()
-      }
+        end: data.summary?.dateRange?.end || new Date(),
+      },
     },
-    dailyCompliance: Array.isArray(data.dailyCompliance) ? data.dailyCompliance.map((item: any) => ({
-      date: item.date || 'N/A',
-      total: item.total || 0,
-      compliant: item.compliant || 0,
-      violations: item.violations || 0
-    })) : [],
-    ppeItemCompliance: Array.isArray(data.ppeItemCompliance) ? data.ppeItemCompliance.map((item: any) => ({
-      name: item.name || 'Unknown PPE',
-      total: item.total || 0,
-      compliant: item.compliant || 0,
-      complianceRate: item.complianceRate || 0
-    })) : [],
-    hourlyCompliance: Array.isArray(data.hourlyCompliance) ? data.hourlyCompliance.map((item: any) => ({
-      hour: item.hour || 0,
-      total: item.total || 0,
-      compliant: item.compliant || 0,
-      complianceRate: item.complianceRate || 0
-    })) : []
+    dailyCompliance: Array.isArray(data.dailyCompliance)
+      ? data.dailyCompliance.map((item: any) => ({
+          date: item.date || 'N/A',
+          total: item.total || 0,
+          compliant: item.compliant || 0,
+          violations: item.violations || 0,
+        }))
+      : [],
+    ppeItemCompliance: Array.isArray(data.ppeItemCompliance)
+      ? data.ppeItemCompliance.map((item: any) => ({
+          name: item.name || 'Unknown PPE',
+          total: item.total || 0,
+          compliant: item.compliant || 0,
+          complianceRate: item.complianceRate || 0,
+        }))
+      : [],
+    hourlyCompliance: Array.isArray(data.hourlyCompliance)
+      ? data.hourlyCompliance.map((item: any) => ({
+          hour: item.hour || 0,
+          total: item.total || 0,
+          compliant: item.compliant || 0,
+          complianceRate: item.complianceRate || 0,
+        }))
+      : [],
   };
-  
+
   return formattedData;
 }
 
@@ -252,33 +276,41 @@ export function formatViolationTrendData(data: any): any {
       violationRate: data.summary?.violationRate || 0,
       dateRange: {
         start: data.summary?.dateRange?.start || new Date(),
-        end: data.summary?.dateRange?.end || new Date()
-      }
+        end: data.summary?.dateRange?.end || new Date(),
+      },
     },
-    dailyViolations: Array.isArray(data.dailyViolations) ? data.dailyViolations.map((item: any) => ({
-      date: item.date || 'N/A',
-      total_detections: item.total_detections || 0,
-      violations: item.violations || 0
-    })) : [],
-    violationTypes: Array.isArray(data.violationTypes) ? data.violationTypes.map((item: any) => ({
-      name: item.name || 'Unknown PPE',
-      violations: item.violations || 0
-    })) : [],
-    hourlyViolations: Array.isArray(data.hourlyViolations) ? data.hourlyViolations.map((item: any) => ({
-      hour: item.hour || 0,
-      total: item.total || 0,
-      violations: item.violations || 0,
-      violationRate: item.violationRate || 0
-    })) : [],
-    highRiskZones: Array.isArray(data.highRiskZones) ? data.highRiskZones.map((item: any) => ({
-      zone: item.zone || 'Unknown Zone',
-      location: item.location || 'Unknown Location',
-      total: item.total || 0,
-      violations: item.violations || 0,
-      violationRate: item.violationRate || 0
-    })) : []
+    dailyViolations: Array.isArray(data.dailyViolations)
+      ? data.dailyViolations.map((item: any) => ({
+          date: item.date || 'N/A',
+          total_detections: item.total_detections || 0,
+          violations: item.violations || 0,
+        }))
+      : [],
+    violationTypes: Array.isArray(data.violationTypes)
+      ? data.violationTypes.map((item: any) => ({
+          name: item.name || 'Unknown PPE',
+          violations: item.violations || 0,
+        }))
+      : [],
+    hourlyViolations: Array.isArray(data.hourlyViolations)
+      ? data.hourlyViolations.map((item: any) => ({
+          hour: item.hour || 0,
+          total: item.total || 0,
+          violations: item.violations || 0,
+          violationRate: item.violationRate || 0,
+        }))
+      : [],
+    highRiskZones: Array.isArray(data.highRiskZones)
+      ? data.highRiskZones.map((item: any) => ({
+          zone: item.zone || 'Unknown Zone',
+          location: item.location || 'Unknown Location',
+          total: item.total || 0,
+          violations: item.violations || 0,
+          violationRate: item.violationRate || 0,
+        }))
+      : [],
   };
-  
+
   return formattedData;
 }
 
@@ -290,20 +322,26 @@ export function formatRepeatOffendersData(data: any): any {
       totalIncidents: data.summary?.totalIncidents || 0,
       dateRange: {
         start: data.summary?.dateRange?.start || new Date(),
-        end: data.summary?.dateRange?.end || new Date()
-      }
+        end: data.summary?.dateRange?.end || new Date(),
+      },
     },
-    repeatOffenders: Array.isArray(data.repeatOffenders) ? data.repeatOffenders.map((offender: any) => ({
-      rank: offender.rank || 0,
-      workerId: offender.workerId || 'Unknown Worker',
-      total_detections: offender.total_detections || 0,
-      violations: offender.violations || 0,
-      violationRate: offender.violationRate || 0,
-      violationsByType: Array.isArray(offender.violationsByType) ? offender.violationsByType : [],
-      violationsByLocation: Array.isArray(offender.violationsByLocation) ? offender.violationsByLocation : []
-    })) : []
+    repeatOffenders: Array.isArray(data.repeatOffenders)
+      ? data.repeatOffenders.map((offender: any) => ({
+          rank: offender.rank || 0,
+          workerId: offender.workerId || 'Unknown Worker',
+          total_detections: offender.total_detections || 0,
+          violations: offender.violations || 0,
+          violationRate: offender.violationRate || 0,
+          violationsByType: Array.isArray(offender.violationsByType)
+            ? offender.violationsByType
+            : [],
+          violationsByLocation: Array.isArray(offender.violationsByLocation)
+            ? offender.violationsByLocation
+            : [],
+        }))
+      : [],
   };
-  
+
   return formattedData;
 }
 
@@ -317,32 +355,38 @@ export function formatZoneLocationData(data: any): any {
       worstPerformingZone: data.summary?.worstPerformingZone || 'N/A',
       dateRange: {
         start: data.summary?.dateRange?.start || new Date(),
-        end: data.summary?.dateRange?.end || new Date()
-      }
+        end: data.summary?.dateRange?.end || new Date(),
+      },
     },
-    zones: Array.isArray(data.zones) ? data.zones.map((zone: any) => ({
-      zoneId: zone.zoneId || 'unknown',
-      zoneName: zone.zoneName || 'Unknown Zone',
-      locationName: zone.locationName || 'Unknown Location',
-      locationId: zone.locationId || 'unknown',
-      totalDetections: zone.totalDetections || 0,
-      compliant: zone.compliant || 0,
-      violations: zone.violations || 0,
-      complianceRate: zone.complianceRate || 0,
-      ppeCompliance: Array.isArray(zone.ppeCompliance) ? zone.ppeCompliance.map((ppe: any) => ({
-        ppeName: ppe.ppeName || 'Unknown PPE',
-        totalDetections: ppe.totalDetections || 0,
-        compliant: ppe.compliant || 0,
-        complianceRate: ppe.complianceRate || 0
-      })) : [],
-      timeSeriesData: Array.isArray(zone.timeSeriesData) ? zone.timeSeriesData.map((timeData: any) => ({
-        date: timeData.date || 'N/A',
-        totalDetections: timeData.totalDetections || 0,
-        compliant: timeData.compliant || 0,
-        complianceRate: timeData.complianceRate || 0
-      })) : []
-    })) : []
+    zones: Array.isArray(data.zones)
+      ? data.zones.map((zone: any) => ({
+          zoneId: zone.zoneId || 'unknown',
+          zoneName: zone.zoneName || 'Unknown Zone',
+          locationName: zone.locationName || 'Unknown Location',
+          locationId: zone.locationId || 'unknown',
+          totalDetections: zone.totalDetections || 0,
+          compliant: zone.compliant || 0,
+          violations: zone.violations || 0,
+          complianceRate: zone.complianceRate || 0,
+          ppeCompliance: Array.isArray(zone.ppeCompliance)
+            ? zone.ppeCompliance.map((ppe: any) => ({
+                ppeName: ppe.ppeName || 'Unknown PPE',
+                totalDetections: ppe.totalDetections || 0,
+                compliant: ppe.compliant || 0,
+                complianceRate: ppe.complianceRate || 0,
+              }))
+            : [],
+          timeSeriesData: Array.isArray(zone.timeSeriesData)
+            ? zone.timeSeriesData.map((timeData: any) => ({
+                date: timeData.date || 'N/A',
+                totalDetections: timeData.totalDetections || 0,
+                compliant: timeData.compliant || 0,
+                complianceRate: timeData.complianceRate || 0,
+              }))
+            : [],
+        }))
+      : [],
   };
-  
+
   return formattedData;
 }

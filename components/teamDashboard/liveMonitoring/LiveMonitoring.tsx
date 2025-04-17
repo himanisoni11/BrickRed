@@ -23,23 +23,23 @@ interface LiveMonitoringProps {
   cameraIndex?: number;
 }
 
-const LiveMonitoring: React.FC<LiveMonitoringProps> = ({ 
-  selectedZone, 
+const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
+  selectedZone,
   onZoneChange,
   cameraName = 'Camera 1',
   cameraId = 'cam-1',
   cameraConnection,
   status = 'offline',
-  cameraIndex = 0
+  cameraIndex = 0,
 }) => {
   // Array of available video sources
   const videoSources = [
-    "https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=4c642730-45ac-4592-8a46-c546e3cf7d86&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create",
-    "https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=8649b056-8f10-42d7-8612-164de3f1a50d&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create"
+    'https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=4c642730-45ac-4592-8a46-c546e3cf7d86&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+    'https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=8649b056-8f10-42d7-8612-164de3f1a50d&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
   ];
 
   // State to hold the selected video source
-  const [selectedVideoSource, setSelectedVideoSource] = useState<string>("");
+  const [selectedVideoSource, setSelectedVideoSource] = useState<string>('');
 
   // Set video source based on camera status and index
   useEffect(() => {
@@ -49,17 +49,17 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
       setSelectedVideoSource(videoSources[videoIndex]);
     } else {
       // Clear video source for offline cameras
-      setSelectedVideoSource("");
+      setSelectedVideoSource('');
     }
   }, [status, cameraIndex, videoSources]);
-  
+
   // Generate random detection counts for today
   const detectionCounts = {
     helmet: Math.floor(Math.random() * 5) + 1,
     vest: Math.floor(Math.random() * 7) + 1,
-    gloves: Math.floor(Math.random() * 4) + 1
+    gloves: Math.floor(Math.random() * 4) + 1,
   };
-  
+
   // In a real implementation, we'd check if zone is active via API
   const isActive = true;
 
@@ -82,11 +82,11 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
             )}
           </div>
         )}
-        
+
         {/* Video stream or offline message */}
         <div className="absolute inset-0">
           {status === 'online' && selectedVideoSource ? (
-            <iframe 
+            <iframe
               src={selectedVideoSource}
               className="w-full h-full"
               title="PPE Demo Video"
@@ -97,29 +97,39 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
           ) : (
             <div className="flex items-center justify-center h-full w-full bg-gray-500 dark:bg-gray-700">
               <div className="text-center p-4">
-                <div className="text-white text-lg font-medium mb-1">Camera Offline</div>
-                <div className="text-gray-200 text-sm">This camera is currently unavailable</div>
+                <div className="text-white text-lg font-medium mb-1">
+                  Camera Offline
+                </div>
+                <div className="text-gray-200 text-sm">
+                  This camera is currently unavailable
+                </div>
               </div>
             </div>
           )}
         </div>
-        
+
         {/* Connection info overlay has been completely removed */}
-        
+
         {/* Bottom right: Detection counts for today - only for online cameras */}
         {status === 'online' && (
           <div className="absolute bottom-3 right-3 z-10 flex space-x-3">
             <div className="bg-black/40 bg-white px-2.5 py-1.5 rounded-full flex items-center">
               <FaHardHat className="text-yellow-400 h-4 w-4 mr-1.5" />
-              <span className="text-black text-xs font-medium">Helmet {detectionCounts.helmet}</span>
+              <span className="text-black text-xs font-medium">
+                Helmet {detectionCounts.helmet}
+              </span>
             </div>
             <div className="bg-black/40 bg-white px-2.5 py-1.5 rounded-full flex items-center">
               <FaVest className="text-blue-400 h-4 w-4 mr-1.5" />
-              <span className="text-black text-xs font-medium">Vest {detectionCounts.vest}</span>
+              <span className="text-black text-xs font-medium">
+                Vest {detectionCounts.vest}
+              </span>
             </div>
             <div className="bg-black/40 bg-white px-2.5 py-1.5 rounded-full flex items-center">
               <FaHandPaper className="text-pink-400 h-4 w-4 mr-1.5" />
-              <span className="text-black text-xs font-medium">Gloves {detectionCounts.gloves}</span>
+              <span className="text-black text-xs font-medium">
+                Gloves {detectionCounts.gloves}
+              </span>
             </div>
           </div>
         )}

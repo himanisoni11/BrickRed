@@ -37,12 +37,15 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
   additionalClasses = '',
 }) => {
   // Handle both IconType components and pre-rendered ReactNodes
-  const IconElement = typeof icon === 'function'
-    ? React.createElement(icon as IconType, { className: `h-5 w-5 ${iconColor}` })
-    : icon;
+  const IconElement =
+    typeof icon === 'function'
+      ? React.createElement(icon as IconType, {
+          className: `h-5 w-5 ${iconColor}`,
+        })
+      : icon;
 
   return (
-    <div 
+    <div
       className={`relative bg-white dark:bg-surfaceColor rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 w-full flex flex-col ${height} ${additionalClasses}`}
     >
       <div className="p-3 flex flex-col h-full">
@@ -56,16 +59,26 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
           </div>
 
           <div className="flex-1">
-            <h3 className={`text-xs font-medium ${headingColor} flex items-center`}>
+            <h3
+              className={`text-xs font-medium ${headingColor} flex items-center`}
+            >
               {showDot && (
-                <span className={`inline-block w-1.5 h-1.5 rounded-full ${dotColor} mr-1.5`}></span>
+                <span
+                  className={`inline-block w-1.5 h-1.5 rounded-full ${dotColor} mr-1.5`}
+                ></span>
               )}
               {title}
             </h3>
 
             <div className="flex items-baseline">
-              <span className={`text-2xl font-medium ${valueColor}`}>{value}</span>
-              {valueSuffix && <span className="text-xs text-gray-500 font-medium ml-1">{valueSuffix}</span>}
+              <span className={`text-2xl font-medium ${valueColor}`}>
+                {value}
+              </span>
+              {valueSuffix && (
+                <span className="text-xs text-gray-500 font-medium ml-1">
+                  {valueSuffix}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -74,16 +87,19 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
           <div className="w-full mt-auto">
             <div className="flex justify-end mb-0.5">
               <span className="text-sm font-thin text-gray-900 dark:text-textColor">
-                {typeof progressPercentage === 'number' ? Math.round(progressPercentage) : progressPercentage}%
+                {typeof progressPercentage === 'number'
+                  ? Math.round(progressPercentage)
+                  : progressPercentage}
+                %
               </span>
             </div>
 
             <div className="bg-gray-200 dark:bg-gray-700 h-1.5 w-full overflow-hidden rounded-full">
               <div
                 className="h-1.5 transition-all duration-500 ease-in-out"
-                style={{ 
+                style={{
                   width: `${progressPercentage}%`,
-                  backgroundColor: progressBarColor || 'currentColor'
+                  backgroundColor: progressBarColor || 'currentColor',
                 }}
               ></div>
             </div>

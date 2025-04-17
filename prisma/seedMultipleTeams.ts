@@ -1,4 +1,10 @@
-import { PrismaClient, Role, Resource, DeviceType, DeviceStatus } from '@prisma/client';
+import {
+  PrismaClient,
+  Role,
+  Resource,
+  DeviceType,
+  DeviceStatus,
+} from '@prisma/client';
 import { hash } from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -11,7 +17,7 @@ const PPE_ITEMS = [
   { name: 'Safety Gloves', description: 'Hand protection' },
   { name: 'Safety Boots', description: 'Foot protection' },
   { name: 'Face Shield', description: 'Full face protection' },
-  { name: 'Ear Protection', description: 'Hearing protection' }
+  { name: 'Ear Protection', description: 'Hearing protection' },
 ];
 
 async function main() {
@@ -29,18 +35,20 @@ async function main() {
   });
 
   if (!ppeTenantType || !farmTenantType) {
-    throw new Error('Required tenant types not found. Please ensure "PPE" and "Farm" tenant types exist.');
+    throw new Error(
+      'Required tenant types not found. Please ensure "PPE" and "Farm" tenant types exist.'
+    );
   }
 
   // Create PPE items if they don't exist
   console.log('Creating PPE items...');
   const ppeItemsMap = new Map();
-  
+
   for (const item of PPE_ITEMS) {
     const existingItem = await prisma.pPEItem.findUnique({
-      where: { name: item.name }
+      where: { name: item.name },
     });
-    
+
     if (existingItem) {
       ppeItemsMap.set(item.name, existingItem);
       console.log(`PPE item ${item.name} already exists.`);
@@ -48,8 +56,8 @@ async function main() {
       const newItem = await prisma.pPEItem.create({
         data: {
           name: item.name,
-          description: item.description
-        }
+          description: item.description,
+        },
       });
       ppeItemsMap.set(item.name, newItem);
       console.log(`Created PPE item: ${newItem.name}`);
@@ -217,28 +225,28 @@ async function main() {
       data: {
         teamId: team1.id,
         ppeItemId: itemData.id,
-        active: true
-      }
+        active: true,
+      },
     });
     console.log(`Associated ${itemName} with team Biffa`);
-    
+
     // For other teams, only add some basic PPE items
     if (['Hard Hat', 'Safety Vest', 'Safety Gloves'].includes(itemName)) {
       await prisma.teamPPEItem.create({
         data: {
           teamId: team2.id,
           ppeItemId: itemData.id,
-          active: true
-        }
+          active: true,
+        },
       });
       console.log(`Associated ${itemName} with team Cattle USA`);
-      
+
       await prisma.teamPPEItem.create({
         data: {
           teamId: team3.id,
           ppeItemId: itemData.id,
-          active: true
-        }
+          active: true,
+        },
       });
       console.log(`Associated ${itemName} with team Kilcoy`);
     }
@@ -278,7 +286,7 @@ async function main() {
         // Create 2 devices per zone (which makes 4 devices per location)
         for (let k = 1; k <= 2; k++) {
           const deviceType = DeviceType.CAMERA;
-          
+
           const device = await prisma.device.create({
             data: {
               name: `Device ${k}`,
@@ -290,22 +298,22 @@ async function main() {
               zoneId: zone.id,
             },
           });
-          
+
           // Only for PPE team, associate devices with PPE items through TeamPPEItem
           if (team.id === team1.id) {
             // Get team PPE items
             const teamPPEItems = await prisma.teamPPEItem.findMany({
               where: { teamId: team1.id },
-              take: 3 // Use first 3 items
+              take: 3, // Use first 3 items
             });
-            
+
             // Associate device with team PPE items
             for (const teamPPEItem of teamPPEItems) {
               await prisma.devicePPE.create({
                 data: {
                   deviceId: device.id,
-                  teamPPEItemId: teamPPEItem.id
-                }
+                  teamPPEItemId: teamPPEItem.id,
+                },
               });
             }
           }

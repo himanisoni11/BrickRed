@@ -1,12 +1,12 @@
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import { NextApiRequest, NextApiResponse } from 'next';
-import { 
-  getZoneById, 
-  updateZone, 
+import {
+  getZoneById,
+  updateZone,
   deleteZone,
   checkZoneExists,
-  checkZoneNameExists
+  checkZoneNameExists,
 } from 'models/locations';
 
 export default async function handler(
@@ -69,18 +69,23 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const { name, description } = req.body;
   const locationId = req.query.id as string;
   const zoneId = req.query.zoneId as string;
-  
+
   if (!name) {
-    return res.status(400).json({ error: { message: 'Zone name is required' } });
+    return res
+      .status(400)
+      .json({ error: { message: 'Zone name is required' } });
   }
 
   try {
     // Check if another zone with the same name exists
     const nameExists = await checkZoneNameExists(locationId, name, zoneId);
-    
+
     if (nameExists) {
-      return res.status(400).json({ 
-        error: { message: 'Another zone with this name already exists in this location' }
+      return res.status(400).json({
+        error: {
+          message:
+            'Another zone with this name already exists in this location',
+        },
       });
     }
 

@@ -64,14 +64,24 @@ const UsersSection: React.FC<UsersSectionProps> = ({
                       text: user.name,
                     },
                     { wrap: true, text: user.email },
-                    { wrap: true, text: user.TeamMember && user.TeamMember[0]?.teamRole?.name || 'Member' },
+                    {
+                      wrap: true,
+                      text:
+                        (user.TeamMember &&
+                          user.TeamMember[0]?.teamRole?.name) ||
+                        'Member',
+                    },
                     {
                       wrap: true,
                       element: (
                         <Switch
                           setCheckedUser={toggleUserStatus}
                           userId={user.id}
-                          isActive={(user.UserLocation && user.UserLocation[0]?.isActive) || true}
+                          isActive={
+                            (user.UserLocation &&
+                              user.UserLocation[0]?.isActive) ||
+                            true
+                          }
                         />
                       ),
                     },

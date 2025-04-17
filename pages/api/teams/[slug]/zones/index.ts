@@ -65,20 +65,20 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     });
 
     // Transform the data to include location information with each zone
-    const allZones = locations.flatMap(location => 
-      location.Zone.map(zone => ({
+    const allZones = locations.flatMap((location) =>
+      location.Zone.map((zone) => ({
         ...zone,
         locationId: location.id,
         locationName: location.name,
-        deviceCount: zone._count.devices
+        deviceCount: zone._count.devices,
       }))
     );
 
-    res.status(200).json({ 
+    res.status(200).json({
       data: allZones,
       meta: {
-        totalCount: allZones.length
-      }
+        totalCount: allZones.length,
+      },
     });
   } catch (error) {
     console.error('Error fetching all zones:', error);

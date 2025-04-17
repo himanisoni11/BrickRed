@@ -37,11 +37,17 @@ const licenseToFormData = (license: License): FormData => {
     status: license.status,
     maxLocations: license.maxLocations ?? 0,
     maxUsers: license.maxUsers ?? 0,
-    features: license.features || []
+    features: license.features || [],
   };
 };
 
-export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess }: EditLicenseModalProps) => {
+export const EditLicenseModal = ({
+  isOpen,
+  onClose,
+  license,
+  teamSlug,
+  onSuccess,
+}: EditLicenseModalProps) => {
   const { t } = useTranslation('common');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -50,9 +56,11 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
   const validationSchema = Yup.object({
     name: Yup.string().required(t('license_name_required')),
     type: Yup.string().required(t('license_type_required')),
-    price: Yup.number().min(0, t('price_must_be_positive')).required(t('price_required')),
+    price: Yup.number()
+      .min(0, t('price_must_be_positive'))
+      .required(t('price_required')),
     renewalPeriod: Yup.string().required(t('renewal_period_required')),
-    status: Yup.string().required(t('status_required'))
+    status: Yup.string().required(t('status_required')),
   });
 
   const onSubmit = async (values: FormData) => {
@@ -73,7 +81,9 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
   return (
     <div className="modal modal-open">
       <div className="modal-box bg-white dark:bg-backgroundColor text-gray-800 dark:text-textColor">
-        <h3 className="font-bold text-lg dark:text-textColor">{t('edit_license')}</h3>
+        <h3 className="font-bold text-lg dark:text-textColor">
+          {t('edit_license')}
+        </h3>
         <button
           className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-gray-500 dark:text-textColor"
           onClick={onClose}
@@ -90,7 +100,9 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
             <Form className="pt-4">
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('license_name')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('license_name')}
+                  </span>
                 </label>
                 <Field
                   type="text"
@@ -98,13 +110,19 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
                   className={`input input-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor ${touched.name && errors.name ? 'input-error' : ''}`}
                 />
                 <ErrorMessage name="name" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('description')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('description')}
+                  </span>
                 </label>
                 <Field
                   as="textarea"
@@ -115,7 +133,9 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('license_type')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('license_type')}
+                  </span>
                 </label>
                 <Field
                   as="select"
@@ -128,13 +148,19 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
                   <option value="trial">{t('trial')}</option>
                 </Field>
                 <ErrorMessage name="type" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('price')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('price')}
+                  </span>
                 </label>
                 <Field
                   type="number"
@@ -144,13 +170,19 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
                   className={`input input-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor ${touched.price && errors.price ? 'input-error' : ''}`}
                 />
                 <ErrorMessage name="price" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('renewal_period')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('renewal_period')}
+                  </span>
                 </label>
                 <Field
                   as="select"
@@ -158,19 +190,37 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
                   className={`select select-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor ${touched.renewalPeriod && errors.renewalPeriod ? 'select-error' : ''}`}
                 >
                   <option value={RenewalPeriod.MONTHLY}>{t('monthly')}</option>
-                  <option value={RenewalPeriod.QUARTERLY}>{t('quarterly')}</option>
-                  <option value={RenewalPeriod.SEMIANNUALLY}>{t('semiannually')}</option>
-                  <option value={RenewalPeriod.ANNUALLY}>{t('annually')}</option>
-                  <option value={RenewalPeriod.BIANNUALLY}>{t('biannually')}</option>
+                  <option value={RenewalPeriod.QUARTERLY}>
+                    {t('quarterly')}
+                  </option>
+                  <option value={RenewalPeriod.SEMIANNUALLY}>
+                    {t('semiannually')}
+                  </option>
+                  <option value={RenewalPeriod.ANNUALLY}>
+                    {t('annually')}
+                  </option>
+                  <option value={RenewalPeriod.BIANNUALLY}>
+                    {t('biannually')}
+                  </option>
                 </Field>
-                <ErrorMessage name="renewalPeriod" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                <ErrorMessage
+                  name="renewalPeriod"
+                  component="label"
+                  className="label"
+                >
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('status')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('status')}
+                  </span>
                 </label>
                 <Field
                   as="select"
@@ -179,17 +229,25 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
                 >
                   <option value={LicenseStatus.ACTIVE}>{t('active')}</option>
                   <option value={LicenseStatus.EXPIRED}>{t('expired')}</option>
-                  <option value={LicenseStatus.SUSPENDED}>{t('suspended')}</option>
+                  <option value={LicenseStatus.SUSPENDED}>
+                    {t('suspended')}
+                  </option>
                   <option value={LicenseStatus.PENDING}>{t('pending')}</option>
                 </Field>
                 <ErrorMessage name="status" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('max_locations')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('max_locations')}
+                  </span>
                 </label>
                 <Field
                   type="number"
@@ -201,7 +259,9 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('max_users')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('max_users')}
+                  </span>
                 </label>
                 <Field
                   type="number"
@@ -213,7 +273,9 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('features')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('features')}
+                  </span>
                 </label>
                 <Field
                   type="text"
@@ -222,7 +284,9 @@ export const EditLicenseModal = ({ isOpen, onClose, license, teamSlug, onSuccess
                   className="input input-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor"
                 />
                 <label className="label">
-                  <span className="label-text-alt dark:text-textColor">{t('features_comma_separated')}</span>
+                  <span className="label-text-alt dark:text-textColor">
+                    {t('features_comma_separated')}
+                  </span>
                 </label>
               </div>
 

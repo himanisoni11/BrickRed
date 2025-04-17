@@ -10,7 +10,11 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import AddUser from 'components/users/AddUser';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
-import { useCreateLocation, useLocationUserManagement, UserWithUserLocations } from 'hooks/useLocationHooks';
+import {
+  useCreateLocation,
+  useLocationUserManagement,
+  UserWithUserLocations,
+} from 'hooks/useLocationHooks';
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
@@ -43,9 +47,9 @@ const NewLocation = () => {
 
   // Function to get location type name based on tenant
   const getLocationTypeName = () => {
-    if (isPPETenant) return "Facility";
-    if (isFarmTenant) return "Farm";
-    return "Location";
+    if (isPPETenant) return 'Facility';
+    if (isFarmTenant) return 'Farm';
+    return 'Location';
   };
 
   const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);

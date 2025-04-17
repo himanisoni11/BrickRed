@@ -110,11 +110,12 @@ const AssignUserModal = ({
             Existing User List
           </ModalRightScreen.Subtitle>
           <ModalRightScreen.Title>
-            Add Users to <span className="text-[#DB282E]">&quot;{locationName}&quot;</span>
+            Add Users to{' '}
+            <span className="text-[#DB282E]">&quot;{locationName}&quot;</span>
           </ModalRightScreen.Title>
         </div>
       </ModalRightScreen.Header>
-      
+
       <ModalRightScreen.Content>
         <Table
           cols={cols}
@@ -129,9 +130,7 @@ const AssignUserModal = ({
                       <input
                         type="checkbox"
                         className="form-checkbox"
-                        onChange={() =>
-                          handleCheckboxChange(member.user.id)
-                        }
+                        onChange={() => handleCheckboxChange(member.user.id)}
                         checked={selectedUsers.includes(member.user.id)}
                       />
                       <span>{member.user.name}</span>
@@ -146,7 +145,7 @@ const AssignUserModal = ({
           })}
         />
       </ModalRightScreen.Content>
-      
+
       <ModalRightScreen.Footer>
         <ButtonFromTheme
           onClick={handleAddSelected}

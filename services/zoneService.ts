@@ -30,11 +30,16 @@ export interface Device {
   config?: any;
 }
 
-export const getDevicesByZone = async (teamSlug: string, zoneId: string): Promise<Device[]> => {
+export const getDevicesByZone = async (
+  teamSlug: string,
+  zoneId: string
+): Promise<Device[]> => {
   try {
     // You might need to create a dedicated endpoint for this
     // For now, we'll assume we're using a direct zone/devices endpoint
-    const response = await fetcher(`/api/teams/${teamSlug}/zones/${zoneId}/devices`);
+    const response = await fetcher(
+      `/api/teams/${teamSlug}/zones/${zoneId}/devices`
+    );
     return response?.data || [];
   } catch (error) {
     console.error(`Error fetching devices for zone ${zoneId}:`, error);
@@ -42,9 +47,14 @@ export const getDevicesByZone = async (teamSlug: string, zoneId: string): Promis
   }
 };
 
-export const getZonesByLocation = async (teamSlug: string, locationId: string): Promise<Zone[]> => {
+export const getZonesByLocation = async (
+  teamSlug: string,
+  locationId: string
+): Promise<Zone[]> => {
   try {
-    const response = await fetcher(`/api/teams/${teamSlug}/locations/${locationId}/zones`);
+    const response = await fetcher(
+      `/api/teams/${teamSlug}/locations/${locationId}/zones`
+    );
     return response?.data || [];
   } catch (error) {
     console.error(`Error fetching zones for location ${locationId}:`, error);
@@ -52,20 +62,27 @@ export const getZonesByLocation = async (teamSlug: string, locationId: string): 
   }
 };
 
-export const createZone = async (teamSlug: string, locationId: string, data: { name: string; description?: string }): Promise<Zone | null> => {
+export const createZone = async (
+  teamSlug: string,
+  locationId: string,
+  data: { name: string; description?: string }
+): Promise<Zone | null> => {
   try {
-    const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-    
+    const response = await fetch(
+      `/api/teams/${teamSlug}/locations/${locationId}/zones`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      }
+    );
+
     if (!response.ok) {
       throw new Error('Failed to create zone');
     }
-    
+
     const result = await response.json();
     return result.data;
   } catch (error) {
@@ -74,20 +91,28 @@ export const createZone = async (teamSlug: string, locationId: string, data: { n
   }
 };
 
-export const updateZone = async (teamSlug: string, locationId: string, zoneId: string, data: { name?: string; description?: string }): Promise<Zone | null> => {
+export const updateZone = async (
+  teamSlug: string,
+  locationId: string,
+  zoneId: string,
+  data: { name?: string; description?: string }
+): Promise<Zone | null> => {
   try {
-    const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-    
+    const response = await fetch(
+      `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      }
+    );
+
     if (!response.ok) {
       throw new Error('Failed to update zone');
     }
-    
+
     const result = await response.json();
     return result.data;
   } catch (error) {
@@ -96,12 +121,19 @@ export const updateZone = async (teamSlug: string, locationId: string, zoneId: s
   }
 };
 
-export const deleteZone = async (teamSlug: string, locationId: string, zoneId: string): Promise<boolean> => {
+export const deleteZone = async (
+  teamSlug: string,
+  locationId: string,
+  zoneId: string
+): Promise<boolean> => {
   try {
-    const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}`, {
-      method: 'DELETE',
-    });
-    
+    const response = await fetch(
+      `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}`,
+      {
+        method: 'DELETE',
+      }
+    );
+
     return response.ok;
   } catch (error) {
     console.error('Error deleting zone:', error);

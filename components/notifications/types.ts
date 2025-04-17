@@ -2,7 +2,13 @@ import React from 'react';
 
 // Types and Interfaces
 export type NotificationType = 'success' | 'error' | 'warning' | 'info';
-export type NotificationPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
+export type NotificationPosition =
+  | 'top-right'
+  | 'top-left'
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'top-center'
+  | 'bottom-center';
 export type NotificationStatus = 'ACTIVE' | 'ARCHIVED' | 'DELETED' | string;
 
 // Simplified - auto is the only option we'll actually use
@@ -20,7 +26,7 @@ export interface NotificationProps {
     label: string;
     onClick: () => void;
   };
-  teamSlug?: string;  // Changed from teamId to teamSlug
+  teamSlug?: string; // Changed from teamId to teamSlug
   isGlobal?: boolean;
   isRead?: boolean;
   createdAt?: Date;

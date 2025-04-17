@@ -69,7 +69,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     calvesInactive,
     zones,
   } = req.body;
-  
+
   const user = await getCurrentUser(req, res);
   const teams = await getTeams(user.id);
   const teamId = teams[0].id;
@@ -86,26 +86,28 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   try {
     // Prepare animal data if it's a FARM tenant
-    const animals = isFarmTenant ? [
-      {
-        name: 'Bulls',
-        activeAnimal: bullsActive || 0,
-        inactiveAnimal: bullsInactive || 0,
-        icon: 'bulls.svg',
-      },
-      {
-        name: 'Cows',
-        activeAnimal: cowsActive || 0,
-        inactiveAnimal: cowsInactive || 0,
-        icon: 'cows.svg',
-      },
-      {
-        name: 'Calves',
-        activeAnimal: calvesActive || 0,
-        inactiveAnimal: calvesInactive || 0,
-        icon: 'calves.svg',
-      },
-    ] : [];
+    const animals = isFarmTenant
+      ? [
+          {
+            name: 'Bulls',
+            activeAnimal: bullsActive || 0,
+            inactiveAnimal: bullsInactive || 0,
+            icon: 'bulls.svg',
+          },
+          {
+            name: 'Cows',
+            activeAnimal: cowsActive || 0,
+            inactiveAnimal: cowsInactive || 0,
+            icon: 'cows.svg',
+          },
+          {
+            name: 'Calves',
+            activeAnimal: calvesActive || 0,
+            inactiveAnimal: calvesInactive || 0,
+            icon: 'calves.svg',
+          },
+        ]
+      : [];
 
     // Create location with tenant-specific data
     const newLocation = await createLocation({

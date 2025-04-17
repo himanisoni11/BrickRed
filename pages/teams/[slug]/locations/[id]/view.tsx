@@ -1,4 +1,9 @@
-import { useLocationDetails, useLocationUsers, useLocationUserManagement, UserWithUserLocations } from 'hooks/useLocationHooks';
+import {
+  useLocationDetails,
+  useLocationUsers,
+  useLocationUserManagement,
+  UserWithUserLocations,
+} from 'hooks/useLocationHooks';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState, useEffect } from 'react';
@@ -36,7 +41,9 @@ const LocationSettings = () => {
 
   const { slug: teamSlug, id: locationId } = router.query;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [assignedUsers, setAssignedUsers] = useState<UserWithUserLocations[]>([]);
+  const [assignedUsers, setAssignedUsers] = useState<UserWithUserLocations[]>(
+    []
+  );
   const [zones, setZones] = useState<Zone[]>([]);
 
   // Get tenant type access information
@@ -46,9 +53,9 @@ const LocationSettings = () => {
 
   // Function to get location type name based on tenant
   const getLocationTypeName = () => {
-    if (isPPETenant) return "Facility";
-    if (isFarmTenant) return "Farm";
-    return "Location";
+    if (isPPETenant) return 'Facility';
+    if (isFarmTenant) return 'Farm';
+    return 'Location';
   };
 
   const { isLoading, isError, locationDetails } = useLocationDetails(
@@ -59,21 +66,21 @@ const LocationSettings = () => {
   // When locationDetails loads, extract zones if PPE tenant
   useEffect(() => {
     if (isPPETenant && locationDetails) {
-      
       // Zones might be stored in metadata or as direct relationship
-      const locationZones: Zone[] = (locationDetails.Zone || []).map(zone => {
-        
+      const locationZones: Zone[] = (locationDetails.Zone || []).map((zone) => {
         return {
           ...zone,
-          createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
-            new Date(zone.createdAt as any).toISOString() : 
-            zone.createdAt as string,
-          updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
-            new Date(zone.updatedAt as any).toISOString() : 
-            zone.updatedAt as string
+          createdAt:
+            typeof zone.createdAt === 'object' && zone.createdAt !== null
+              ? new Date(zone.createdAt as any).toISOString()
+              : (zone.createdAt as string),
+          updatedAt:
+            typeof zone.updatedAt === 'object' && zone.updatedAt !== null
+              ? new Date(zone.updatedAt as any).toISOString()
+              : (zone.updatedAt as string),
         };
       });
-      
+
       setZones(locationZones);
     }
   }, [locationDetails, isPPETenant]);
@@ -113,20 +120,18 @@ const LocationSettings = () => {
     setIsUserModalOpen(false);
   };
 
-  const { 
-    toggleUserStatus, 
-    isProcessing: isUpdatingUserStatus 
-  } = useLocationUserManagement(teamSlug as string, locationId as string);
+  const { toggleUserStatus, isProcessing: isUpdatingUserStatus } =
+    useLocationUserManagement(teamSlug as string, locationId as string);
 
   const assignUser = async (userId: string, isChecked: boolean) => {
     await toggleUserStatus(userId, isChecked);
-    
+
     // Update the UI state as needed
     setAssignedUsers((prev) => {
       if (isChecked && locationUsers) {
         // If a user was just added, find it and add it to the list
-        const userToAdd = locationUsers.find(user => user.id === userId);
-        if (userToAdd && !prev.some(u => u.id === userId)) {
+        const userToAdd = locationUsers.find((user) => user.id === userId);
+        if (userToAdd && !prev.some((u) => u.id === userId)) {
           return [...prev, userToAdd];
         }
       } else {
@@ -145,12 +150,12 @@ const LocationSettings = () => {
   // Add function to navigate to zone devices
   const handleViewZoneDevices = (zoneId: string) => {
     // Find the zone to get its first device (if any)
-    const zone = zones.find(z => z.id === zoneId);
+    const zone = zones.find((z) => z.id === zoneId);
     if (zone && zone.devices && zone.devices.length > 0) {
       // Navigate to live monitoring with first device
       router.push({
         pathname: `/teams/${teamSlug}/live-monitoring`,
-        query: { device: zone.devices[0].id }
+        query: { device: zone.devices[0].id },
       });
     } else {
       // If no devices, just navigate to zone view page
@@ -195,11 +200,11 @@ const LocationSettings = () => {
         return bulls.src;
     }
   };
-  
+
   return (
     /* eslint-disable i18next/no-literal-string */
     <WithLoadingAndError isLoading={isLoading} error={isError}>
-      <div className='py-5 lg:px-8'>
+      <div className="py-5 lg:px-8">
         <div className="flex flex-col gap-4">
           <header className="flex justify-between mb-2">
             <div className="flex items-start">
@@ -213,19 +218,25 @@ const LocationSettings = () => {
                 <h1 className="text-4xl font-semibold font-montserrat">
                   {locationDetails.name}
                 </h1>
-                <p className="text-[#5E6C84]">{getLocationTypeName()} Details</p>
+                <p className="text-[#5E6C84]">
+                  {getLocationTypeName()} Details
+                </p>
               </div>
             </div>
             <ButtonFromTheme
               className={`border border-solid text-white rounded-md my-2.5 px-10 hover:text-white`}
-              onClick={() => router.push(`/teams/${teamSlug}/locations/${locationId}/edit`)}
+              onClick={() =>
+                router.push(`/teams/${teamSlug}/locations/${locationId}/edit`)
+              }
             >
               Edit
             </ButtonFromTheme>
           </header>
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <h2 className="font-semibold text-xl">{getLocationTypeName()} Information</h2>
+            <h2 className="font-semibold text-xl">
+              {getLocationTypeName()} Information
+            </h2>
             <div className="flex flex-1 gap-2">
               <div className="flex flex-col flex-1">
                 <p>Location Name</p>
@@ -268,7 +279,9 @@ const LocationSettings = () => {
           {isFarmTenant && (
             <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
               <div>
-                <h2 className="text-poppins font-semibold text-xl">Animal Information</h2>
+                <h2 className="text-poppins font-semibold text-xl">
+                  Animal Information
+                </h2>
                 <p className="text-poppins font-normal">
                   Please Enter number of Active Animals
                 </p>

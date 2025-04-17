@@ -18,7 +18,7 @@ export interface License {
   name: string;
   description?: string | null;
   price: number;
-  type: string;  // Changed from LicenseType to string
+  type: string; // Changed from LicenseType to string
   features: string[];
   maxUsers?: number | null;
   maxLocations?: number | null;
@@ -69,7 +69,7 @@ export interface CreateLicenseData {
   name: string;
   description?: string;
   price: number;
-  type: string;  // Changed from LicenseType to string
+  type: string; // Changed from LicenseType to string
   features?: string[];
   maxUsers?: number;
   maxLocations?: number;
@@ -81,7 +81,7 @@ export interface UpdateLicenseData {
   name?: string;
   description?: string;
   price?: number;
-  type?: string;  // Changed from LicenseType to string
+  type?: string; // Changed from LicenseType to string
   features?: string[];
   maxUsers?: number;
   maxLocations?: number;

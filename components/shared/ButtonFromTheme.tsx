@@ -7,7 +7,12 @@ import Spinner from './Spinner';
 
 interface ButtonFromThemeProps {
   className?: string;
-  onClick?: (e?: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement> | any) => void;
+  onClick?: (
+    e?:
+      | React.MouseEvent<HTMLButtonElement>
+      | React.FormEvent<HTMLFormElement>
+      | any
+  ) => void;
   children: React.ReactNode;
   primaryColor?: string;
   secondaryColor?: string;
@@ -35,20 +40,26 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
   const router = useRouter();
   const { slug } = router.query;
   const {
-    theme: { primaryColor: themePrimaryColor, secondaryColor: themeSecondaryColor },
+    theme: {
+      primaryColor: themePrimaryColor,
+      secondaryColor: themeSecondaryColor,
+    },
     loading: themeLoading,
   } = useOrgTheme((slug as string) || '');
-  
-  const { primaryColor: selectedPrimaryColor, secondaryColor: selectedSecondaryColor } = useColors();
+
+  const {
+    primaryColor: selectedPrimaryColor,
+    secondaryColor: selectedSecondaryColor,
+  } = useColors();
 
   // Calculate final colors with proper priority (props > selected > theme)
-  const primaryColor = useMemo(() => 
-    propPrimaryColor || selectedPrimaryColor || themePrimaryColor,
+  const primaryColor = useMemo(
+    () => propPrimaryColor || selectedPrimaryColor || themePrimaryColor,
     [propPrimaryColor, selectedPrimaryColor, themePrimaryColor]
   );
-  
-  const secondaryColor = useMemo(() => 
-    propSecondaryColor || selectedSecondaryColor || themeSecondaryColor,
+
+  const secondaryColor = useMemo(
+    () => propSecondaryColor || selectedSecondaryColor || themeSecondaryColor,
     [propPrimaryColor, selectedPrimaryColor, themePrimaryColor]
   );
 

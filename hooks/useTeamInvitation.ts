@@ -14,8 +14,12 @@ interface InvitationParams {
  */
 const useTeamInvitation = () => {
   const [isLoading, setIsLoading] = useState(false);
-  
-  const sendInvitation = async ({ email, role, teamSlug }: InvitationParams) => {
+
+  const sendInvitation = async ({
+    email,
+    role,
+    teamSlug,
+  }: InvitationParams) => {
     setIsLoading(true);
     try {
       const response = await fetch(`/api/teams/${teamSlug}/invitations`, {

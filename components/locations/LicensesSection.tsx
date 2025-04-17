@@ -49,10 +49,7 @@ const LicensesSection: React.FC<LicensesSectionProps> = ({
               >
                 <div className="flex justify-between w-full mb-6 text-poppins font-normal">
                   <div className="flex-1">
-                    <input
-                      type="checkbox"
-                      className="mr-2 accent-white"
-                    />
+                    <input type="checkbox" className="mr-2 accent-white" />
                     <span className="overflow-hidden text-ellipsis">
                       {purchasedLicense.License.name}
                     </span>

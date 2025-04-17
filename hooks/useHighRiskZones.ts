@@ -25,6 +25,6 @@ export default function useHighRiskZones(teamSlug: string | undefined) {
     zones: data || [],
     isLoading,
     isError: error,
-    mutate
+    mutate,
   };
 }

@@ -28,9 +28,10 @@ export default function ConfigurePPEPage() {
   const [ppeItems, setPpeItems] = useState<PPEItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const { hasAccess: isPPETenant, isLoading: tenantLoading } = useTenantType('PPE');
+  const { hasAccess: isPPETenant, isLoading: tenantLoading } =
+    useTenantType('PPE');
   const { theme, loading: themeLoading } = useOrgTheme(slug || '');
-  
+
   // Redirect if this is not a PPE tenant
   useEffect(() => {
     if (!tenantLoading && !isPPETenant && slug) {
@@ -43,70 +44,79 @@ export default function ConfigurePPEPage() {
     const fetchPPEItems = async () => {
       if (!slug) return;
       setIsLoading(true);
-      
+
       try {
         console.log('Fetching PPE items from API...');
-        
+
         // Fetch all available PPE items
         const response = await fetch('/api/ppe-items', {
           headers: {
-            'Accept': 'application/json'
-          }
+            Accept: 'application/json',
+          },
         });
-        
-        console.log('PPE items API response status:', response.status, response.statusText);
-        
+
+        console.log(
+          'PPE items API response status:',
+          response.status,
+          response.statusText
+        );
+
         if (!response.ok) {
           const errorText = await response.text();
           let errorData;
-          
+
           try {
             errorData = JSON.parse(errorText);
           } catch (e) {
             errorData = { raw: errorText };
           }
-          
+
           console.error('API response error details:', {
-            status: response.status, 
-            statusText: response.statusText, 
-            headers: Object.fromEntries([...response.headers.entries()]), 
-            data: errorData
+            status: response.status,
+            statusText: response.statusText,
+            headers: Object.fromEntries([...response.headers.entries()]),
+            data: errorData,
           });
-          
-          throw new Error(`Failed to fetch PPE items: ${response.status} ${response.statusText}`);
+
+          throw new Error(
+            `Failed to fetch PPE items: ${response.status} ${response.statusText}`
+          );
         }
-        
+
         console.log('Parsing API response...');
         const result = await response.json();
         console.log('API result structure:', Object.keys(result));
-        
+
         if (!result.success || !result.data) {
           console.error('API result error:', result);
-          throw new Error(result.error?.message || 'Failed to fetch PPE items: Invalid response format');
+          throw new Error(
+            result.error?.message ||
+              'Failed to fetch PPE items: Invalid response format'
+          );
         }
-        
+
         console.log('Successfully fetched PPE items:', result.data.length);
-        
+
         // Get all team PPE items to determine which ones are active
         const teamPPEResponse = await fetch(`/api/teams/${slug}/ppe-items`);
         let activeItemIds: string[] = [];
-        
+
         if (teamPPEResponse.ok) {
           const teamPPEResult = await teamPPEResponse.json();
-          
+
           if (teamPPEResult.success && teamPPEResult.data) {
             activeItemIds = teamPPEResult.data
               .filter((item: any) => item.active)
               .map((item: any) => item.ppeItemId);
           }
         }
-        
+
         // Set active status for all items
         const itemsWithActiveStatus = result.data.map((item: PPEItem) => ({
           ...item,
-          active: activeItemIds.includes(item.id)
+          active: activeItemIds.includes(item.id),
         }));
-        
+
         setPpeItems(itemsWithActiveStatus);
       } catch (error) {
         console.error('Error fetching PPE items (full error):', error);
@@ -115,7 +125,7 @@ export default function ConfigurePPEPage() {
         setIsLoading(false);
       }
     };
-    
+
     if (slug) {
       fetchPPEItems();
     }
@@ -123,8 +133,8 @@ export default function ConfigurePPEPage() {
 
   // Toggle the active state of a PPE item
   const togglePPEItem = (id: string, isActive: boolean) => {
-    setPpeItems(prev => 
-      prev.map(item => 
+    setPpeItems((prev) =>
+      prev.map((item) =>
         item.id === id ? { ...item, active: isActive } : item
       )
     );
@@ -133,27 +143,29 @@ export default function ConfigurePPEPage() {
   // Handle save changes
   const handleSaveChanges = async () => {
     if (!slug) return;
-    
+
     setIsSaving(true);
     try {
-      const itemsToUpdate = ppeItems.map(item => ({
+      const itemsToUpdate = ppeItems.map((item) => ({
         ppeItemId: item.id,
-        active: Boolean(item.active)
+        active: Boolean(item.active),
       }));
-      
+
       const response = await fetch(`/api/teams/${slug}/ppe-items/update`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ items: itemsToUpdate })
+        body: JSON.stringify({ items: itemsToUpdate }),
       });
-      
+
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error?.message || 'Failed to update PPE settings');
+        throw new Error(
+          error.error?.message || 'Failed to update PPE settings'
+        );
       }
-      
+
       toast.success('PPE configuration saved successfully');
     } catch (error) {
       console.error('Error saving PPE settings:', error);
@@ -172,14 +184,19 @@ export default function ConfigurePPEPage() {
     <>
       <Head>
         <title>Configure PPE - {slug}</title>
-        <meta name="description" content="Configure PPE equipment for your team" />
+        <meta
+          name="description"
+          content="Configure PPE equipment for your team"
+        />
       </Head>
 
       <main className="flex-1 overflow-y-auto focus:outline-none">
         <div className="py-6 px-4 sm:px-6 lg:px-8">
           <div className="sm:flex sm:items-center">
             <div className="sm:flex-auto">
-              <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">Configure PPE Equipment</h1>
+              <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
+                Configure PPE Equipment
+              </h1>
               <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
                 Select which PPE equipment is required for your team.
               </p>
@@ -202,17 +219,23 @@ export default function ConfigurePPEPage() {
           ) : (
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {ppeItems.map((item) => (
-                <div 
-                  key={item.id} 
+                <div
+                  key={item.id}
                   className="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 border border-gray-200 dark:border-gray-700"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h3 className="text-lg font-medium text-gray-900 dark:text-white">{item.name}</h3>
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{item.description || 'No description available'}</p>
+                      <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+                        {item.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        {item.description || 'No description available'}
+                      </p>
                     </div>
-                    <Switch 
-                      setCheckedUser={(id, isActive) => togglePPEItem(item.id, isActive)}
+                    <Switch
+                      setCheckedUser={(id, isActive) =>
+                        togglePPEItem(item.id, isActive)
+                      }
                       userId={item.id}
                       isActive={item.active || false}
                     />
@@ -220,9 +243,13 @@ export default function ConfigurePPEPage() {
                   <div className="mt-4 flex items-center justify-between">
                     <div className="text-sm font-medium">
                       {item.active ? (
-                        <span className="text-green-600 dark:text-green-400">Active</span>
+                        <span className="text-green-600 dark:text-green-400">
+                          Active
+                        </span>
                       ) : (
-                        <span className="text-gray-500 dark:text-gray-400">Inactive</span>
+                        <span className="text-gray-500 dark:text-gray-400">
+                          Inactive
+                        </span>
                       )}
                     </div>
                   </div>

@@ -31,7 +31,7 @@ const ppeItems = [
   {
     name: 'Respiratory Mask',
     description: 'Protection from airborne particulates and chemicals',
-  }
+  },
 ];
 
 // Function to seed PPE items
@@ -56,10 +56,10 @@ export async function seedPPEItems() {
 // Function to associate PPE items with a team
 export async function associatePPEWithTeam(teamId: string) {
   console.log(`Associating PPE items with team: ${teamId}`);
-  
+
   // Get all PPE items
   const existingPPEItems = await prisma.pPEItem.findMany();
-  
+
   // Associate all items with the team (default to active)
   for (const item of existingPPEItems) {
     await prisma.teamPPEItem.upsert({
@@ -77,7 +77,7 @@ export async function associatePPEWithTeam(teamId: string) {
       },
     });
   }
-  
+
   console.log('PPE items associated with team successfully');
 }
 
@@ -85,10 +85,10 @@ export async function associatePPEWithTeam(teamId: string) {
 async function main() {
   try {
     await seedPPEItems();
-    
+
     // You would call associatePPEWithTeam with specific team IDs here
     // For example: await associatePPEWithTeam("team-id-1");
-    
+
     console.log('Seeding completed successfully');
   } catch (e) {
     console.error('Error seeding database:', e);

@@ -12,7 +12,10 @@ export interface TrendDataPoint {
  * @param teamSlug The team slug to fetch trends for
  * @param period The period to fetch trends for ('week' or 'month')
  */
-export function useTrends(teamSlug: string | undefined, period: 'week' | 'month' = 'week') {
+export function useTrends(
+  teamSlug: string | undefined,
+  period: 'week' | 'month' = 'week'
+) {
   const { data, error, isLoading } = useSWR<TrendDataPoint[]>(
     teamSlug ? `/api/teams/${teamSlug}/trends?period=${period}` : null,
     fetcher,
@@ -32,6 +35,6 @@ export function useTrends(teamSlug: string | undefined, period: 'week' | 'month'
   return {
     data,
     isLoading,
-    error
+    error,
   };
 }

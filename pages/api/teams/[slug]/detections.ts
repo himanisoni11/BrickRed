@@ -8,13 +8,13 @@ const prisma = new PrismaClient();
 
 // Mapping between PPE item names and compliance field names
 const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Vest': 'VestCompliance',
-  'Gloves': 'GlovesCompliance',
+  Vest: 'VestCompliance',
+  Gloves: 'GlovesCompliance',
   'Hard Hat': 'HardHatCompliance',
   'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance'
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
 };
 
 interface Detection {
@@ -49,21 +49,21 @@ export default async function handler(
 
     // Get limit and sortBy params
     const limit = parseInt(req.query.limit as string) || 50; // Default to 50 detections
-    const sortBy = req.query.sortBy as string || 'time';
-    const sortOrder = req.query.order as string || 'desc';
+    const sortBy = (req.query.sortBy as string) || 'time';
+    const sortOrder = (req.query.order as string) || 'desc';
 
     // Optional camera filter
     const cameraFilter = req.query.camera as string | undefined;
-    
+
     // Get team with active PPE items
     const team = await prisma.team.findUnique({
       where: { slug },
       include: {
         teamPPEItem: {
           where: { active: true },
-          include: { ppeItem: true }
-        }
-      }
+          include: { ppeItem: true },
+        },
+      },
     });
 
     if (!team) {
@@ -73,7 +73,7 @@ export default async function handler(
     // Create a set of active compliance fields
     const activeComplianceFields = new Set<string>();
     const ppeItemMap = new Map<string, string>();
-    team.teamPPEItem.forEach(item => {
+    team.teamPPEItem.forEach((item) => {
       const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
       if (complianceField) {
         activeComplianceFields.add(complianceField);
@@ -89,22 +89,25 @@ export default async function handler(
           include: {
             devices: {
               include: {
-                filterDevice: true
+                filterDevice: true,
               },
-              where: cameraFilter ? { name: cameraFilter } : undefined
-            }
-          }
-        }
-      }
+              where: cameraFilter ? { name: cameraFilter } : undefined,
+            },
+          },
+        },
+      },
     });
 
     // Extract all filter IDs and build mapping to device and zone info
-    const filterMap: Record<string, { 
-      deviceName: string, 
-      zoneName: string, 
-      zoneId: string 
-    }> = {};
-    
+    const filterMap: Record<
+      string,
+      {
+        deviceName: string;
+        zoneName: string;
+        zoneId: string;
+      }
+    > = {};
+
     const filterIds: string[] = [];
 
     for (const location of locations) {
@@ -116,7 +119,7 @@ export default async function handler(
             filterMap[filterId] = {
               deviceName: device.name,
               zoneName: zone.name,
-              zoneId: zone.id
+              zoneId: zone.id,
             };
           }
         }
@@ -132,34 +135,36 @@ export default async function handler(
     const complianceRecords = await prisma.pPECompliance.findMany({
       where: {
         filterId: { in: filterIds },
-        timestamp: { gte: lastDay }
+        timestamp: { gte: lastDay },
       },
       orderBy: {
-        timestamp: sortOrder === 'asc' ? 'asc' : 'desc'
+        timestamp: sortOrder === 'asc' ? 'asc' : 'desc',
       },
-      take: limit
+      take: limit,
     });
 
     // Map compliance records to Detection objects
-    const detections: Detection[] = complianceRecords.map(record => {
+    const detections: Detection[] = complianceRecords.map((record) => {
       const compliances = record.compliances as Record<string, string>;
-      
+
       // Get device, zone information from filterId
       const filterInfo = filterMap[record.filterId];
-      
+
       // Find non-compliant items (where value is "No") and filter by active PPE items
       const violations = Object.entries(compliances)
-        .filter(([key, value]) => value === "No" && activeComplianceFields.has(key))
+        .filter(
+          ([key, value]) => value === 'No' && activeComplianceFields.has(key)
+        )
         .map(([key]) => ppeItemMap.get(key) || key.replace('Compliance', ''));
-      
+
       // Determine event type and severity based on violations
       let eventType = 'All PPE Compliant';
       let severity: 'high' | 'medium' | 'low' | 'none' = 'none';
-      
+
       if (violations.length > 0) {
         // Use the first violation as the primary event type
         eventType = `${violations[0]} Missing`;
-        
+
         // Determine severity based on number of violations
         if (violations.length >= 3) {
           severity = 'high';
@@ -172,8 +177,10 @@ export default async function handler(
 
       // Calculate timeAgo
       const now = new Date();
-      const diffMinutes = Math.floor((now.getTime() - new Date(record.timestamp).getTime()) / 60000);
-      
+      const diffMinutes = Math.floor(
+        (now.getTime() - new Date(record.timestamp).getTime()) / 60000
+      );
+
       let timeAgo: string;
       if (diffMinutes < 1) {
         timeAgo = 'Just now';
@@ -192,7 +199,7 @@ export default async function handler(
         camera: filterInfo?.deviceName || 'Unknown Camera',
         eventType,
         severity,
-        personId: record.workerId
+        personId: record.workerId,
       };
     });
 
@@ -201,21 +208,21 @@ export default async function handler(
       detections.sort((a, b) => {
         switch (sortBy) {
           case 'zone':
-            return sortOrder === 'asc' 
-              ? a.zone.localeCompare(b.zone) 
+            return sortOrder === 'asc'
+              ? a.zone.localeCompare(b.zone)
               : b.zone.localeCompare(a.zone);
           case 'camera':
-            return sortOrder === 'asc' 
-              ? a.camera.localeCompare(b.camera) 
+            return sortOrder === 'asc'
+              ? a.camera.localeCompare(b.camera)
               : b.camera.localeCompare(a.camera);
           case 'eventType':
-            return sortOrder === 'asc' 
-              ? a.eventType.localeCompare(b.eventType) 
+            return sortOrder === 'asc'
+              ? a.eventType.localeCompare(b.eventType)
               : b.eventType.localeCompare(a.eventType);
           case 'severity':
             const severityOrder = { high: 3, medium: 2, low: 1, none: 0 };
-            return sortOrder === 'asc' 
-              ? severityOrder[a.severity] - severityOrder[b.severity] 
+            return sortOrder === 'asc'
+              ? severityOrder[a.severity] - severityOrder[b.severity]
               : severityOrder[b.severity] - severityOrder[a.severity];
           default:
             return 0;

@@ -103,7 +103,7 @@ const NewUser = () => {
 
         const data = await res.json();
         toast.success('User created successfully');
-        
+
         if (values.sendInvite && selectedRole) {
           await sendInvitation({
             email: values.email,
@@ -111,7 +111,7 @@ const NewUser = () => {
             teamSlug: slug as string,
           });
         }
-        
+
         setIsLoading(false);
         router.push(`/teams/${slug}/members/${data.data.userId}/view`);
       } catch (error) {

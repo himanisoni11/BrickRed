@@ -15,7 +15,9 @@ export default async function handler(
 
   if (req.method === 'POST') {
     try {
-      const notification = req.body as Omit<NotificationProps, 'id'> & { teamSlug: string };
+      const notification = req.body as Omit<NotificationProps, 'id'> & {
+        teamSlug: string;
+      };
       const result = await saveNotificationToDB(notification);
       return res.status(201).json(result);
     } catch (error) {

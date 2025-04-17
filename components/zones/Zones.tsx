@@ -32,8 +32,16 @@ const Zones = () => {
   const { slug } = router.query;
   const { t } = useTranslation('common');
 
-  const { locations, isLoading: isLocationsLoading, isError: isLocationsError } = useLocations(slug as string);
-  const { allZones: zones, isLoading: isZonesLoading, error: zonesError } = useAllLocationZones(slug as string);
+  const {
+    locations,
+    isLoading: isLocationsLoading,
+    isError: isLocationsError,
+  } = useLocations(slug as string);
+  const {
+    allZones: zones,
+    isLoading: isZonesLoading,
+    error: zonesError,
+  } = useAllLocationZones(slug as string);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
@@ -81,7 +89,9 @@ const Zones = () => {
   };
 
   const navigateToDevices = (zone: Zone) => {
-    router.push(`/teams/${slug}/locations/${zone.locationId}/zones/${zone.id}/devices`);
+    router.push(
+      `/teams/${slug}/locations/${zone.locationId}/zones/${zone.id}/devices`
+    );
   };
 
   const navigateToLiveMonitoring = (zone: Zone) => {
@@ -89,7 +99,7 @@ const Zones = () => {
       // Navigate to first device in the zone
       router.push({
         pathname: `/teams/${slug}/live-monitoring`,
-        query: { device: zone.devices[0].id }
+        query: { device: zone.devices[0].id },
       });
     } else {
       // If no devices, just show an alert
@@ -100,18 +110,27 @@ const Zones = () => {
   const filteredZones = zones.filter((zone) => {
     const matchesSearch =
       zone.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (zone.description && zone.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (zone.locationName && zone.locationName.toLowerCase().includes(searchTerm.toLowerCase()));
+      (zone.description &&
+        zone.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (zone.locationName &&
+        zone.locationName.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesLocation = !locationFilter || zone.locationId === locationFilter;
+    const matchesLocation =
+      !locationFilter || zone.locationId === locationFilter;
 
     return matchesSearch && matchesLocation;
   });
 
-  const groupedZones = locations?.reduce((acc, location) => {
-    acc[location.id] = filteredZones.filter(zone => zone.locationId === location.id);
-    return acc;
-  }, {} as Record<string, Zone[]>) || {};
+  const groupedZones =
+    locations?.reduce(
+      (acc, location) => {
+        acc[location.id] = filteredZones.filter(
+          (zone) => zone.locationId === location.id
+        );
+        return acc;
+      },
+      {} as Record<string, Zone[]>
+    ) || {};
 
   const customLocationDropdown = (
     <div className="relative w-full sm:w-48">
@@ -121,7 +140,7 @@ const Zones = () => {
         onChange={(e) => setLocationFilter(e.target.value)}
       >
         <option value="">All Locations</option>
-        {locations?.map(location => (
+        {locations?.map((location) => (
           <option key={location.id} value={location.id}>
             {location.name} ({groupedZones[location.id]?.length || 0})
           </option>
@@ -145,7 +164,10 @@ const Zones = () => {
   );
 
   return (
-    <WithLoadingAndError isLoading={isLocationsLoading || isZonesLoading} error={zonesError || isLocationsError}>
+    <WithLoadingAndError
+      isLoading={isLocationsLoading || isZonesLoading}
+      error={zonesError || isLocationsError}
+    >
       <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
           <div className="space-y-3">
@@ -182,11 +204,18 @@ const Zones = () => {
         <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-220px)]">
           <div className="min-w-full md:w-auto">
             <Table
-              heading={locationFilter
-                ? `Zones in ${locations?.find(l => l.id === locationFilter)?.name || 'Selected Location'}`
-                : "All Zones"
+              heading={
+                locationFilter
+                  ? `Zones in ${locations?.find((l) => l.id === locationFilter)?.name || 'Selected Location'}`
+                  : 'All Zones'
               }
-              cols={['Zone Name', 'Description', 'Location', 'Device Count', 'Actions']}
+              cols={[
+                'Zone Name',
+                'Description',
+                'Location',
+                'Device Count',
+                'Actions',
+              ]}
               body={filteredZones.map((zone) => {
                 return {
                   id: zone.id,

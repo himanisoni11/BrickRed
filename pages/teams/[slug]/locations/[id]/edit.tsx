@@ -11,7 +11,13 @@ import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import AddUser from 'components/users/AddUser';
 import AssignUserModal from '@/components/locations/AssignUserModal';
 import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
-import { useLocationDetails, useLocationUsers, useUpdateLocation, useLocationUserManagement, UserWithUserLocations } from 'hooks/useLocationHooks';
+import {
+  useLocationDetails,
+  useLocationUsers,
+  useUpdateLocation,
+  useLocationUserManagement,
+  UserWithUserLocations,
+} from 'hooks/useLocationHooks';
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
@@ -31,7 +37,9 @@ const EditLocation = () => {
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
-  const [selectedZone, setSelectedZone] = useState<Partial<Zone>>({} as Partial<Zone>);
+  const [selectedZone, setSelectedZone] = useState<Partial<Zone>>(
+    {} as Partial<Zone>
+  );
   const { canAccess } = useCanAccess();
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
 
@@ -42,16 +50,16 @@ const EditLocation = () => {
 
   // Function to get location type name based on tenant
   const getLocationTypeName = () => {
-    if (isPPETenant) return "Facility";
-    if (isFarmTenant) return "Farm";
-    return "Location";
+    if (isPPETenant) return 'Facility';
+    if (isFarmTenant) return 'Farm';
+    return 'Location';
   };
 
   // Custom hooks for data management
-  const { 
-    isLoading: isLocationLoading, 
-    isError: isLocationError, 
-    locationDetails 
+  const {
+    isLoading: isLocationLoading,
+    isError: isLocationError,
+    locationDetails,
   } = useLocationDetails(slug as string, locationId as string);
 
   const [zones, setZones] = useState<Zone[]>([]);
@@ -61,35 +69,39 @@ const EditLocation = () => {
     if (isPPETenant && locationDetails) {
       // Zones might be stored in metadata or as direct relationship
       // Convert Date objects to strings for Zone type compatibility
-      const locationZones: Zone[] = (locationDetails.Zone || []).map(zone => ({
-        ...zone,
-        createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
-          new Date(zone.createdAt as any).toISOString() : 
-          zone.createdAt as string,
-        updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
-          new Date(zone.updatedAt as any).toISOString() : 
-          zone.updatedAt as string
-      }));
-      
+      const locationZones: Zone[] = (locationDetails.Zone || []).map(
+        (zone) => ({
+          ...zone,
+          createdAt:
+            typeof zone.createdAt === 'object' && zone.createdAt !== null
+              ? new Date(zone.createdAt as any).toISOString()
+              : (zone.createdAt as string),
+          updatedAt:
+            typeof zone.updatedAt === 'object' && zone.updatedAt !== null
+              ? new Date(zone.updatedAt as any).toISOString()
+              : (zone.updatedAt as string),
+        })
+      );
+
       setZones(locationZones);
     }
   }, [locationDetails, isPPETenant]);
 
-  const { 
-    locationUsers, 
-    isLoading: isUsersLoading 
-  } = useLocationUsers(slug as string, locationId as string);
+  const { locationUsers, isLoading: isUsersLoading } = useLocationUsers(
+    slug as string,
+    locationId as string
+  );
 
-  const { 
-    updateLocation, 
-    isUpdating, 
-    error: updateError 
+  const {
+    updateLocation,
+    isUpdating,
+    error: updateError,
   } = useUpdateLocation(slug as string, locationId as string);
-  
-  const { 
-    toggleUserStatus, 
-    isProcessing: isUserUpdateProcessing, 
-    error: userManagementError 
+
+  const {
+    toggleUserStatus,
+    isProcessing: isUserUpdateProcessing,
+    error: userManagementError,
   } = useLocationUserManagement(slug as string, locationId as string);
 
   const {
@@ -103,18 +115,20 @@ const EditLocation = () => {
 
   const handleOpenUserModal = () => setIsUserModalOpen(true);
   const handleCloseUserModal = () => setIsUserModalOpen(false);
-  
+
   const handleOpenZoneModal = (zone: Partial<Zone> | null = null) => {
     // If zone exists, convert Date objects to strings for compatibility
     if (zone) {
       const formattedZone: Partial<Zone> = {
         ...zone,
-        createdAt: typeof zone.createdAt === 'object' && zone.createdAt !== null ? 
-          new Date(zone.createdAt as any).toISOString() : 
-          zone.createdAt as string,
-        updatedAt: typeof zone.updatedAt === 'object' && zone.updatedAt !== null ? 
-          new Date(zone.updatedAt as any).toISOString() : 
-          zone.updatedAt as string
+        createdAt:
+          typeof zone.createdAt === 'object' && zone.createdAt !== null
+            ? new Date(zone.createdAt as any).toISOString()
+            : (zone.createdAt as string),
+        updatedAt:
+          typeof zone.updatedAt === 'object' && zone.updatedAt !== null
+            ? new Date(zone.updatedAt as any).toISOString()
+            : (zone.updatedAt as string),
       };
       setSelectedZone(formattedZone);
     } else {
@@ -122,7 +136,7 @@ const EditLocation = () => {
     }
     setIsZoneModalOpen(true);
   };
-  
+
   const handleCloseZoneModal = () => setIsZoneModalOpen(false);
   const handleOpenLicenseModal = () => setIsLicenseModalOpen(true);
   const handleCloseLicenseModal = () => setIsLicenseModalOpen(false);
@@ -151,7 +165,7 @@ const EditLocation = () => {
     };
 
     if (animals && animals.length > 0) {
-      animals.forEach(animal => {
+      animals.forEach((animal) => {
         if (animal.name === 'Bulls') {
           counts.bullsActive = animal.activeAnimal;
           counts.bullsInactive = animal.inactiveAnimal;
@@ -194,9 +208,9 @@ const EditLocation = () => {
       // Include zones in the update data if we're a PPE tenant
       const updateData = {
         ...values,
-        ...(isPPETenant ? { zones } : {})
+        ...(isPPETenant ? { zones } : {}),
       };
-      
+
       const result = await updateLocation(updateData);
       if (result) {
         router.push(`/teams/${slug}/locations/${locationId}/view`);
@@ -231,7 +245,11 @@ const EditLocation = () => {
   const handleAddOrUpdateZone = (zoneData: Partial<Zone>) => {
     if (selectedZone && selectedZone.id) {
       // Update existing zone
-      setZones(zones.map(zone => zone.id === selectedZone.id ? { ...zone, ...zoneData } : zone));
+      setZones(
+        zones.map((zone) =>
+          zone.id === selectedZone.id ? { ...zone, ...zoneData } : zone
+        )
+      );
     } else {
       // Add new zone
       const newZone: Zone = {
@@ -250,7 +268,13 @@ const EditLocation = () => {
 
   const isAccessible = canAccess('location', ['update']);
 
-  if (isLocationLoading || isLoading || isUpdating || isUserUpdateProcessing || isTenantLoading) {
+  if (
+    isLocationLoading ||
+    isLoading ||
+    isUpdating ||
+    isUserUpdateProcessing ||
+    isTenantLoading
+  ) {
     return <Loading />;
   }
 
@@ -265,7 +289,10 @@ const EditLocation = () => {
   const combinedError = updateError || userManagementError;
 
   return (
-    <WithLoadingAndError isLoading={isUpdating || isUserUpdateProcessing} error={combinedError}>
+    <WithLoadingAndError
+      isLoading={isUpdating || isUserUpdateProcessing}
+      error={combinedError}
+    >
       <form
         onSubmit={formik.handleSubmit}
         className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
@@ -277,22 +304,22 @@ const EditLocation = () => {
             onBack={() => router.back()}
             actionLabel="Cancel"
           />
-          
-          <LocationForm 
+
+          <LocationForm
             formik={formik}
             inputClass={inputClass}
             groupFieldClass={groupFieldClass}
           />
-          
-          <ContactInfoForm 
+
+          <ContactInfoForm
             formik={formik}
             inputClass={inputClass}
             groupFieldClass={groupFieldClass}
           />
-          
+
           {/* Show animal count form only for FARM tenant type */}
           {isFarmTenant && (
-            <AnimalCountForm 
+            <AnimalCountForm
               formik={formik}
               groupFieldClass={groupFieldClass}
               totalAnimals={totalAnimals}
@@ -300,7 +327,7 @@ const EditLocation = () => {
               totalInactive={totalInactive}
             />
           )}
-          
+
           {/* Show zones section only for PPE tenant type */}
           {isPPETenant && (
             <ZonesSection
@@ -313,7 +340,7 @@ const EditLocation = () => {
               slug={slug as string}
             />
           )}
-          
+
           <UsersSection
             users={teamUsers}
             groupFieldClass={groupFieldClass}
@@ -323,7 +350,7 @@ const EditLocation = () => {
             slug={slug as string}
             locationId={locationId as string}
           />
-          
+
           <LicensesSection
             groupFieldClass={groupFieldClass}
             isPurchasedLicenseLoading={isPurchasedLicenseLoading}
@@ -331,14 +358,14 @@ const EditLocation = () => {
             purchasedLicenses={purchasedLicenses || []}
             handleOpenLicenseModal={handleOpenLicenseModal}
           />
-          
+
           <FormActions
             onSave={formik.handleSubmit}
             onCancel={() => router.back()}
             isEdit={true}
           />
         </div>
-        
+
         {showAddUserModal && (
           <AddUser onClose={() => setShowAddUserModal(false)} />
         )}
@@ -357,7 +384,7 @@ const EditLocation = () => {
           onClose={handleCloseLicenseModal}
           purchasedLicenses={purchasedLicenses}
         />
-        
+
         {/* Zone modal for PPE tenant type */}
         {isPPETenant && (
           <ZoneForm

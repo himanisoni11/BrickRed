@@ -61,11 +61,11 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
               addressL2: true,
               zip: true,
               email: true,
-              phone: true
-            }
-          }
-        }
-      }
+              phone: true,
+            },
+          },
+        },
+      },
     },
   });
 

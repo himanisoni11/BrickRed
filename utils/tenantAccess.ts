@@ -37,7 +37,7 @@ export const TENANT_FEATURES: TenantFeatureMap = {
   CLINICAL: ['patients', 'appointments', 'medical-records', 'dashboard'],
   RETAIL: ['inventory', 'pos', 'customers', 'dashboard'],
   FARM: ['dashboard', 'crop-management', 'equipment-tracking'],
-  DEFAULT: ['dashboard'] // Fallback features for all tenant types
+  DEFAULT: ['dashboard'], // Fallback features for all tenant types
 };
 
 /**
@@ -64,8 +64,8 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
   });
 
   // Generate a cache key based on the team slug and feature
-  const cacheKey = useMemo(() => 
-    `${teamSlug || ''}:${feature || 'all'}`, 
+  const cacheKey = useMemo(
+    () => `${teamSlug || ''}:${feature || 'all'}`,
     [teamSlug, feature]
   );
 
@@ -77,14 +77,14 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
     // Check cache first
     const cachedResult = accessCache.get(cacheKey);
     const now = Date.now();
-    if (cachedResult && (now - cachedResult.timestamp) < CACHE_TTL) {
+    if (cachedResult && now - cachedResult.timestamp < CACHE_TTL) {
       setAccessState(cachedResult.result);
       return;
     }
 
     // No valid cache, determine access
-    const currentTeam = teams?.find(team => team.slug === teamSlug);
-    
+    const currentTeam = teams?.find((team) => team.slug === teamSlug);
+
     if (!currentTeam) {
       const result: TenantFeatureAccess = {
         isLoading: false,
@@ -99,15 +99,16 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
     }
 
     const tenantType = currentTeam.TenantType?.name || 'DEFAULT';
-    const allowedFeatures = TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
-    
+    const allowedFeatures =
+      TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
+
     const result: TenantFeatureAccess = {
       isLoading: false,
       hasAccess: !feature || allowedFeatures.includes(feature),
       tenantType,
       features: allowedFeatures,
     };
-    
+
     setAccessState(result);
     accessCache.set(cacheKey, { timestamp: now, result });
   }, [teamsLoading, teams, teamSlug, feature, cacheKey]);
@@ -122,7 +123,7 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
  */
 export function useTenantType(tenantTypeName: string): TenantTypeAccess {
   const { isLoading, tenantType } = useTenantAccess();
-  
+
   return {
     isLoading,
     hasAccess: tenantType === tenantTypeName,
@@ -136,10 +137,14 @@ export function useTenantType(tenantTypeName: string): TenantTypeAccess {
  * @param feature The feature to check access for
  * @returns boolean indicating if the tenant type has access
  */
-export function hasTenantTypeAccess(tenantType: string | null, feature: string): boolean {
+export function hasTenantTypeAccess(
+  tenantType: string | null,
+  feature: string
+): boolean {
   if (!tenantType) return false;
-  
-  const allowedFeatures = TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
+
+  const allowedFeatures =
+    TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
   return allowedFeatures.includes(feature);
 }
 
@@ -151,25 +156,29 @@ export function hasTenantTypeAccess(tenantType: string | null, feature: string):
  * @returns A new component with tenant access control
  */
 export function withTenantAccess<P extends object>(
-  Component: React.ComponentType<P>, 
+  Component: React.ComponentType<P>,
   requiredFeature: string,
   fallbackUrl?: string
 ): React.FC<P> {
   const displayName = Component.displayName || Component.name || 'Component';
-  
+
   // Defined as JSX function component with explicit return type
   const WrappedComponent: React.FC<P> = (props: P) => {
     const router = useRouter();
-    const { isLoading, hasAccess, tenantType } = useTenantAccess(requiredFeature);
+    const { isLoading, hasAccess, tenantType } =
+      useTenantAccess(requiredFeature);
     const teamSlug = router.query.slug as string | undefined;
 
     // Default fallback is the dashboard
-    const redirectUrl = fallbackUrl || (teamSlug ? `/teams/${teamSlug}/dashboard` : '/');
+    const redirectUrl =
+      fallbackUrl || (teamSlug ? `/teams/${teamSlug}/dashboard` : '/');
 
     useEffect(() => {
       // Only redirect if we've confirmed no access and we have a team slug
       if (!isLoading && !hasAccess && teamSlug) {
-        console.log(`Access denied: Tenant type "${tenantType}" doesn't have access to "${requiredFeature}"`);
+        console.log(
+          `Access denied: Tenant type "${tenantType}" doesn't have access to "${requiredFeature}"`
+        );
         router.replace(redirectUrl);
       }
     }, [isLoading, hasAccess, router, redirectUrl, tenantType, teamSlug]);
@@ -189,7 +198,7 @@ export function withTenantAccess<P extends object>(
 
   // Set the display name
   WrappedComponent.displayName = `withTenantAccess(${displayName})`;
-  
+
   // Return the wrapped component
   return WrappedComponent;
 }
@@ -204,9 +213,9 @@ interface TeamWithTenantType extends Team {
 // Type for the Prisma client (simplified for this context)
 interface PrismaClient {
   team: {
-    findUnique: (params: { 
-      where: { slug: string }; 
-      include?: { TenantType: boolean } 
+    findUnique: (params: {
+      where: { slug: string };
+      include?: { TenantType: boolean };
     }) => Promise<TeamWithTenantType | null>;
   };
 }
@@ -249,7 +258,8 @@ export async function checkTenantAccessServerSide(
     }
 
     const tenantType = team.TenantType?.name || 'DEFAULT';
-    const allowedFeatures = TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
+    const allowedFeatures =
+      TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
 
     // If tenant doesn't have access to this feature, redirect
     if (!allowedFeatures.includes(requiredFeature)) {

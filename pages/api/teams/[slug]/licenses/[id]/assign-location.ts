@@ -34,23 +34,36 @@ export default async function handler(
     const { locationIds, locationsToUnassign } = req.body;
 
     // Validate locationIds if provided
-    if (locationIds && (!Array.isArray(locationIds) || locationIds.some(id => typeof id !== 'string'))) {
+    if (
+      locationIds &&
+      (!Array.isArray(locationIds) ||
+        locationIds.some((id) => typeof id !== 'string'))
+    ) {
       return res.status(400).json({
         error: { message: 'Invalid location IDs format' },
       });
     }
 
     // Validate locationsToUnassign if provided
-    if (locationsToUnassign && (!Array.isArray(locationsToUnassign) || locationsToUnassign.some(id => typeof id !== 'string'))) {
+    if (
+      locationsToUnassign &&
+      (!Array.isArray(locationsToUnassign) ||
+        locationsToUnassign.some((id) => typeof id !== 'string'))
+    ) {
       return res.status(400).json({
         error: { message: 'Invalid locations to unassign format' },
       });
     }
 
     // Make sure we have at least one operation to perform
-    if ((!locationIds || locationIds.length === 0) && (!locationsToUnassign || locationsToUnassign.length === 0)) {
+    if (
+      (!locationIds || locationIds.length === 0) &&
+      (!locationsToUnassign || locationsToUnassign.length === 0)
+    ) {
       return res.status(400).json({
-        error: { message: 'No locations provided for assignment or unassignment' },
+        error: {
+          message: 'No locations provided for assignment or unassignment',
+        },
       });
     }
 
@@ -101,36 +114,39 @@ export default async function handler(
     if (locationsToUnassign && locationsToUnassign.length > 0) {
       // Find the location licenses to delete
       const locationLicensesToDelete = purchasedLicense.locationLicense.filter(
-        ll => locationsToUnassign.includes(ll.locationId)
+        (ll) => locationsToUnassign.includes(ll.locationId)
       );
-      
+
       // Delete each location license
       unassignResults = await Promise.all(
-        locationLicensesToDelete.map(ll => 
+        locationLicensesToDelete.map((ll) =>
           prisma.locationLicense.delete({
-            where: { id: ll.id }
+            where: { id: ll.id },
           })
         )
       );
     }
-    
+
     // Then process new assignments
     let assignResults: LocationLicenseResult[] = [];
     if (locationIds && locationIds.length > 0) {
       // Check if this license is already assigned to a location (after unassignments)
-      const currentLocationCount = purchasedLicense.locationLicense.length - (unassignResults.length || 0);
-      
+      const currentLocationCount =
+        purchasedLicense.locationLicense.length - (unassignResults.length || 0);
+
       // Each purchased license can only be assigned to one location
       if (currentLocationCount > 0) {
         return res.status(400).json({
           error: { message: 'This license is already assigned to a location' },
         });
       }
-      
+
       // Enforce one location per license
       if (locationIds.length > 1) {
         return res.status(400).json({
-          error: { message: 'Each license can only be assigned to one location' },
+          error: {
+            message: 'Each license can only be assigned to one location',
+          },
         });
       }
 
@@ -154,14 +170,14 @@ export default async function handler(
     return res.status(200).json({
       data: {
         assigned: assignResults || [],
-        unassigned: unassignResults || []
+        unassigned: unassignResults || [],
       },
     });
   } catch (error: any) {
     // Create a safe error object with default values if properties are missing
     let errorMessage = 'An error occurred while assigning license to location';
     let statusCode = 500;
-    
+
     try {
       // Try to safely extract error information
       if (error) {
@@ -172,22 +188,22 @@ export default async function handler(
           statusCode = error.status;
         }
       }
-      
+
       console.error('Error assigning license to location:', errorMessage);
-      
+
       // Return a properly structured error response
       return res.status(statusCode).json({
-        error: { 
-          message: errorMessage 
-        }
+        error: {
+          message: errorMessage,
+        },
       });
     } catch (secondaryError) {
       // Fallback if error handling itself fails
       console.error('Error in error handler:', secondaryError);
       return res.status(500).json({
-        error: { 
-          message: 'Internal server error' 
-        }
+        error: {
+          message: 'Internal server error',
+        },
       });
     }
   }

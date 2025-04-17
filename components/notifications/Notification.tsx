@@ -1,16 +1,19 @@
 import React, { useEffect } from 'react';
-import { 
-  FaCheckCircle, 
-  FaExclamationCircle, 
-  FaExclamationTriangle, 
+import {
+  FaCheckCircle,
+  FaExclamationCircle,
+  FaExclamationTriangle,
   FaInfoCircle,
-  FaTimes
+  FaTimes,
 } from 'react-icons/fa';
 import { NotificationPosition, NotificationProps } from './types';
 import { useNotification } from './NotificationContext';
 
 // Get tailwind class based on notification type
-const getNotificationTypeClasses = (type: NotificationProps['type'], isRead: boolean = false) => {
+const getNotificationTypeClasses = (
+  type: NotificationProps['type'],
+  isRead: boolean = false
+) => {
   if (isRead) {
     return 'border border-gray-200 dark:border-gray-700';
   }
@@ -30,7 +33,9 @@ const getNotificationTypeClasses = (type: NotificationProps['type'], isRead: boo
 };
 
 // Notification Component
-export const Notification: React.FC<NotificationProps & { onRemove: () => void }> = ({
+export const Notification: React.FC<
+  NotificationProps & { onRemove: () => void }
+> = ({
   id,
   type,
   message,
@@ -56,13 +61,33 @@ export const Notification: React.FC<NotificationProps & { onRemove: () => void }
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return <FaCheckCircle className="text-green-500 dark:text-green-400" size={18} />;
+        return (
+          <FaCheckCircle
+            className="text-green-500 dark:text-green-400"
+            size={18}
+          />
+        );
       case 'error':
-        return <FaExclamationCircle className="text-red-500 dark:text-red-400" size={18} />;
+        return (
+          <FaExclamationCircle
+            className="text-red-500 dark:text-red-400"
+            size={18}
+          />
+        );
       case 'warning':
-        return <FaExclamationTriangle className="text-yellow-500 dark:text-yellow-400" size={18} />;
+        return (
+          <FaExclamationTriangle
+            className="text-yellow-500 dark:text-yellow-400"
+            size={18}
+          />
+        );
       case 'info':
-        return <FaInfoCircle className="text-blue-500 dark:text-blue-400" size={18} />;
+        return (
+          <FaInfoCircle
+            className="text-blue-500 dark:text-blue-400"
+            size={18}
+          />
+        );
       default:
         return null;
     }
@@ -83,10 +108,16 @@ export const Notification: React.FC<NotificationProps & { onRemove: () => void }
     >
       <div className="mr-3">{getIcon()}</div>
       <div className="flex-1">
-        {title && <div className="font-bold mb-1 text-gray-800 dark:text-textColor">{title}</div>}
-        <div className="text-sm text-gray-700 dark:text-textColor">{message}</div>
+        {title && (
+          <div className="font-bold mb-1 text-gray-800 dark:text-textColor">
+            {title}
+          </div>
+        )}
+        <div className="text-sm text-gray-700 dark:text-textColor">
+          {message}
+        </div>
         {action && (
-          <button 
+          <button
             onClick={action.onClick}
             className="mt-2 py-1 px-2 bg-transparent border-none cursor-pointer text-blue-600 dark:text-blue-400 text-sm font-bold"
           >
@@ -116,23 +147,28 @@ export const NotificationContainer: React.FC = () => {
   };
 
   // Convert DB notifications to props format
-  const dbNotificationsProps: NotificationProps[] = dbNotifications.map(notification => ({
-    id: notification.id,
-    type: notification.type as NotificationProps['type'],
-    message: notification.message,
-    title: notification.title || undefined,
-    teamId: notification.teamId,
-    isGlobal: notification.isGlobal,
-    isRead: notification.isRead,
-    createdAt: notification.createdAt,
-    duration: 0, // Persistent notifications don't auto-dismiss
-  }));
+  const dbNotificationsProps: NotificationProps[] = dbNotifications.map(
+    (notification) => ({
+      id: notification.id,
+      type: notification.type as NotificationProps['type'],
+      message: notification.message,
+      title: notification.title || undefined,
+      teamId: notification.teamId,
+      isGlobal: notification.isGlobal,
+      isRead: notification.isRead,
+      createdAt: notification.createdAt,
+      duration: 0, // Persistent notifications don't auto-dismiss
+    })
+  );
 
   // Combine ephemeral and DB notifications
   const allNotifications = [...notifications, ...dbNotificationsProps];
 
   // Group notifications by position
-  const groupedNotifications: Record<NotificationPosition, NotificationProps[]> = {
+  const groupedNotifications: Record<
+    NotificationPosition,
+    NotificationProps[]
+  > = {
     'top-right': [],
     'top-left': [],
     'bottom-right': [],
@@ -141,7 +177,7 @@ export const NotificationContainer: React.FC = () => {
     'bottom-center': [],
   };
 
-  allNotifications.forEach(notification => {
+  allNotifications.forEach((notification) => {
     const position = notification.position || 'top-right';
     groupedNotifications[position].push(notification);
   });
@@ -173,7 +209,7 @@ export const NotificationContainer: React.FC = () => {
               key={position}
               className={`fixed flex flex-col z-50 ${getPositionClasses(position as NotificationPosition)}`}
             >
-              {notifications.map(notification => (
+              {notifications.map((notification) => (
                 <Notification
                   key={notification.id}
                   {...notification}
@@ -201,7 +237,7 @@ export const NotificationList: React.FC<{
 }> = ({ teamId, onMarkAllRead }) => {
   const { state, markAsRead } = useNotification();
   const { dbNotifications } = state;
-  
+
   const getCurrentUserId = () => {
     // Placeholder, replace with actual user ID retrieval
     return localStorage.getItem('userId') || 'default-user-id';
@@ -214,47 +250,73 @@ export const NotificationList: React.FC<{
   return (
     <div className="w-full max-w-2xl bg-white dark:bg-surfaceColor rounded-lg shadow-sm overflow-hidden">
       <div className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-borderColor">
-        <h2 className="text-lg font-semibold m-0 text-gray-800 dark:text-textColor">Notifications</h2>
-        <button 
+        <h2 className="text-lg font-semibold m-0 text-gray-800 dark:text-textColor">
+          Notifications
+        </h2>
+        <button
           onClick={onMarkAllRead}
           className="bg-transparent border-none text-blue-600 dark:text-blue-400 cursor-pointer text-sm"
         >
           Mark all as read
         </button>
       </div>
-      
+
       {dbNotifications.length === 0 ? (
-        <div className="p-5 text-center text-gray-500 dark:text-gray-400">No notifications</div>
+        <div className="p-5 text-center text-gray-500 dark:text-gray-400">
+          No notifications
+        </div>
       ) : (
         <div className="max-h-96 overflow-y-auto">
-          {dbNotifications.map(notification => (
-            <div 
-              key={notification.id} 
+          {dbNotifications.map((notification) => (
+            <div
+              key={notification.id}
               className={`
                 flex p-3 border-b border-gray-200 dark:border-borderColor cursor-pointer relative 
                 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700
                 ${notification.isRead ? 'opacity-70' : ''}
-                ${!notification.isRead 
-                  ? `bg-white dark:bg-surfaceColor ${getNotificationTypeClasses(notification.type as NotificationProps['type'], false)}` 
-                  : 'bg-white dark:bg-surfaceColor'}
+                ${
+                  !notification.isRead
+                    ? `bg-white dark:bg-surfaceColor ${getNotificationTypeClasses(notification.type as NotificationProps['type'], false)}`
+                    : 'bg-white dark:bg-surfaceColor'
+                }
               `}
               onClick={() => handleMarkAsRead(notification.id)}
             >
               <div className="mr-3 flex items-center">
-                {notification.type === 'success' && 
-                  <FaCheckCircle className="text-green-500 dark:text-green-400" size={18} />}
-                {notification.type === 'error' && 
-                  <FaExclamationCircle className="text-red-500 dark:text-red-400" size={18} />}
-                {notification.type === 'warning' && 
-                  <FaExclamationTriangle className="text-yellow-500 dark:text-yellow-400" size={18} />}
-                {notification.type === 'info' && 
-                  <FaInfoCircle className="text-blue-500 dark:text-blue-400" size={18} />}
+                {notification.type === 'success' && (
+                  <FaCheckCircle
+                    className="text-green-500 dark:text-green-400"
+                    size={18}
+                  />
+                )}
+                {notification.type === 'error' && (
+                  <FaExclamationCircle
+                    className="text-red-500 dark:text-red-400"
+                    size={18}
+                  />
+                )}
+                {notification.type === 'warning' && (
+                  <FaExclamationTriangle
+                    className="text-yellow-500 dark:text-yellow-400"
+                    size={18}
+                  />
+                )}
+                {notification.type === 'info' && (
+                  <FaInfoCircle
+                    className="text-blue-500 dark:text-blue-400"
+                    size={18}
+                  />
+                )}
               </div>
               <div className="flex-1">
                 {notification.title && (
-                  <div className="font-bold mb-1 text-gray-800 dark:text-textColor">{notification.title}</div>
+                  <div className="font-bold mb-1 text-gray-800 dark:text-textColor">
+                    {notification.title}
+                  </div>
                 )}
-                <div className="text-sm text-gray-700 dark:text-textColor mb-1">{notification.message}</div>
+                <div className="text-sm text-gray-700 dark:text-textColor mb-1">
+                  {notification.message}
+                </div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">
                   {new Date(notification.createdAt).toLocaleString()}
                 </div>

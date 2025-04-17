@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import useOrgTheme from 'hooks/useOrgTheme';
-import { BsCameraVideoFill, BsCameraVideo, BsCameraVideoOff } from 'react-icons/bs';
+import {
+  BsCameraVideoFill,
+  BsCameraVideo,
+  BsCameraVideoOff,
+} from 'react-icons/bs';
 import { FiMapPin } from 'react-icons/fi';
 import DashboardHeader from '../../common/DashboardHeader';
 import StatusTiles from './StatusTiles';
@@ -9,10 +13,10 @@ import CameraFilters from './CameraFilters';
 import CameraGrid from './CameraGrid';
 import CameraDetailView from './CameraDetailView';
 import DashboardSection from '@/components/common/DashboardSection';
-import { 
-  useStatusSummary, 
+import {
+  useStatusSummary,
   useAllLocationZones,
-  useCamerasFiltered
+  useCamerasFiltered,
 } from './hooks';
 
 export const LiveMonitoringPage: React.FC = () => {
@@ -21,54 +25,58 @@ export const LiveMonitoringPage: React.FC = () => {
   const deviceId = router.query.device as string;
   const { theme } = useOrgTheme(teamSlug);
   const primaryColor = theme?.primaryColor || '#16355D';
-  
+
   // State management
   const [currentTime, setCurrentTime] = useState<string>(
-    new Date().toLocaleString('en-US', { 
-      hour: 'numeric', 
+    new Date().toLocaleString('en-US', {
+      hour: 'numeric',
       minute: '2-digit',
-      hour12: true 
+      hour12: true,
     })
   );
   const [selectedCamera, setSelectedCamera] = useState<string | null>(null);
   const [locationFilter, setLocationFilter] = useState<string>('All');
   const [zoneFilter, setZoneFilter] = useState<string>('All');
   const [isReloading, setIsReloading] = useState<boolean>(false);
-  
+
   // Pagination state
   const [currentPage, setCurrentPage] = useState<number>(1);
   const camerasPerPage = 8; // Setting 8 cameras per page as requested
-  
+
   // Format today's date in the required format
   const formattedDate = new Date().toLocaleDateString('en-US', {
     day: '2-digit',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
   });
 
   // Use custom hooks for data fetching
-  const { data: statusSummary, error: statusError, isLoading: statusLoading } = useStatusSummary(teamSlug);
-  
+  const {
+    data: statusSummary,
+    error: statusError,
+    isLoading: statusLoading,
+  } = useStatusSummary(teamSlug);
+
   // Fetch all locations with their zones
-  const { 
-    locationsWithZones, 
-    allZones, 
-    isLoading: zonesLoading, 
-    error: zonesError 
+  const {
+    locationsWithZones,
+    allZones,
+    isLoading: zonesLoading,
+    error: zonesError,
   } = useAllLocationZones(teamSlug);
-  
+
   // Fetch cameras with pagination - note we pass the current page to the hook
-  const { 
-    data: camerasData, 
-    error: camerasError, 
-    isLoading: camerasLoading, 
-    mutate: reloadCameras 
+  const {
+    data: camerasData,
+    error: camerasError,
+    isLoading: camerasLoading,
+    mutate: reloadCameras,
   } = useCamerasFiltered(
-    teamSlug, 
-    allZones, 
-    locationFilter, 
-    zoneFilter, 
-    currentPage, 
+    teamSlug,
+    allZones,
+    locationFilter,
+    zoneFilter,
+    currentPage,
     camerasPerPage
   );
 
@@ -81,7 +89,7 @@ export const LiveMonitoringPage: React.FC = () => {
       iconBgColor: 'bg-purple-100',
       iconColor: 'text-purple-600 dark:text-purple-400',
       showDot: false,
-      headingColor: 'text-gray-800 dark:text-textColor'
+      headingColor: 'text-gray-800 dark:text-textColor',
     },
     {
       title: 'Total Cameras',
@@ -90,7 +98,7 @@ export const LiveMonitoringPage: React.FC = () => {
       iconBgColor: 'bg-[#1D62F0]/10',
       iconColor: 'text-blue-600 dark:text-blue-400',
       showDot: false,
-      headingColor: 'text-gray-800 dark:text-textColor'
+      headingColor: 'text-gray-800 dark:text-textColor',
     },
     {
       title: 'Online Cameras',
@@ -100,7 +108,7 @@ export const LiveMonitoringPage: React.FC = () => {
       iconColor: 'text-green-600 dark:text-green-400',
       showDot: true,
       dotColor: 'bg-[#2FCD00]',
-      headingColor: 'text-[#2FCD00] dark:text-[#2FCD00]'
+      headingColor: 'text-[#2FCD00] dark:text-[#2FCD00]',
     },
     {
       title: 'Offline Cameras',
@@ -110,8 +118,8 @@ export const LiveMonitoringPage: React.FC = () => {
       iconColor: 'text-amber-600 dark:text-amber-400',
       showDot: true,
       dotColor: 'bg-[#FF0000]',
-      headingColor: 'text-[#FF0000] dark:text-[#FF0000]'
-    }
+      headingColor: 'text-[#FF0000] dark:text-[#FF0000]',
+    },
   ];
 
   // Add loading state for status tiles section
@@ -125,7 +133,10 @@ export const LiveMonitoringPage: React.FC = () => {
   }, [deviceId]);
 
   // Handle filters change
-  const handleFilterChange = (newLocationFilter: string, newZoneFilter: string) => {
+  const handleFilterChange = (
+    newLocationFilter: string,
+    newZoneFilter: string
+  ) => {
     // Only change filters and reset camera selection if not showing a specific camera
     if (!deviceId) {
       setLocationFilter(newLocationFilter);
@@ -138,20 +149,28 @@ export const LiveMonitoringPage: React.FC = () => {
   // Handle camera selection with URL update
   const handleCameraSelect = (cameraId: string) => {
     // Update the URL with the selected camera
-    router.push({
-      pathname: `/teams/${teamSlug}/live-monitoring`,
-      query: { device: cameraId }
-    }, undefined, { shallow: true });
-    
+    router.push(
+      {
+        pathname: `/teams/${teamSlug}/live-monitoring`,
+        query: { device: cameraId },
+      },
+      undefined,
+      { shallow: true }
+    );
+
     setSelectedCamera(cameraId);
   };
 
   // Handle back click - also update URL
   const handleBackClick = () => {
-    router.push({
-      pathname: `/teams/${teamSlug}/live-monitoring`,
-    }, undefined, { shallow: true });
-    
+    router.push(
+      {
+        pathname: `/teams/${teamSlug}/live-monitoring`,
+      },
+      undefined,
+      { shallow: true }
+    );
+
     setSelectedCamera(null);
   };
 
@@ -174,10 +193,10 @@ export const LiveMonitoringPage: React.FC = () => {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(
-        new Date().toLocaleString('en-US', { 
-          hour: 'numeric', 
+        new Date().toLocaleString('en-US', {
+          hour: 'numeric',
           minute: '2-digit',
-          hour12: true 
+          hour12: true,
         })
       );
     }, 60000);
@@ -193,7 +212,9 @@ export const LiveMonitoringPage: React.FC = () => {
   }, [locationFilter, zoneFilter, router.query.device]);
 
   // Find selected camera details
-  const selectedCameraDetails = camerasData?.data?.find(cam => cam.id === selectedCamera);
+  const selectedCameraDetails = camerasData?.data?.find(
+    (cam) => cam.id === selectedCamera
+  );
 
   // Error state
   const hasError = statusError || zonesError || camerasError;
@@ -202,7 +223,9 @@ export const LiveMonitoringPage: React.FC = () => {
     return (
       <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen p-6">
         <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg border border-red-200 dark:border-red-800">
-          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Error loading data</h3>
+          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">
+            Error loading data
+          </h3>
           <p className="mt-2 text-sm text-red-700 dark:text-red-400">
             There was a problem loading the camera data. Please try again later.
           </p>
@@ -214,7 +237,7 @@ export const LiveMonitoringPage: React.FC = () => {
   return (
     <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
       {/* Use DashboardHeader with calendar dropdown explicitly disabled */}
-      <DashboardHeader 
+      <DashboardHeader
         title="Live Monitoring"
         primaryColor={primaryColor}
         currentTime={currentTime}
@@ -222,13 +245,19 @@ export const LiveMonitoringPage: React.FC = () => {
         showDatePicker={false}
       />
 
-      <div className="px-4 sm:px-6 lg:px-8 relative" style={{ marginTop: '-100px' }}>
+      <div
+        className="px-4 sm:px-6 lg:px-8 relative"
+        style={{ marginTop: '-100px' }}
+      >
         {/* Always show the Overview section with StatusTiles - removed conditional rendering */}
         <DashboardSection title="Overview">
           {isStatusLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 relative z-10">
               {[1, 2, 3, 4].map((index) => (
-                <div key={index} className="rounded-xl p-4 bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 h-[84px] w-full overflow-hidden">
+                <div
+                  key={index}
+                  className="rounded-xl p-4 bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 h-[84px] w-full overflow-hidden"
+                >
                   <div className="flex items-center h-full">
                     <div className="mr-4 flex-shrink-0">
                       <div className="h-12 w-12 rounded-full bg-gray-200 dark:bg-gray-700 shimmer-effect"></div>
@@ -248,7 +277,7 @@ export const LiveMonitoringPage: React.FC = () => {
 
         {/* Main Content */}
         {selectedCamera ? (
-          <CameraDetailView 
+          <CameraDetailView
             selectedCamera={selectedCamera}
             selectedCameraDetails={selectedCameraDetails}
             camerasData={camerasData?.data}
@@ -258,15 +287,15 @@ export const LiveMonitoringPage: React.FC = () => {
         ) : (
           <div>
             {/* Camera Filters */}
-            <CameraFilters 
+            <CameraFilters
               locationFilter={locationFilter}
               zoneFilter={zoneFilter}
               locationsWithZones={locationsWithZones}
               onFilterChange={handleFilterChange}
             />
-            
+
             {/* Camera Grid with server pagination */}
-            <CameraGrid 
+            <CameraGrid
               camerasData={camerasData}
               camerasError={camerasError}
               camerasLoading={camerasLoading || zonesLoading}

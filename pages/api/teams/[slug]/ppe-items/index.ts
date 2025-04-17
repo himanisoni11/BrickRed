@@ -26,8 +26,8 @@ export default async function handler(
     const message = error.message || 'Something went wrong';
     const status = error.status || 500;
 
-    res.status(status).json({ 
-      error: { message }
+    res.status(status).json({
+      error: { message },
     });
   } finally {
     await prisma.$disconnect().catch(console.error);
@@ -37,22 +37,24 @@ export default async function handler(
 // Get team PPE items
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const { slug } = req.query;
-  
+
   try {
     // Basic validation
     if (!slug || typeof slug !== 'string') {
-      return res.status(400).json({ error: { message: 'Team slug is required' } });
+      return res
+        .status(400)
+        .json({ error: { message: 'Team slug is required' } });
     }
-    
+
     // Authenticate and authorize
     try {
       await throwIfNoTeamAccess(req, res);
     } catch (authError: any) {
-      return res.status(authError.status || 401).json({ 
-        error: { message: authError.message || 'Authentication failed' } 
+      return res.status(authError.status || 401).json({
+        error: { message: authError.message || 'Authentication failed' },
       });
     }
-    
+
     // Get team by slug
     const team = await prisma.team.findUnique({
       where: { slug },
@@ -61,13 +63,13 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     if (!team) {
       return res.status(404).json({ error: { message: 'Team not found' } });
     }
-    
+
     // Get all PPE items for the team
     const teamPPEItems = await prisma.teamPPEItem.findMany({
       where: { teamId: team.id },
-      include: { ppeItem: true }
+      include: { ppeItem: true },
     });
-    
+
     return res.status(200).json({
       success: true,
       data: teamPPEItems,

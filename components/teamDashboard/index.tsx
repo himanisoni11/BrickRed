@@ -10,17 +10,17 @@ export const Dashboard = () => {
   const { teams, isLoading } = useTeams();
   const { t } = useTranslation('common');
   const [loading, setLoading] = useState(true);
-  
+
   const teamSlug = router.query.slug as string;
   const currentTeam = (teams || []).find((team) => team.slug === teamSlug);
-  const isPpeTeam = currentTeam?.TenantType?.name === "PPE"; // Match exact check from DrawerMenuList
-  
+  const isPpeTeam = currentTeam?.TenantType?.name === 'PPE'; // Match exact check from DrawerMenuList
+
   useEffect(() => {
     if (!isLoading) {
       setLoading(false);
     }
   }, [isLoading, teams]);
-  
+
   // Show loading state while teams data is being fetched
   if (loading) {
     return (
@@ -29,12 +29,14 @@ export const Dashboard = () => {
       </div>
     );
   }
-  
+
   // Render different dashboards based on tenant type
   if (isPpeTeam) {
     return <PPEDashboard />;
   }
-  
+
   // Default to generic dashboard for other tenant types
-  return <GenericDashboard tenantType={currentTeam?.TenantType?.name || null} />;
+  return (
+    <GenericDashboard tenantType={currentTeam?.TenantType?.name || null} />
+  );
 };

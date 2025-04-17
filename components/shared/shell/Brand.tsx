@@ -16,7 +16,7 @@ const Brand = () => {
   const router = useRouter();
   const { theme, loading } = useOrgTheme(router.query.slug as string);
   const { team, isLoading } = useTeam(router.query.slug as string);
-  
+
   // Show shimmer while loading
   if (loading || isLoading) {
     return <ShimmerEffect />;

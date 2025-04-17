@@ -1,4 +1,4 @@
-import { DeviceStatus, DeviceType, PrismaClient, } from '@prisma/client';
+import { DeviceStatus, DeviceType, PrismaClient } from '@prisma/client';
 
 // Initialize Prisma client
 const prisma = new PrismaClient();
@@ -37,7 +37,7 @@ const locations: LocationData[] = [
     state: 'Oxfordshire',
     zip: 'OX27 7PH',
     email: 'ardley@viridor.com',
-    phone: '01865-123456'
+    phone: '01865-123456',
   },
   {
     name: 'Avonmouth ERF',
@@ -47,7 +47,7 @@ const locations: LocationData[] = [
     state: 'Avon',
     zip: 'BS11 9FE',
     email: 'avonmouth@viridor.com',
-    phone: '01179-234567'
+    phone: '01179-234567',
   },
   {
     name: 'Beddington ERF',
@@ -57,7 +57,7 @@ const locations: LocationData[] = [
     state: 'London',
     zip: 'CR0 4TD',
     email: 'beddington@viridor.com',
-    phone: '02086-345678'
+    phone: '02086-345678',
   },
   {
     name: 'Cardiff ERF',
@@ -67,7 +67,7 @@ const locations: LocationData[] = [
     state: 'Wales',
     zip: 'CF10 4GA',
     email: 'cardiff@viridor.com',
-    phone: '02920-456789'
+    phone: '02920-456789',
   },
   {
     name: 'Dunbar ERF',
@@ -77,7 +77,7 @@ const locations: LocationData[] = [
     state: 'East Lothian',
     zip: 'EH42 1QT',
     email: 'dunbar@viridor.com',
-    phone: '01368-567890'
+    phone: '01368-567890',
   },
   {
     name: 'Exeter EFW',
@@ -87,7 +87,7 @@ const locations: LocationData[] = [
     state: 'Devon',
     zip: 'EX2 8YZ',
     email: 'exeter@viridor.com',
-    phone: '01392-678901'
+    phone: '01392-678901',
   },
   {
     name: 'Glasgow RREC',
@@ -97,7 +97,7 @@ const locations: LocationData[] = [
     state: 'Scotland',
     zip: 'G51 4TQ',
     email: 'glasgow@viridor.com',
-    phone: '0141-789012'
+    phone: '0141-789012',
   },
   {
     name: 'Lakeside ERF',
@@ -107,7 +107,7 @@ const locations: LocationData[] = [
     state: 'Berkshire',
     zip: 'SL3 7FG',
     email: 'lakeside@viridor.com',
-    phone: '01753-890123'
+    phone: '01753-890123',
   },
   {
     name: 'Peterborough ERF',
@@ -117,7 +117,7 @@ const locations: LocationData[] = [
     state: 'Cambridgeshire',
     zip: 'PE1 5XG',
     email: 'peterborough@viridor.com',
-    phone: '01733-901234'
+    phone: '01733-901234',
   },
   {
     name: 'Runcorn ERF',
@@ -127,7 +127,7 @@ const locations: LocationData[] = [
     state: 'Cheshire',
     zip: 'WA7 4UU',
     email: 'runcorn@viridor.com',
-    phone: '01928-012345'
+    phone: '01928-012345',
   },
   {
     name: 'Thameside ERF',
@@ -137,7 +137,7 @@ const locations: LocationData[] = [
     state: 'Essex',
     zip: 'RM18 7DH',
     email: 'thameside@viridor.com',
-    phone: '01375-123456'
+    phone: '01375-123456',
   },
   {
     name: 'Westfield ERF',
@@ -147,8 +147,8 @@ const locations: LocationData[] = [
     state: 'Fife',
     zip: 'KY8 3PQ',
     email: 'westfield@viridor.com',
-    phone: '01592-234567'
-  }
+    phone: '01592-234567',
+  },
 ];
 
 // Create zones for each location - North, South, East, West for each
@@ -164,10 +164,19 @@ for (let i = 0; i < locations.length; i++) {
 
 // Camera model data
 const cameraModels: CameraModel[] = [
-  { manufacturer: 'Hikvision', models: ['DS-2CD2345-I', 'DS-2CD2T87G2-L', 'DS-2DE4425IW-DE'] },
+  {
+    manufacturer: 'Hikvision',
+    models: ['DS-2CD2345-I', 'DS-2CD2T87G2-L', 'DS-2DE4425IW-DE'],
+  },
   { manufacturer: 'Axis', models: ['P3225-LV', 'P3248-LVE', 'Q6215-LE'] },
-  { manufacturer: 'Bosch', models: ['DINION IP 5000', 'FLEXIDOME IP 8000i', 'AUTODOME IP 5000i'] },
-  { manufacturer: 'Dahua', models: ['IPC-HDBW5831E-Z5E', 'IPC-HDW5231R-Z', 'DH-SD59230U-HNI'] }
+  {
+    manufacturer: 'Bosch',
+    models: ['DINION IP 5000', 'FLEXIDOME IP 8000i', 'AUTODOME IP 5000i'],
+  },
+  {
+    manufacturer: 'Dahua',
+    models: ['IPC-HDBW5831E-Z5E', 'IPC-HDW5231R-Z', 'DH-SD59230U-HNI'],
+  },
 ];
 
 // ======= HELPER FUNCTIONS =======
@@ -176,16 +185,17 @@ const cameraModels: CameraModel[] = [
  * Generate camera configuration based on manufacturer
  */
 function generateCameraConfig(manufacturer: string): Record<string, any> {
-  switch(manufacturer.toLowerCase()) {
+  switch (manufacturer.toLowerCase()) {
     case 'hikvision':
       return {
         connectionType: 'rtsp',
-        rtspUrl: 'rtsp://admin:password@192.168.1.100:554/Streaming/Channels/101',
+        rtspUrl:
+          'rtsp://admin:password@192.168.1.100:554/Streaming/Channels/101',
         fps: 25,
         resolution: '1920x1080',
         authenticated: true,
         username: 'admin',
-        password: 'password123'
+        password: 'password123',
       };
     case 'axis':
       return {
@@ -195,7 +205,7 @@ function generateCameraConfig(manufacturer: string): Record<string, any> {
         resolution: '2560x1440',
         authenticated: true,
         username: 'root',
-        password: 'root'
+        password: 'root',
       };
     // ...other cases...
     default:
@@ -206,7 +216,7 @@ function generateCameraConfig(manufacturer: string): Record<string, any> {
         resolution: '1920x1080',
         authenticated: true,
         username: 'admin',
-        password: 'admin'
+        password: 'admin',
       };
   }
 }
@@ -217,7 +227,9 @@ function generateCameraConfig(manufacturer: string): Record<string, any> {
 function generateMacAddress(): string {
   const macSegments: string[] = [];
   for (let j = 0; j < 6; j++) {
-    const segment = Math.floor(Math.random() * 255).toString(16).padStart(2, '0');
+    const segment = Math.floor(Math.random() * 255)
+      .toString(16)
+      .padStart(2, '0');
     macSegments.push(segment);
   }
   return macSegments.join(':').toUpperCase();
@@ -232,17 +244,17 @@ async function seedLocation(locationData: LocationData, teamId: string) {
   try {
     // Check if location exists
     const existingLocation = await prisma.location.findFirst({
-      where: { 
-        name: locationData.name, 
-        teamId 
-      }
+      where: {
+        name: locationData.name,
+        teamId,
+      },
     });
-    
+
     if (existingLocation) {
       console.log(`Location "${locationData.name}" already exists.`);
       return existingLocation;
     }
-    
+
     // Create location with correct schema fields
     const location = await prisma.location.create({
       data: {
@@ -254,10 +266,10 @@ async function seedLocation(locationData: LocationData, teamId: string) {
         zip: locationData.zip,
         email: locationData.email || '',
         phone: locationData.phone,
-        teamId
-      }
+        teamId,
+      },
     });
-    
+
     console.log(`Created location: ${locationData.name}`);
     return location;
   } catch (error) {
@@ -273,25 +285,25 @@ async function seedZone(zoneData: ZoneData, locationId: string) {
   try {
     // Check if zone exists
     const existingZone = await prisma.zone.findFirst({
-      where: { 
-        name: zoneData.name, 
-        locationId 
-      }
+      where: {
+        name: zoneData.name,
+        locationId,
+      },
     });
-    
+
     if (existingZone) {
       console.log(`Zone "${zoneData.name}" already exists.`);
       return existingZone;
     }
-    
+
     // Create zone with correct schema fields
     const zone = await prisma.zone.create({
       data: {
         name: zoneData.name,
-        locationId
-      }
+        locationId,
+      },
     });
-    
+
     console.log(`Created zone: ${zoneData.name}`);
     return zone;
   } catch (error) {
@@ -305,43 +317,46 @@ async function seedZone(zoneData: ZoneData, locationId: string) {
  */
 async function seedCamera(zoneName: string, index: number, zoneId: string) {
   try {
-    const cameraName = `Camera ${zoneName}-${index+1}`;
-    
+    const cameraName = `Camera ${zoneName}-${index + 1}`;
+
     // Check if camera exists
     const existingCamera = await prisma.device.findFirst({
-      where: { 
-        name: cameraName, 
-        zoneId 
-      }
+      where: {
+        name: cameraName,
+        zoneId,
+      },
     });
-    
+
     if (existingCamera) {
       console.log(`Camera "${cameraName}" already exists.`);
       return existingCamera;
     }
-    
+
     // Select random camera model
     const manufacturerIdx = Math.floor(Math.random() * cameraModels.length);
     const manufacturer = cameraModels[manufacturerIdx].manufacturer;
-    const modelIdx = Math.floor(Math.random() * cameraModels[manufacturerIdx].models.length);
+    const modelIdx = Math.floor(
+      Math.random() * cameraModels[manufacturerIdx].models.length
+    );
     const model = cameraModels[manufacturerIdx].models[modelIdx];
-    
+
     // Generate IP and MAC address
     const ipAddressBase = '192.168.1.';
     const ipAddressSuffix = Math.floor(Math.random() * 253) + 1;
     const ipAddress = ipAddressBase + ipAddressSuffix;
     const macAddress = generateMacAddress();
-    
+
     // 80% online, 20% offline
-    const status = Math.random() > 0.2 ? DeviceStatus.ONLINE : DeviceStatus.OFFLINE;
+    const status =
+      Math.random() > 0.2 ? DeviceStatus.ONLINE : DeviceStatus.OFFLINE;
     const config = generateCameraConfig(manufacturer);
-    
+
     // Create camera with Prisma's standard create method using proper enum values
     const camera = await prisma.device.create({
       data: {
         name: cameraName,
-        deviceType: DeviceType.CAMERA,  // Using the enum value directly
-        status: status,                 // Using the enum value for status
+        deviceType: DeviceType.CAMERA, // Using the enum value directly
+        status: status, // Using the enum value for status
         ipAddress,
         macAddress,
         manufacturer,
@@ -349,10 +364,13 @@ async function seedCamera(zoneName: string, index: number, zoneId: string) {
         serialNumber: `SN${Math.floor(Math.random() * 10000)}`,
         config,
         zoneId,
-        lastPing: status === DeviceStatus.ONLINE ? new Date() : new Date(Date.now() - 86400000)
-      }
+        lastPing:
+          status === DeviceStatus.ONLINE
+            ? new Date()
+            : new Date(Date.now() - 86400000),
+      },
     });
-    
+
     console.log(`Created camera: ${cameraName}`);
     return camera;
   } catch (error) {
@@ -367,19 +385,21 @@ async function seedCamera(zoneName: string, index: number, zoneId: string) {
 async function seed() {
   try {
     console.log('🌱 Starting database seeding...');
-    
+
     // Find the first team in the database
     const team = await prisma.team.findFirst({
-      orderBy: { createdAt: 'asc' }
+      orderBy: { createdAt: 'asc' },
     });
-    
+
     if (!team) {
-      console.error('❌ No team found in database. Please create a team first.');
+      console.error(
+        '❌ No team found in database. Please create a team first.'
+      );
       return;
     }
-    
+
     console.log(`✅ Using existing team: ${team.name} (${team.slug})`);
-    
+
     // Seed locations
     console.log('Creating locations...');
     const createdLocations: any[] = [];
@@ -394,18 +414,23 @@ async function seed() {
       }
     }
     console.log(`✅ Created ${createdLocations.length} locations`);
-    
+
     // Seed zones
     console.log('Creating zones...');
     const createdZones: any[] = [];
     for (const zoneData of zones) {
       try {
         if (zoneData.locationIndex >= createdLocations.length) {
-          console.error(`Location index ${zoneData.locationIndex} out of bounds. Skipping zone ${zoneData.name}.`);
+          console.error(
+            `Location index ${zoneData.locationIndex} out of bounds. Skipping zone ${zoneData.name}.`
+          );
           continue;
         }
-        
-        const zone = await seedZone(zoneData, createdLocations[zoneData.locationIndex].id);
+
+        const zone = await seedZone(
+          zoneData,
+          createdLocations[zoneData.locationIndex].id
+        );
         if (zone) {
           createdZones.push(zone);
         }
@@ -414,14 +439,14 @@ async function seed() {
       }
     }
     console.log(`✅ Created ${createdZones.length} zones`);
-    
+
     // Seed cameras
     console.log('Creating cameras...');
     let cameraCount = 0;
     for (const zone of createdZones) {
       // Create 2-3 cameras per zone
       const camerasPerZone = Math.floor(Math.random() * 2) + 2;
-      
+
       for (let i = 0; i < camerasPerZone; i++) {
         try {
           const camera = await seedCamera(zone.name, i, zone.id);
@@ -429,12 +454,15 @@ async function seed() {
             cameraCount++;
           }
         } catch (error) {
-          console.error(`Failed to create camera for zone ${zone.name}:`, error);
+          console.error(
+            `Failed to create camera for zone ${zone.name}:`,
+            error
+          );
         }
       }
     }
     console.log(`✅ Created ${cameraCount} cameras`);
-    
+
     console.log('🌱 Seeding completed successfully!');
   } catch (error) {
     console.error('❌ Seeding failed:', error);

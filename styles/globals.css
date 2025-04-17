@@ -143,7 +143,8 @@ a {
 
 .shimmer-effect {
   animation: shimmer 2s infinite linear;
-  background: linear-gradient(to right, 
+  background: linear-gradient(
+    to right,
     rgba(255, 255, 255, 0.1) 0%,
     rgba(255, 255, 255, 0.2) 20%,
     rgba(255, 255, 255, 0.1) 40%,
@@ -154,7 +155,8 @@ a {
 
 /* Dark mode shimmer */
 .dark .shimmer-effect {
-  background: linear-gradient(to right, 
+  background: linear-gradient(
+    to right,
     rgba(255, 255, 255, 0.05) 0%,
     rgba(255, 255, 255, 0.1) 20%,
     rgba(255, 255, 255, 0.05) 40%,

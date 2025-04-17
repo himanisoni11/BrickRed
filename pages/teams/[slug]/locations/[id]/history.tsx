@@ -37,9 +37,7 @@ const fetchTableData = async (query, webvisUrl) => {
       }
     });
   }
-  const response = await fetch(
-    `${webvisUrl}/data?${params.toString()}`
-  );
+  const response = await fetch(`${webvisUrl}/data?${params.toString()}`);
   const data = await response.json();
   console.log('Data for table: ', data);
   return data;
@@ -48,10 +46,10 @@ const fetchTableData = async (query, webvisUrl) => {
 const HistoryPage = () => {
   const router = useRouter();
   const { slug, id } = router.query as { slug: string; id: string };
-  
+
   // Get WebVis URL from config instead of router query
   const WEBVIS_URL = getWebvisUrl('DATA', id);
-  
+
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
   interface TableData {
     id: number;
@@ -81,11 +79,14 @@ const HistoryPage = () => {
   const refetch = async () => {
     setIsLoading(true);
     try {
-      const result = await fetchTableData({
-        page,
-        pageSize: rowsPerPage,
-        filters,
-      }, WEBVIS_URL);
+      const result = await fetchTableData(
+        {
+          page,
+          pageSize: rowsPerPage,
+          filters,
+        },
+        WEBVIS_URL
+      );
       setData(result.data);
       setTotalPages(result.totalPages);
       setIsLoading(false);
@@ -153,7 +154,7 @@ const HistoryPage = () => {
           </div>
           <ExportToCSVButton filters={filters} />
         </header>
-        
+
         <div className="max-w-full overflow-x-auto">
           <Table
             heading={
@@ -167,7 +168,9 @@ const HistoryPage = () => {
                     </label>
                     <DatePicker
                       selected={startDate}
-                      onChange={(date) => setStartDate(date ? date : new Date())}
+                      onChange={(date) =>
+                        setStartDate(date ? date : new Date())
+                      }
                       showTimeSelect
                       dateFormat="Pp"
                       placeholderText="Start Date"
@@ -190,8 +193,8 @@ const HistoryPage = () => {
                   </div>
                   <div>
                     {/* eslint-disable-next-line i18next/no-literal-string */}
-                    <ButtonFromTheme 
-                      onClick={handleSearch} 
+                    <ButtonFromTheme
+                      onClick={handleSearch}
                       className="px-10 h-[42px]"
                     >
                       Search
@@ -223,5 +226,3 @@ export async function getServerSideProps({
 }
 
 export default HistoryPage;
-
-

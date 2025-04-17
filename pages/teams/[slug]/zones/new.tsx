@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
-import { Error as ErrorComponent, Loading, WithLoadingAndError } from '@/components/shared';
+import {
+  Error as ErrorComponent,
+  Loading,
+  WithLoadingAndError,
+} from '@/components/shared';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
@@ -14,29 +18,32 @@ const NewZone = () => {
   const { slug } = router.query;
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  
+
   // Fetch team locations for the dropdown
-  const { data: locationsResponse, error: locationsError, isLoading: locationsLoading } = 
-    useTeamLocations(slug as string);
-  
+  const {
+    data: locationsResponse,
+    error: locationsError,
+    isLoading: locationsLoading,
+  } = useTeamLocations(slug as string);
+
   const locations = locationsResponse?.data || [];
-  
+
   const formik = useFormik({
     initialValues: {
       zoneName: '',
       description: '',
-      locationId: ''
+      locationId: '',
     },
     validationSchema: Yup.object().shape({
       zoneName: Yup.string().required('Zone name is required'),
       description: Yup.string(),
-      locationId: Yup.string().required('Please select a location')
+      locationId: Yup.string().required('Please select a location'),
     }),
     onSubmit: async (values) => {
       try {
         setIsCreating(true);
         setError(null);
-        
+
         const response = await fetch(
           `/api/teams/${slug}/locations/${values.locationId}/zones`,
           {
@@ -46,18 +53,18 @@ const NewZone = () => {
             },
             body: JSON.stringify({
               name: values.zoneName,
-              description: values.description
+              description: values.description,
             }),
           }
         );
-        
+
         if (!response.ok) {
           const errorData = await response.json();
           throw new Error(errorData.error?.message || 'Failed to create zone');
         }
-        
+
         const createdZone = await response.json();
-        
+
         // Redirect to the zone list page or the new zone's view page
         router.push(`/teams/${slug}/locations/${values.locationId}`);
       } catch (err) {
@@ -76,7 +83,10 @@ const NewZone = () => {
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
 
   return (
-    <WithLoadingAndError isLoading={locationsLoading || isCreating} error={error || locationsError}>
+    <WithLoadingAndError
+      isLoading={locationsLoading || isCreating}
+      error={error || locationsError}
+    >
       <form
         onSubmit={formik.handleSubmit}
         className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
@@ -114,7 +124,7 @@ const NewZone = () => {
           {/* Location Selection */}
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl">Select Location</h2>
-            
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
                 <label htmlFor="locationId" className="mb-1">
@@ -145,7 +155,7 @@ const NewZone = () => {
           {/* Zone Information */}
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl">Zone Information</h2>
-            
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
                 <label htmlFor="zoneName" className="mb-1">
@@ -170,7 +180,7 @@ const NewZone = () => {
           {/* Zone Description */}
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl">Description</h2>
-            
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
                 <label htmlFor="description" className="mb-1">
@@ -198,7 +208,7 @@ const NewZone = () => {
             >
               Cancel
             </ButtonFromTheme>
-            
+
             <ButtonFromTheme
               type="submit"
               className="border border-solid text-white rounded-md py-1 px-6 hover:text-white"

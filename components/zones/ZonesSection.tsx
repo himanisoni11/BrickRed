@@ -27,8 +27,8 @@ const ZonesSection: React.FC<ZonesSectionProps> = ({
 }) => {
   const handleDeleteZone = (zoneId: string) => {
     if (window.confirm('Are you sure you want to delete this zone?')) {
-      setZones(zones.filter(zone => zone.id !== zoneId));
-      
+      setZones(zones.filter((zone) => zone.id !== zoneId));
+
       // If we have a real location ID (not empty string), we should call the API to delete the zone
       if (locationId) {
         fetch(`/api/teams/${slug}/locations/${locationId}/zones/${zoneId}`, {
@@ -56,8 +56,8 @@ const ZonesSection: React.FC<ZonesSectionProps> = ({
 
       {zones.length === 0 ? (
         <div className="text-center py-4 text-gray-500">
-          No zones have been added yet. 
-          Click "Add Zone" to create your first zone.
+          No zones have been added yet. Click "Add Zone" to create your first
+          zone.
         </div>
       ) : (
         <div className="mt-4">
@@ -71,13 +71,13 @@ const ZonesSection: React.FC<ZonesSectionProps> = ({
                     wrap: true,
                     text: zone.name,
                   },
-                  { 
-                    wrap: true, 
-                    text: zone.description || '-' 
+                  {
+                    wrap: true,
+                    text: zone.description || '-',
                   },
-                  { 
-                    wrap: true, 
-                    text: String(zone.devices?.length || 0)
+                  {
+                    wrap: true,
+                    text: String(zone.devices?.length || 0),
                   },
                   {
                     actions: [

@@ -10,7 +10,12 @@ interface CreateLicenseModalProps {
   onSuccess: () => void;
 }
 
-export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: CreateLicenseModalProps) => {
+export const CreateLicenseModal = ({
+  isOpen,
+  onClose,
+  teamSlug,
+  onSuccess,
+}: CreateLicenseModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<CreateLicenseData>({
     name: '',
@@ -21,22 +26,31 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
     renewalPeriod: RenewalPeriod.ANNUALLY,
     maxUsers: undefined,
     maxLocations: undefined,
-    metadata: {}
+    metadata: {},
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
     const { name, value } = e.target;
-    
+
     setFormData((prev) => ({
       ...prev,
-      [name]: name === 'price' ? parseFloat(value) || 0 : 
-              (name === 'maxUsers' || name === 'maxLocations') ? parseInt(value) || undefined :
-              value,
+      [name]:
+        name === 'price'
+          ? parseFloat(value) || 0
+          : name === 'maxUsers' || name === 'maxLocations'
+            ? parseInt(value) || undefined
+            : value,
     }));
   };
 
   const handleFeaturesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const features = e.target.value.split('\n').filter(line => line.trim() !== '');
+    const features = e.target.value
+      .split('\n')
+      .filter((line) => line.trim() !== '');
     setFormData((prev) => ({
       ...prev,
       features,
@@ -73,7 +87,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
       <form onSubmit={handleSubmit}>
         <div className="space-y-4">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-gray-700"
+            >
               License Name
             </label>
             <Input
@@ -87,7 +104,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
           </div>
 
           <div>
-            <label htmlFor="type" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="type"
+              className="block text-sm font-medium text-gray-700"
+            >
               License Type
             </label>
             <Input
@@ -101,7 +121,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
           </div>
 
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="description"
+              className="block text-sm font-medium text-gray-700"
+            >
               Description
             </label>
             <Textarea
@@ -114,7 +137,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
           </div>
 
           <div>
-            <label htmlFor="price" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="price"
+              className="block text-sm font-medium text-gray-700"
+            >
               Price
             </label>
             <Input
@@ -130,7 +156,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
           </div>
 
           <div>
-            <label htmlFor="renewalPeriod" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="renewalPeriod"
+              className="block text-sm font-medium text-gray-700"
+            >
               Renewal Period
             </label>
             <Select
@@ -149,7 +178,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
           </div>
 
           <div>
-            <label htmlFor="features" className="block text-sm font-medium text-gray-700">
+            <label
+              htmlFor="features"
+              className="block text-sm font-medium text-gray-700"
+            >
               Features (one per line)
             </label>
             <Textarea
@@ -163,7 +195,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="maxUsers" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="maxUsers"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Max Users
               </label>
               <Input
@@ -178,7 +213,10 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
             </div>
 
             <div>
-              <label htmlFor="maxLocations" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="maxLocations"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Max Locations
               </label>
               <Input
@@ -195,7 +233,11 @@ export const CreateLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: Cre
         </div>
 
         <div className="mt-6 flex justify-end space-x-3">
-          <ButtonFromTheme outline={true} onClick={onClose} disabled={isSubmitting}>
+          <ButtonFromTheme
+            outline={true}
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
             Cancel
           </ButtonFromTheme>
           <ButtonFromTheme type="submit" disabled={isSubmitting}>

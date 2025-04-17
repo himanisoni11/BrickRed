@@ -10,13 +10,13 @@ const DEFAULT_LIMIT = 5;
 
 // Mapping between PPE item names and compliance field names
 const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Vest': 'VestCompliance',
-  'Gloves': 'GlovesCompliance',
+  Vest: 'VestCompliance',
+  Gloves: 'GlovesCompliance',
   'Hard Hat': 'HardHatCompliance',
   'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance'
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
 };
 
 export default async function handler(
@@ -37,22 +37,25 @@ export default async function handler(
     if (!slug || typeof slug !== 'string') {
       return res.status(400).json({ message: 'Team slug is required' });
     }
-    
+
     // Get parameters from query
-    const minViolations = parseInt(req.query.minViolations as string) || DEFAULT_MIN_VIOLATIONS;
+    const minViolations =
+      parseInt(req.query.minViolations as string) || DEFAULT_MIN_VIOLATIONS;
     const limit = parseInt(req.query.limit as string) || DEFAULT_LIMIT;
     const sortBy = (req.query.sortBy as string) || 'violations';
     const sortOrder = (req.query.sortOrder as string) || 'desc';
 
     // Log the configuration
-    console.log(`Fetching repeat offenders with at least ${minViolations} violations, limit ${limit}, sorted by ${sortBy} ${sortOrder}`);
+    console.log(
+      `Fetching repeat offenders with at least ${minViolations} violations, limit ${limit}, sorted by ${sortBy} ${sortOrder}`
+    );
 
     // Find team by slug
     const team = await prisma.team.findUnique({
       where: { slug },
       include: {
         locations: {
-          select: { 
+          select: {
             id: true,
             name: true,
             Zone: {
@@ -64,23 +67,23 @@ export default async function handler(
                     id: true,
                     filterDevice: {
                       select: {
-                        filterId: true
-                      }
-                    }
-                  }
-                }
-              }
-            }
+                        filterId: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         },
         teamPPEItem: {
           where: {
-            active: true
+            active: true,
           },
           include: {
-            ppeItem: true
-          }
-        }
+            ppeItem: true,
+          },
+        },
       },
     });
 
@@ -90,7 +93,7 @@ export default async function handler(
 
     // Get active PPE items for the team
     const activeTeamPPEItems = team.teamPPEItem;
-    
+
     // Create a set of active compliance fields (e.g., 'VestCompliance', 'GlovesCompliance')
     const activeComplianceFields = new Set<string>();
     for (const teamPPEItem of activeTeamPPEItems) {
@@ -101,16 +104,21 @@ export default async function handler(
       }
     }
 
-    console.log(`Active compliance fields: ${Array.from(activeComplianceFields).join(', ')}`);
+    console.log(
+      `Active compliance fields: ${Array.from(activeComplianceFields).join(', ')}`
+    );
 
     // Create a map to store zone and location info by filterId
-    const filterInfo: Record<string, { 
-      zoneId: string, 
-      zoneName: string, 
-      locationName: string,
-      locationId: string 
-    }> = {};
-    
+    const filterInfo: Record<
+      string,
+      {
+        zoneId: string;
+        zoneName: string;
+        locationName: string;
+        locationId: string;
+      }
+    > = {};
+
     // Map all filter IDs to their zones and locations
     for (const location of team.locations) {
       for (const zone of location.Zone) {
@@ -120,7 +128,7 @@ export default async function handler(
               zoneId: zone.id,
               zoneName: zone.name,
               locationName: location.name,
-              locationId: location.id
+              locationId: location.id,
             };
           }
         }
@@ -138,53 +146,60 @@ export default async function handler(
     const complianceData = await prisma.pPECompliance.findMany({
       where: {
         filterId: {
-          in: filterIds
-        }
+          in: filterIds,
+        },
       },
       orderBy: {
-        timestamp: 'desc'
-      }
+        timestamp: 'desc',
+      },
     });
 
     // Track violations by worker
-    const workerViolations: Record<string, {
-      workerId: string,
-      employeeId: string,
-      violations: number,
-      lastViolation: Date,
-      lastViolationDetails: {
-        filterId: string,
-        timestamp: Date,
-        complianceIssues: string[]
-      },
-      zone: string,
-      locationName: string,
-      violationTypes: Set<string>
-    }> = {};
+    const workerViolations: Record<
+      string,
+      {
+        workerId: string;
+        employeeId: string;
+        violations: number;
+        lastViolation: Date;
+        lastViolationDetails: {
+          filterId: string;
+          timestamp: Date;
+          complianceIssues: string[];
+        };
+        zone: string;
+        locationName: string;
+        violationTypes: Set<string>;
+      }
+    > = {};
 
     // Process each compliance record to find violations
     for (const record of complianceData) {
       const compliances = record.compliances as Record<string, string>;
-      
+
       // Find non-compliant items (where value is "No") and filter by active PPE items
       const violations = Object.entries(compliances)
-        .filter(([key, value]) => value === "No" && activeComplianceFields.has(key))
+        .filter(
+          ([key, value]) => value === 'No' && activeComplianceFields.has(key)
+        )
         .map(([key]) => {
           // Map back from compliance field to PPE item name for display
-          for (const [itemName, complianceField] of Object.entries(PPE_COMPLIANCE_MAP)) {
+          for (const [itemName, complianceField] of Object.entries(
+            PPE_COMPLIANCE_MAP
+          )) {
             if (complianceField === key) {
               return itemName;
             }
           }
           return key.replace('Compliance', '');
         });
-      
+
       // Skip if no violations
       if (violations.length === 0) continue;
-      
+
       const workerId = record.workerId;
       const filter = filterInfo[record.filterId];
-      
+
       // Skip if filter info not found
       if (!filter) continue;
 
@@ -198,27 +213,29 @@ export default async function handler(
           lastViolationDetails: {
             filterId: record.filterId,
             timestamp: record.timestamp,
-            complianceIssues: violations
+            complianceIssues: violations,
           },
           zone: filter.zoneName,
           locationName: filter.locationName,
-          violationTypes: new Set()
+          violationTypes: new Set(),
         };
       }
 
       // Update violation count
       workerViolations[workerId].violations += violations.length;
-      
+
       // Track violation types
-      violations.forEach(v => workerViolations[workerId].violationTypes.add(v));
-      
+      violations.forEach((v) =>
+        workerViolations[workerId].violationTypes.add(v)
+      );
+
       // Update last violation if this is more recent
       if (record.timestamp > workerViolations[workerId].lastViolation) {
         workerViolations[workerId].lastViolation = record.timestamp;
         workerViolations[workerId].lastViolationDetails = {
           filterId: record.filterId,
           timestamp: record.timestamp,
-          complianceIssues: violations
+          complianceIssues: violations,
         };
         workerViolations[workerId].zone = filter.zoneName;
         workerViolations[workerId].locationName = filter.locationName;
@@ -227,60 +244,74 @@ export default async function handler(
 
     // Filter workers with violations >= minViolations threshold
     let repeatOffenders = Object.values(workerViolations)
-      .filter(worker => worker.violations >= minViolations)
-      .map(worker => ({
+      .filter((worker) => worker.violations >= minViolations)
+      .map((worker) => ({
         id: worker.workerId,
         workerId: worker.workerId,
         employeeId: worker.workerId,
         violations: worker.violations,
         lastViolation: worker.lastViolation,
-        lastViolationType: worker.lastViolationDetails.complianceIssues.join(', '),
+        lastViolationType:
+          worker.lastViolationDetails.complianceIssues.join(', '),
         zone: worker.zone,
         locationName: worker.locationName,
         location: worker.locationName,
-        riskLevel: worker.violations >= 20 ? 'high' : worker.violations >= 15 ? 'medium' : 'low',
-        violationTypes: Array.from(worker.violationTypes)
+        riskLevel:
+          worker.violations >= 20
+            ? 'high'
+            : worker.violations >= 15
+              ? 'medium'
+              : 'low',
+        violationTypes: Array.from(worker.violationTypes),
       }));
 
     // Sort on the server side based on query parameters
     repeatOffenders.sort((a, b) => {
-      switch(sortBy) {
+      switch (sortBy) {
         case 'violations':
-          return sortOrder === 'desc' ? b.violations - a.violations : a.violations - b.violations;
-        
+          return sortOrder === 'desc'
+            ? b.violations - a.violations
+            : a.violations - b.violations;
+
         case 'lastViolation':
-          return sortOrder === 'desc' 
-            ? new Date(b.lastViolation).getTime() - new Date(a.lastViolation).getTime()
-            : new Date(a.lastViolation).getTime() - new Date(b.lastViolation).getTime();
-        
+          return sortOrder === 'desc'
+            ? new Date(b.lastViolation).getTime() -
+                new Date(a.lastViolation).getTime()
+            : new Date(a.lastViolation).getTime() -
+                new Date(b.lastViolation).getTime();
+
         case 'name':
           return sortOrder === 'desc'
             ? b.employeeId.localeCompare(a.employeeId)
             : a.employeeId.localeCompare(b.employeeId);
-        
+
         // Update 'department' to 'location'
         case 'location':
           return sortOrder === 'desc'
             ? b.locationName.localeCompare(a.locationName)
             : a.locationName.localeCompare(b.locationName);
-        
+
         case 'riskLevel':
           const riskValues = { high: 3, medium: 2, low: 1 };
-          const aValue = riskValues[a.riskLevel as keyof typeof riskValues]; 
+          const aValue = riskValues[a.riskLevel as keyof typeof riskValues];
           const bValue = riskValues[b.riskLevel as keyof typeof riskValues];
           return sortOrder === 'desc'
             ? (bValue ?? 0) - (aValue ?? 0)
             : (aValue ?? 0) - (bValue ?? 0);
-        
+
         default:
-          return sortOrder === 'desc' ? b.violations - a.violations : a.violations - b.violations;
+          return sortOrder === 'desc'
+            ? b.violations - a.violations
+            : a.violations - b.violations;
       }
     });
 
     // Apply limit after sorting
     repeatOffenders = repeatOffenders.slice(0, limit);
 
-    console.log(`Found ${repeatOffenders.length} repeat offenders with ${minViolations}+ violations`);
+    console.log(
+      `Found ${repeatOffenders.length} repeat offenders with ${minViolations}+ violations`
+    );
     return res.status(200).json(repeatOffenders);
   } catch (error) {
     console.error('Error fetching repeat offenders:', error);

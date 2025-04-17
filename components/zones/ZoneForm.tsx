@@ -48,21 +48,24 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
         try {
           if (locationId) {
             const teamSlug = getTeamSlug();
-            await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${initialValues.id}`, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify(values),
-            });
+            await fetch(
+              `/api/teams/${teamSlug}/locations/${locationId}/zones/${initialValues.id}`,
+              {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(values),
+              }
+            );
           }
-          
+
           // Call parent's onSave function with merged data to preserve ID and other fields
           onSave({
             ...initialValues,
             ...values,
           });
-          
+
           // Reset form state after successful submission
           formik.resetForm();
         } catch (error) {
@@ -74,14 +77,17 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
           // If we have a real location ID, save to the server
           if (locationId && !locationId.startsWith('temp-')) {
             const teamSlug = getTeamSlug();
-            const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify(values),
-            });
-            
+            const response = await fetch(
+              `/api/teams/${teamSlug}/locations/${locationId}/zones`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(values),
+              }
+            );
+
             if (response.ok) {
               const newZone = await response.json();
               onSave(newZone);
@@ -89,7 +95,7 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
               return;
             }
           }
-          
+
           // If server save fails or we're working with a temp location, use the values directly
           onSave(values);
           formik.resetForm();
@@ -110,11 +116,7 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
   };
 
   return (
-    <ModalRightScreen 
-      isOpen={isOpen} 
-      onClose={handleCancel}
-      width="w-1/3"
-    >
+    <ModalRightScreen isOpen={isOpen} onClose={handleCancel} width="w-1/3">
       <ModalRightScreen.Header>
         <div>
           <ModalRightScreen.Title>
@@ -141,7 +143,9 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.name}
-              placeholder={isEdit ? initialValues?.name || "" : "Enter zone name"}
+              placeholder={
+                isEdit ? initialValues?.name || '' : 'Enter zone name'
+              }
               className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
               autoFocus={isEdit}
             />
@@ -160,8 +164,13 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
               rows={3}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              value={formik.values.description ?? ""}
-              placeholder={isEdit ? "Original description: " + (initialValues?.description || "None") : "Enter zone description"}
+              value={formik.values.description ?? ''}
+              placeholder={
+                isEdit
+                  ? 'Original description: ' +
+                    (initialValues?.description || 'None')
+                  : 'Enter zone description'
+              }
               className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
             />
           </div>
@@ -169,15 +178,15 @@ const ZoneForm: React.FC<ZoneFormProps> = ({
       </ModalRightScreen.Content>
 
       <ModalRightScreen.Footer>
-        <ButtonFromTheme 
+        <ButtonFromTheme
           type="submit"
-          onClick={() => formik.handleSubmit()} 
+          onClick={() => formik.handleSubmit()}
           className="px-4 py-2 text-sm font-medium text-white rounded-md"
         >
           {isEdit ? 'Update Zone' : 'Add Zone'}
         </ButtonFromTheme>
-        <ButtonFromTheme 
-          type="button" 
+        <ButtonFromTheme
+          type="button"
           onClick={handleCancel}
           outline={true}
           className="px-4 py-2 text-sm font-medium rounded-md"

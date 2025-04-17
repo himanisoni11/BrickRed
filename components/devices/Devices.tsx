@@ -93,7 +93,10 @@ const Devices: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-borderColor">
               {devices.map((device) => (
-                <tr key={device.id} className="hover:bg-gray-50 dark:hover:bg-backgroundColor">
+                <tr
+                  key={device.id}
+                  className="hover:bg-gray-50 dark:hover:bg-backgroundColor"
+                >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     {device.name}
                   </td>
@@ -104,25 +107,30 @@ const Devices: React.FC = () => {
                     {device.serialNumber}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    <span 
+                    <span
                       className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
-                      ${device.status === 'ONLINE' ? 'bg-green-100 text-green-800' :
-                        device.status === 'OFFLINE' ? 'bg-gray-100 text-gray-800' :
-                        device.status === 'MAINTENANCE' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-red-100 text-red-800'}`}
+                      ${
+                        device.status === 'ONLINE'
+                          ? 'bg-green-100 text-green-800'
+                          : device.status === 'OFFLINE'
+                            ? 'bg-gray-100 text-gray-800'
+                            : device.status === 'MAINTENANCE'
+                              ? 'bg-yellow-100 text-yellow-800'
+                              : 'bg-red-100 text-red-800'
+                      }`}
                     >
                       {device.status}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div className="flex space-x-2">
-                      <Link 
+                      <Link
                         href={`/teams/${slug}/devices/${device.id}`}
                         className="text-indigo-600 hover:text-indigo-900 dark:text-blue-400 dark:hover:text-blue-300"
                       >
                         View
                       </Link>
-                      <Link 
+                      <Link
                         href={`/teams/${slug}/devices/${device.id}/edit`}
                         className="text-indigo-600 hover:text-indigo-900 dark:text-blue-400 dark:hover:text-blue-300"
                       >

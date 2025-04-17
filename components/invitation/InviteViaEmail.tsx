@@ -42,7 +42,7 @@ const InviteViaEmail = ({ setVisible, team }: InviteViaEmailProps) => {
         role: values.role,
         teamSlug: team.slug,
       });
-      
+
       if (success) {
         setVisible(false);
         formik.resetForm();

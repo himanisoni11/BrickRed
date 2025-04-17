@@ -9,7 +9,7 @@ const createNotification = (
 ) => {
   // If teamSlug is provided and no duration, this is a persistent notification
   const isPersistent = !!props.teamSlug && !props.duration;
-  
+
   // For persistent notifications, we might want different defaults
   const notification = {
     ...props,
@@ -17,7 +17,7 @@ const createNotification = (
     // For persistent notifications, default to no auto-dismiss
     duration: isPersistent ? 0 : props.duration || 5000,
   };
-  
+
   context.addNotification(notification);
 };
 
@@ -45,21 +45,29 @@ export const notify = {
   },
   // Team-specific persistent notifications
   team: {
-    success: (props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }) => {
+    success: (
+      props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }
+    ) => {
       const context = useNotification();
       createNotification('success', { ...props, duration: 0 }, context);
     },
-    error: (props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }) => {
+    error: (
+      props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }
+    ) => {
       const context = useNotification();
       createNotification('error', { ...props, duration: 0 }, context);
     },
-    warning: (props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }) => {
+    warning: (
+      props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }
+    ) => {
       const context = useNotification();
       createNotification('warning', { ...props, duration: 0 }, context);
     },
-    info: (props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }) => {
+    info: (
+      props: Omit<NotificationProps, 'id' | 'type'> & { teamSlug: string }
+    ) => {
       const context = useNotification();
       createNotification('info', { ...props, duration: 0 }, context);
     },
-  }
+  },
 };

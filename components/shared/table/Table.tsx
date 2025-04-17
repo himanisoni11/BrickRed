@@ -36,7 +36,12 @@ export const Table = ({
 
   return (
     /* eslint-disable i18next/no-literal-string */
-    <div className={tableWrapperClass} role="region" aria-label="Data Table" tabIndex={0}>
+    <div
+      className={tableWrapperClass}
+      role="region"
+      aria-label="Data Table"
+      tabIndex={0}
+    >
       {heading && (
         <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-b dark:bg-backgroundColor dark:border-borderColor">
           <div className="mb-2 sm:mb-0 text-center sm:text-left">
@@ -46,14 +51,10 @@ export const Table = ({
               heading
             )}
           </div>
-          
+
           {/* Render custom dropdown if provided */}
-          {customDropdown && (
-            <div>
-              {customDropdown}
-            </div>
-          )}
-          
+          {customDropdown && <div>{customDropdown}</div>}
+
           {/* Render default dropdown if showDropdown is true and no custom dropdown */}
           {showDropdown && !customDropdown && (
             <div className="relative w-full sm:w-32">

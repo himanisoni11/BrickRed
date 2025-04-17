@@ -28,8 +28,8 @@ export default async function handler(
     const message = error.message || 'Something went wrong';
     const status = error.status || 500;
 
-    res.status(status).json({ 
-      error: { message }
+    res.status(status).json({
+      error: { message },
     });
   } finally {
     await prisma.$disconnect().catch(console.error);
@@ -38,62 +38,75 @@ export default async function handler(
 
 // Get all PPE items
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
-  
   try {
     // Check if user is authenticated
     const session = await getSession(req, res);
     if (!session?.user?.email) {
-      return res.status(401).json({ 
-        error: { message: 'Authentication required' } 
+      return res.status(401).json({
+        error: { message: 'Authentication required' },
       });
     }
-    
+
     try {
       // Get all PPE items
       console.log('Fetching PPE items');
       const ppeItems = await prisma.pPEItem.findMany({
-        orderBy: { name: 'asc' }
+        orderBy: { name: 'asc' },
       });
-      
+
       console.log('Successfully fetched PPE items:', ppeItems.length);
-      
+
       return res.status(200).json({
         success: true,
         data: ppeItems,
       });
     } catch (modelError) {
-      console.error('Error with PPEItem model, trying alternative case:', modelError);
-      
+      console.error(
+        'Error with PPEItem model, trying alternative case:',
+        modelError
+      );
+
       // Try alternative casing
       try {
         const ppeItems = await prisma.pPEItem.findMany({
-          orderBy: { name: 'asc' }
+          orderBy: { name: 'asc' },
         });
-        
-        console.log('Successfully fetched PPE items with alternate case:', ppeItems.length);
-        
+
+        console.log(
+          'Successfully fetched PPE items with alternate case:',
+          ppeItems.length
+        );
+
         return res.status(200).json({
           success: true,
           data: ppeItems,
         });
       } catch (altError) {
-        console.error('Error with alternate model case, trying pPEItem:', altError);
-        
+        console.error(
+          'Error with alternate model case, trying pPEItem:',
+          altError
+        );
+
         // Try one more case variation
         try {
           const ppeItems = await prisma.pPEItem.findMany({
-            orderBy: { name: 'asc' }
+            orderBy: { name: 'asc' },
           });
-          
-          console.log('Successfully fetched PPE items with pPEItem case:', ppeItems.length);
-          
+
+          console.log(
+            'Successfully fetched PPE items with pPEItem case:',
+            ppeItems.length
+          );
+
           return res.status(200).json({
             success: true,
             data: ppeItems,
           });
         } catch (finalError) {
           console.error('Failed with all model case variations:', finalError);
-          throw new Error('Failed to fetch PPE items: Unable to find the correct model name');
+          throw new Error(
+            'Failed to fetch PPE items: Unable to find the correct model name'
+          );
         }
       }
     }
@@ -101,10 +114,11 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     console.error('Error fetching PPE items:', error);
     return res.status(500).json({
       success: false,
-      error: { 
+      error: {
         message: error.message || 'Error fetching PPE items',
-        details: process.env.NODE_ENV !== 'production' ? error.toString() : undefined
-      }
+        details:
+          process.env.NODE_ENV !== 'production' ? error.toString() : undefined,
+      },
     });
   }
 };

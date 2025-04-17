@@ -1,4 +1,10 @@
-import { FiEdit2, FiTrash2, FiRefreshCw, FiShoppingCart, FiSearch } from 'react-icons/fi';
+import {
+  FiEdit2,
+  FiTrash2,
+  FiRefreshCw,
+  FiShoppingCart,
+  FiSearch,
+} from 'react-icons/fi';
 import { useTranslation } from 'next-i18next';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/router';
@@ -17,7 +23,14 @@ interface LicenseListProps {
   searchTerm: string; // Add search term as a prop
 }
 
-export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh, searchTerm = '' }: LicenseListProps) => {
+export const LicenseList = ({
+  licenses,
+  isLoading,
+  onEdit,
+  onPurchase,
+  onRefresh,
+  searchTerm = '',
+}: LicenseListProps) => {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { slug } = router.query;
@@ -26,13 +39,17 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
   // Filter licenses based on search term
   const filteredLicenses = useMemo(() => {
     if (!searchTerm.trim()) return licenses;
-    
+
     const lowerCaseSearch = searchTerm.toLowerCase();
-    return licenses.filter(license => 
-      license.name.toLowerCase().includes(lowerCaseSearch) || 
-      license.description?.toLowerCase()?.includes(lowerCaseSearch) ||
-      license.type.toLowerCase().includes(lowerCaseSearch) ||
-      (license.features && license.features.some(f => f.toLowerCase().includes(lowerCaseSearch)))
+    return licenses.filter(
+      (license) =>
+        license.name.toLowerCase().includes(lowerCaseSearch) ||
+        license.description?.toLowerCase()?.includes(lowerCaseSearch) ||
+        license.type.toLowerCase().includes(lowerCaseSearch) ||
+        (license.features &&
+          license.features.some((f) =>
+            f.toLowerCase().includes(lowerCaseSearch)
+          ))
     );
   }, [licenses, searchTerm]);
 
@@ -58,41 +75,51 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
     t('Price'),
     t('Status'),
     t('Renewal Period'),
-    t('Actions')
+    t('Actions'),
   ];
 
   // Format license data for the Table component using available fields
-  const tableData: TableBodyType[] = filteredLicenses.map(license => ({
+  const tableData: TableBodyType[] = filteredLicenses.map((license) => ({
     id: license.id,
     cells: [
       // Name
       {
         text: license.name,
-        wrap: false
+        wrap: false,
       },
       // Type
       {
         text: license.type || '',
-        wrap: false
+        wrap: false,
       },
       // Price - ensure price exists and is a number
       {
-        text: typeof license.price === 'number' ? `$${license.price.toFixed(2)}` : '$0.00',
-        wrap: false
+        text:
+          typeof license.price === 'number'
+            ? `$${license.price.toFixed(2)}`
+            : '$0.00',
+        wrap: false,
       },
       // Status - handle both string and enum values
       {
         badge: {
           text: t((license.status || 'ACTIVE').toLowerCase()),
-          color: license.status === 'ACTIVE' ? 'success' : 
-                 license.status === 'EXPIRED' ? 'error' : 
-                 license.status === 'SUSPENDED' ? 'warning' : 'info'
-        }
+          color:
+            license.status === 'ACTIVE'
+              ? 'success'
+              : license.status === 'EXPIRED'
+                ? 'error'
+                : license.status === 'SUSPENDED'
+                  ? 'warning'
+                  : 'info',
+        },
       },
       // Renewal Period - ensure it exists
       {
-        text: license.renewalPeriod ? t(license.renewalPeriod.toLowerCase()) : '',
-        wrap: false
+        text: license.renewalPeriod
+          ? t(license.renewalPeriod.toLowerCase())
+          : '',
+        wrap: false,
       },
       // Actions
       {
@@ -101,31 +128,37 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
             text: t('purchase'),
             icon: <FiShoppingCart className="w-4 h-4" />,
             onClick: () => onPurchase(license),
-            className: "text-green-600 hover:text-green-700"
+            className: 'text-green-600 hover:text-green-700',
           },
           {
             text: t('edit'),
             icon: <FiEdit2 className="w-4 h-4" />,
-            onClick: () => onEdit(license)
+            onClick: () => onEdit(license),
           },
           {
             text: t('delete'),
-            icon: deletingId === license.id ? 
-              <span className="loading loading-spinner loading-xs"></span> : 
-              <FiTrash2 className="w-4 h-4" />,
+            icon:
+              deletingId === license.id ? (
+                <span className="loading loading-spinner loading-xs"></span>
+              ) : (
+                <FiTrash2 className="w-4 h-4" />
+              ),
             onClick: () => handleDelete(license.id),
-            destructive: true
-          }
-        ]
-      }
-    ]
+            destructive: true,
+          },
+        ],
+      },
+    ],
   }));
 
   if (isLoading) {
     return (
       <div className="dark:bg-backgroundColor rounded-lg p-4 overflow-x-auto">
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="skeleton h-12 my-2 dark:bg-surfaceColor"></div>
+          <div
+            key={i}
+            className="skeleton h-12 my-2 dark:bg-surfaceColor"
+          ></div>
         ))}
       </div>
     );
@@ -134,8 +167,10 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
   if (!licenses || licenses.length === 0) {
     return (
       <div className="p-5 text-center bg-gray-50 dark:bg-backgroundColor rounded-lg">
-        <p className="text-gray-600 dark:text-textColor">{t('No Licenses Found')}</p>
-        <button 
+        <p className="text-gray-600 dark:text-textColor">
+          {t('No Licenses Found')}
+        </p>
+        <button
           className="btn btn-ghost btn-circle mt-4 dark:text-textColor dark:hover:bg-surfaceColor"
           onClick={onRefresh}
           aria-label="Refresh"
@@ -152,12 +187,16 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
 
       {filteredLicenses.length > 0 ? (
         <div className="overflow-x-auto">
-          <Table 
+          <Table
             heading={
               <div className="flex justify-between items-center w-full">
                 <h2 className="text-md font-normal dark:text-textColor">
                   {searchTerm ? t('Search results') : t('License Management')}
-                  {searchTerm && <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">({filteredLicenses.length})</span>}
+                  {searchTerm && (
+                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">
+                      ({filteredLicenses.length})
+                    </span>
+                  )}
                 </h2>
               </div>
             }
@@ -167,12 +206,15 @@ export const LicenseList = ({ licenses, isLoading, onEdit, onPurchase, onRefresh
         </div>
       ) : searchTerm ? (
         <div className="p-8 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-backgroundColor rounded-lg">
-          {t('No licenses found matching')} <span className="font-medium">"{searchTerm}"</span>
+          {t('No licenses found matching')}{' '}
+          <span className="font-medium">"{searchTerm}"</span>
         </div>
       ) : (
         <div className="p-5 text-center bg-gray-50 dark:bg-backgroundColor rounded-lg">
-          <p className="text-gray-600 dark:text-textColor">{t('No Licenses Found')}</p>
-          <button 
+          <p className="text-gray-600 dark:text-textColor">
+            {t('No Licenses Found')}
+          </p>
+          <button
             className="btn btn-ghost btn-circle mt-4 dark:text-textColor dark:hover:bg-surfaceColor"
             onClick={onRefresh}
             aria-label="Refresh"

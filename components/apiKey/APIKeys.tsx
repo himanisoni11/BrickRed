@@ -62,9 +62,7 @@ const APIKeys = ({ team }: APIKeysProps) => {
               {t('api-keys-description')}
             </p>
           </div>
-          <ButtonFromTheme
-            onClick={() => setCreateModalVisible(true)}
-          >
+          <ButtonFromTheme onClick={() => setCreateModalVisible(true)}>
             {t('create-api-key')}
           </ButtonFromTheme>
         </div>

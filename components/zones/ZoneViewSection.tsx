@@ -39,8 +39,8 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
 
       {zones.length === 0 ? (
         <div className="text-center py-4 text-gray-500 dark:text-gray-400">
-          No zones have been added yet. 
-          Click "Add Zone" to create your first zone.
+          No zones have been added yet. Click "Add Zone" to create your first
+          zone.
         </div>
       ) : (
         <div className="mt-4">
@@ -70,7 +70,10 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
                     element: (
                       <span className="flex items-center">
                         <span className="bg-gray-100 dark:bg-surfaceColor px-2 py-1 rounded-full text-xs">
-                          {Array.isArray(zone.devices) ? zone.devices.length : 0} devices
+                          {Array.isArray(zone.devices)
+                            ? zone.devices.length
+                            : 0}{' '}
+                          devices
                         </span>
                         <button
                           className="ml-2 text-blue-600 hover:underline text-xs"

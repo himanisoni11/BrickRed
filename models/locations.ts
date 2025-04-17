@@ -100,7 +100,8 @@ export const getLocationDetails = async (locationId: string) => {
       Zone: {
         include: {
           devices: true,
-      },}
+        },
+      },
     },
   });
 };
@@ -184,23 +185,26 @@ export const createAnimals = async (
   return createdAnimals;
 };
 
-export async function updateLocation(locationId: string, data: {
-  name: string;
-  addressL1: string;
-  addressL2?: string;
-  zip: string;
-  state: string;
-  city: string;
-  phone: string;
-  email?: string;
-  tenantType?: string;
-  animals?: {
+export async function updateLocation(
+  locationId: string,
+  data: {
     name: string;
-    activeAnimal: number;
-    inactiveAnimal: number;
-  }[];
-  zones?: any[];
-}) {
+    addressL1: string;
+    addressL2?: string;
+    zip: string;
+    state: string;
+    city: string;
+    phone: string;
+    email?: string;
+    tenantType?: string;
+    animals?: {
+      name: string;
+      activeAnimal: number;
+      inactiveAnimal: number;
+    }[];
+    zones?: any[];
+  }
+) {
   const {
     name,
     addressL1,
@@ -212,7 +216,7 @@ export async function updateLocation(locationId: string, data: {
     email,
     tenantType = 'DEFAULT',
     animals = [],
-    zones = []
+    zones = [],
   } = data;
 
   // First update the location details
@@ -237,8 +241,8 @@ export async function updateLocation(locationId: string, data: {
       const existingAnimal = await prisma.animal.findFirst({
         where: {
           locationId,
-          name: animal.name
-        }
+          name: animal.name,
+        },
       });
 
       if (existingAnimal) {
@@ -246,8 +250,8 @@ export async function updateLocation(locationId: string, data: {
           where: { id: existingAnimal.id },
           data: {
             activeAnimal: animal.activeAnimal || 0,
-            inactiveAnimal: animal.inactiveAnimal || 0
-          }
+            inactiveAnimal: animal.inactiveAnimal || 0,
+          },
         });
       } else {
         await prisma.animal.create({
@@ -257,7 +261,7 @@ export async function updateLocation(locationId: string, data: {
             activeAnimal: animal.activeAnimal || 0,
             inactiveAnimal: animal.inactiveAnimal || 0,
             locationId,
-          }
+          },
         });
       }
     }
@@ -306,7 +310,7 @@ export async function updateLocation(locationId: string, data: {
     include: {
       Animal: true,
       Zone: true,
-    }
+    },
   });
 }
 
@@ -360,39 +364,43 @@ export const getZoneById = async (zoneId: string) => {
 
 // Add these new functions for zone validation
 
-export const checkZoneExists = async (zoneId: string, locationId: string, teamSlug: string): Promise<boolean> => {
+export const checkZoneExists = async (
+  zoneId: string,
+  locationId: string,
+  teamSlug: string
+): Promise<boolean> => {
   const zone = await prisma.zone.findFirst({
-    where: { 
+    where: {
       id: zoneId,
       locationId,
       location: {
         Team: {
-          slug: teamSlug
-        }
-      }
-    }
+          slug: teamSlug,
+        },
+      },
+    },
   });
-  
+
   return !!zone;
 };
 
 export const checkZoneNameExists = async (
-  locationId: string, 
-  name: string, 
+  locationId: string,
+  name: string,
   excludeZoneId?: string
 ): Promise<boolean> => {
   const whereClause: any = {
     locationId,
-    name
+    name,
   };
-  
+
   if (excludeZoneId) {
     whereClause.id = { not: excludeZoneId };
   }
-  
+
   const existingZone = await prisma.zone.findFirst({
-    where: whereClause
+    where: whereClause,
   });
-  
+
   return !!existingZone;
 };

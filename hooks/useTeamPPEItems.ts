@@ -30,9 +30,9 @@ export function useTeamPPEItems(teamSlug: string | undefined) {
   const { data, error, isLoading, mutate } = useSWR<TeamPPEItemsResponse>(
     teamSlug ? `/api/teams/${teamSlug}/ppe-items` : null,
     fetcher,
-    { 
+    {
       refreshInterval: 300000, // refresh every 5 minutes
-      revalidateOnFocus: false
+      revalidateOnFocus: false,
     }
   );
 
@@ -43,6 +43,6 @@ export function useTeamPPEItems(teamSlug: string | undefined) {
     teamPPEItems,
     isLoading,
     error,
-    mutate
+    mutate,
   };
 }

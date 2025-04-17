@@ -6,15 +6,17 @@ import Pagination from './Pagination';
 import { Camera } from './types';
 
 interface CameraGridProps {
-  camerasData: {
-    data: Camera[];
-    meta: {
-      totalCount: number;
-      currentPage: number;
-      pageSize: number;
-      totalPages: number;
-    };
-  } | undefined;
+  camerasData:
+    | {
+        data: Camera[];
+        meta: {
+          totalCount: number;
+          currentPage: number;
+          pageSize: number;
+          totalPages: number;
+        };
+      }
+    | undefined;
   camerasError: Error | undefined;
   camerasLoading: boolean;
   locationFilter: string;
@@ -40,7 +42,7 @@ const CameraGrid: React.FC<CameraGridProps> = ({
   currentPage,
   onPageChange,
   camerasPerPage,
-  primaryColor
+  primaryColor,
 }) => {
   // Generate the filter description for the empty state
   const getFilterDescription = () => {
@@ -55,9 +57,9 @@ const CameraGrid: React.FC<CameraGridProps> = ({
 
   // Generate shimmer cards for loading state
   const renderShimmerCards = () => {
-    return Array(camerasPerPage).fill(0).map((_, index) => (
-      <ShimmerCard key={`shimmer-${index}`} />
-    ));
+    return Array(camerasPerPage)
+      .fill(0)
+      .map((_, index) => <ShimmerCard key={`shimmer-${index}`} />);
   };
 
   const cameras = camerasData?.data || [];
@@ -68,38 +70,45 @@ const CameraGrid: React.FC<CameraGridProps> = ({
     <div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {camerasLoading && renderShimmerCards()}
-        
+
         {!camerasLoading && camerasError && (
           <div className="col-span-full bg-red-50 dark:bg-red-900/20 p-4 rounded-lg border border-red-200 dark:border-red-800">
-            <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Error loading cameras</h3>
+            <h3 className="text-lg font-medium text-red-800 dark:text-red-300">
+              Error loading cameras
+            </h3>
             <p className="mt-2 text-sm text-red-700 dark:text-red-400">
-              {camerasError.message || 'There was a problem loading the camera data.'}
+              {camerasError.message ||
+                'There was a problem loading the camera data.'}
             </p>
           </div>
         )}
-        
-        {!camerasLoading && !camerasError && (!cameras || cameras.length === 0) && (
-          <EmptyCameraState 
-            filterDescription={getFilterDescription()}
-            isReloading={isReloading}
-            onReload={onReload}
-          />
-        )}
-        
-        {!camerasLoading && !camerasError && cameras && cameras.length > 0 && 
+
+        {!camerasLoading &&
+          !camerasError &&
+          (!cameras || cameras.length === 0) && (
+            <EmptyCameraState
+              filterDescription={getFilterDescription()}
+              isReloading={isReloading}
+              onReload={onReload}
+            />
+          )}
+
+        {!camerasLoading &&
+          !camerasError &&
+          cameras &&
+          cameras.length > 0 &&
           cameras.map((camera) => (
-            <CameraCard 
+            <CameraCard
               key={camera.id}
               camera={camera}
               onClick={onCameraSelect}
             />
-          ))
-        }
+          ))}
       </div>
-      
+
       {/* Pagination control */}
       {!camerasLoading && !camerasError && totalCameras > 0 && (
-        <Pagination 
+        <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={onPageChange}

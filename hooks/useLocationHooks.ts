@@ -19,7 +19,7 @@ export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
   TeamMember: TeamMember;
 };
 
-export type LocationWithAnimalsAndZones = Location & { 
+export type LocationWithAnimalsAndZones = Location & {
   Animal: Animal[];
   Zone: Zone[];
 };
@@ -134,22 +134,22 @@ export const useCreateLocation = (teamSlug: string) => {
     setError(null);
 
     try {
-      const { 
-        locationName, 
-        address1, 
-        address2, 
-        zip, 
-        state, 
-        city, 
-        phoneNumber, 
+      const {
+        locationName,
+        address1,
+        address2,
+        zip,
+        state,
+        city,
+        phoneNumber,
         email,
-        bullsActive, 
-        bullsInactive, 
-        cowsActive, 
-        cowsInactive, 
-        calvesActive, 
+        bullsActive,
+        bullsInactive,
+        cowsActive,
+        cowsInactive,
+        calvesActive,
         calvesInactive,
-        zones = [] 
+        zones = [],
       } = data;
 
       const response = await fetch(`/api/teams/${teamSlug}/locations`, {
@@ -199,17 +199,20 @@ export const useCreateLocation = (teamSlug: string) => {
 
       if (zones.length > 0) {
         for (const zone of zones) {
-          await fetch(`/api/teams/${teamSlug}/locations/${newLocation.id}/zones`, {
-            method: 'POST',
-            headers: {
-              ...defaultHeaders,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              name: zone.name,
-              description: zone.description || '',
-            }),
-          });
+          await fetch(
+            `/api/teams/${teamSlug}/locations/${newLocation.id}/zones`,
+            {
+              method: 'POST',
+              headers: {
+                ...defaultHeaders,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                name: zone.name,
+                description: zone.description || '',
+              }),
+            }
+          );
         }
       }
 
@@ -237,61 +240,64 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
     setError(null);
 
     try {
-      const { 
-        locationName, 
-        address1, 
-        address2, 
-        zip, 
-        state, 
-        city, 
-        phoneNumber, 
+      const {
+        locationName,
+        address1,
+        address2,
+        zip,
+        state,
+        city,
+        phoneNumber,
         email,
-        bullsActive, 
-        bullsInactive, 
-        cowsActive, 
-        cowsInactive, 
-        calvesActive, 
+        bullsActive,
+        bullsInactive,
+        cowsActive,
+        cowsInactive,
+        calvesActive,
         calvesInactive,
-        zones = [] 
+        zones = [],
       } = data;
 
-      const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}`, {
-        method: 'PUT',
-        headers: {
-          ...defaultHeaders,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: locationName,
-          addressL1: address1,
-          addressL2: address2,
-          zip,
-          state,
-          city,
-          phone: phoneNumber,
-          email,
-          animals: [
-            {
-              name: 'Bulls',
-              icon: 'bull',
-              activeAnimal: bullsActive || 0,
-              inactiveAnimal: bullsInactive || 0,
-            },
-            {
-              name: 'Cows',
-              icon: 'cow',
-              activeAnimal: cowsActive || 0,
-              inactiveAnimal: cowsInactive || 0,
-            },
-            {
-              name: 'Calves',
-              icon: 'calf',
-              activeAnimal: calvesActive || 0,
-              inactiveAnimal: calvesInactive || 0,
-            },
-          ],
-        }),
-      });
+      const response = await fetch(
+        `/api/teams/${teamSlug}/locations/${locationId}`,
+        {
+          method: 'PUT',
+          headers: {
+            ...defaultHeaders,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: locationName,
+            addressL1: address1,
+            addressL2: address2,
+            zip,
+            state,
+            city,
+            phone: phoneNumber,
+            email,
+            animals: [
+              {
+                name: 'Bulls',
+                icon: 'bull',
+                activeAnimal: bullsActive || 0,
+                inactiveAnimal: bullsInactive || 0,
+              },
+              {
+                name: 'Cows',
+                icon: 'cow',
+                activeAnimal: cowsActive || 0,
+                inactiveAnimal: cowsInactive || 0,
+              },
+              {
+                name: 'Calves',
+                icon: 'calf',
+                activeAnimal: calvesActive || 0,
+                inactiveAnimal: calvesInactive || 0,
+              },
+            ],
+          }),
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -301,9 +307,12 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
       const updatedLocation = await response.json();
 
       if (zones.length > 0) {
-        const zonesResponse = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones`, {
-          headers: defaultHeaders,
-        });
+        const zonesResponse = await fetch(
+          `/api/teams/${teamSlug}/locations/${locationId}/zones`,
+          {
+            headers: defaultHeaders,
+          }
+        );
 
         let existingZones: Zone[] = [];
         if (zonesResponse.ok) {
@@ -312,29 +321,35 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
 
         for (const zone of zones) {
           if (zone.id && !zone.id.startsWith('temp-')) {
-            await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones/${zone.id}`, {
-              method: 'PUT',
-              headers: {
-                ...defaultHeaders,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                name: zone.name,
-                description: zone.description || '',
-              }),
-            });
-          } else if (!existingZones.some(ez => ez.name === zone.name)) {
-            await fetch(`/api/teams/${teamSlug}/locations/${locationId}/zones`, {
-              method: 'POST',
-              headers: {
-                ...defaultHeaders,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                name: zone.name,
-                description: zone.description || '',
-              }),
-            });
+            await fetch(
+              `/api/teams/${teamSlug}/locations/${locationId}/zones/${zone.id}`,
+              {
+                method: 'PUT',
+                headers: {
+                  ...defaultHeaders,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  name: zone.name,
+                  description: zone.description || '',
+                }),
+              }
+            );
+          } else if (!existingZones.some((ez) => ez.name === zone.name)) {
+            await fetch(
+              `/api/teams/${teamSlug}/locations/${locationId}/zones`,
+              {
+                method: 'POST',
+                headers: {
+                  ...defaultHeaders,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  name: zone.name,
+                  description: zone.description || '',
+                }),
+              }
+            );
           }
         }
       }
@@ -354,7 +369,10 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
 };
 
 // Hook for managing users in a location
-export const useLocationUserManagement = (teamSlug: string, locationId: string) => {
+export const useLocationUserManagement = (
+  teamSlug: string,
+  locationId: string
+) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -364,16 +382,19 @@ export const useLocationUserManagement = (teamSlug: string, locationId: string) 
     setError(null);
 
     try {
-      const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/users`, {
-        method: 'POST',
-        headers: defaultHeaders,
-        body: JSON.stringify({
-          userId,
-          teamSlug,
-          locationId,
-          isChecked: isActive,
-        }),
-      });
+      const response = await fetch(
+        `/api/teams/${teamSlug}/locations/${locationId}/users`,
+        {
+          method: 'POST',
+          headers: defaultHeaders,
+          body: JSON.stringify({
+            userId,
+            teamSlug,
+            locationId,
+            isChecked: isActive,
+          }),
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -419,20 +440,25 @@ export const useLocationUserManagement = (teamSlug: string, locationId: string) 
     setError(null);
 
     try {
-      const response = await fetch(`/api/teams/${teamSlug}/locations/${locationId}/users`, {
-        method: 'PUT',
-        headers: defaultHeaders,
-        body: JSON.stringify({
-          userId,
-          teamSlug,
-          locationId,
-          isChecked: isActive,
-        }),
-      });
+      const response = await fetch(
+        `/api/teams/${teamSlug}/locations/${locationId}/users`,
+        {
+          method: 'PUT',
+          headers: defaultHeaders,
+          body: JSON.stringify({
+            userId,
+            teamSlug,
+            locationId,
+            isChecked: isActive,
+          }),
+        }
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error?.message || 'Failed to update user status');
+        throw new Error(
+          errorData.error?.message || 'Failed to update user status'
+        );
       }
 
       toast.success('User status updated successfully');

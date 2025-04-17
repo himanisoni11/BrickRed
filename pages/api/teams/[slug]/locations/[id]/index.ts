@@ -1,8 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { 
-  getLocationDetails, 
+import {
+  getLocationDetails,
   updateLocation,
-  getTeamTenantType 
+  getTeamTenantType,
 } from 'models/locations';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
@@ -51,13 +51,13 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const locationId = req.query.id as string;
   const {
-    locationName, 
-    address1, 
-    address2, 
-    zip, 
-    state, 
-    city, 
-    phoneNumber, 
+    locationName,
+    address1,
+    address2,
+    zip,
+    state,
+    city,
+    phoneNumber,
     email,
     bullsActive,
     bullsInactive,
@@ -84,12 +84,26 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     phone: phoneNumber,
     email,
     tenantType,
-    animals: isFarmTenant ? [
-      { name: 'Bulls', activeAnimal: bullsActive, inactiveAnimal: bullsInactive },
-      { name: 'Cows', activeAnimal: cowsActive, inactiveAnimal: cowsInactive },
-      { name: 'Calves', activeAnimal: calvesActive, inactiveAnimal: calvesInactive }
-    ] : [],
-    zones: isPPETenant && zones ? zones : []
+    animals: isFarmTenant
+      ? [
+          {
+            name: 'Bulls',
+            activeAnimal: bullsActive,
+            inactiveAnimal: bullsInactive,
+          },
+          {
+            name: 'Cows',
+            activeAnimal: cowsActive,
+            inactiveAnimal: cowsInactive,
+          },
+          {
+            name: 'Calves',
+            activeAnimal: calvesActive,
+            inactiveAnimal: calvesInactive,
+          },
+        ]
+      : [],
+    zones: isPPETenant && zones ? zones : [],
   });
 
   res.status(200).json({ data: updatedLocation });

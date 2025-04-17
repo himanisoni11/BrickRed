@@ -6,12 +6,16 @@ export interface Device {
   macAddress?: string;
   config?: any;
   connection?: any;
-  zone: string | {
-    name: string;
-    location?: {
-      name: string;
-    } | string;
-  };
+  zone:
+    | string
+    | {
+        name: string;
+        location?:
+          | {
+              name: string;
+            }
+          | string;
+      };
   location?: string; // Added to match actual API response
   lastSnapshot?: string;
 }

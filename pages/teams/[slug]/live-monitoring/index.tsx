@@ -8,17 +8,17 @@ import { withTenantAccess } from 'utils/tenantAccess';
 
 const LiveMonitoring: NextPageWithLayout = () => {
   const [isLoading, setIsLoading] = useState(true);
-  
+
   useEffect(() => {
     // Simulate loading completion
     const timer = setTimeout(() => setIsLoading(false), 500);
     return () => clearTimeout(timer);
   }, []);
-  
+
   if (isLoading) {
     return <LoadingSpinner />;
   }
-  
+
   return <LiveMonitoringPage />;
 };
 

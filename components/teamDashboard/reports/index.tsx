@@ -4,7 +4,7 @@ import ButtonFromTheme from '../../shared/ButtonFromTheme';
 
 export const Reports: React.FC = () => {
   // const [activeTab, setActiveTab] = useState('compliance');
-  
+
   // const renderReportActions = () => (
   //   <div className="flex flex-wrap gap-2 mb-4">
   //     <ButtonFromTheme
@@ -46,14 +46,14 @@ export const Reports: React.FC = () => {
         <h2 className="text-xl md:text-2xl lg:text-3xl leading-tight font-semibold text-gray-900 dark:text-textColor p-4 border-gray-200 dark:border-gray-700">
           Reports Dashboard
         </h2>
-        
+
         {/* {renderReportActions()} */}
-        
+
         <div className="p-0">
           <ComplianceReports />
         </div>
       </div>
-      
+
       {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-surfaceColor shadow overflow-hidden rounded-md">
           <h2 className="text-lg md:text-xl lg:text-2xl leading-tight text-gray-900 dark:text-textColor p-4 border-b border-gray-200 dark:border-gray-700">

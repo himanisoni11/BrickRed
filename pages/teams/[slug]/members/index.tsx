@@ -26,7 +26,7 @@ const TeamMembers = ({ teamFeatures }) => {
   }
 
   return (
-    <div className='py-5 lg:px-8'>
+    <div className="py-5 lg:px-8">
       <TeamTab activeTab="members" team={team} teamFeatures={teamFeatures} />
       <div className="space-y-6">
         <Members team={team} currentUserEmail={session?.user?.email || ''} />

@@ -32,11 +32,21 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
             className="object-contain dark:text-white"
           />
         </div>
-        <p className="text-poppins font-semibold text-[#17355D] dark:text-white">{name}</p>
+        <p className="text-poppins font-semibold text-[#17355D] dark:text-white">
+          {name}
+        </p>
       </div>
       <div className="flex flex-col sm:flex-row mt-4 gap-4">
-        <NumberInput name={`${name.toLowerCase()}Active`} formik={formik} title={'Active'} />
-        <NumberInput name={`${name.toLowerCase()}Inactive`} formik={formik} title={'Inactive'} />
+        <NumberInput
+          name={`${name.toLowerCase()}Active`}
+          formik={formik}
+          title={'Active'}
+        />
+        <NumberInput
+          name={`${name.toLowerCase()}Inactive`}
+          formik={formik}
+          title={'Inactive'}
+        />
       </div>
       <div className="mt-6 font-medium text-left">
         {`Total ${name}: ${formik.values[`${name.toLowerCase()}Active`] + formik.values[`${name.toLowerCase()}Inactive`]}`}

@@ -18,7 +18,7 @@ export type ApiResponse<T = unknown> =
 
 export type TeamWithMemberCount = Prisma.TeamGetPayload<{
   include: {
-    TenantType: true,
+    TenantType: true;
     _count: {
       select: { members: true };
     };

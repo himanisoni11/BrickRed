@@ -28,7 +28,7 @@ export default function AppShell({ children }) {
       <Drawer sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <div className="lg:pl-64">
         <main className="py-0 bg-backgroundColor dark:bg-backgroundColor mx-0 px-0 h-full w-full">
-            {children}
+          {children}
         </main>
       </div>
     </div>

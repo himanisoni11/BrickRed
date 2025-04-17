@@ -76,7 +76,7 @@ export const useComplianceData = (teamSlug: string | undefined) => {
   return {
     data,
     isLoading,
-    error
+    error,
   };
 };
 
@@ -104,7 +104,7 @@ export const useAlerts = (teamSlug: string | undefined) => {
     data,
     isLoading,
     error,
-    mutate
+    mutate,
   };
 };
 
@@ -119,9 +119,12 @@ export const useResolveAlert = (teamSlug: string | undefined) => {
     }
 
     try {
-      const response = await fetch(`/api/teams/${teamSlug}/alerts/${alertId}/resolve`, {
-        method: 'POST',
-      });
+      const response = await fetch(
+        `/api/teams/${teamSlug}/alerts/${alertId}/resolve`,
+        {
+          method: 'POST',
+        }
+      );
 
       if (!response.ok) {
         const error = await response.json();
@@ -143,7 +146,10 @@ export const useResolveAlert = (teamSlug: string | undefined) => {
 /**
  * Hook to fetch trend data
  */
-export const useTrends = (teamSlug: string | undefined, period: 'week' | 'month' = 'week') => {
+export const useTrends = (
+  teamSlug: string | undefined,
+  period: 'week' | 'month' = 'week'
+) => {
   const { data, error, isLoading } = useSWR<TrendDataPoint[]>(
     teamSlug ? `/api/teams/${teamSlug}/trends?period=${period}` : null,
     fetcher,
@@ -163,7 +169,7 @@ export const useTrends = (teamSlug: string | undefined, period: 'week' | 'month'
   return {
     data,
     isLoading,
-    error
+    error,
   };
 };
 
@@ -190,7 +196,7 @@ export const useSystemStatus = (teamSlug: string | undefined) => {
   return {
     data,
     isLoading,
-    error
+    error,
   };
 };
 

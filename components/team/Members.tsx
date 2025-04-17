@@ -33,11 +33,12 @@ const Members = ({
   const { isLoading, isError, members, mutateTeamMembers } = useTeamMembers(
     team.slug
   );
-  
-  const { removeTeamMember, isLoading: isRemovingMember } = useTeamMemberActions({
-    teamSlug: team.slug,
-    onSuccess: mutateTeamMembers
-  });
+
+  const { removeTeamMember, isLoading: isRemovingMember } =
+    useTeamMemberActions({
+      teamSlug: team.slug,
+      onSuccess: mutateTeamMembers,
+    });
 
   if (isLoading) {
     return <Loading />;

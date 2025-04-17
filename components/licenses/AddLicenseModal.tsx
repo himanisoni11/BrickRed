@@ -37,10 +37,15 @@ const transformFormData = (formData: FormData): CreateLicenseData => {
   };
 };
 
-export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLicenseModalProps) => {
+export const AddLicenseModal = ({
+  isOpen,
+  onClose,
+  teamSlug,
+  onSuccess,
+}: AddLicenseModalProps) => {
   const { t } = useTranslation('common');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   const initialValues: FormData = {
     name: '',
     licenseType: '',
@@ -81,14 +86,16 @@ export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLic
   return (
     <div className="modal modal-open">
       <div className="modal-box bg-white dark:bg-backgroundColor text-gray-800 dark:text-textColor">
-        <h3 className="font-bold text-lg dark:text-textColor">{t('add_license')}</h3>
-        <button 
+        <h3 className="font-bold text-lg dark:text-textColor">
+          {t('add_license')}
+        </h3>
+        <button
           className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-gray-500 dark:text-textColor"
           onClick={handleClose}
         >
           ✕
         </button>
-        
+
         <Formik
           initialValues={initialValues}
           validationSchema={validationSchema}
@@ -98,7 +105,9 @@ export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLic
             <Form className="pt-4">
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('license_name')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('license_name')}
+                  </span>
                 </label>
                 <Field
                   type="text"
@@ -106,13 +115,19 @@ export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLic
                   className={`input input-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor ${touched.name && errors.name ? 'input-error' : ''}`}
                 />
                 <ErrorMessage name="name" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('license_type')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('license_type')}
+                  </span>
                 </label>
                 <Field
                   as="select"
@@ -124,63 +139,95 @@ export const AddLicenseModal = ({ isOpen, onClose, teamSlug, onSuccess }: AddLic
                   <option value="subscription">{t('subscription')}</option>
                   <option value="trial">{t('trial')}</option>
                 </Field>
-                <ErrorMessage name="licenseType" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                <ErrorMessage
+                  name="licenseType"
+                  component="label"
+                  className="label"
+                >
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('license_key')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('license_key')}
+                  </span>
                 </label>
                 <Field
                   type="text"
                   name="licenseKey"
                   className={`input input-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor ${touched.licenseKey && errors.licenseKey ? 'input-error' : ''}`}
                 />
-                <ErrorMessage name="licenseKey" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                <ErrorMessage
+                  name="licenseKey"
+                  component="label"
+                  className="label"
+                >
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control w-full mb-4">
                 <label className="label">
-                  <span className="label-text dark:text-textColor">{t('expiry_date')}</span>
+                  <span className="label-text dark:text-textColor">
+                    {t('expiry_date')}
+                  </span>
                 </label>
                 <Field
                   type="date"
                   name="expiryDate"
                   className={`input input-bordered w-full dark:bg-surfaceColor dark:border-borderColor dark:text-textColor ${touched.expiryDate && errors.expiryDate ? 'input-error' : ''}`}
                 />
-                <ErrorMessage name="expiryDate" component="label" className="label">
-                  {msg => <span className="label-text-alt text-error dark:text-red-400">{msg}</span>}
+                <ErrorMessage
+                  name="expiryDate"
+                  component="label"
+                  className="label"
+                >
+                  {(msg) => (
+                    <span className="label-text-alt text-error dark:text-red-400">
+                      {msg}
+                    </span>
+                  )}
                 </ErrorMessage>
               </div>
 
               <div className="form-control mb-4">
                 <label className="cursor-pointer label">
-                  <span className="label-text dark:text-textColor">{t('status')}</span>
-                  <Field 
-                    type="checkbox" 
+                  <span className="label-text dark:text-textColor">
+                    {t('status')}
+                  </span>
+                  <Field
+                    type="checkbox"
                     name="active"
-                    className="toggle toggle-success" 
+                    className="toggle toggle-success"
                   />
                 </label>
                 <label className="label">
-                  <span className="label-text-alt dark:text-textColor">{t('license_active_helper')}</span>
+                  <span className="label-text-alt dark:text-textColor">
+                    {t('license_active_helper')}
+                  </span>
                 </label>
               </div>
 
               <div className="modal-action">
-                <button 
-                  type="button" 
-                  className="btn dark:bg-surfaceColor dark:hover:bg-surfaceColor/80 dark:text-textColor dark:border-borderColor" 
+                <button
+                  type="button"
+                  className="btn dark:bg-surfaceColor dark:hover:bg-surfaceColor/80 dark:text-textColor dark:border-borderColor"
                   onClick={handleClose}
                 >
                   {t('cancel')}
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className={`btn btn-primary ${isSubmitting || formIsSubmitting ? 'loading' : ''}`}
                   disabled={isSubmitting || formIsSubmitting}
                 >

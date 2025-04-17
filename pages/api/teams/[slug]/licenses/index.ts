@@ -36,7 +36,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'LICENSE', 'read');
 
-  
   const licenses = await prisma.license.findMany({
     where: {
       team: {
@@ -57,16 +56,16 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   throwIfNotAllowed(teamMember, 'LICENSE', 'create');
 
   const { slug } = req.query;
-  const { 
-    name, 
-    description, 
-    price, 
-    type, 
-    renewalPeriod, 
-    features, 
-    maxUsers, 
-    maxLocations, 
-    metadata 
+  const {
+    name,
+    description,
+    price,
+    type,
+    renewalPeriod,
+    features,
+    maxUsers,
+    maxLocations,
+    metadata,
   } = req.body;
 
   // Basic validation
@@ -77,7 +76,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const team = await prisma.team.findUnique({
-    where: { slug: slug as string }
+    where: { slug: slug as string },
   });
 
   if (!team) {
@@ -98,7 +97,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       maxLocations,
       metadata: metadata || {},
       teamId: team.id,
-      vmIPAddress: "", //not creating licenses here in saas
+      vmIPAddress: '', //not creating licenses here in saas
     },
   });
 

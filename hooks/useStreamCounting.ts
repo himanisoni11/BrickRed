@@ -5,7 +5,7 @@ export enum StreamErrorType {
   NETWORK = 'NETWORK_ERROR',
   SERVER = 'SERVER_ERROR',
   VALIDATION = 'VALIDATION_ERROR',
-  UNKNOWN = 'UNKNOWN_ERROR'
+  UNKNOWN = 'UNKNOWN_ERROR',
 }
 
 export interface StreamError {
@@ -35,24 +35,24 @@ interface UseStreamCountingOptions {
 
 export const useStreamCounting = (options: UseStreamCountingOptions = {}) => {
   const baseUrl = options.baseUrl || 'http://172.206.1.94:8003';
-  
+
   const createError = (
-    type: StreamErrorType, 
-    message: string, 
-    originalError?: any, 
+    type: StreamErrorType,
+    message: string,
+    originalError?: any,
     statusCode?: number
   ): StreamError => ({
     type,
     message,
     timestamp: new Date(),
     originalError,
-    statusCode
+    statusCode,
   });
 
   const startStopCounting = async (isCounting: boolean, formData: any) => {
     const preparedData = prepareFormData(formData);
     const endpoint = isCounting ? '/stop' : '/start';
-    
+
     try {
       const response = await fetch(`${baseUrl}${endpoint}`, {
         method: 'POST',
@@ -61,32 +61,34 @@ export const useStreamCounting = (options: UseStreamCountingOptions = {}) => {
         },
         body: JSON.stringify(preparedData),
       });
-      
+
       if (!response.ok) {
         // More detailed error handling based on status code
-        const errorMessage = await response.text().catch(() => 'Unknown server error');
+        const errorMessage = await response
+          .text()
+          .catch(() => 'Unknown server error');
         const error = createError(
           StreamErrorType.SERVER,
           `Server error: ${errorMessage}`,
           null,
           response.status
         );
-        
+
         if (options.onError) {
           options.onError(error);
         }
-        
+
         throw error;
       }
-      
+
       return await response.json().catch(() => ({}));
     } catch (error) {
       if (isStreamError(error)) {
         throw error; // Already handled
       }
-      
+
       let streamError: StreamError;
-      
+
       if (error instanceof TypeError) {
         streamError = createError(
           StreamErrorType.NETWORK,
@@ -100,11 +102,11 @@ export const useStreamCounting = (options: UseStreamCountingOptions = {}) => {
           error
         );
       }
-      
+
       if (options.onError) {
         options.onError(streamError);
       }
-      
+
       throw streamError;
     }
   };

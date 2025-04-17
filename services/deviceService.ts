@@ -50,14 +50,15 @@ export const getDevicesByZone = async (zoneId: string): Promise<Device[]> => {
   }
 };
 
-export const getDeviceStatusSummary = async (): Promise<DeviceStatusSummary> => {
-  try {
-    return await fetcher('/api/devices/status-summary');
-  } catch (error) {
-    console.error('Error fetching device status summary:', error);
-    return {
-      cameras: { total: 0, online: 0, offline: 0 },
-      zones: 0
-    };
-  }
-};
+export const getDeviceStatusSummary =
+  async (): Promise<DeviceStatusSummary> => {
+    try {
+      return await fetcher('/api/devices/status-summary');
+    } catch (error) {
+      console.error('Error fetching device status summary:', error);
+      return {
+        cameras: { total: 0, online: 0, offline: 0 },
+        zones: 0,
+      };
+    }
+  };

@@ -12,7 +12,7 @@ const FormActions: React.FC<FormActionsProps> = ({
   onSave,
   onCancel,
   saveLabel = 'Save Location',
-  isEdit = false
+  isEdit = false,
 }) => {
   return (
     <div className="flex flex-col sm:flex-row gap-4 px-4">

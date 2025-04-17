@@ -8,13 +8,13 @@ const AllLicenses: NextPageWithLayout = () => {
 };
 
 export async function getServerSideProps({
-    locale,
-  }: GetServerSidePropsContext) {
-    return {
-      props: {
-        ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
-      },
-    };
-  }
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
+}
 
 export default AllLicenses;

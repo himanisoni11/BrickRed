@@ -57,12 +57,20 @@ const ZoneView = () => {
   const { slug, id: zoneId } = router.query;
 
   // Use the custom hook instead of manual fetching
-  const { zoneDetails: zone, isLoading, error } = useZoneDetails(slug as string, zoneId as string);
+  const {
+    zoneDetails: zone,
+    isLoading,
+    error,
+  } = useZoneDetails(slug as string, zoneId as string);
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
 
   const handleDeleteZone = async () => {
-    if (!window.confirm('Are you sure you want to delete this zone?') || !zone || !slug) {
+    if (
+      !window.confirm('Are you sure you want to delete this zone?') ||
+      !zone ||
+      !slug
+    ) {
       return;
     }
 
@@ -111,11 +119,10 @@ const ZoneView = () => {
 
   const handleAddDevice = (zoneId: string, device: any) => {
     if (zone) {
-      const updatedDevices = zone.devices?.map(d =>
-        d.id === device.id ? device : d
-      ) || [];
+      const updatedDevices =
+        zone.devices?.map((d) => (d.id === device.id ? device : d)) || [];
 
-      if (!zone.devices?.some(d => d.id === device.id)) {
+      if (!zone.devices?.some((d) => d.id === device.id)) {
         updatedDevices.push(device);
       }
 
@@ -126,13 +133,13 @@ const ZoneView = () => {
   const handleViewDevice = (device: Device) => {
     router.push({
       pathname: `/teams/${slug}/live-monitoring`,
-      query: { device: device.id }
+      query: { device: device.id },
     });
   };
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
-      <div className='py-5 lg:px-8'>
+      <div className="py-5 lg:px-8">
         <div className="flex flex-col gap-4">
           <header className="flex justify-between mb-2">
             <div className="flex items-start">
@@ -159,7 +166,9 @@ const ZoneView = () => {
               </ButtonFromTheme>
               <ButtonFromTheme
                 className="border border-solid text-white rounded-md my-2.5 px-6 hover:text-white"
-                onClick={() => router.push(`/teams/${slug}/zones/${zoneId}/edit`)}
+                onClick={() =>
+                  router.push(`/teams/${slug}/zones/${zoneId}/edit`)
+                }
               >
                 Edit
               </ButtonFromTheme>
@@ -198,10 +207,15 @@ const ZoneView = () => {
                 <p className="text-[#464A53] text-xl font-[600] dark:text-textColor">
                   {zone?.location ? (
                     <>
-                      {zone.location.addressL1}, {zone.location.addressL2 && `${zone.location.addressL2}, `}
-                      {zone.location.city}, {zone.location.state} {zone.location.zip}
+                      {zone.location.addressL1},{' '}
+                      {zone.location.addressL2 &&
+                        `${zone.location.addressL2}, `}
+                      {zone.location.city}, {zone.location.state}{' '}
+                      {zone.location.zip}
                     </>
-                  ) : 'N/A'}
+                  ) : (
+                    'N/A'
+                  )}
                 </p>
               </div>
             </div>
@@ -213,7 +227,11 @@ const ZoneView = () => {
               <ButtonFromTheme
                 outline={true}
                 className="py-2 px-10 border rounded-md hover:text-white"
-                onClick={() => router.push(`/teams/${slug}/locations/${zone?.locationId}/zones/${zone?.id}/devices`)}
+                onClick={() =>
+                  router.push(
+                    `/teams/${slug}/locations/${zone?.locationId}/zones/${zone?.id}/devices`
+                  )
+                }
               >
                 Manage Devices
               </ButtonFromTheme>
@@ -225,7 +243,14 @@ const ZoneView = () => {
             ) : (
               <div className="mt-4">
                 <Table
-                  cols={['Device Name', 'Type', 'Status', 'IP Address', 'Model', 'Actions']}
+                  cols={[
+                    'Device Name',
+                    'Type',
+                    'Status',
+                    'IP Address',
+                    'Model',
+                    'Actions',
+                  ]}
                   body={(zone?.devices || []).map((device) => {
                     return {
                       id: device.id,
@@ -243,12 +268,16 @@ const ZoneView = () => {
                         },
                         {
                           wrap: false,
-                          text: device.deviceType ? device.deviceType.replace('_', ' ') : 'Unknown',
+                          text: device.deviceType
+                            ? device.deviceType.replace('_', ' ')
+                            : 'Unknown',
                         },
                         {
                           wrap: false,
                           element: (
-                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${getDeviceStatusClass(device.status)}`}>
+                            <span
+                              className={`px-2 py-1 text-xs font-medium rounded-full ${getDeviceStatusClass(device.status)}`}
+                            >
                               {device.status}
                             </span>
                           ),

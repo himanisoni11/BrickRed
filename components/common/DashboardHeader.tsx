@@ -25,7 +25,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   selectedDate = new Date(),
   onDateChange,
   formattedDate,
-  currentTime
+  currentTime,
 }) => {
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [viewedMonth, setViewedMonth] = useState(
@@ -34,12 +34,15 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   const datePickerRef = useRef<HTMLDivElement>(null);
 
   const formatDateForDisplay = (date: Date) => {
-    return formattedDate || date.toLocaleDateString('en-US', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
+    return (
+      formattedDate ||
+      date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    );
   };
 
   const handleCalendarClick = () => {
@@ -61,7 +64,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         date: prevMonthDay,
         isCurrentMonth: false,
         isToday: isSameDay(prevMonthDay, new Date()),
-        isSelected: isSameDay(prevMonthDay, selectedDate)
+        isSelected: isSameDay(prevMonthDay, selectedDate),
       });
     }
     for (let i = 1; i <= lastDay.getDate(); i++) {
@@ -70,7 +73,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         date: currentDate,
         isCurrentMonth: true,
         isToday: isSameDay(currentDate, new Date()),
-        isSelected: isSameDay(currentDate, selectedDate)
+        isSelected: isSameDay(currentDate, selectedDate),
       });
     }
     const lastDayOfWeek = lastDay.getDay();
@@ -80,7 +83,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         date: nextMonthDay,
         isCurrentMonth: false,
         isToday: isSameDay(nextMonthDay, new Date()),
-        isSelected: isSameDay(nextMonthDay, selectedDate)
+        isSelected: isSameDay(nextMonthDay, selectedDate),
       });
     }
     return days;
@@ -95,11 +98,15 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   };
 
   const prevMonth = () => {
-    setViewedMonth(new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() - 1, 1));
+    setViewedMonth(
+      new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() - 1, 1)
+    );
   };
 
   const nextMonth = () => {
-    setViewedMonth(new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() + 1, 1));
+    setViewedMonth(
+      new Date(viewedMonth.getFullYear(), viewedMonth.getMonth() + 1, 1)
+    );
   };
 
   const handleDateSelect = (date: Date) => {
@@ -111,7 +118,10 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (datePickerRef.current && !datePickerRef.current.contains(event.target as Node)) {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
         setIsDatePickerVisible(false);
       }
     };
@@ -122,14 +132,17 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   }, []);
 
   const calendarDays = generateCalendarDays(viewedMonth);
-  const monthYearDisplay = viewedMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const monthYearDisplay = viewedMonth.toLocaleString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
-    <div 
+    <div
       className="w-full py-4 px-4"
-      style={{ 
+      style={{
         backgroundColor: primaryColor,
-        height: '180px'
+        height: '180px',
       }}
     >
       <div className="mx-auto">
@@ -137,25 +150,23 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <div>
             <h1 className="text-3xl font-semibold text-white">{title}</h1>
           </div>
-          
+
           <div className="flex items-center">
             {showDatePicker ? (
               <div className="relative flex items-center">
-                <div 
+                <div
                   className="relative cursor-pointer flex gap-2 items-center justify-center p-2.5 rounded-full bg-gray-500/20 mr-3"
                   onClick={handleCalendarClick}
                 >
                   <FiCalendar className="h-5 w-[1.25rem] text-white" />
-                
-                  <span 
-                    className="text-white text-sm cursor-pointer"
-                  >
+
+                  <span className="text-white text-sm cursor-pointer">
                     {formatDateForDisplay(selectedDate)}
                   </span>
                 </div>
-                
+
                 {isDatePickerVisible && (
-                  <div 
+                  <div
                     ref={datePickerRef}
                     className="absolute top-12 right-0 z-50 bg-white dark:bg-surfaceColor rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 w-[16rem] py-2"
                     style={{ maxHeight: '400px' }}
@@ -165,23 +176,48 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                         onClick={prevMonth}
                         className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
                       >
-                        <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                        <svg
+                          className="h-5 w-[1.25rem]"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 19l-7-7 7-7"
+                          />
                         </svg>
                       </button>
-                      <h2 className="text-sm font-medium text-gray-900 dark:text-white">{monthYearDisplay}</h2>
+                      <h2 className="text-sm font-medium text-gray-900 dark:text-white">
+                        {monthYearDisplay}
+                      </h2>
                       <button
                         onClick={nextMonth}
                         className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
                       >
-                        <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        <svg
+                          className="h-5 w-[1.25rem]"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                          />
                         </svg>
                       </button>
                     </div>
                     <div className="grid grid-cols-7 gap-0 text-center my-1">
                       {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-                        <div key={day} className="text-xs font-medium text-gray-500 dark:text-gray-400 py-1">
+                        <div
+                          key={day}
+                          className="text-xs font-medium text-gray-500 dark:text-gray-400 py-1"
+                        >
                           {day}
                         </div>
                       ))}
@@ -204,7 +240,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                             margin: '2px auto',
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center'
+                            justifyContent: 'center',
                           }}
                         >
                           {day.date.getDate()}

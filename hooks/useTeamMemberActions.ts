@@ -10,7 +10,10 @@ interface UseTeamMemberActionsProps {
   onSuccess?: () => void;
 }
 
-const useTeamMemberActions = ({ teamSlug, onSuccess }: UseTeamMemberActionsProps) => {
+const useTeamMemberActions = ({
+  teamSlug,
+  onSuccess,
+}: UseTeamMemberActionsProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const { t } = useTranslation('common');
@@ -25,7 +28,7 @@ const useTeamMemberActions = ({ teamSlug, onSuccess }: UseTeamMemberActionsProps
 
     try {
       const sp = new URLSearchParams({ memberId: member.userId });
-      
+
       const response = await fetch(
         `/api/teams/${teamSlug}/members?${sp.toString()}`,
         {
@@ -41,7 +44,7 @@ const useTeamMemberActions = ({ teamSlug, onSuccess }: UseTeamMemberActionsProps
       }
 
       toast.success(t('member-deleted'));
-      
+
       if (onSuccess) {
         onSuccess();
       }

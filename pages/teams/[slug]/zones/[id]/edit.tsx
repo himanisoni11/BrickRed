@@ -2,22 +2,37 @@ import React from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
-import { Error as ErrorComponent, Loading, WithLoadingAndError } from '@/components/shared';
+import {
+  Error as ErrorComponent,
+  Loading,
+  WithLoadingAndError,
+} from '@/components/shared';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { IoIosArrowBack } from 'react-icons/io';
 // Import custom hooks
-import { useZoneDetails, useUpdateZone } from '@/components/teamDashboard/liveMonitoring/hooks';
+import {
+  useZoneDetails,
+  useUpdateZone,
+} from '@/components/teamDashboard/liveMonitoring/hooks';
 
 const EditZone = () => {
   const router = useRouter();
   const { slug, id: zoneId } = router.query;
-  
+
   // Use custom hooks for fetching zone details and updating
-  const { zoneDetails: zone, isLoading, error } = useZoneDetails(slug as string, zoneId as string);
-  const { updateZone, isUpdating, error: updateError } = useUpdateZone(slug as string, zoneId as string);
-  
+  const {
+    zoneDetails: zone,
+    isLoading,
+    error,
+  } = useZoneDetails(slug as string, zoneId as string);
+  const {
+    updateZone,
+    isUpdating,
+    error: updateError,
+  } = useUpdateZone(slug as string, zoneId as string);
+
   const formik = useFormik({
     initialValues: {
       zoneName: zone?.name || '',
@@ -30,16 +45,16 @@ const EditZone = () => {
     }),
     onSubmit: async (values) => {
       if (!zone) return;
-      
+
       try {
         const updatedZone = await updateZone(
           {
             name: values.zoneName,
             description: values.description,
-          }, 
+          },
           zone.locationId
         );
-        
+
         if (updatedZone) {
           router.push(`/teams/${slug}/zones/${zoneId}/view`);
         }
@@ -56,7 +71,10 @@ const EditZone = () => {
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
 
   return (
-    <WithLoadingAndError isLoading={isLoading || isUpdating} error={error || updateError}>
+    <WithLoadingAndError
+      isLoading={isLoading || isUpdating}
+      error={error || updateError}
+    >
       <form
         onSubmit={formik.handleSubmit}
         className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
@@ -94,7 +112,7 @@ const EditZone = () => {
           {/* Zone Information */}
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl">Zone Information</h2>
-            
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
                 <label htmlFor="zoneName" className="mb-1">
@@ -119,7 +137,7 @@ const EditZone = () => {
           {/* Zone Description */}
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl">Description</h2>
-            
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
                 <label htmlFor="description" className="mb-1">
@@ -140,7 +158,7 @@ const EditZone = () => {
           {/* Location Information (read-only) */}
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl">Location</h2>
-            
+
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
                 <label className="mb-1">Located in</label>
@@ -161,7 +179,7 @@ const EditZone = () => {
             >
               Cancel
             </ButtonFromTheme>
-            
+
             <ButtonFromTheme
               type="submit"
               className="border border-solid text-white rounded-md py-1 px-6 hover:text-white"
