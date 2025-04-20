@@ -301,7 +301,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
         status,
         config: config || {},
         zoneId,
-        ppEItems: ppeItems || [],
+        ppeItems: ppeItems || [],
       },
       include: {
         zone: {
