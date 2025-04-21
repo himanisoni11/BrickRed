@@ -13,7 +13,7 @@ const ppeItems = [
     description: 'Eye protection from debris and harmful materials',
   },
   {
-    name: 'Reflective Vest',
+    name: 'Vest',
     description: 'High visibility vest for hazardous environments',
   },
   {
