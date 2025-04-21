@@ -175,7 +175,7 @@ export default async function handler(
       // Find violations (non-compliant items) and filter by active PPE items
       const violations = Object.entries(compliances)
         .filter(
-          ([key, value]) => value === 'Yes' && activeComplianceFields.has(key)
+          ([key, value]) => value === 'No' && activeComplianceFields.has(key)
         )
         .map(([key]) => {
           // Track violation statistics
