@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 import { getSession } from 'next-auth/react';
+import { throwIfNoTeamAccess } from 'models/team';
 
 const prisma = new PrismaClient();
 
@@ -38,16 +39,15 @@ export default async function handler(
   }
 
   try {
-    const session = await getSession({ req });
-    if (!session) {
-      return res.status(401).json({ message: 'Unauthorized' });
-    }
-
     const { slug, limit = '10', offset = '0' } = req.query;
 
-    if (!slug || typeof slug !== 'string') {
-      return res.status(400).json({ message: 'Team slug is required' });
-    }
+        if (!slug || typeof slug !== 'string') {
+          return res.status(400).json({ message: 'Team slug is required' });
+        }
+        const session = await throwIfNoTeamAccess(req, res);
+        if (!session) {
+          return res.status(401).json({ message: 'Unauthorized' });
+        }
 
     // Parse limit and offset
     const limitNum = parseInt(limit as string, 10) || 10;
@@ -102,9 +102,9 @@ export default async function handler(
       }
     });
 
-    console.log(
-      `Active compliance fields for team ${slug}: ${Array.from(activeComplianceFields).join(', ')}`
-    );
+    // console.log(
+    //   `Active compliance fields for team ${slug}: ${Array.from(activeComplianceFields).join(', ')}`
+    // );
 
     // Create a map of filter IDs to zone and location info
     const filterInfo: Record<
@@ -175,7 +175,7 @@ export default async function handler(
       // Find violations (non-compliant items) and filter by active PPE items
       const violations = Object.entries(compliances)
         .filter(
-          ([key, value]) => value === 'No' && activeComplianceFields.has(key)
+          ([key, value]) => value === 'Yes' && activeComplianceFields.has(key)
         )
         .map(([key]) => {
           // Track violation statistics

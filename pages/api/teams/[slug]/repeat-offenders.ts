@@ -34,7 +34,7 @@ export default async function handler(
     if (!slug || typeof slug !== 'string') {
       return res.status(400).json({ message: 'Team slug is required' });
     }
-    const session = throwIfNoTeamAccess(req, res);
+    const session = await throwIfNoTeamAccess(req, res);
     if (!session) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
