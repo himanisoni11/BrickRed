@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 import { getSession } from 'next-auth/react';
+import { throwIfNoTeamAccess } from 'models/team';
 
 const prisma = new PrismaClient();
 
@@ -32,14 +33,13 @@ export default async function handler(
   }
 
   try {
-    const session = await getSession({ req });
-    if (!session) {
-      return res.status(401).json({ message: 'Unauthorized' });
-    }
-
-    const { slug } = req.query;
+    const slug = req.query.slug as string;
     if (!slug || typeof slug !== 'string') {
       return res.status(400).json({ message: 'Team slug is required' });
+    }
+    const session = throwIfNoTeamAccess(req, res);
+    if (!session) {
+      return res.status(401).json({ message: 'Unauthorized' });
     }
 
     // Get team ID from slug and active PPE items
