@@ -491,7 +491,7 @@ model PPECompliance {
   workerId     String
   filterId     String
   timestamp    DateTime
-  compliances  Json
+  compliances  Json?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   filterDevice FilterDevice @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
