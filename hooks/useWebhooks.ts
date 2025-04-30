@@ -1,4 +1,5 @@
 import fetcher from '@/lib/fetcher';
+import { Webhook } from '@prisma/client';
 import type { EndpointOut } from 'svix';
 import useSWR, { mutate } from 'swr';
 import type { ApiResponse } from 'types';
@@ -6,7 +7,7 @@ import type { ApiResponse } from 'types';
 const useWebhooks = (slug: string) => {
   const url = `/api/teams/${slug}/webhooks`;
 
-  const { data, error, isLoading } = useSWR<ApiResponse<EndpointOut[]>>(
+  const { data, error, isLoading } = useSWR<ApiResponse<Webhook[]>>(
     slug ? url : null,
     fetcher
   );

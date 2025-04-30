@@ -12,7 +12,6 @@ export default async function handler(
   res: NextApiResponse
 ) {
   const { method } = req;
-  const { slug, id: locationId } = req.query;
 
   try {
     switch (method) {

@@ -139,6 +139,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         take: pageSize,
       });
 
+
       // Calculate total pages
       const totalPages = Math.ceil(totalCount / pageSize);
 

@@ -90,7 +90,7 @@ const Zones = () => {
 
   const navigateToDevices = (zone: Zone) => {
     router.push(
-      `/teams/${slug}/locations/${zone.locationId}/zones/${zone.id}/devices`
+      `/teams/${slug}/devices?location=${zone.locationId}&zone=${zone.id}`
     );
   };
 

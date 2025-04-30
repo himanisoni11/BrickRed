@@ -11,46 +11,9 @@ import { BsCameraVideo } from 'react-icons/bs';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { DeviceStatus, DeviceType } from '@prisma/client';
 import DeviceModal from '@/components/devices/DeviceModal';
-// Import the custom hook
 import { useZoneDetails } from '@/components/teamDashboard/liveMonitoring/hooks';
+import { DeviceData } from 'hooks/useZoneDevice';
 
-interface Zone {
-  id: string;
-  name: string;
-  description: string | null;
-  locationId: string;
-  createdAt: string;
-  updatedAt: string;
-  location?: {
-    id: string;
-    name: string;
-    addressL1: string;
-    addressL2?: string;
-    city: string;
-    state: string;
-    zip: string;
-    phone: string;
-    email?: string;
-  };
-  devices?: Device[];
-}
-
-interface Device {
-  id: string;
-  name: string;
-  deviceType: DeviceType;
-  serialNumber?: string | null;
-  model?: string | null;
-  manufacturer?: string | null;
-  ipAddress?: string | null;
-  macAddress?: string | null;
-  firmwareVersion?: string | null;
-  status: DeviceStatus;
-  zoneId: string;
-  createdAt: string;
-  updatedAt: string;
-  config?: any;
-}
 
 const ZoneView = () => {
   const router = useRouter();
@@ -63,7 +26,7 @@ const ZoneView = () => {
     error,
   } = useZoneDetails(slug as string, zoneId as string);
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
-  const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
+  const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
 
   const handleDeleteZone = async () => {
     if (
@@ -107,7 +70,7 @@ const ZoneView = () => {
     }
   };
 
-  const handleEditDevice = (device: Device) => {
+  const handleEditDevice = (device: DeviceData) => {
     setSelectedDevice(device);
     setIsDeviceModalOpen(true);
   };
@@ -117,7 +80,7 @@ const ZoneView = () => {
     setSelectedDevice(null);
   };
 
-  const handleAddDevice = (zoneId: string, device: any) => {
+  const handleAddDevice = (zoneId: string, device: DeviceData) => {
     if (zone) {
       const updatedDevices =
         zone.devices?.map((d) => (d.id === device.id ? device : d)) || [];
@@ -130,7 +93,7 @@ const ZoneView = () => {
     }
   };
 
-  const handleViewDevice = (device: Device) => {
+  const handleViewDevice = (device: DeviceData) => {
     router.push({
       pathname: `/teams/${slug}/live-monitoring`,
       query: { device: device.id },
@@ -229,7 +192,7 @@ const ZoneView = () => {
                 className="py-2 px-10 border rounded-md hover:text-white"
                 onClick={() =>
                   router.push(
-                    `/teams/${slug}/locations/${zone?.locationId}/zones/${zone?.id}/devices`
+                    `/teams/${slug}/devices?location=${zone?.locationId}&zone=${zone?.id}`
                   )
                 }
               >

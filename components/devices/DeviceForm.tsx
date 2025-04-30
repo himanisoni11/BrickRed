@@ -102,6 +102,13 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
     []
   );
 
+  // Debug initial data received in form
+  useEffect(() => {
+    if (initialData) {
+      console.log("DeviceForm received initialData:", initialData);
+    }
+  }, [initialData]);
+
   useEffect(() => {
     // If availablePPEItems is provided as prop, use it
     if (availablePPEItems.length > 0) {
@@ -183,6 +190,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
           ppeItems: initialData.ppeItems || [],
         }
       : defaultValues,
+    enableReinitialize: true, // This ensures the form reinitializes when initialData changes
     validationSchema: Yup.object({
       name: Yup.string().required('Device name is required'),
       serialNumber: Yup.string().required('Serial number is required'),
@@ -217,6 +225,8 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         alert('WebSocket URL is required for WebSocket connection type');
         return;
       }
+
+      console.log('Form submitted with values:', values);
 
       onSubmit(values);
       formik.resetForm();

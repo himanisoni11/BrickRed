@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import ModalRightScreen from '../shared/ModalRightScreen';
-import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { Zone } from 'services/zoneService';
 import DeviceForm, { DeviceFormData } from '../devices/DeviceForm';
 import toast from 'react-hot-toast';
+import useZoneDevice, { DeviceData } from '../../hooks/useZoneDevice';
+import { DeviceStatus, DeviceType } from '@prisma/client';
 
 interface DeviceModalProps {
   isOpen: boolean;
@@ -11,8 +12,8 @@ interface DeviceModalProps {
   zone: Zone;
   teamSlug: string;
   locationId: string;
-  onAddDevice: (zoneId: string, device: any) => void;
-  initialDevice?: any;
+  onAddDevice: (zoneId: string, device: DeviceData) => void;
+  initialDevice?: DeviceData | null;
 }
 
 const DeviceModal: React.FC<DeviceModalProps> = ({
@@ -24,8 +25,8 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
   onAddDevice,
   initialDevice = null,
 }) => {
-  const [editingDevice, setEditingDevice] = useState<any | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingDevice, setEditingDevice] = useState<DeviceData | null>(null);
+  const { updateDevice, isLoading } = useZoneDevice({ teamSlug, locationId });
 
   // When initialDevice changes, set the editing device
   useEffect(() => {
@@ -36,54 +37,37 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
 
   const handleSubmitDevice = async (formData: DeviceFormData) => {
     try {
-      setIsSubmitting(true);
-
       // Prepare device data for API
-      const deviceData = {
+      const deviceData: DeviceData = {
         name: formData.name,
-        deviceType: formData.type,
-        serialNumber: formData.serialNumber,
+        deviceType: DeviceType[formData.type as keyof typeof DeviceType],
+        serialNumber: formData.serialNumber || null,
         model: formData.model || null,
         manufacturer: formData.manufacturer || null,
         ipAddress: formData.ipAddress || null,
         macAddress: formData.macAddress || null,
         firmwareVersion: formData.firmwareVersion || null,
-        status: formData.status,
+        status: DeviceStatus[formData.status as keyof typeof DeviceStatus],
         config: {
           ...formData.config,
-          fps:
-            typeof formData.config.fps === 'string'
-              ? parseInt(formData.config.fps as string)
-              : formData.config.fps,
+          fps: typeof formData.config.fps === 'string' 
+            ? parseInt(formData.config.fps, 10) 
+            : formData.config.fps,
         },
       };
 
+      console.log('Device data to be sent:', deviceData);
+
       if (editingDevice?.id) {
-        // This is an update request - Updated endpoint path
-        const response = await fetch(
-          `/api/teams/${teamSlug}/locations/${locationId}/zones/${zone.id}/devices/${editingDevice.id}`,
-          {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(deviceData),
-          }
-        );
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(
-            errorData.error?.message || 'Failed to update device'
-          );
+        // Use the hook to update the device
+        const updatedDevice = await updateDevice(zone.id, editingDevice.id, deviceData);
+        
+        if (updatedDevice) {
+          toast.success('Device updated successfully');
+          // Update the device in the UI
+          onAddDevice(zone.id, updatedDevice);
+          handleModalClose();
         }
-
-        const result = await response.json();
-
-        // Update the device in the UI
-        onAddDevice(zone.id, result.data);
-        toast.success('Device updated successfully');
-        handleModalClose();
       } else {
         // This shouldn't happen in edit-only mode, but handle just in case
         toast.error('Cannot create new device in edit mode');
@@ -93,8 +77,6 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
       toast.error(
         error instanceof Error ? error.message : 'Failed to update device'
       );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -106,6 +88,43 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
     setEditingDevice(null);
     onClose();
   };
+
+  // Convert DeviceData to DeviceFormData format to avoid type errors
+  // Using useMemo for performance optimization
+  const formInitialData = useMemo(() => {
+    if (!editingDevice) return undefined;
+    
+    // Ensure fps is properly converted to a number
+    const fps = editingDevice.config?.fps;
+    const parsedFps = fps !== undefined 
+      ? (typeof fps === 'string' ? parseInt(fps, 10) : fps) 
+      : 30;
+    
+    return {
+      name: editingDevice.name,
+      type: String(editingDevice.deviceType),
+      serialNumber: editingDevice.serialNumber ?? '',
+      status: String(editingDevice.status),
+      model: editingDevice.model ?? '',
+      manufacturer: editingDevice.manufacturer ?? '',
+      ipAddress: editingDevice.ipAddress ?? '',
+      macAddress: editingDevice.macAddress ?? '',
+      firmwareVersion: editingDevice.firmwareVersion ?? '',
+      config: {
+        connectionType: editingDevice.config?.connectionType || 'rtsp',
+        rtspUrl: editingDevice.config?.rtspUrl || '',
+        username: editingDevice.config?.username || '',
+        password: editingDevice.config?.password || '', 
+        fps: parsedFps,
+        resolution: editingDevice.config?.resolution || '1920x1080',
+        authenticated: editingDevice.config?.authenticated ?? true,
+        apiEndpoint: editingDevice.config?.apiEndpoint || '',
+        apiKey: editingDevice.config?.apiKey || '',
+        webSocketUrl: editingDevice.config?.webSocketUrl || '',
+      },
+      ppeItems: editingDevice.ppeItems || [],
+    };
+  }, [editingDevice]);
 
   return (
     <ModalRightScreen isOpen={isOpen} onClose={handleModalClose} width="w-2/5">
@@ -120,53 +139,16 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
       </ModalRightScreen.Header>
 
       <ModalRightScreen.Content>
-        <DeviceForm
-          onSubmit={handleSubmitDevice}
-          onCancel={handleCancelForm}
-          initialData={
-            editingDevice
-              ? {
-                  name: editingDevice.name,
-                  type: editingDevice.deviceType,
-                  serialNumber: editingDevice.serialNumber,
-                  status: editingDevice.status,
-                  model: editingDevice.model,
-                  manufacturer: editingDevice.manufacturer,
-                  ipAddress: editingDevice.ipAddress,
-                  macAddress: editingDevice.macAddress,
-                  firmwareVersion: editingDevice.firmwareVersion,
-                  config: editingDevice.config || {
-                    connectionType: 'rtsp',
-                    authenticated: true,
-                    fps: 30,
-                    resolution: '1920x1080',
-                  },
-                }
-              : undefined
-          }
-          isEdit={true}
-          isSubmitting={isSubmitting}
-        />
+        {editingDevice && (
+          <DeviceForm
+            onSubmit={handleSubmitDevice}
+            onCancel={handleCancelForm}
+            initialData={formInitialData}
+            isEdit={true}
+            isSubmitting={isLoading}
+          />
+        )}
       </ModalRightScreen.Content>
-
-      {/* <ModalRightScreen.Footer>
-        <div className="flex justify-between w-full">
-          <ButtonFromTheme
-            onClick={handleCancelForm}
-            outline={true}
-            className="px-6 py-2 rounded-md border"
-          >
-            Cancel
-          </ButtonFromTheme>
-          <ButtonFromTheme
-            onClick={() => document.getElementById('deviceFormSubmit')?.click()}
-            className="px-6 py-2 rounded-md text-white"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Saving...' : 'Save Changes'}
-          </ButtonFromTheme>
-        </div>
-      </ModalRightScreen.Footer> */}
     </ModalRightScreen>
   );
 };

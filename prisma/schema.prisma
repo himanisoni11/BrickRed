@@ -223,22 +223,24 @@ model Team {
   teamPPEItem       TeamPPEItem[]
   teamRoles         TeamRole[]
   theme             Theme?
+  Webhooks          Webhook[]
 
   @@index([billingId])
   @@index([tenantTypeId])
 }
 
 model TeamMember {
-  id         String   @id @default(uuid())
+  id         String     @id @default(uuid())
   teamId     String
   userId     String
-  role       Role     @default(MEMBER)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @default(now())
+  role       Role       @default(MEMBER)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @default(now())
   teamRoleId String
-  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  teamRole   TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team       Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamRole   TeamRole   @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Webhooks   Webhook[]
 
   @@unique([teamId, userId])
   @@index([userId])
@@ -586,6 +588,30 @@ model ReportParameter {
   report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@index([reportId])
+}
+
+model Webhook {
+  id           String      @id @default(uuid())
+  url          String
+  description  String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  eventTypes   EventType[]
+  teamId       String
+  teamMemberId String
+  teamMember   TeamMember  @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  team         Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([teamMemberId])
+}
+
+enum EventType {
+  member_created
+  member_removed
+  invitation_created
+  inviation_removed
+  alerts_created
 }
 
 enum RenewalPeriod {

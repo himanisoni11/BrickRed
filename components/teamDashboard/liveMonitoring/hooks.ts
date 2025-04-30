@@ -456,14 +456,14 @@ export const useCamerasFiltered = (
   const transformedData = React.useMemo(() => {
     if (!result.data) return undefined;
 
-    console.log('Raw result data:', JSON.stringify(result.data, null, 2));
+    // console.log('Raw result data:', JSON.stringify(result.data, null, 2));
 
     if (result.data.data && result.data.meta) {
       // Map each device explicitly to ensure location is properly set
       const transformedCameras = result.data.data.map((device: any) => {
-        console.log('Transforming device:', device.id);
+        // console.log('Transforming device:', device.id);
         const camera = mapDeviceToCamera(device);
-        console.log('Transformed to camera with location:', camera.location);
+        // console.log('Transformed to camera with location:', camera.location);
         return camera;
       });
 

@@ -18,6 +18,7 @@ import {
   validateWithSchema,
   webhookEndpointSchema,
 } from '@/lib/zod';
+import { createWebhookDB, deleteWebhookDB, getWebhooksDB } from '@/lib/webhooks';
 
 export default async function handler(
   req: NextApiRequest,
@@ -85,7 +86,14 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     throw new ApiError(400, 'Bad request.');
   }
 
-  const endpoint = await createWebhook(app.id, data);
+  // const endpoint = await createWebhook(app.id, data);
+
+  const { success, data: webhook } = await createWebhookDB({
+    url,
+    description: name,
+    eventTypes,
+    teamMember,
+  });
 
   sendAudit({
     action: 'webhook.create',
@@ -95,8 +103,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   });
 
   recordMetric('webhook.created');
-
-  res.status(200).json({ data: endpoint });
+  if (success) {
+    res.status(200).json({ data: webhook });
+  } else {
+    res.status(400).json({ error: { message: 'Failed to create webhook' } });
+  }
 };
 
 // Get all webhooks created by a team
@@ -110,7 +121,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     throw new ApiError(400, 'Bad request. Please add a Svix API key.');
   }
 
-  const webhooks = await listWebhooks(app.id);
+  const webhooks = await getWebhooksDB(teamMember.teamId);
 
   recordMetric('webhook.fetched');
 
@@ -137,7 +148,9 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
     throw new ApiError(400, 'Bad request.');
   }
 
-  await deleteWebhook(app.id, webhookId);
+  // await deleteWebhook(app.id, webhookId);
+
+  await deleteWebhookDB(webhookId);
 
   sendAudit({
     action: 'webhook.delete',

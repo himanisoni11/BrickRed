@@ -1,5 +1,5 @@
 import { Error, Loading } from '@/components/shared';
-import type { Team } from '@prisma/client';
+import type { Team, Webhook } from '@prisma/client';
 import type { FormikHelpers } from 'formik';
 import useWebhook from 'hooks/useWebhook';
 import useWebhooks from 'hooks/useWebhooks';
@@ -22,7 +22,7 @@ const EditWebhook = ({
   visible: boolean;
   setVisible: (visible: boolean) => void;
   team: Team;
-  endpoint: EndpointOut;
+  endpoint: Webhook;
 }) => {
   const { isLoading, isError, webhook } = useWebhook(team.slug, endpoint.id);
   const { t } = useTranslation('common');

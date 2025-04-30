@@ -20,7 +20,7 @@ const EventTypes = ({
         name="eventTypes"
         value={eventType}
         onChange={onChange}
-        label={eventType}
+        label={eventType.toUpperCase()}
         defaultChecked={values ? values.includes(eventType) : false}
       />
     );

@@ -47,13 +47,13 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const locationId = req.query.id as string;
   const zoneId = req.query.zoneId as string;
 
-  console.log('devices.ts - Request query parameters:', {
-    slug,
-    page,
-    pageSize,
-    locationId,
-    zoneId,
-  });
+  // console.log('devices.ts - Request query parameters:', {
+  //   slug,
+  //   page,
+  //   pageSize,
+  //   locationId,
+  //   zoneId,
+  // });
 
   try {
     // Check if this is a multi-zone or multi-location request

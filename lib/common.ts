@@ -23,6 +23,7 @@ export const eventTypes = [
   'member.removed',
   'invitation.created',
   'invitation.removed',
+  'alerts.created'
 ];
 
 export const maxLengthPolicies = {

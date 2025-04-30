@@ -1,6 +1,7 @@
 import { TableHeader } from './TableHeader';
 import { TableBody, TableBodyType } from './TableBody';
 import { useState, ReactNode } from 'react';
+import ButtonFromTheme from '../ButtonFromTheme';
 
 const tableWrapperClass =
   'relative overflow-x-auto scrollbar bg-white rounded-[20px] bg-white border border-[#EFEFF4] dark:border-borderColor opacity-100';
@@ -89,23 +90,23 @@ export const Table = ({
       </div>
       {onPageChange && totalPages && (
         <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-t">
-          <button
+          <ButtonFromTheme
             className="btn btn-primary mb-2 sm:mb-0 w-full sm:w-auto"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
           >
             Previous
-          </button>
+          </ButtonFromTheme>
           <span className="text-center mb-2 sm:mb-0">
             Page {currentPage} of {totalPages}
           </span>
-          <button
+          <ButtonFromTheme
             className="btn btn-primary w-full sm:w-auto"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
             Next
-          </button>
+          </ButtonFromTheme>
         </div>
       )}
     </div>

@@ -9,6 +9,7 @@ import * as Yup from 'yup';
 import Modal from '../shared/Modal';
 import { EventTypes } from '@/components/webhook';
 import { maxLengthPolicies } from '@/lib/common';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface FormProps {
   visible: boolean;
@@ -89,25 +90,21 @@ const Form = ({
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button
+          <ButtonFromTheme
             type="button"
-            variant="outline"
             onClick={() => {
               setVisible(!visible);
             }}
-            size="md"
+            outline={true}
           >
             {t('close')}
-          </Button>
-          <Button
+          </ButtonFromTheme>
+          <ButtonFromTheme
             type="submit"
-            color="primary"
             loading={formik.isSubmitting}
-            active={formik.dirty}
-            size="md"
           >
             {editMode ? t('update-webhook') : t('create-webhook')}
-          </Button>
+          </ButtonFromTheme>
         </Modal.Footer>
       </form>
     </Modal>

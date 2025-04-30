@@ -1,10 +1,9 @@
 import { WithLoadingAndError } from '@/components/shared';
 import { EmptyState } from '@/components/shared';
-import { Team } from '@prisma/client';
+import { Team, Webhook } from '@prisma/client';
 import useWebhooks from 'hooks/useWebhooks';
 import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
-import { Button } from 'react-daisyui';
 import toast from 'react-hot-toast';
 import type { EndpointOut } from 'svix';
 
@@ -19,12 +18,12 @@ const Webhooks = ({ team }: { team: Team }) => {
   const { t } = useTranslation('common');
   const [createWebhookVisible, setCreateWebhookVisible] = useState(false);
   const [updateWebhookVisible, setUpdateWebhookVisible] = useState(false);
-  const [endpoint, setEndpoint] = useState<EndpointOut | null>(null);
+  const [webhook, setWebhook] = useState<Webhook | null>(null);
 
   const [confirmationDialogVisible, setConfirmationDialogVisible] =
     React.useState(false);
 
-  const [selectedWebhook, setSelectedWebhook] = useState<EndpointOut | null>(
+  const [selectedWebhook, setSelectedWebhook] = useState<Webhook | null>(
     null
   );
 
@@ -32,7 +31,7 @@ const Webhooks = ({ team }: { team: Team }) => {
     team.slug
   );
 
-  const deleteWebhook = async (webhook: EndpointOut | null) => {
+  const deleteWebhook = async (webhook: Webhook | null) => {
     if (!webhook) {
       return;
     }
@@ -105,7 +104,7 @@ const Webhooks = ({ team }: { team: Team }) => {
                               {
                                 text: t('edit'),
                                 onClick: () => {
-                                  setEndpoint(webhook);
+                                  setWebhook(webhook);
                                   setUpdateWebhookVisible(
                                     !updateWebhookVisible
                                   );
@@ -129,12 +128,12 @@ const Webhooks = ({ team }: { team: Team }) => {
             ></Table>
           </div>
         )}
-        {endpoint && (
+        {webhook && (
           <EditWebhook
             visible={updateWebhookVisible}
             setVisible={setUpdateWebhookVisible}
             team={team}
-            endpoint={endpoint}
+            endpoint={webhook}
           />
         )}
       </div>
