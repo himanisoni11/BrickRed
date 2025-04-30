@@ -1,3 +1,4 @@
+import { WebvisStream } from '@/components/locations/WebvisStream';
 import React, { useState, useEffect } from 'react';
 import { FaHardHat, FaVest, FaHandPaper } from 'react-icons/fa';
 
@@ -7,17 +8,7 @@ interface LiveMonitoringProps {
   cameraName?: string;
   cameraId?: string;
   cameraConnection?: {
-    connectionType: string;
-    rtspUrl?: string;
-    fps?: number;
-    resolution?: string;
-    authenticated?: boolean;
-    username?: string;
-    password?: string;
-    streamOptions?: {
-      main?: string;
-      sub?: string;
-    };
+    apiEndpoint?: string;
   };
   status?: 'online' | 'offline';
   cameraIndex?: number;
@@ -32,15 +23,17 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
   status = 'offline',
   cameraIndex = 0,
 }) => {
+  console.log('Camera Connection:', cameraConnection);
   // Array of available video sources
-  const videoSources = [
+  const videoSources = cameraConnection!.apiEndpoint ? [cameraConnection!.apiEndpoint ]: [
     'https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=4c642730-45ac-4592-8a46-c546e3cf7d86&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
     'https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=8649b056-8f10-42d7-8612-164de3f1a50d&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
   ];
 
+  
   // State to hold the selected video source
   const [selectedVideoSource, setSelectedVideoSource] = useState<string>('');
-
+  
   // Set video source based on camera status and index
   useEffect(() => {
     if (status === 'online') {
@@ -52,7 +45,8 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
       setSelectedVideoSource('');
     }
   }, [status, cameraIndex, videoSources]);
-
+  
+  // console.log('Video Sources:', selectedVideoSource);
   // Generate random detection counts for today
   const detectionCounts = {
     helmet: Math.floor(Math.random() * 5) + 1,
@@ -86,7 +80,14 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
         {/* Video stream or offline message */}
         <div className="absolute inset-0">
           {status === 'online' && selectedVideoSource ? (
-            <iframe
+            cameraConnection?.apiEndpoint ? (
+              <WebvisStream
+                url={selectedVideoSource}
+                status={status === 'online'}
+                fit={true}
+              />
+            ):(
+              <iframe
               src={selectedVideoSource}
               className="w-full h-full"
               title="PPE Demo Video"
@@ -94,6 +95,7 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
               scrolling="no"
               allowFullScreen
             ></iframe>
+            )
           ) : (
             <div className="flex items-center justify-center h-full w-full bg-gray-500 dark:bg-gray-700">
               <div className="text-center p-4">

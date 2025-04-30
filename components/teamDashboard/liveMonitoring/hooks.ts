@@ -403,6 +403,9 @@ export const useCamerasFiltered = (
       try {
         const response = await fetcher(url);
 
+        console.log('Device API response data:', response.data);
+
+
         if (!response || !response.data) {
           console.error('Invalid response format from API:', response);
           return {
@@ -453,12 +456,16 @@ export const useCamerasFiltered = (
   // Use the appropriate result based on whether we need a specific zone or multi-zone
   const result = useSpecificZone ? specificZoneResult : multiZoneResult;
 
+  // Check if data is fully loaded before transforming
+  const isDataLoading = result.isLoading || !result.data;
+
   const transformedData = React.useMemo(() => {
-    if (!result.data) return undefined;
+    // Don't try to transform if data is not available yet
+    if (isDataLoading) return undefined;
 
     // console.log('Raw result data:', JSON.stringify(result.data, null, 2));
 
-    if (result.data.data && result.data.meta) {
+    if (result.data?.data && result.data?.meta) {
       // Map each device explicitly to ensure location is properly set
       const transformedCameras = result.data.data.map((device: any) => {
         // console.log('Transforming device:', device.id);
@@ -486,12 +493,12 @@ export const useCamerasFiltered = (
         totalPages: Math.ceil(cameras.length / pageSize),
       },
     };
-  }, [result.data, page, pageSize]);
+  }, [result.data, isDataLoading, page, pageSize]);
 
   return {
     data: transformedData,
     error: result.error,
-    isLoading: result.isLoading,
+    isLoading: isDataLoading, 
     mutate: result.mutate,
   };
 };

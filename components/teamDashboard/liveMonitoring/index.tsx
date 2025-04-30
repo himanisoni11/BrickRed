@@ -18,6 +18,7 @@ import {
   useAllLocationZones,
   useCamerasFiltered,
 } from './hooks';
+import { Loading } from '@/components/shared';
 
 export const LiveMonitoringPage: React.FC = () => {
   const router = useRouter();
@@ -216,6 +217,9 @@ export const LiveMonitoringPage: React.FC = () => {
     (cam) => cam.id === selectedCamera
   );
 
+
+  console.log('Selected Camera Details:', camerasData);
+
   // Error state
   const hasError = statusError || zonesError || camerasError;
 
@@ -231,6 +235,12 @@ export const LiveMonitoringPage: React.FC = () => {
           </p>
         </div>
       </div>
+    );
+  }
+
+  if(camerasLoading){
+    return (
+      <Loading/>
     );
   }
 
