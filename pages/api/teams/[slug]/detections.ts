@@ -1,8 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { throwIfNoTeamAccess } from 'models/team';
 import { PrismaClient } from '@prisma/client';
-import { getSession } from 'next-auth/react';
 import { format, subHours } from 'date-fns';
+import { getSession } from '@/lib/session';
 
 const prisma = new PrismaClient();
 
@@ -37,7 +37,8 @@ export default async function handler(
   }
 
   try {
-    const session = await getSession({ req });
+    await throwIfNoTeamAccess(req, res);
+    const session = await getSession(req, res);
     if (!session) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
