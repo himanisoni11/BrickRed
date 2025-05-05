@@ -3,7 +3,7 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
-import DeviceForm, { DeviceFormData } from '@/components/devices/DeviceForm';
+import DeviceForm from '@/components/devices/DeviceForm';
 import toast from 'react-hot-toast';
 import { DeviceStatus, DeviceType } from '@prisma/client';
 import { IoIosArrowBack } from 'react-icons/io';
@@ -86,7 +86,7 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
   }, [zoneId, locationId, deviceId, getDevice]);
 
   // Handle form submission
-  const handleSubmitDevice = async (formData: DeviceFormData) => {
+  const handleSubmitDevice = async (formData: DeviceData) => {
     if (!device || !zoneId) {
       toast.error('Missing device information');
       return;
@@ -96,7 +96,7 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
       // Prepare device data for API
       const deviceData: DeviceData = {
         name: formData.name,
-        deviceType: DeviceType[formData.type as keyof typeof DeviceType],
+        deviceType: DeviceType[formData.deviceType as keyof typeof DeviceType],
         serialNumber: formData.serialNumber || null,
         model: formData.model || null,
         manufacturer: formData.manufacturer || null,
@@ -106,9 +106,9 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
         status: DeviceStatus[formData.status as keyof typeof DeviceStatus],
         config: {
           ...formData.config,
-          fps: typeof formData.config.fps === 'string' 
-            ? parseInt(formData.config.fps, 10) 
-            : formData.config.fps,
+          fps: typeof formData.config?.fps === 'string' 
+            ? parseInt(formData.config?.fps, 10) 
+            : formData.config?.fps,
         },
       };
 
@@ -147,12 +147,13 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
       name: device.name,
       type: String(device.deviceType),
       serialNumber: device.serialNumber ?? '',
-      status: String(device.status),
+      status: device.status,
       model: device.model ?? '',
       manufacturer: device.manufacturer ?? '',
       ipAddress: device.ipAddress ?? '',
       macAddress: device.macAddress ?? '',
       firmwareVersion: device.firmwareVersion ?? '',
+      deviceType: device.deviceType,
       config: {
         connectionType: device.config?.connectionType || 'rtsp',
         rtspUrl: device.config?.rtspUrl || '',

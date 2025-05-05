@@ -68,7 +68,7 @@ const DrawerMenuList = () => {
   // Get the location section name based on tenant type
   const getLocationSectionName = (): string => {
     if (tenantType === 'PPE') return 'Facilities';
-    if (tenantType === 'FARM') return 'Farm';
+    if (tenantType === 'Farm') return 'Farm';
     return t('locations');
   };
 
@@ -80,7 +80,7 @@ const DrawerMenuList = () => {
       slug: 'home',
       href: currentTeam ? `/teams/${currentTeam.slug}/home` : '#',
       icon: AiFillHome,
-      tenantTypes: ['PPE'],
+      tenantTypes: ['PPE', 'Farm'],
     },
     {
       name: 'Live Monitoring',
@@ -96,7 +96,7 @@ const DrawerMenuList = () => {
       slug: 'analytics',
       href: currentTeam ? `/teams/${currentTeam.slug}/analytics` : '#',
       icon: MdAnalytics,
-      tenantTypes: ['PPE'],
+      tenantTypes: ['PPE', 'Farm'],
     },
     {
       name: 'Reports',

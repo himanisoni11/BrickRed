@@ -10,13 +10,13 @@ import {
   FiChevronDown,
   FiLoader,
 } from 'react-icons/fi';
-import { useReports } from '../../../hooks/useReportHooks';
+import { useReports } from '../../../../hooks/useReportHooks';
 import { useRouter } from 'next/router';
-import useOrgTheme from '../../../hooks/useOrgTheme';
+import useOrgTheme from '../../../../hooks/useOrgTheme';
 import { ReportFormat, ReportType } from '@prisma/client';
-import { Table } from '../../shared/table/Table';
-import { TableBodyType } from '../../shared/table/TableBody';
-import ButtonFromTheme from '../../shared/ButtonFromTheme';
+import { Table } from '../../../shared/table/Table';
+import { TableBodyType } from '../../../shared/table/TableBody';
+import ButtonFromTheme from '../../../shared/ButtonFromTheme';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { getReportData, Report as SampleReport } from './reportsData';

@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
-import DashboardHeader from '../common/DashboardHeader';
+import DashboardHeader from '../../shared/DashboardHeader';
 import SystemIntegrationsCard from './SystemIntegrations';
 import CameraStatusCard from './CameraStatus';
 import ViolationAnalysis from './ViolationAnalysis';
 import RealtimeAlertCard from './RealtimeAlertCard';
 import ComplianceOverview, {
   ComplianceData as UIComplianceData,
-} from '../common/ComplianceOverview';
+} from '../../shared/ComplianceOverview';
 import {
   useComplianceData,
-  ComplianceData as APIComplianceData,
+  ComplianceData,
 } from 'hooks/useComplianceData';
 import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
 import { useAlerts, useResolveAlert } from 'hooks/useAlerts';
@@ -28,26 +28,35 @@ const PPEDashboard: React.FC = () => {
   const [trendFilter, setTrendFilter] = useState<string>('All');
   const [showTrendFilter, setShowTrendFilter] = useState<boolean>(false);
 
-  // Keep existing API calls for UI display
+  // Fetch compliance data from API with selectedDate
   const {
     data: apiComplianceData,
     error: complianceError,
     isLoading: complianceLoading,
-  } = useComplianceData(teamSlug);
+  } = useComplianceData(teamSlug, selectedDate);
 
   // Get active team PPE items using the new hook
   const { teamPPEItems, isLoading: ppeItemsLoading } =
     useTeamPPEItems(teamSlug);
 
-  // Transform API data format to match UI component requirements - now fully dynamic
+  // Transform API data format to match UI component requirements
   const transformedComplianceData: UIComplianceData | undefined =
     React.useMemo(() => {
-      if (!apiComplianceData) return undefined;
+      if (!apiComplianceData) {
+        // Return empty but valid compliance data structure when api data is undefined
+        return {
+          overall: 0,
+          ppeCompliance: {},
+          activePpeItems: [],
+        };
+      }
 
       // Extract active PPE items from the team data
-      const activeItems = teamPPEItems
-        .filter((item) => item.active)
-        .map((item) => item.ppeItem.name);
+      const activeItems = teamPPEItems && teamPPEItems.length > 0
+        ? teamPPEItems
+            .filter((item) => item.active)
+            .map((item) => item.ppeItem.name)
+        : ['Hard Hat', 'Vest', 'Safety Glasses', 'Gloves']; // Default items if team data is empty
 
       // Create a dynamic mapping for all PPE items from the API response
       const ppeCompliance: Record<string, number> = {};
@@ -89,7 +98,7 @@ const PPEDashboard: React.FC = () => {
       });
 
       return {
-        overall: apiComplianceData.overall,
+        overall: apiComplianceData.overall || 0,
         ppeCompliance,
         // Ensure all active items from the team data are included
         activePpeItems:
@@ -154,6 +163,8 @@ const PPEDashboard: React.FC = () => {
 
   const handleDateChange = (date: Date) => {
     setSelectedDate(date);
+    // No need to manually refetch as the useComplianceData will automatically refetch
+    // when the selectedDate changes
   };
 
   const [currentTime, setCurrentTime] = useState<string>(
@@ -264,10 +275,15 @@ const PPEDashboard: React.FC = () => {
         style={{ marginTop: '-100px' }}
       >
         <ComplianceOverview
-          complianceData={transformedComplianceData}
+          complianceData={transformedComplianceData || {
+            overall: 0, 
+            ppeCompliance: {}, 
+            activePpeItems: []
+          }}
           isLoading={isLoading}
           primaryColor={primaryColor}
-          teamSlug={teamSlug} // Pass the teamSlug
+          teamSlug={teamSlug}
+          selectedDate={selectedDate}
         />
 
         <div className="mb-4">

@@ -1,9 +1,10 @@
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
-import PPEDashboard from './PPEDashboard';
-import GenericDashboard from './GenericDashboard';
+import PPEDashboard from './ppe/PPEDashboard';
+import GenericDashboard from './ppe/GenericDashboard';
 import useTeams from 'hooks/useTeams';
 import { useState, useEffect } from 'react';
+import { Loading } from '../shared';
 
 export const Dashboard = () => {
   const router = useRouter();
@@ -13,7 +14,7 @@ export const Dashboard = () => {
 
   const teamSlug = router.query.slug as string;
   const currentTeam = (teams || []).find((team) => team.slug === teamSlug);
-  const isPpeTeam = currentTeam?.TenantType?.name === 'PPE'; // Match exact check from DrawerMenuList
+  const isPpeTeam = currentTeam?.TenantType?.name === 'PPE';
 
   useEffect(() => {
     if (!isLoading) {
@@ -24,9 +25,7 @@ export const Dashboard = () => {
   // Show loading state while teams data is being fetched
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-backgroundColor">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary"></div>
-      </div>
+      <Loading/>
     );
   }
 

@@ -7,12 +7,12 @@ import {
   BsCameraVideoOff,
 } from 'react-icons/bs';
 import { FiMapPin } from 'react-icons/fi';
-import DashboardHeader from '../../common/DashboardHeader';
+import DashboardHeader from '../../../shared/DashboardHeader';
 import StatusTiles from './StatusTiles';
 import CameraFilters from './CameraFilters';
 import CameraGrid from './CameraGrid';
 import CameraDetailView from './CameraDetailView';
-import DashboardSection from '@/components/common/DashboardSection';
+import DashboardSection from '@/components/shared/DashboardSection';
 import {
   useStatusSummary,
   useAllLocationZones,

@@ -1,10 +1,8 @@
 import { ApiError } from '@/lib/errors';
 import { sendAudit } from '@/lib/retraced';
-import { findOrCreateApp, findWebhook, updateWebhook } from '@/lib/svix';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { EndpointIn } from 'svix';
 import { recordMetric } from '@/lib/metrics';
 import env from '@/lib/env';
 import {
@@ -12,6 +10,7 @@ import {
   updateWebhookEndpointSchema,
   validateWithSchema,
 } from '@/lib/zod';
+import { getWebhookByIdDB, updateWebhookDB } from '@/lib/webhooks';
 
 export default async function handler(
   req: NextApiRequest,
@@ -57,17 +56,15 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     }
   );
 
-  const app = await findOrCreateApp(teamMember.team.name, teamMember.team.id);
+  const result = await getWebhookByIdDB(endpointId, teamMember.team.id);
 
-  if (!app) {
-    throw new ApiError(200, 'Bad request.');
+  if (!result.success) {
+    throw new ApiError(404, result.error || 'Webhook not found');
   }
-
-  const webhook = await findWebhook(app.id, endpointId as string);
 
   recordMetric('webhook.fetched');
 
-  res.status(200).json({ data: webhook });
+  res.status(200).json({ data: result.data });
 };
 
 // Update a Webhook
@@ -83,25 +80,16 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     }
   );
 
-  const app = await findOrCreateApp(teamMember.team.name, teamMember.team.id);
-
-  if (!app) {
-    throw new ApiError(200, 'Bad request.');
-  }
-
-  const data: EndpointIn = {
-    description: name,
+  const result = await updateWebhookDB(endpointId, teamMember.team.id, {
     url,
-    version: 1,
-  };
+    description: name,
+    eventTypes,
+    teamMemberId: teamMember.id,
+  });
 
-  if (eventTypes.length > 0) {
-    data['filterTypes'] = eventTypes;
+  if (!result.success) {
+    throw new ApiError(400, result.error || 'Failed to update webhook');
   }
-  // Checks if the webhook exists or throws an error
-  await findWebhook(app.id, endpointId);
-
-  const webhook = await updateWebhook(app.id, endpointId, data);
 
   sendAudit({
     action: 'webhook.update',
@@ -112,5 +100,5 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   recordMetric('webhook.updated');
 
-  res.status(200).json({ data: webhook });
+  res.status(200).json({ data: result.data });
 };

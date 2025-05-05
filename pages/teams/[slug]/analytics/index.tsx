@@ -1,4 +1,4 @@
-import { Analytics } from '@/components/teamDashboard/analytics';
+import { Analytics } from '@/components/teamDashboard/ppe/analytics';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';

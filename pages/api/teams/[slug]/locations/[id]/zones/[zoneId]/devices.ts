@@ -144,6 +144,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           status: true,
           ipAddress: true,
           config: true,
+          serialNumber: true,
+          model: true,
+          manufacturer: true,
+          firmwareVersion: true,
+          macAddress: true,
+          deviceType: true,
+          ppeItems: true,
+          createdAt: true,
+          updatedAt: true,
+          zoneId: true,
           zone: {
             select: {
               id: true,

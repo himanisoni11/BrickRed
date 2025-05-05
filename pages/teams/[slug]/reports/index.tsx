@@ -1,4 +1,4 @@
-import { Reports } from '@/components/teamDashboard/reports';
+import { Reports } from '@/components/teamDashboard/ppe/reports';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';

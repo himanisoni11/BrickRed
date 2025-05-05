@@ -1,9 +1,9 @@
-import LoadingSpinner from '@/components/common/LoadingSpinner';
+import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';
 import { useState, useEffect } from 'react';
-import { LiveMonitoringPage } from '@/components/teamDashboard/liveMonitoring/index';
+import { LiveMonitoringPage } from '@/components/teamDashboard/ppe/liveMonitoring/index';
 import { withTenantAccess } from 'utils/tenantAccess';
 
 const LiveMonitoring: NextPageWithLayout = () => {

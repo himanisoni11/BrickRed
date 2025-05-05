@@ -122,14 +122,21 @@ function processComplianceData(
 /**
  * Hook to fetch compliance data for a team
  * @param teamSlug The team slug to fetch data for
+ * @param date Optional date parameter to fetch data for a specific date
  */
-export function useComplianceData(teamSlug: string | undefined) {
+export function useComplianceData(
+  teamSlug: string | undefined,
+  date?: Date
+) {
+  // Format the date as an ISO string and use proper query parameter format with ?
+  const dateParam = date ? `?date=${date.toISOString().split('T')[0]}` : '';
+  
   const {
     data: rawData,
     error,
     isLoading,
   } = useSWR<any>(
-    teamSlug ? `/api/teams/${teamSlug}/compliance-data` : null,
+    teamSlug ? `/api/teams/${teamSlug}/compliance-data${dateParam}` : null,
     fetcher,
     { refreshInterval: 60000 } // refresh every minute
   );
@@ -161,16 +168,23 @@ export function useComplianceData(teamSlug: string | undefined) {
 /**
  * Hook to fetch the total number of PPE compliances for a team
  * @param teamSlug The team slug to fetch data for
+ * @param date Date parameter to fetch data for a specific date
  */
-export function useComplianceTotalCount(teamSlug: string | undefined) {
+export function useComplianceTotalCount(
+  teamSlug: string | undefined, 
+  date: Date
+) {
+  // Format the date as an ISO string and use proper query parameter format with ?
+  const dateParam = date ? `?date=${date.toISOString().split('T')[0]}` : '';
+  
   const { data, error, isLoading } = useSWR<ComplianceCountResponse>(
-    teamSlug ? `/api/teams/${teamSlug}/compliance-count` : null,
+    teamSlug ? `/api/teams/${teamSlug}/compliance-count${dateParam}` : null,
     fetcher,
     { refreshInterval: 60000 } // refresh every minute
   );
 
   return {
-    data,
+    data: data || { count: 0 }, // Ensure we always return a count
     isLoading,
     error,
   };

@@ -18,6 +18,7 @@ import {
   FaGlasses,
 } from 'react-icons/fa6';
 import { useTrends, TrendDataPoint } from 'hooks/useTrends';
+import { Loading } from '../../shared';
 
 // PPE item icon mapping
 const PPE_ICONS: Record<string, React.ReactNode> = {
@@ -164,9 +165,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
           </div>
 
           {isLoading ? (
-            <div className="h-64 flex items-center justify-center">
-              <div className="w-10 h-10 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
-            </div>
+            <Loading/>
           ) : (
             <div className="h-64 px-4">
               <ResponsiveContainer width="100%" height="100%">

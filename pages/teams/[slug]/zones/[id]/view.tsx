@@ -11,9 +11,8 @@ import { BsCameraVideo } from 'react-icons/bs';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { DeviceStatus, DeviceType } from '@prisma/client';
 import DeviceModal from '@/components/devices/DeviceModal';
-import { useZoneDetails } from '@/components/teamDashboard/liveMonitoring/hooks';
+import { useZoneDetails } from '@/components/teamDashboard/ppe/liveMonitoring/hooks';
 import { DeviceData } from 'hooks/useZoneDevice';
-
 
 const ZoneView = () => {
   const router = useRouter();
@@ -25,8 +24,11 @@ const ZoneView = () => {
     isLoading,
     error,
   } = useZoneDetails(slug as string, zoneId as string);
+  console.log('Zone Details:', zone?.devices);
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
+
+  console.log('selectedDevice Details:', selectedDevice);
 
   const handleDeleteZone = async () => {
     if (
@@ -71,6 +73,8 @@ const ZoneView = () => {
   };
 
   const handleEditDevice = (device: DeviceData) => {
+   
+    console.log('Setting selected device:', device);
     setSelectedDevice(device);
     setIsDeviceModalOpen(true);
   };
@@ -82,11 +86,27 @@ const ZoneView = () => {
 
   const handleAddDevice = (zoneId: string, device: DeviceData) => {
     if (zone) {
-      const updatedDevices =
-        zone.devices?.map((d) => (d.id === device.id ? device : d)) || [];
+      // Preserve all original data, just ensure required fields are present
+      const completeDevice: DeviceData = {
+        ...device,
+        // Only set defaults for missing fields
+        serialNumber: device.serialNumber ?? '',
+        model: device.model ?? '',
+        manufacturer: device.manufacturer ?? '',
+        ipAddress: device.ipAddress ?? '',
+        macAddress: device.macAddress ?? '',
+        firmwareVersion: device.firmwareVersion ?? '',
+        config: {
+          ...(device.config || {}),
+        },
+        ppeItems: device.ppeItems ?? [],
+      };
 
-      if (!zone.devices?.some((d) => d.id === device.id)) {
-        updatedDevices.push(device);
+      const updatedDevices =
+        zone.devices?.map((d) => (d.id === completeDevice.id ? completeDevice : d)) || [];
+
+      if (!zone.devices?.some((d) => d.id === completeDevice.id)) {
+        updatedDevices.push(completeDevice);
       }
 
       zone.devices = updatedDevices;
@@ -199,7 +219,11 @@ const ZoneView = () => {
                 Manage Devices
               </ButtonFromTheme>
             </div>
-            {zone?.devices?.length === 0 ? (
+            {!zone?.devices ? (
+              <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-900 dark:border-gray-100"></div>
+              </div>
+            ) : zone.devices.length === 0 ? (
               <div className="text-center py-4 text-gray-500 dark:text-gray-400">
                 No devices have been added to this zone yet.
               </div>
@@ -214,9 +238,9 @@ const ZoneView = () => {
                     'Model',
                     'Actions',
                   ]}
-                  body={(zone?.devices || []).map((device) => {
+                  body={(zone.devices || []).map((device) => {
                     return {
-                      id: device.id,
+                      id: device.id || '',
                       cells: [
                         {
                           wrap: false,

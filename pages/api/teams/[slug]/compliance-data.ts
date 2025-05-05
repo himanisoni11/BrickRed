@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
+import { ComplianceData } from 'hooks/useComplianceData';
 
 const prisma = new PrismaClient();
 
@@ -75,6 +76,22 @@ export default async function handler(
       take: 1000, // Limit to recent records for performance
     });
 
+    // Handle empty response
+    if (complianceRecords.length === 0) {
+      // Return empty data with zeros
+      const emptyResponse: ComplianceData = {
+        overall: 0,
+        hardHat: 0,
+        vest: 0,
+        safetyGlasses: 0,
+        gloves: 0,
+        earProtection: 0,
+        steelToeBoots: 0,
+        respiratoryMask: 0,
+      };
+      return res.status(200).json(emptyResponse);
+    }
+
     // Process compliance data
     const complianceStats: Record<
       string,
@@ -102,7 +119,17 @@ export default async function handler(
     });
 
     // Calculate percentages and prepare response
-    const result: Record<string, number> = {};
+    const result: ComplianceData = {
+      overall: 0,
+      hardHat: 0,
+      vest: 0,
+      safetyGlasses: 0,
+      gloves: 0,
+      earProtection: 0,
+      steelToeBoots: 0,
+      respiratoryMask: 0,
+    };
+
     let overallTotal = 0;
     let overallCompliant = 0;
 

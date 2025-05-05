@@ -11,7 +11,7 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { IoIosArrowBack } from 'react-icons/io';
-import { useTeamLocations } from '@/components/teamDashboard/liveMonitoring/hooks';
+import { useTeamLocations } from '@/components/teamDashboard/ppe/liveMonitoring/hooks';
 
 const NewZone = () => {
   const router = useRouter();

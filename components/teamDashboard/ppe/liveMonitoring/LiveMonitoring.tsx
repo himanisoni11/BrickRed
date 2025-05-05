@@ -23,7 +23,6 @@ const LiveMonitoring: React.FC<LiveMonitoringProps> = ({
   status = 'offline',
   cameraIndex = 0,
 }) => {
-  console.log('Camera Connection:', cameraConnection);
   // Array of available video sources
   const videoSources = cameraConnection!.apiEndpoint ? [cameraConnection!.apiEndpoint ]: [
     'https://brickred-my.sharepoint.com/personal/ankit_katiyar_brickred_in/_layouts/15/embed.aspx?UniqueId=4c642730-45ac-4592-8a46-c546e3cf7d86&embed=%7B%22af%22%3Atrue%2C%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',

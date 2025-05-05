@@ -1,4 +1,5 @@
 import fetcher from '@/lib/fetcher';
+import { DeviceData } from 'hooks/useZoneDevice';
 
 // Update the Zone interface to match the Prisma schema
 export interface Zone {
@@ -8,32 +9,13 @@ export interface Zone {
   locationId: string;
   createdAt: string;
   updatedAt: string;
-  devices?: Device[];
-}
-
-// Add a Device interface to match the schema
-export interface Device {
-  id: string;
-  name: string;
-  deviceType: 'CAMERA' | 'SENSOR' | 'ACCESS_CONTROL' | 'OTHER';
-  serialNumber?: string | null;
-  model?: string | null;
-  manufacturer?: string | null;
-  ipAddress?: string | null;
-  macAddress?: string | null;
-  firmwareVersion?: string | null;
-  status: 'ONLINE' | 'OFFLINE' | 'MAINTENANCE' | 'ERROR';
-  zoneId: string;
-  createdAt: string;
-  updatedAt: string;
-  lastPing?: string | null;
-  config?: any;
+  devices?: DeviceData[];
 }
 
 export const getDevicesByZone = async (
   teamSlug: string,
   zoneId: string
-): Promise<Device[]> => {
+): Promise<DeviceData[]> => {
   try {
     // You might need to create a dedicated endpoint for this
     // For now, we'll assume we're using a direct zone/devices endpoint

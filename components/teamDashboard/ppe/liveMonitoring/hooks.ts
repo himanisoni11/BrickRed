@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import fetcher from '@/lib/fetcher';
 import { Device, Camera, ZoneData, LocationWithZones } from './types';
+import { DeviceData } from 'hooks/useZoneDevice';
 
 /**
  * Hook to fetch device status summary
@@ -169,7 +170,7 @@ export const useZoneDetails = (
     createdAt: string;
     updatedAt: string;
     location?: any;
-    devices?: any[];
+    devices?: DeviceData[];
   }
   const [zoneDetails, setZoneDetails] = useState<ZoneDetail | null>(null);
 
@@ -265,6 +266,8 @@ export const useZoneDetails = (
 
     fetchZoneDetails();
   }, [teamSlug, zoneId]);
+
+  console.log('Zone details in hooks:', zoneDetails);
 
   return { zoneDetails, isLoading, error };
 };

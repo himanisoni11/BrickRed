@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { FiClock, FiFilter, FiChevronDown } from 'react-icons/fi';
 import { useRecentDetections } from 'hooks/useRecentDetections';
 import { useRouter } from 'next/router';
+import { Loading } from '../../shared';
 
 interface Detection {
   id: string;
@@ -164,9 +165,7 @@ const RecentDetections: React.FC = () => {
       {/* Table with improved styling */}
       <div className="overflow-x-auto">
         {isLoading ? (
-          <div className="flex justify-center p-12">
-            <div className="w-12 h-12 border-4 border-gray-200 border-t-primary rounded-full animate-spin"></div>
-          </div>
+          <Loading/>
         ) : error ? (
           <div className="p-6 text-center">
             <p className="text-red-500">Failed to load detection data</p>

@@ -88,3 +88,77 @@ export const deleteWebhookDB = async (id: string) => {
     return { success: false, error: 'Failed to delete webhook' };
   }
 };
+
+export const getWebhookByIdDB = async (id: string, teamId: string) => {
+  try {
+    const webhook = await prisma.webhook.findFirst({
+      where: {
+        id,
+        teamId,
+      },
+    });
+
+    if (!webhook) {
+      return { success: false, error: 'Webhook not found' };
+    }
+
+    return { success: true, data: webhook };
+  } catch (error) {
+    console.error('Error fetching webhook:', error);
+    return { success: false, error: 'Failed to fetch webhook' };
+  }
+};
+
+export const updateWebhookDB = async (id: string, teamId: string, data: { 
+  url?: string;
+  description?: string;
+  eventTypes?: string[];
+  teamMemberId?: string;
+}) => {
+  try {
+    // Check if webhook exists
+    const existingWebhook = await prisma.webhook.findFirst({
+      where: {
+        id,
+        teamId,
+      },
+    });
+
+    if (!existingWebhook) {
+      return { success: false, error: 'Webhook not found' };
+    }
+
+    // Convert string[] to EventType[] if eventTypes are provided
+    let validEventTypes;
+    if (data.eventTypes && data.eventTypes.length > 0) {
+      validEventTypes = validateAndConvertEventTypes(data.eventTypes);
+      
+      if (validEventTypes.length === 0) {
+        return { success: false, error: 'No valid event types provided' };
+      }
+    }
+
+    // Prepare update data
+    const updateData: any = {
+      updatedAt: new Date(),
+    };
+
+    if (data.url) updateData.url = data.url;
+    if (data.description) updateData.description = data.description;
+    if (validEventTypes) updateData.eventTypes = validEventTypes;
+    if (data.teamMemberId) updateData.teamMemberId = data.teamMemberId;
+
+    // Update webhook
+    const updatedWebhook = await prisma.webhook.update({
+      where: {
+        id,
+      },
+      data: updateData,
+    });
+
+    return { success: true, data: updatedWebhook };
+  } catch (error) {
+    console.error('Error updating webhook:', error);
+    return { success: false, error: 'Failed to update webhook' };
+  }
+};

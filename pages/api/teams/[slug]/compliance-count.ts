@@ -16,6 +16,19 @@ export default async function handler(
     // Validate and authorize access
     const teamMember = await throwIfNoTeamAccess(req, res);
     const slug = req.query.slug as string;
+    
+    // Process date parameter
+    const dateParam = req.query.date as string;
+    let filterDate: Date | undefined;
+    
+    if (dateParam) {
+      filterDate = new Date(dateParam);
+      
+      // Check if date is valid
+      if (isNaN(filterDate.getTime())) {
+        return res.status(400).json({ error: { message: 'Invalid date format' } });
+      }
+    }
 
     // Get team info
     const team = await prisma.team.findUnique({
@@ -27,10 +40,21 @@ export default async function handler(
       return res.status(404).json({ error: { message: 'Team not found' } });
     }
 
+    // Prepare date filter for compliance records
+    const dateFilter = filterDate 
+      ? {
+          timestamp: {
+            gte: new Date(filterDate.setHours(0, 0, 0, 0)),
+            lt: new Date(filterDate.setHours(23, 59, 59, 999)),
+          }
+        } 
+      : {};
+
     // Count all compliance records for this team following the relationship:
     // team -> location -> zone -> device -> filterDevice -> PPECompliance
     const complianceCount = await prisma.pPECompliance.count({
       where: {
+        ...dateFilter,
         filterDevice: {
           device: {
             zone: {

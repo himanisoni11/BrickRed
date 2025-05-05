@@ -3,7 +3,8 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useRouter } from 'next/router';
-import { TeamPPEItem } from '@prisma/client';
+import { TeamPPEItem, DeviceType, DeviceStatus } from '@prisma/client';
+import { DeviceData } from 'hooks/useZoneDevice';
 
 // Connection type options
 const connectionTypes = [
@@ -39,31 +40,6 @@ const statusOptions = [
   { value: 'ERROR', label: 'Error' },
 ];
 
-export interface DeviceFormData {
-  name: string;
-  type: string;
-  serialNumber: string;
-  status: string;
-  model?: string;
-  manufacturer?: string;
-  ipAddress?: string;
-  macAddress?: string;
-  firmwareVersion?: string;
-  config: {
-    connectionType: string;
-    rtspUrl?: string;
-    username?: string;
-    password?: string;
-    fps?: number;
-    resolution?: string;
-    authenticated?: boolean;
-    apiEndpoint?: string;
-    apiKey?: string;
-    webSocketUrl?: string;
-  };
-  ppeItems: string[];
-}
-
 export type PPEItem = {
   id: string;
   name: string;
@@ -80,9 +56,9 @@ export type PPEItem = {
 export type TeamPPEItemWithDetails = TeamPPEItem & { ppeItem: PPEItem };
 
 interface DeviceFormProps {
-  onSubmit: (formData: DeviceFormData) => void;
+  onSubmit: (formData: DeviceData) => void;
   onCancel: () => void;
-  initialData?: Partial<DeviceFormData>;
+  initialData?: DeviceData;
   isEdit?: boolean;
   isSubmitting?: boolean;
   availablePPEItems?: TeamPPEItemWithDetails[];
@@ -134,9 +110,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
   }, [slug]);
 
   // Create default initial values
-  const defaultValues: DeviceFormData = {
+  const defaultValues: DeviceData = {
     name: '',
-    type: 'CAMERA',
+    deviceType: 'CAMERA',
     serialNumber: '',
     status: 'OFFLINE',
     model: '',
@@ -145,7 +121,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
     macAddress: '',
     firmwareVersion: '',
     config: {
-      connectionType: 'rtsp',
+      connectionType: 'http',
       rtspUrl: '',
       username: '',
       password: '',
@@ -159,53 +135,56 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
     ppeItems: [],
   };
 
+  // Ensure initialData is preserved but has all required fields
+  const formInitialValues = initialData
+    ? {
+        ...initialData,
+        // Only set defaults for missing fields
+        serialNumber: initialData.serialNumber ?? '',
+        model: initialData.model ?? '',
+        manufacturer: initialData.manufacturer ?? '',
+        ipAddress: initialData.ipAddress ?? '',
+        macAddress: initialData.macAddress ?? '',
+        firmwareVersion: initialData.firmwareVersion ?? '',
+        config: {
+          ...(initialData.config || {}),
+          // Set defaults only for missing config properties
+          connectionType: initialData.config?.connectionType ?? 'http',
+          rtspUrl: initialData.config?.rtspUrl ?? '',
+          username: initialData.config?.username ?? '',
+          password: initialData.config?.password ?? '',
+          fps: initialData.config?.fps ?? 30,
+          resolution: initialData.config?.resolution ?? '1920x1080',
+          authenticated: initialData.config?.authenticated ?? true,
+          apiEndpoint: initialData.config?.apiEndpoint ?? '',
+          apiKey: initialData.config?.apiKey ?? '',
+          webSocketUrl: initialData.config?.webSocketUrl ?? '',
+        },
+        ppeItems: initialData.ppeItems ?? [],
+      }
+    : defaultValues;
+
   // Initialize form with Formik
   const formik = useFormik({
-    initialValues: initialData
-      ? {
-          name: initialData.name || '',
-          type: initialData.type || 'CAMERA',
-          serialNumber: initialData.serialNumber || '',
-          status: initialData.status || 'OFFLINE',
-          model: initialData.model || '',
-          manufacturer: initialData.manufacturer || '',
-          ipAddress: initialData.ipAddress || '',
-          macAddress: initialData.macAddress || '',
-          firmwareVersion: initialData.firmwareVersion || '',
-          config: {
-            connectionType: initialData.config?.connectionType || 'rtsp',
-            rtspUrl: initialData.config?.rtspUrl || '',
-            username: initialData.config?.username || '',
-            password: initialData.config?.password || '',
-            fps: initialData.config?.fps || 30,
-            resolution: initialData.config?.resolution || '1920x1080',
-            authenticated:
-              initialData.config?.authenticated !== undefined
-                ? initialData.config.authenticated
-                : true,
-            apiEndpoint: initialData.config?.apiEndpoint || '',
-            apiKey: initialData.config?.apiKey || '',
-            webSocketUrl: initialData.config?.webSocketUrl || '',
-          },
-          ppeItems: initialData.ppeItems || [],
-        }
-      : defaultValues,
+    initialValues: formInitialValues,
     enableReinitialize: true, // This ensures the form reinitializes when initialData changes
     validationSchema: Yup.object({
       name: Yup.string().required('Device name is required'),
-      serialNumber: Yup.string().required('Serial number is required'),
       // Add more validation as needed
     }),
     onSubmit: (values) => {
+      // Ensure config is defined
+      const config = values.config || {};
+
       // Connection-specific validation
-      if (values.config.connectionType === 'rtsp') {
-        if (!values.config.rtspUrl) {
+      if (config.connectionType === 'rtsp') {
+        if (!config.rtspUrl) {
           alert('RTSP URL is required for RTSP connection type');
           return;
         }
         if (
-          values.config.authenticated &&
-          (!values.config.username || !values.config.password)
+          config.authenticated &&
+          (!config.username || !config.password)
         ) {
           alert(
             'Username and Password are required when authentication is enabled'
@@ -213,14 +192,14 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
           return;
         }
       } else if (
-        values.config.connectionType === 'http' &&
-        !values.config.apiEndpoint
+        config.connectionType === 'http' &&
+        !config.apiEndpoint
       ) {
         alert('API Endpoint is required for HTTP connection type');
         return;
       } else if (
-        values.config.connectionType === 'ws' &&
-        !values.config.webSocketUrl
+        config.connectionType === 'ws' &&
+        !config.webSocketUrl
       ) {
         alert('WebSocket URL is required for WebSocket connection type');
         return;
@@ -228,7 +207,21 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
       console.log('Form submitted with values:', values);
 
-      onSubmit(values);
+      // Make sure the submission data preserves existing values
+      const submissionData: DeviceData = {
+        ...values,
+        // Set defaults only for missing fields
+        serialNumber: values.serialNumber ?? '',
+        model: values.model ?? '',
+        manufacturer: values.manufacturer ?? '',
+        ipAddress: values.ipAddress ?? '',
+        macAddress: values.macAddress ?? '',
+        firmwareVersion: values.firmwareVersion ?? '',
+        config: values.config || {},
+        ppeItems: values.ppeItems ?? [],
+      };
+
+      onSubmit(submissionData);
       formik.resetForm();
     },
   });
@@ -240,7 +233,8 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
   // Function to handle PPE item checkbox changes
   const handlePPEItemChange = (id: string, checked: boolean) => {
-    const currentPPEItems = [...formik.values.ppeItems];
+    // Ensure ppeItems is always an array
+    const currentPPEItems = Array.isArray(formik.values.ppeItems) ? [...formik.values.ppeItems] : [];
 
     if (checked) {
       if (!currentPPEItems.includes(id)) {
@@ -256,7 +250,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
   // Render connection-specific fields based on selected connection type
   const renderConnectionSpecificFields = () => {
-    const { connectionType } = formik.values.config;
+    const connectionType = formik.values.config?.connectionType || 'http';
 
     switch (connectionType) {
       case 'rtsp':
@@ -270,7 +264,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 type="text"
                 id="config.rtspUrl"
                 name="config.rtspUrl"
-                value={formik.values.config.rtspUrl || ''}
+                value={formik.values.config?.rtspUrl || ''}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
@@ -287,7 +281,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                   type="checkbox"
                   id="config.authenticated"
                   name="config.authenticated"
-                  checked={formik.values.config.authenticated}
+                  checked={formik.values.config?.authenticated || false}
                   onChange={formik.handleChange}
                   className="mr-2"
                 />
@@ -300,7 +294,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               </div>
             </div>
 
-            {formik.values.config.authenticated && (
+            {formik.values.config?.authenticated && (
               <div className="grid grid-cols-2 gap-4 col-span-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">
@@ -310,7 +304,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     type="text"
                     id="config.username"
                     name="config.username"
-                    value={formik.values.config.username || ''}
+                    value={formik.values.config?.username || ''}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
@@ -325,7 +319,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     type="password"
                     id="config.password"
                     name="config.password"
-                    value={formik.values.config.password || ''}
+                    value={formik.values.config?.password || ''}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
@@ -347,7 +341,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 type="text"
                 id="config.apiEndpoint"
                 name="config.apiEndpoint"
-                value={formik.values.config.apiEndpoint || ''}
+                value={formik.values.config?.apiEndpoint || ''}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
@@ -360,7 +354,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 type="text"
                 id="config.apiKey"
                 name="config.apiKey"
-                value={formik.values.config.apiKey || ''}
+                value={formik.values.config?.apiKey || ''}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
@@ -379,7 +373,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               type="text"
               id="config.webSocketUrl"
               name="config.webSocketUrl"
-              value={formik.values.config.webSocketUrl || ''}
+              value={formik.values.config?.webSocketUrl || ''}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
@@ -434,9 +428,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 Type
               </label>
               <select
-                id="type"
-                name="type"
-                value={formik.values.type}
+                id="deviceType"
+                name="deviceType"
+                value={formik.values.deviceType}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 className={inputClass}
@@ -457,7 +451,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 type="text"
                 id="serialNumber"
                 name="serialNumber"
-                value={formik.values.serialNumber}
+                value={formik.values.serialNumber || ''}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 className={inputClass}
@@ -577,7 +571,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               <select
                 id="config.connectionType"
                 name="config.connectionType"
-                value={formik.values.config.connectionType}
+                value={formik.values.config?.connectionType || 'http'}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 className={inputClass}
@@ -590,7 +584,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               </select>
             </div>
 
-            {formik.values.type === 'CAMERA' && (
+            {formik.values.deviceType === 'CAMERA' && (
               <>
                 <div className="flex flex-col">
                   <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
@@ -599,7 +593,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                   <select
                     id="config.resolution"
                     name="config.resolution"
-                    value={formik.values.config.resolution || ''}
+                    value={formik.values.config?.resolution || '1920x1080'}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     className={inputClass}
@@ -619,7 +613,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     type="number"
                     id="config.fps"
                     name="config.fps"
-                    value={formik.values.config.fps || ''}
+                    value={formik.values.config?.fps || 30}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     min="1"
@@ -651,7 +645,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     name={`ppe-${item.id}`}
                     type="checkbox"
                     className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                    checked={formik.values.ppeItems.includes(item.id)}
+                    checked={Array.isArray(formik.values.ppeItems) && formik.values.ppeItems.includes(item.id)}
                     onChange={(e) =>
                       handlePPEItemChange(item.id, e.target.checked)
                     }

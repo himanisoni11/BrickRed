@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconType } from 'react-icons';
-import DashboardCard from '@/components/common/DashboardCard';
+import DashboardCard from '@/components/shared/DashboardCard';
 
 interface StatusTileItem {
   title: string;
