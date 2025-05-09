@@ -1,3 +1,4 @@
+import { DeviceStatus } from '@prisma/client';
 import React from 'react';
 import { BsCameraVideo, BsCameraVideoOff } from 'react-icons/bs';
 import { FiWifi } from 'react-icons/fi';
@@ -6,7 +7,7 @@ interface CameraStatusTileProps {
   id: string;
   name: string;
   location: string;
-  status: 'online' | 'offline';
+  status: DeviceStatus;
   zone: string;
   connectionType?: string;
   ipAddress?: string;
@@ -50,13 +51,13 @@ const CameraStatusTile: React.FC<CameraStatusTileProps> = ({
           className={`
           flex items-center justify-center rounded-full p-1
           ${
-            status === 'online'
+            status === DeviceStatus.ONLINE
               ? 'text-green-500 dark:text-green-400'
               : 'text-red-500 dark:text-red-400'
           }
         `}
         >
-          {status === 'online' ? (
+          {status === DeviceStatus.ONLINE ? (
             <BsCameraVideo className="h-4 w-4" />
           ) : (
             <BsCameraVideoOff className="h-4 w-4" />
@@ -77,13 +78,13 @@ const CameraStatusTile: React.FC<CameraStatusTileProps> = ({
           className={`
           inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium
           ${
-            status === 'online'
+            status === DeviceStatus.ONLINE
               ? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300'
               : 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300'
           }
         `}
         >
-          {status === 'online' ? 'Online' : 'Offline'}
+          {status === DeviceStatus.ONLINE ? DeviceStatus.ONLINE : DeviceStatus.OFFLINE}
         </span>
       </div>
       {ipAddress && (

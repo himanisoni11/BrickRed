@@ -1,11 +1,16 @@
-import { Analytics } from '@/components/teamDashboard/ppe/analytics';
+import { PPEAnalytics } from '@/components/teamDashboard/ppe/analytics';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';
-import { withTenantAccess } from 'utils/tenantAccess';
+import { useTenantAccess, withTenantAccess } from 'utils/tenantAccess';
 
-const AnalyticsPage: NextPageWithLayout = () => {
-  return <Analytics />;
+const AnalyticsPage: NextPageWithLayout = () =>{
+  const {tenantType} = useTenantAccess();
+
+  console.log(tenantType)
+  if (tenantType == 'PPE') {
+    return <PPEAnalytics />;
+  }
 };
 
 export async function getServerSideProps({

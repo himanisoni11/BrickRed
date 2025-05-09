@@ -1,10 +1,10 @@
-import LoadingSpinner from '@/components/shared/LoadingSpinner';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';
 import { useState, useEffect } from 'react';
-import { LiveMonitoringPage } from '@/components/teamDashboard/ppe/liveMonitoring/index';
+import { LiveMonitoringPage } from '@/components/teamDashboard/liveMonitoring/index';
 import { withTenantAccess } from 'utils/tenantAccess';
+import { Loading } from '@/components/shared';
 
 const LiveMonitoring: NextPageWithLayout = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -16,7 +16,7 @@ const LiveMonitoring: NextPageWithLayout = () => {
   }, []);
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return <Loading />;
   }
 
   return <LiveMonitoringPage />;

@@ -62,7 +62,7 @@ export const createLocation = async (param: {
   });
 
   // Handle tenant-specific data
-  if (tenantType === 'FARM' && animals.length > 0) {
+  if (tenantType === 'Farm' && animals.length > 0) {
     await createAnimals(location.id, animals);
   }
 
@@ -84,22 +84,49 @@ export const getAllLocations = async (teamSlug: string) => {
       },
     },
     include: {
+      locationVendors: true,
+      UserLocation: true,
       Animal: true,
-      Zone: true,
+      Zone: {
+        include: {
+          devices: true,
+        },
+      },
+      
     },
   });
 };
 
-export const getLocationDetails = async (locationId: string) => {
+export const getLocationDetails = async (
+  locationId: string,
+  tenantType?: string
+) => {
+  const isFarmTenant = tenantType === 'Farm';
+  const isPPETenant = tenantType === 'PPE';
+
   return await prisma.location.findUnique({
     where: {
       id: locationId,
     },
     include: {
-      Animal: true,
+      Animal: isFarmTenant || tenantType === undefined, // Include animals for Farm tenant or if no tenant type is specified
+      locationVendors:
+        !isFarmTenant
+          ? {}
+          : {
+              include: {
+                vendor: true,
+              },
+              where: {
+                vendor: {
+                  active: true,
+                },
+              },
+            }, // Include vendors for Farm tenant or if no tenant type is specified
+      UserLocation: true, // Always include UserLocation
       Zone: {
         include: {
-          devices: true,
+          devices: true
         },
       },
     },
@@ -235,7 +262,7 @@ export async function updateLocation(
   });
 
   // Then update tenant-specific data
-  if (tenantType === 'FARM' && animals.length > 0) {
+  if (tenantType === 'Farm' && animals.length > 0) {
     // Update each animal type
     for (const animal of animals) {
       const existingAnimal = await prisma.animal.findFirst({

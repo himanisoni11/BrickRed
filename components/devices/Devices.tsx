@@ -4,7 +4,7 @@ import ButtonFromTheme from '../shared/ButtonFromTheme';
 import Link from 'next/link';
 import { Table } from '../shared/table/Table';
 import { TableBodyType } from '../shared/table/TableBody';
-import { useCamerasFiltered, useAllLocationZones } from '../teamDashboard/ppe/liveMonitoring/hooks';
+import { useCamerasFiltered, useAllLocationZones } from '../teamDashboard/liveMonitoring/hooks';
 import { FiFilter, FiChevronDown } from 'react-icons/fi';
 import { WithLoadingAndError } from '../shared';
 

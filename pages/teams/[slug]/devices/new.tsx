@@ -15,7 +15,7 @@ import { useTenantType } from 'utils/tenantAccess';
 import { toast } from '@/lib/toast';
 import { IoIosArrowBack } from 'react-icons/io';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
-import { useAllLocationZones } from '@/components/teamDashboard/ppe/liveMonitoring/hooks';
+import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/hooks';
 
 export default function NewDevicePage() {
   const router = useRouter();

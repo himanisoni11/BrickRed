@@ -14,10 +14,19 @@ interface NavigationItemsProps extends NavigationProps {
 const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
   const { t } = useTranslation('common');
   const { hasAccess: isPPETenant } = useTenantType('PPE');
+  const { hasAccess: isFarmTenant } = useTenantType('Farm');
 
   const menus: MenuItem[] = [];
 
   // Only add Validate PPE menu item if the tenant type is PPE
+  if (isFarmTenant) {
+    menus.push({
+      name: 'Configure Livestock',
+      href: `/teams/${slug}/configure-livestock`,
+      icon: ShieldCheckIcon,
+      active: activePathname === `/teams/${slug}/configure-licestock`,
+    });
+  }
   if (isPPETenant) {
     menus.push({
       name: 'Configure PPE',

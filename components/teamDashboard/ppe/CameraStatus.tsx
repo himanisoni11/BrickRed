@@ -5,7 +5,7 @@ import {
   BsCameraVideoOff,
 } from 'react-icons/bs';
 import { useRouter } from 'next/router';
-import { useStatusSummary } from './liveMonitoring/hooks';
+import { useStatusSummary } from '../liveMonitoring/hooks';
 
 // Define the interface directly in this file
 interface CameraStatusData {

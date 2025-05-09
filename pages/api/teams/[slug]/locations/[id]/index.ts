@@ -40,7 +40,14 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'LOCATION', 'read');
 
-  const locations = await getLocationDetails(req.query.id as string);
+  // Get the team's tenant type
+  const tenantType = await getTeamTenantType(teamMember.teamId);
+
+  const locations = await getLocationDetails(
+    req.query.id as string,
+    tenantType
+  );
+
   res.status(200).json({ data: locations });
 };
 
@@ -70,7 +77,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Get the team's tenant type
   const tenantType = await getTeamTenantType(teamMember.teamId);
-  const isFarmTenant = tenantType === 'FARM';
+  const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
 
   // Update the location
@@ -103,6 +110,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
           },
         ]
       : [],
+
     zones: isPPETenant && zones ? zones : [],
   });
 

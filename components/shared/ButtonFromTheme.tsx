@@ -3,6 +3,7 @@ import useColors from 'hooks/useColors';
 import { useRouter } from 'next/router';
 import { ShimmerButton } from 'react-shimmer-effects';
 import React, { useMemo } from 'react';
+import classNames from 'classnames';
 import Spinner from './Spinner';
 
 interface ButtonFromThemeProps {
@@ -22,6 +23,7 @@ interface ButtonFromThemeProps {
   loading?: boolean;
   icon?: React.ReactNode;
   iconClassName?: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
@@ -36,6 +38,7 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
   loading = false,
   icon,
   iconClassName = '',
+  size = 'md',
 }) => {
   const router = useRouter();
   const { slug } = router.query;
@@ -96,9 +99,17 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
   return (
     <button
       disabled={disabled || loading}
-      className={`${className} btn dark:text-textColor text-textColor border ${
-        disabled || loading ? 'opacity-60 cursor-not-allowed' : ''
-      }`}
+      className={classNames(
+        'btn dark:text-textColor text-textColor border',
+        {
+          'opacity-60 cursor-not-allowed': disabled || loading,
+          'btn-sm text-xs px-2 py-1': size === 'sm',
+          'btn-md text-sm px-3 py-1.5': size === 'md',
+          'btn-lg text-base px-4 py-2': size === 'lg',
+          'btn-xl text-lg px-6 py-3': size === 'xl',
+        },
+        className
+      )}
       style={baseStyles}
       type={type}
       onMouseEnter={handleMouseEnter}

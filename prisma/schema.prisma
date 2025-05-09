@@ -141,6 +141,7 @@ model Location {
   LocationLicense LocationLicense[]
   UserLocation    UserLocation[]
   Zone            Zone[]
+  locationVendors LocationVendor[]  @relation
 }
 
 model PasswordReset {
@@ -201,45 +202,48 @@ model Subscription {
 }
 
 model Team {
-  id                String             @id @default(uuid())
-  name              String
-  slug              String             @unique
-  domain            String?            @unique
-  defaultRole       Role               @default(MEMBER)
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @default(now())
-  billingId         String?
-  billingProvider   String?
-  tenantTypeId      String?
-  apiKeys           ApiKey[]
-  invitations       Invitation[]
-  availableLicenses License[]
-  locations         Location[]
-  Notification      Notification[]
-  purchasedLicenses PurchasedLicense[]
-  reports           Report[]
-  TenantType        TenantType?        @relation(fields: [tenantTypeId], references: [id])
-  members           TeamMember[]
-  teamPPEItem       TeamPPEItem[]
-  teamRoles         TeamRole[]
-  theme             Theme?
-  Webhooks          Webhook[]
+  id                 String               @id @default(uuid())
+  name               String
+  slug               String               @unique
+  domain             String?              @unique
+  defaultRole        Role                 @default(MEMBER)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @default(now())
+  billingId          String?
+  billingProvider    String?
+  tenantTypeId       String?
+  useVendors         Boolean              @default(false)
+  apiKeys            ApiKey[]
+  invitations        Invitation[]
+  availableLicenses  License[]
+  locations          Location[]
+  Notification       Notification[]
+  purchasedLicenses  PurchasedLicense[]
+  reports            Report[]
+  TenantType         TenantType?          @relation(fields: [tenantTypeId], references: [id])
+  members            TeamMember[]
+  teamPPEItem        TeamPPEItem[]
+  teamRoles          TeamRole[]
+  theme              Theme?
+  Webhooks           Webhook[]
+  teamLivestockItem  TeamLivestockItem[]
+  LivestockDetection LivestockDetection[]
 
   @@index([billingId])
   @@index([tenantTypeId])
 }
 
 model TeamMember {
-  id         String     @id @default(uuid())
+  id         String    @id @default(uuid())
   teamId     String
   userId     String
-  role       Role       @default(MEMBER)
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @default(now())
+  role       Role      @default(MEMBER)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
   teamRoleId String
-  team       Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  teamRole   TeamRole   @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamRole   TeamRole  @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   Webhooks   Webhook[]
 
   @@unique([teamId, userId])
@@ -352,6 +356,32 @@ model Animal {
   Location       Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@index([locationId])
+}
+
+model Livestock {
+  id          String              @id @default(uuid())
+  name        String              @unique
+  icon        String? // Icon path
+  description String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  teamItems   TeamLivestockItem[]
+  vendorItems VendorLivestock[] // Vendors associated with this livestock
+}
+
+model TeamLivestockItem {
+  id          String    @id @default(uuid())
+  teamId      String
+  livestockId String
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  livestock   Livestock @relation(fields: [livestockId], references: [id], onDelete: Cascade)
+  team        Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, livestockId])
+  @@index([teamId])
+  @@index([livestockId])
 }
 
 model TeamRole {
@@ -477,13 +507,14 @@ model Device {
 }
 
 model FilterDevice {
-  id         String          @id @default(uuid())
-  filterId   String          @unique
-  deviceId   String          @unique
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
-  device     Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  compliance PPECompliance[]
+  id                 String               @id @default(uuid())
+  filterId           String               @unique
+  deviceId           String               @unique
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  device             Device               @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  compliance         PPECompliance[]
+  LivestockDetection LivestockDetection[]
 
   @@index([filterId])
 }
@@ -606,6 +637,37 @@ model Webhook {
   @@index([teamMemberId])
 }
 
+model Vendor {
+  id                 String               @id @default(uuid())
+  companyName        String
+  contactName        String
+  contactEmail       String
+  contactPhone       String
+  address            Json
+  active             Boolean              @default(true)
+  createdAt          DateTime             @default(now())
+  notes              String? // optional
+  locations          LocationVendor[]     @relation("VendorLocations")
+  livestockItems     VendorLivestock[]
+  LivestockDetection LivestockDetection[]
+}
+
+model VendorLivestock {
+  id          String   @id @default(uuid())
+  vendorId    String
+  livestockId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  active      Boolean  @default(true)
+
+  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  livestock Livestock @relation(fields: [livestockId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, livestockId])
+  @@index([vendorId])
+  @@index([livestockId])
+}
+
 enum EventType {
   member_created
   member_removed
@@ -715,4 +777,54 @@ enum ReportFormat {
   PDF
   EXCEL
   CSV
+}
+
+model LocationVendor {
+  id         String   @id @default(uuid())
+  locationId String
+  vendorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  active     Boolean  @default(true)
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  vendor   Vendor   @relation("VendorLocations", fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, vendorId])
+  @@index([locationId])
+  @@index([vendorId])
+}
+
+model LivestockDetection {
+  id                String             @id @default(uuid())
+  vendorId          String
+  teamId            String
+  filterId          String
+  timestamp         DateTime
+  filterRunTimeMs   Int
+  type              String
+  count             Int
+  manualCount       Int?               // Added manual count field as nullable integer
+  averageConfidence Float
+  status            DetectionStatus    @default(PENDING) // Added status enum with default value
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  vendor       Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  filterDevice FilterDevice @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([vendorId])
+  @@index([filterId])
+  @@index([timestamp])
+  @@index([type])
+  @@index([status])
+}
+
+enum DetectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  MODIFIED
 }

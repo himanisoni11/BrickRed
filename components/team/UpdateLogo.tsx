@@ -83,6 +83,7 @@ const UpdateLogo = ({ team }: { team: Team }) => {
     }
 
     toast.success(t('successfully-updated'));
+    window.location.reload();
   };
 
   return (

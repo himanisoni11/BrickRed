@@ -5,10 +5,10 @@ export const WEBVIS_URLS = {
   // URLs are organized by purpose
   STREAM: {
     URL:
-      process.env.NEXT_PUBLIC_WEBVIS_STREAM_URL || 'http://172.206.1.94:8001',
+      process.env.NEXT_PUBLIC_WEBVIS_STREAM_URL || 'http://132.145.163.159:8001',
   },
   DATA: {
-    URL: process.env.NEXT_PUBLIC_WEBVIS_DATA_URL || 'http://172.206.1.94:8002',
+    URL: process.env.NEXT_PUBLIC_WEBVIS_DATA_URL || 'http://132.145.163.159:8001',
   },
 };
 

@@ -1,8 +1,8 @@
 import React from 'react';
-import { Camera } from './types';
+import { DeviceData } from 'hooks/useZoneDevice';
 
 interface CameraCardProps {
-  camera: Camera;
+  camera: DeviceData;
   onClick: (id: string) => void;
 }
 
@@ -11,14 +11,13 @@ const CameraCard: React.FC<CameraCardProps> = ({ camera, onClick }) => {
   const safeCamera = {
     id: camera?.id || 'unknown',
     name: camera?.name || 'Unknown Camera',
-    zone: camera?.zone || 'Unknown Zone',
-    location: camera?.location || 'Unknown Location',
-    status: (camera?.status === 'online' ? 'online' : 'offline') as
+    zone: camera?.zone?.name || 'Unknown Zone',
+    location: camera?.zone?.location?.name || 'Unknown Location',
+    status: (camera?.status === 'ONLINE' ? 'online' : 'offline') as
       | 'online'
       | 'offline',
     ipAddress: camera?.ipAddress,
-    connection: camera?.connection,
-    lastSnapshot: camera?.lastSnapshot,
+    config: camera?.config,
   };
 
   // Check if camera is online

@@ -11,7 +11,7 @@ import { BsCameraVideo } from 'react-icons/bs';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { DeviceStatus, DeviceType } from '@prisma/client';
 import DeviceModal from '@/components/devices/DeviceModal';
-import { useZoneDetails } from '@/components/teamDashboard/ppe/liveMonitoring/hooks';
+import { useZoneDetails } from '@/components/teamDashboard/liveMonitoring/hooks';
 import { DeviceData } from 'hooks/useZoneDevice';
 
 const ZoneView = () => {

@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { getSession } from '@/lib/session';
 import { getUserBySession } from 'models/user';
-import { useTenantType } from 'utils/tenantAccess';
+import { useTenantType, withTenantAccess } from 'utils/tenantAccess';
 import { prisma } from 'lib/prisma';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import useOrgTheme from 'hooks/useOrgTheme';
@@ -21,7 +21,7 @@ interface PPEItem {
   active?: boolean;
 }
 
-export default function ConfigurePPEPage() {
+export function ConfigurePPEPage() {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { slug } = router.query as { slug: string };
@@ -298,3 +298,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     },
   };
 }
+
+// Wrap the component with tenant access control
+export default withTenantAccess(ConfigurePPEPage, 'configure-ppe');

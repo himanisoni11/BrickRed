@@ -9,6 +9,7 @@ import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { TeamFeature } from 'types';
 import UpdateLogo from '@/components/team/UpdateLogo';
+import FarmVendors from '@/components/team/FarmVendors';
 
 const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
   const { t } = useTranslation('common');
@@ -31,6 +32,7 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
       <div className="space-y-6 py-5 lg:px-8">
         <TeamSettings team={team} />
         <AccessControl resource="team" actions={['update']}>
+          <FarmVendors team={team} />
           <UpdateColors team={team} />
           <UpdateLogo team={team} />
         </AccessControl>

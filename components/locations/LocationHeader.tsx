@@ -23,7 +23,7 @@ const LocationHeader: React.FC<LocationHeaderProps> = ({
     if (originalTitle.toLowerCase().includes('location')) {
       if (tenantType === 'PPE') {
         return originalTitle.replace(/location/i, 'Facility');
-      } else if (tenantType === 'FARM') {
+      } else if (tenantType === 'Farm') {
         return originalTitle.replace(/location/i, 'Farm');
       }
     }

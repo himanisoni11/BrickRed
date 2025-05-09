@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import fetcher from '@/lib/fetcher';
-import { Device, Camera, ZoneData, LocationWithZones } from './types';
+import { ZoneData, LocationWithZones } from './types';
 import { DeviceData } from 'hooks/useZoneDevice';
 
 /**
@@ -19,19 +19,6 @@ export const useTeamLocations = (teamSlug: string | undefined) => {
     () => (teamSlug ? `/api/teams/${teamSlug}/locations` : null),
     fetcher
   );
-};
-
-/**
- * Hook to fetch location details including zones
- */
-export const useLocationDetails = (
-  teamSlug: string | undefined,
-  locationId: string | undefined
-) => {
-  return useSWR(() => {
-    if (!teamSlug || !locationId) return null;
-    return `/api/teams/${teamSlug}/locations/${locationId}`;
-  }, fetcher);
 };
 
 /**
@@ -76,80 +63,6 @@ export const useAllLocationZones = (teamSlug: string | undefined) => {
     isLoading: locationsLoading || zonesLoading,
     error: locationsError || zonesError,
   };
-};
-
-/**
- * Map API device to camera format
- */
-const mapDeviceToCamera = (device: Device): Camera => {
-  // Use location from top-level property if zone.location doesn't exist
-
-  if (!device) {
-    console.error('Invalid device data: device is undefined');
-    return {
-      id: 'unknown',
-      name: 'Unknown Camera',
-      zone: 'Unknown Zone',
-      location: 'Unknown Location',
-      status: 'offline' as const,
-      ipAddress: undefined,
-      connection: undefined,
-      lastSnapshot: undefined,
-    };
-  }
-
-  // Extract location name, checking both top-level and nested properties
-  let locationName = 'Unknown Location';
-  let zoneName = 'Unknown Zone';
-
-  // If the device has a direct 'location' property, use it (from API response)
-  if (device.location && typeof device.location === 'string') {
-    locationName = device.location;
-    console.log(`Using location from top-level property: ${locationName}`);
-  }
-  // If zone is an object with location, use that
-  else if (
-    device.zone &&
-    typeof device.zone === 'object' &&
-    device.zone.location
-  ) {
-    if (typeof device.zone.location === 'object' && device.zone.location.name) {
-      locationName = device.zone.location.name;
-    } else if (typeof device.zone.location === 'string') {
-      locationName = device.zone.location;
-    }
-  }
-
-  // Handle zone name - could be a string or an object
-  if (device.zone) {
-    if (typeof device.zone === 'string') {
-      zoneName = device.zone;
-    } else if (typeof device.zone === 'object' && device.zone.name) {
-      zoneName = device.zone.name;
-    }
-  }
-
-  // Handle status in a case-insensitive way
-  const normalizedStatus = String(device.status || '').toUpperCase();
-  const status: 'online' | 'offline' =
-    normalizedStatus.includes('ONLINE') || normalizedStatus.includes('ACTIVE')
-      ? 'online'
-      : 'offline';
-
-  const mappedCamera: Camera = {
-    id: device.id,
-    name: device.name,
-    zone: zoneName,
-    location: locationName,
-    status,
-    ipAddress: device.ipAddress,
-    connection: device.config || device.connection,
-    lastSnapshot:
-      status === 'online' ? '/images/camera-placeholder-1.jpg' : undefined,
-  };
-
-  // console.log('FINAL MAPPED CAMERA:', JSON.stringify(mappedCamera, null, 2));
-  return mappedCamera;
 };
 
 /**
@@ -322,8 +235,8 @@ export const useUpdateZone = (teamSlug: string, zoneId: string) => {
 };
 
 /**
- * Simplified hook to fetch cameras with proper server-side pagination.
- * This hook fetches cameras from a single zone (or all zones if needed)
+ * Simplified hook to fetch devices with proper server-side pagination.
+ * This hook fetches devices from a single zone (or all zones if needed)
  * with pagination support.
  */
 export const useCamerasFiltered = (
@@ -364,7 +277,6 @@ export const useCamerasFiltered = (
     async (url) => {
       try {
         const response = await fetcher(url);
-        console.log('Zone API response structure:', JSON.stringify(response));
 
         if (!response || !response.data) {
           console.error('Invalid response format from API:', response);
@@ -374,8 +286,9 @@ export const useCamerasFiltered = (
           };
         }
 
+        // Return the device data directly without mapping
         return {
-          data: response.data.map(mapDeviceToCamera),
+          data: response.data,
           meta: response.meta || {
             totalCount: response.data.length,
             currentPage: page,
@@ -408,7 +321,6 @@ export const useCamerasFiltered = (
 
         console.log('Device API response data:', response.data);
 
-
         if (!response || !response.data) {
           console.error('Invalid response format from API:', response);
           return {
@@ -417,20 +329,15 @@ export const useCamerasFiltered = (
           };
         }
 
-        // Map the devices to camera format
-        const allCameras = (response.data || []).map(mapDeviceToCamera);
-
-        // Use pagination metadata from the API response if available
-        const meta = response.meta || {
-          totalCount: allCameras.length,
-          currentPage: page,
-          pageSize,
-          totalPages: Math.ceil(allCameras.length / pageSize),
-        };
-
+        // Return the device data directly without mapping
         return {
-          data: allCameras,
-          meta,
+          data: response.data,
+          meta: response.meta || {
+            totalCount: response.data.length,
+            currentPage: page,
+            pageSize,
+            totalPages: Math.ceil(response.data.length / pageSize),
+          },
         };
       } catch (error) {
         console.error('Error in multiZone fetching:', error);
@@ -465,43 +372,32 @@ export const useCamerasFiltered = (
   const transformedData = React.useMemo(() => {
     // Don't try to transform if data is not available yet
     if (isDataLoading) return undefined;
-
-    // console.log('Raw result data:', JSON.stringify(result.data, null, 2));
-
     if (result.data?.data && result.data?.meta) {
-      // Map each device explicitly to ensure location is properly set
-      const transformedCameras = result.data.data.map((device: any) => {
-        // console.log('Transforming device:', device.id);
-        const camera = mapDeviceToCamera(device);
-        // console.log('Transformed to camera with location:', camera.location);
-        return camera;
-      });
-
+      // Just return the data directly without mapping
       return {
-        data: transformedCameras,
+        data: result.data.data as DeviceData[],
         meta: result.data.meta,
       };
     }
-
-    const cameras = Array.isArray(result.data)
-      ? result.data.map(mapDeviceToCamera)
-      : [];
-
+    
+    const devices = Array.isArray(result.data) ? result.data : [];
+    
     return {
-      data: cameras,
+      data: devices as DeviceData[],
       meta: {
-        totalCount: cameras.length,
+        totalCount: devices.length,
         currentPage: page,
         pageSize,
-        totalPages: Math.ceil(cameras.length / pageSize),
+        totalPages: Math.ceil(devices.length / pageSize),
       },
     };
   }, [result.data, isDataLoading, page, pageSize]);
-
+  
+  console.log('Transformed data:', transformedData);
   return {
     data: transformedData,
     error: result.error,
-    isLoading: isDataLoading, 
+    isLoading: isDataLoading,
     mutate: result.mutate,
   };
 };

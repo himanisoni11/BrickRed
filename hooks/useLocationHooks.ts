@@ -5,6 +5,8 @@ import type {
   User,
   Animal,
   TeamMember,
+  Vendor,
+  LocationVendor
 } from '@prisma/client';
 import useSWR, { mutate } from 'swr';
 import type { ApiResponse } from 'types';
@@ -19,15 +21,20 @@ export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
   TeamMember: TeamMember;
 };
 
-export type LocationWithAnimalsAndZones = Location & {
+export type LocationVendorWithVendors = LocationVendor & {
+  vendor: Vendor;
+};
+
+export type LocationWithAnimalsAndZonesAndVendors = Location & {
   Animal: Animal[];
   Zone: Zone[];
+  locationVendors: LocationVendorWithVendors[];
 };
 
 const useLocations = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/locations`;
 
-  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZones[]>>(
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors[]>>(
     url,
     fetcher
   );
@@ -68,7 +75,7 @@ export const useUserLocations = (teamSlug: string, locationId: string) => {
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
 
-  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZones>>(
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(
     url,
     fetcher
   );

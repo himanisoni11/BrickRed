@@ -14,8 +14,9 @@ export const Table = ({
   noMoreResults,
   onPageChange,
   totalPages,
-  showDropdown = true, // New prop to control dropdown visibility
-  customDropdown = null, // New prop for custom dropdown component
+  currentPage: externalCurrentPage, // Accept current page from parent
+  showDropdown = true,
+  customDropdown = null,
 }: {
   heading?: string | ReactNode;
   cols: string[];
@@ -23,13 +24,21 @@ export const Table = ({
   noMoreResults?: boolean;
   onPageChange?: (page: number) => void;
   totalPages?: number;
+  currentPage?: number; // New prop to control pagination from outside
   showDropdown?: boolean;
   customDropdown?: ReactNode;
 }) => {
-  const [currentPage, setCurrentPage] = useState(1);
+  // Use external current page if provided, otherwise manage internally
+  const [internalCurrentPage, setInternalCurrentPage] = useState(1);
+  const currentPage = externalCurrentPage !== undefined ? externalCurrentPage : internalCurrentPage;
 
   const handlePageChange = (newPage: number) => {
-    setCurrentPage(newPage);
+    // Only update internal state if we're not controlled externally
+    if (externalCurrentPage === undefined) {
+      setInternalCurrentPage(newPage);
+    }
+    
+    // Call the parent's onPageChange handler
     if (onPageChange) {
       onPageChange(newPage);
     }
@@ -88,8 +97,8 @@ export const Table = ({
           <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />
         </table>
       </div>
-      {onPageChange && totalPages && (
-        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-t">
+      {onPageChange && totalPages && totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-t dark:border-borderColor">
           <ButtonFromTheme
             className="btn btn-primary mb-2 sm:mb-0 w-full sm:w-auto"
             onClick={() => handlePageChange(currentPage - 1)}
@@ -97,7 +106,7 @@ export const Table = ({
           >
             Previous
           </ButtonFromTheme>
-          <span className="text-center mb-2 sm:mb-0">
+          <span className="text-center mb-2 sm:mb-0 dark:text-textColor">
             Page {currentPage} of {totalPages}
           </span>
           <ButtonFromTheme

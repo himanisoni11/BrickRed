@@ -1,6 +1,6 @@
-import { Squares2X2Icon } from '@heroicons/react/24/solid';
+import { HiOutlineUsers } from "react-icons/hi2";
 import { IoLocationOutline } from 'react-icons/io5';
-import { PiUserListFill } from 'react-icons/pi';
+import { IoBusinessOutline } from "react-icons/io5";
 import useTeams from 'hooks/useTeams';
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
@@ -8,26 +8,28 @@ import { useRouter } from 'next/router';
 import React, { useState, useEffect } from 'react';
 import useCanAccess from 'hooks/useCanAccess';
 import useOrgTheme from 'hooks/useOrgTheme';
-import { HiUserAdd } from 'react-icons/hi';
+import { GrDocumentText } from "react-icons/gr";
 import { IoNewspaperOutline } from 'react-icons/io5';
-import { FaFileContract } from 'react-icons/fa6';
-import { MdLiveTv, MdAnalytics } from 'react-icons/md';
-import { AiFillHome } from 'react-icons/ai';
+import { MdLiveTv, MdOutlineAnalytics } from 'react-icons/md';
+import { BsClipboard2Data } from "react-icons/bs";
+import { GrHomeRounded } from "react-icons/gr";
 import { BsFileEarmarkBarGraph } from 'react-icons/bs';
+import { GrMultiple } from "react-icons/gr";
 import { IconType } from 'react-icons';
 import { ForwardRefExoticComponent, SVGProps, RefAttributes } from 'react';
-import { useTenantAccess } from 'utils/tenantAccess';
+import { useTenantAccess, useVendorSettings } from 'utils/tenantAccess';
+import { HiOutlineUserAdd } from "react-icons/hi";
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 // Define a type that can be either IconType or Heroicon component
 type IconComponent =
   | IconType
   | ForwardRefExoticComponent<
-      Omit<SVGProps<SVGSVGElement>, 'ref'> & {
-        title?: string;
-        titleId?: string;
-      } & RefAttributes<SVGSVGElement>
-    >;
+    Omit<SVGProps<SVGSVGElement>, 'ref'> & {
+      title?: string;
+      titleId?: string;
+    } & RefAttributes<SVGSVGElement>
+  >;
 
 // Define a type for menu items
 interface MenuItem {
@@ -59,19 +61,19 @@ const DrawerMenuList = () => {
 
   const currentTeam = (teams || []).find((team) => team.slug === teamSlug);
   const { theme } = useOrgTheme(teamSlug);
-
+  
   const secondaryColor = theme?.secondaryColor;
-
+  
   // Use the tenant access hook to determine feature visibility
   const { tenantType } = useTenantAccess('dashboard');
-
+  
   // Get the location section name based on tenant type
   const getLocationSectionName = (): string => {
     if (tenantType === 'PPE') return 'Facilities';
     if (tenantType === 'Farm') return 'Farm';
     return t('locations');
   };
-
+  
   // Dashboard group menu items for PPE tenant type
   const dashboardGroupItems = [
     {
@@ -79,7 +81,7 @@ const DrawerMenuList = () => {
       id: 1,
       slug: 'home',
       href: currentTeam ? `/teams/${currentTeam.slug}/home` : '#',
-      icon: AiFillHome,
+      icon: GrHomeRounded,
       tenantTypes: ['PPE', 'Farm'],
     },
     {
@@ -88,15 +90,15 @@ const DrawerMenuList = () => {
       slug: 'live-monitoring',
       href: currentTeam ? `/teams/${currentTeam.slug}/live-monitoring` : '#',
       icon: MdLiveTv,
-      tenantTypes: ['PPE'],
+      tenantTypes: ['PPE', 'Farm'],
     },
     {
       name: 'Analytics',
       id: 3,
       slug: 'analytics',
       href: currentTeam ? `/teams/${currentTeam.slug}/analytics` : '#',
-      icon: MdAnalytics,
-      tenantTypes: ['PPE', 'Farm'],
+      icon: MdOutlineAnalytics,
+      tenantTypes: ['PPE'],
     },
     {
       name: 'Reports',
@@ -105,6 +107,14 @@ const DrawerMenuList = () => {
       href: currentTeam ? `/teams/${currentTeam.slug}/reports` : '#',
       icon: BsFileEarmarkBarGraph,
       tenantTypes: ['PPE'],
+    },
+    {
+      name: 'Records',
+      id: 5,
+      slug: 'records',
+      href: currentTeam ? `/teams/${currentTeam.slug}/records` : '#',
+      icon: BsClipboard2Data,
+      tenantTypes: ['Farm'],
     },
   ];
 
@@ -115,7 +125,7 @@ const DrawerMenuList = () => {
       id: 1,
       slug: 'all-locations',
       href: currentTeam ? `/teams/${currentTeam.slug}/locations` : '#',
-      icon: Squares2X2Icon,
+      icon: GrMultiple,
     },
     {
       name: 'Zones',
@@ -126,20 +136,30 @@ const DrawerMenuList = () => {
     },
   ];
 
+  const {isTeamUsingVendors} = useVendorSettings({teamSlug})
+
+  const vendorItem = {
+    name: 'Vendors',
+    id: 3,
+    slug: 'vendors',
+    href: currentTeam ? `/teams/${currentTeam.slug}/vendors` : '#',
+    icon: IoBusinessOutline,
+  }
+
   const userSettingItems = [
     {
       name: 'User List',
       id: 1,
       slug: 'user-list',
       href: currentTeam ? `/teams/${currentTeam.slug}/members` : '#',
-      icon: PiUserListFill,
+      icon: HiOutlineUsers,
     },
     {
       name: 'Add New User',
       id: 2,
       slug: 'add-new-user',
       href: currentTeam ? `/teams/${currentTeam.slug}/members/new` : '#',
-      icon: HiUserAdd,
+      icon: HiOutlineUserAdd,
     },
   ];
 
@@ -155,7 +175,7 @@ const DrawerMenuList = () => {
       name: 'Licenses',
       id: 2,
       slug: 'licenses',
-      icon: FaFileContract,
+      icon: GrDocumentText,
       href: 'licenses',
     },
   ];
@@ -183,9 +203,14 @@ const DrawerMenuList = () => {
     }
   }
 
+
+  if (tenantType === 'Farm' && isTeamUsingVendors) {
+    locationItems.push(vendorItem);
+  }
+
   menus.push({
     id: 3,
-    name: getLocationSectionName(), // Use tenant-specific name
+    name: getLocationSectionName(),
     items: (locationItems || []).map((location) => ({
       id: location.id,
       name: location.name,
@@ -308,11 +333,10 @@ const DrawerMenuList = () => {
                       <li key={`${id}-${item.id}`} className="pl-3">
                         <Link href={item.href || '#'}>
                           <div
-                            className={`flex ${
-                              isActive
-                                ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
-                                : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                            } my-1 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                            className={`flex ${isActive
+                              ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
+                              : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+                              } my-1 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
                             style={{
                               color: isActive ? secondaryColor : undefined,
                               borderColor: isActive

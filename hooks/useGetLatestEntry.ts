@@ -1,8 +1,7 @@
 import { convertToUserLocalDate } from '@/lib/stream/streamHelper';
 import { useEffect, useState } from 'react';
 
-export const useGetLatestEntry = () => {
-  const baseUrl = `http://172.206.1.94:8002`;
+export const useGetLatestEntry = (url: string) => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -10,7 +9,7 @@ export const useGetLatestEntry = () => {
   useEffect(() => {
     const fetchLatestEntry = async () => {
       try {
-        const response = await fetch(`${baseUrl}/latest-entry`);
+        const response = await fetch(`${url}latest-entry`);
         if (!response.ok) {
           throw new Error('Network response was not ok');
         }

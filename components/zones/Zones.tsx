@@ -11,7 +11,7 @@ import { MdDeleteOutline } from 'react-icons/md';
 import { BsDeviceSsd, BsCameraVideo } from 'react-icons/bs';
 import useLocations from 'hooks/useLocationHooks';
 import useZones from 'hooks/useZones';
-import { useAllLocationZones } from '@/components/teamDashboard/ppe/liveMonitoring/hooks';
+import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/hooks';
 import LocationSelect from './LocationSelect';
 import Link from 'next/link';
 

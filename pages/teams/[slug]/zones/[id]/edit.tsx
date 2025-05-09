@@ -15,7 +15,7 @@ import { IoIosArrowBack } from 'react-icons/io';
 import {
   useZoneDetails,
   useUpdateZone,
-} from '@/components/teamDashboard/ppe/liveMonitoring/hooks';
+} from '@/components/teamDashboard/liveMonitoring/hooks';
 
 const EditZone = () => {
   const router = useRouter();

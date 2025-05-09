@@ -2,34 +2,61 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { DeviceStatus, DeviceType } from '@prisma/client';
 
-export interface DeviceData {
-  id?: string;
+interface Location {
+  id: string;
   name: string;
-  deviceType: DeviceType;
-  serialNumber?: string | null;
-  model?: string | null;
-  manufacturer?: string | null;
-  ipAddress?: string | null;
-  macAddress?: string | null;
-  firmwareVersion?: string | null;
-  status: DeviceStatus;
-  config?: {
-    connectionType?: string;
-    rtspUrl?: string;
-    username?: string;
-    password?: string;
-    fps?: number | string;
-    resolution?: string;
-    authenticated?: boolean;
-    apiEndpoint?: string;
-    apiKey?: string;
-    webSocketUrl?: string;
-    [key: string]: any;
-  };
-  zoneId?: string;
-  ppeItems?: string[];
-  createdAt?: string;
-  updatedAt?: string;
+  teamId: string;
+  createdAt: string; // Or Date if you plan to parse it immediately
+  updatedAt: string; // Or Date
+  addressL1: string;
+  addressL2: string;
+  city: string;
+  email: string;
+  phone: string;
+  state: string;
+  zip: string;
+}
+
+interface Zone {
+  id: string;
+  name: string;
+  description: string;
+  locationId: string;
+  createdAt: string; // Or Date
+  updatedAt: string; // Or Date
+  location: Location;
+}
+
+interface DeviceConfig {
+  fps: number;
+  apiKey: string;
+  rtspUrl: string;
+  password: string;
+  username: string;
+  resolution: string;
+  apiEndpoint: string;
+  webSocketUrl: string;
+  authenticated: boolean;
+  connectionType: string; // You could use a literal type e.g., 'http' | 'rtsp' if known
+}
+
+export interface DeviceData {
+  id: string;
+  name: string;
+  deviceType: DeviceType; // You could use a literal type e.g., 'CAMERA' | 'SENSOR' if known
+  serialNumber: string;
+  model: string;
+  manufacturer: string;
+  ipAddress: string;
+  macAddress: string;
+  firmwareVersion: string;
+  status: DeviceStatus; // You could use a literal type e.g., 'ONLINE' | 'OFFLINE' if known
+  zoneId: string;
+  createdAt: string; // Or Date
+  updatedAt: string; // Or Date
+  lastPing: string; // Or Date
+  config: DeviceConfig;
+  zone: Zone;
 }
 
 interface UseZoneDeviceProps {
@@ -47,7 +74,7 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
   const createDevice = async (zoneId: string, deviceData: DeviceData) => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
       const response = await fetch(
         `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}/devices`,
@@ -69,9 +96,8 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
       toast.success('Device created successfully');
       return result.data;
     } catch (err) {
-      const errorMessage = err instanceof Error 
-        ? err.message 
-        : 'An unknown error occurred';
+      const errorMessage =
+        err instanceof Error ? err.message : 'An unknown error occurred';
       setError(errorMessage);
       toast.error(errorMessage);
       return null;
@@ -83,10 +109,14 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
   /**
    * Update an existing device
    */
-  const updateDevice = async (zoneId: string, deviceId: string, deviceData: DeviceData) => {
+  const updateDevice = async (
+    zoneId: string,
+    deviceId: string,
+    deviceData: DeviceData
+  ) => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
       const response = await fetch(
         `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}/devices/${deviceId}`,
@@ -108,9 +138,8 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
       toast.success('Device updated successfully');
       return result.data;
     } catch (err) {
-      const errorMessage = err instanceof Error 
-        ? err.message 
-        : 'An unknown error occurred';
+      const errorMessage =
+        err instanceof Error ? err.message : 'An unknown error occurred';
       setError(errorMessage);
       toast.error(errorMessage);
       return null;
@@ -122,10 +151,13 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
   /**
    * Get a specific device by ID
    */
-  const getDevice = async (zoneId: string, deviceId: string): Promise<DeviceData | null> => {
+  const getDevice = async (
+    zoneId: string,
+    deviceId: string
+  ): Promise<DeviceData | null> => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
       const response = await fetch(
         `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}/devices/${deviceId}`,
@@ -145,9 +177,8 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
       const result = await response.json();
       return result.data;
     } catch (err) {
-      const errorMessage = err instanceof Error 
-        ? err.message 
-        : 'An unknown error occurred';
+      const errorMessage =
+        err instanceof Error ? err.message : 'An unknown error occurred';
       setError(errorMessage);
       console.error('Error fetching device:', errorMessage);
       return null;
@@ -162,7 +193,7 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
   const deleteDevice = async (zoneId: string, deviceId: string) => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
       const response = await fetch(
         `/api/teams/${teamSlug}/locations/${locationId}/zones/${zoneId}/devices/${deviceId}`,
@@ -182,9 +213,8 @@ export const useZoneDevice = ({ teamSlug, locationId }: UseZoneDeviceProps) => {
       toast.success('Device deleted successfully');
       return true;
     } catch (err) {
-      const errorMessage = err instanceof Error 
-        ? err.message 
-        : 'An unknown error occurred';
+      const errorMessage =
+        err instanceof Error ? err.message : 'An unknown error occurred';
       setError(errorMessage);
       toast.error(errorMessage);
       return false;

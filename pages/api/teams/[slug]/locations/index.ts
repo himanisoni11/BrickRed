@@ -81,7 +81,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   });
 
   const tenantType = teamWithTenant?.TenantType?.name || 'DEFAULT';
-  const isFarmTenant = tenantType === 'FARM';
+  const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
 
   try {

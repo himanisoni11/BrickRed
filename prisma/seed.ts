@@ -337,7 +337,8 @@ async function main() {
     await generateComplianceData(cattleUSATeam.id, 'CattleUSA');
 
     console.log('Seed completed successfully!');
-  } catch (error) {
+  } 
+  catch (error) {
     console.error('Error seeding database:', error);
     process.exit(1);
   } finally {

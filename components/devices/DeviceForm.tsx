@@ -78,12 +78,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
     []
   );
 
-  // Debug initial data received in form
-  useEffect(() => {
-    if (initialData) {
-      console.log("DeviceForm received initialData:", initialData);
-    }
-  }, [initialData]);
+  // // Debug initial data received in form
+  // useEffect(() => {
+  //   if (initialData) {
+  //     console.log("DeviceForm received initialData:", initialData);
+  //   }
+  // }, [initialData]);
 
   useEffect(() => {
     // If availablePPEItems is provided as prop, use it
@@ -108,6 +108,8 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
       fetchTeamPPE();
     }
   }, [slug]);
+
+  
 
   // Create default initial values
   const defaultValues: DeviceData = {
@@ -630,7 +632,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {renderConnectionSpecificFields()}
           </div>
         </div>
-
+        
         {/* PPE Section - Only show for PPE tenants */}
         {teamPPEItems.length > 0 && (
           <div className={groupFieldClass}>

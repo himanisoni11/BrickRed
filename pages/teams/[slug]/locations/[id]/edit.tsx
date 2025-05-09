@@ -45,7 +45,7 @@ const EditLocation = () => {
 
   // Get tenant type access information
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
-  const isFarmTenant = tenantType === 'FARM';
+  const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
 
   // Function to get location type name based on tenant

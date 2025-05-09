@@ -10,11 +10,10 @@ import ComplianceOverview, {
 } from '@/components/shared/ComplianceOverview';
 import {
   useComplianceData,
-  ComplianceData,
 } from 'hooks/useComplianceData';
 import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
 
-export const Analytics: React.FC = () => {
+export const PPEAnalytics: React.FC = () => {
   const router = useRouter();
   const teamSlug = router.query.slug as string;
   const { theme } = useOrgTheme(teamSlug);

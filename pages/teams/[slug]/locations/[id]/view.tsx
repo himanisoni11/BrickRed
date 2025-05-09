@@ -26,18 +26,10 @@ import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
 import ZoneViewSection from '@/components/zones/ZoneViewSection';
 import { Zone } from 'services/zoneService';
+import Link from 'next/link';
 
 const LocationSettings = () => {
   const router = useRouter();
-  const defaultZone: Partial<Zone> = {
-    id: '',
-    name: '',
-    description: '',
-    locationId: '',
-    createdAt: '',
-    updatedAt: '',
-    devices: [],
-  };
 
   const { slug: teamSlug, id: locationId } = router.query;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -48,7 +40,7 @@ const LocationSettings = () => {
 
   // Get tenant type access information
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
-  const isFarmTenant = tenantType === 'FARM';
+  const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
 
   // Function to get location type name based on tenant
@@ -63,9 +55,11 @@ const LocationSettings = () => {
     locationId as string
   );
 
-  // When locationDetails loads, extract zones if PPE tenant
+  console.log("Location Details", locationDetails)
+
+  // When locationDetails loads, extract zones
   useEffect(() => {
-    if (isPPETenant && locationDetails) {
+    if (locationDetails && locationDetails.Zone) {
       // Zones might be stored in metadata or as direct relationship
       const locationZones: Zone[] = (locationDetails.Zone || []).map((zone) => {
         return {
@@ -83,7 +77,7 @@ const LocationSettings = () => {
 
       setZones(locationZones);
     }
-  }, [locationDetails, isPPETenant]);
+  }, [locationDetails]);
 
   const { locationUsers } = useLocationUsers(
     teamSlug as string,
@@ -335,12 +329,68 @@ const LocationSettings = () => {
             </div>
           )}
 
-          {/* Zones Information - only for PPE tenant type */}
-          {isPPETenant && (
+          {/* Vendors Section */}
+          {locationDetails && locationDetails.locationVendors && locationDetails.locationVendors.length > 0 && (
+            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+              <div className="flex justify-between border-b pb-3 items-center">
+                <h2 className="font-semibold text-xl">Vendors</h2>
+              </div>
+              <ul className="mt-4">
+                <Table
+                  cols={['Vendor Name', 'Company Name', 'Status', 'Created At', 'Actions']}
+                  body={locationDetails.locationVendors.map((locationVendors) => {
+                    return {
+                      id: locationVendors.id,
+                      cells: [
+                        {
+                          wrap: true,
+                          element: (
+                            <Link 
+                              href={`/teams/${teamSlug}/vendors/${locationVendors.vendor.id}/view`}
+                              className="text-primary hover:underline cursor-pointer"
+                            >
+                              {locationVendors.vendor.contactName}
+                            </Link>
+                          ),
+                        },
+                        { wrap: true, text: locationVendors.vendor.companyName },
+                        {
+                          wrap: true,
+                          element: (
+                            <span className={`px-2 py-1 rounded ${locationVendors.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {locationVendors.active ? 'Active' : 'Inactive'}
+                            </span>
+                          )
+                        },
+                        { wrap: true, text: new Date(locationVendors.createdAt).toLocaleDateString() },
+                        {
+                          wrap: false,
+                          actions: [
+                            {
+                              text: 'Edit Vendor',
+                              icon: (
+                                <ImPencil className="text-[#606060] dark:text-textColor" />
+                              ),
+                              onClick: () => {
+                                router.push(`/teams/${teamSlug}/vendors/${locationVendors.vendor.id}/edit`);
+                              },
+                            },
+                          ],
+                        },
+                      ],
+                    };
+                  })}
+                />
+              </ul>
+            </div>
+          )}
+
+          {/* Zones Section - use ZoneViewSection for both PPE and FARM tenants */}
+          {locationDetails && zones.length > 0 && (
             <ZoneViewSection
               zones={zones}
-              onAddZone={() => {}}
-              onEditZone={() => {}}
+              onAddZone={() => { }}
+              onEditZone={() => { }}
               onZoneClick={handleNavigateToZone}
               onViewDevices={handleViewZoneDevices}
               locationId={locationId as string}

@@ -11,13 +11,14 @@ import { WebvisStream } from '@/components/locations/WebvisStream';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import streamInputSchema from '@/lib/stream/streamInputSchema.json';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useRouter } from 'next/router';
 import { IoIosArrowBack } from 'react-icons/io';
 import { getWebvisUrl } from '@/lib/config/webvis';
+import { useVendors } from 'hooks/useVendors';
 
 // Validation schema configuration
 const getValidationSchemas: Record<string, yup.AnySchema> = {
@@ -52,13 +53,19 @@ const generateValidationSchema = (fields: any[]) =>
 
 const StreamViewer = () => {
   const router = useRouter();
-  const { id: locationId } = router.query;
+  const { id: locationId, slug: teamSlug } = router.query;
+
+  // Fetch vendors using the useVendors hook
+  const { vendors, isLoading: vendorsLoading } = useVendors(teamSlug as string);
+  const [filteredVendors, setFilteredVendors] = useState<any[]>([]);
+  const [showVendorSuggestions, setShowVendorSuggestions] = useState(false);
+  const [vendorSearchTerm, setVendorSearchTerm] = useState('');
 
   // Get WebVis URL from config instead of router query
   const WEBVIS_URL = getWebvisUrl('STREAM', locationId as string);
 
   const metadata = useWebvisData(WEBVIS_URL);
-  const { data: latestEntry, isLoading, isError } = useGetLatestEntry();
+  const { data: latestEntry, isLoading, isError } = useGetLatestEntry(WEBVIS_URL);
   const [connectionError, setConnectionError] = useState(false);
   const [errorDetails, setErrorDetails] = useState<{
     message: string;
@@ -85,7 +92,7 @@ const StreamViewer = () => {
         ...values,
         [field.name]: latestEntry
           ? latestEntry[field.name]
-          : field.name === 'vendor_date'
+          : field.name === 'vendor_date' || field.name === 'vendorDate'
             ? new Date().toISOString().slice(0, 10)
             : '',
       }),
@@ -134,6 +141,44 @@ const StreamViewer = () => {
       }
     },
   });
+
+  // Handle vendor search input change
+  const handleVendorInputChange = (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
+    const searchTerm = e.target.value;
+    setVendorSearchTerm(searchTerm);
+    formik.setFieldValue(fieldName, searchTerm);
+    
+    if (searchTerm.trim() === '') {
+      setFilteredVendors([]);
+      setShowVendorSuggestions(false);
+      return;
+    }
+    
+    const filtered = vendors.filter(vendor => 
+      vendor.companyName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    
+    setFilteredVendors(filtered);
+    setShowVendorSuggestions(true);
+  };
+
+  // Handle vendor selection from dropdown
+  const handleVendorSelect = (vendor: any, vendorNameField: string) => {
+    // Set the vendor name in the form field
+    formik.setFieldValue(vendorNameField, vendor.companyName);
+    setVendorSearchTerm(vendor.companyName);
+    
+    // Find vendor_id field in schema and update its value
+    const vendorIdField = streamInputSchema.stream.inputFields.find(
+      field => field.name === 'vendor_id' || field.name === 'vendorId'
+    );
+    
+    if (vendorIdField) {
+      formik.setFieldValue(vendorIdField.name, vendor.id);
+    }
+    
+    setShowVendorSuggestions(false);
+  };
 
   useEffect(() => {
     if (isLoading) return;
@@ -202,7 +247,16 @@ const StreamViewer = () => {
             {streamInputSchema.stream.inputFields
               .filter((field) => field.type !== 'date')
               .map((field) => (
-                <InputField key={field.name} field={field} formik={formik} />
+                <InputField 
+                  key={field.name} 
+                  field={field} 
+                  formik={formik} 
+                  vendors={vendors}
+                  filteredVendors={filteredVendors}
+                  showVendorSuggestions={showVendorSuggestions}
+                  handleVendorInputChange={handleVendorInputChange}
+                  handleVendorSelect={handleVendorSelect}
+                />
               ))}
           </div>
 
@@ -256,31 +310,108 @@ const StreamViewer = () => {
   );
 };
 
-// Reusable InputField Component
-const InputField = ({ field, formik }: { field: any; formik: any }) => (
-  <div className="mb-0">
-    <label
-      className="block text-gray-700 dark:text-textColor text-sm font-bold mb-2"
-      htmlFor={field.name}
-    >
-      {field.label}
-    </label>
-    <input
-      type={field.type === 'date' ? 'date' : field.type}
-      name={field.name}
-      id={field.name}
-      value={formik.values[field.name]}
-      onChange={formik.handleChange}
-      onBlur={formik.handleBlur}
-      className={`shadow-none appearance-none border rounded w-full py-2 px-3 text-gray-700 dark:text-textColor dark:bg-surfaceColor dark:border-borderColor leading-tight focus:outline-none focus:shadow-outline ${field.type === 'date' ? 'date-input' : 'bg-white'}`}
-    />
-    {formik.touched[field.name] && formik.errors[field.name] && (
-      <div className="text-red-500 text-sm mt-1">
-        {formik.errors[field.name]}
-      </div>
-    )}
-  </div>
-);
+// Updated InputField Component with vendor autocomplete
+const InputField = ({ 
+  field, 
+  formik, 
+  vendors, 
+  filteredVendors, 
+  showVendorSuggestions,
+  handleVendorInputChange,
+  handleVendorSelect
+}: { 
+  field: any; 
+  formik: any;
+  vendors?: any[];
+  filteredVendors?: any[];
+  showVendorSuggestions?: boolean;
+  handleVendorInputChange?: (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => void;
+  handleVendorSelect?: (vendor: any, fieldName: string) => void;
+}) => {
+  const isVendorField = field.name.toLowerCase().includes('vendor') && 
+                        !field.name.toLowerCase().includes('vendor_id') && 
+                        !field.name.toLowerCase().includes('vendorid') &&
+                        !field.name.toLowerCase().includes('date');
+  
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(event.target as Node)) {
+        if (showVendorSuggestions && handleVendorSelect) {
+          // Keep the current input value but close the dropdown
+          handleVendorSelect({ companyName: formik.values[field.name], id: '' }, field.name);
+        }
+      }
+    }
+    
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showVendorSuggestions, formik.values, field.name, handleVendorSelect]);
+
+  return (
+    <div className="mb-0 relative">
+      <label
+        className="block text-gray-700 dark:text-textColor text-sm font-bold mb-2"
+        htmlFor={field.name}
+      >
+        {field.label}
+      </label>
+      
+      {isVendorField && handleVendorInputChange && handleVendorSelect ? (
+        <>
+          <input
+            type="text"
+            name={field.name}
+            id={field.name}
+            value={formik.values[field.name]}
+            onChange={(e) => handleVendorInputChange(e, field.name)}
+            onBlur={formik.handleBlur}
+            className="shadow-none appearance-none border rounded w-full py-2 px-3 text-gray-700 dark:text-textColor dark:bg-surfaceColor dark:border-borderColor leading-tight focus:outline-none focus:shadow-outline bg-white"
+            autoComplete="off"
+          />
+          
+          {/* Vendor Suggestions Dropdown */}
+          {showVendorSuggestions && filteredVendors && filteredVendors.length > 0 && (
+            <div 
+              ref={suggestionsRef}
+              className="absolute z-10 mt-1 w-full bg-white dark:bg-surfaceColor border border-gray-200 dark:border-borderColor rounded-md shadow-lg max-h-60 overflow-auto"
+            >
+              {filteredVendors.map((vendor) => (
+                <div 
+                  key={vendor.id}
+                  className="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                  onClick={() => handleVendorSelect(vendor, field.name)}
+                >
+                  {vendor.companyName}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <input
+          type={field.type === 'date' ? 'date' : field.type}
+          name={field.name}
+          id={field.name}
+          value={formik.values[field.name]}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          className={`shadow-none appearance-none border rounded w-full py-2 px-3 text-gray-700 dark:text-textColor dark:bg-surfaceColor dark:border-borderColor leading-tight focus:outline-none focus:shadow-outline ${field.type === 'date' ? 'date-input' : 'bg-white'}`}
+        />
+      )}
+      
+      {formik.touched[field.name] && formik.errors[field.name] && (
+        <div className="text-red-500 text-sm mt-1">
+          {formik.errors[field.name]}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export async function getServerSideProps({
   locale,

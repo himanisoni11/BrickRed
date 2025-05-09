@@ -1,5 +1,4 @@
 import React from 'react';
-import { User } from '@prisma/client';
 import { Table } from '@/components/shared/table/Table';
 import { ImPencil } from 'react-icons/im';
 import { BsThreeDots } from 'react-icons/bs';

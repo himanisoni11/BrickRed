@@ -8,7 +8,7 @@ const tdClassBase = 'px-6 py-3 text-sm text-gray-500 dark:text-textColor';
 const tdClass = `whitespace-nowrap ${tdClassBase}`;
 const tdClassWrap = `break-all ${tdClassBase}`;
 
-interface TableBodyCell {
+export interface TableBodyCell {
   wrap?: boolean;
   text?: string;
   minWidth?: number;
@@ -67,7 +67,7 @@ export const TableBody = ({
         return (
           <tr key={row.id} className={trClass}>
             <td className={tdClass} style={{ width: '50px' }}>
-              {rowIndex + 1}
+              {/* {rowIndex + 1} */}
             </td>
             {row.cells?.map((cell: any, index: number) => {
               return (

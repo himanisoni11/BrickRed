@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import type { GetServerSidePropsContext } from 'next';
 import type { Team } from '@prisma/client';
 import React from 'react';
+import { defaultHeaders } from '@/lib/common';
 
 /**
  * Types for tenant access control
@@ -33,10 +34,16 @@ interface CacheEntry {
  * This can be extended as new tenant types and features are added.
  */
 export const TENANT_FEATURES: TenantFeatureMap = {
-  PPE: ['dashboard', 'live-monitoring', 'analytics', 'reports'],
+  PPE: [
+    'dashboard',
+    'live-monitoring',
+    'analytics',
+    'reports',
+    'configure-ppe',
+  ],
   CLINICAL: ['patients', 'appointments', 'medical-records', 'dashboard'],
   RETAIL: ['inventory', 'pos', 'customers', 'dashboard'],
-  FARM: ['dashboard', 'crop-management', 'equipment-tracking'],
+  Farm: ['dashboard', 'records', 'live-monitoring', 'configure-livestock', 'vendors'],
   DEFAULT: ['dashboard'],
 };
 
@@ -49,6 +56,7 @@ const CACHE_TTL = 60000; // 1 minute in milliseconds
 
 /**
  * Hook to check if the current team has access to a specific feature
+ * Integrates vendor settings check for Farm tenant type
  * @param feature The feature to check access for (optional)
  * @returns Object with loading state, access boolean, and tenant info
  */
@@ -62,17 +70,21 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
     tenantType: null,
     features: [],
   });
+  
+  // Get vendor settings
+  const { isTeamUsingVendors, isLoading: vendorSettingsLoading } = 
+    useVendorSettings({ teamSlug: teamSlug || '' });
 
-  // Generate a cache key based on the team slug and feature
+  // Generate a cache key based on the team slug, feature, and vendor settings
   const cacheKey = useMemo(
-    () => `${teamSlug || ''}:${feature || 'all'}`,
-    [teamSlug, feature]
+    () => `${teamSlug || ''}:${feature || 'all'}:${isTeamUsingVendors}`,
+    [teamSlug, feature, isTeamUsingVendors]
   );
 
   // Check access and manage cache
   useEffect(() => {
-    // If teams are still loading or no team slug, we're not ready to determine access
-    if (teamsLoading || !teamSlug) return;
+    // If teams are still loading, vendor settings are loading, or no team slug, we're not ready
+    if (teamsLoading || vendorSettingsLoading || !teamSlug) return;
 
     // Check cache first
     const cachedResult = accessCache.get(cacheKey);
@@ -99,8 +111,14 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
     }
 
     const tenantType = currentTeam.TenantType?.name || 'DEFAULT';
-    const allowedFeatures =
-      TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT;
+    
+    // Get base allowed features
+    let allowedFeatures = [...(TENANT_FEATURES[tenantType] || TENANT_FEATURES.DEFAULT)];
+    
+    // If this is a Farm tenant and vendors are disabled, remove the vendors feature
+    if (tenantType === 'Farm' && isTeamUsingVendors === false && allowedFeatures.includes('vendors')) {
+      allowedFeatures = allowedFeatures.filter(f => f !== 'vendors');
+    }
 
     const result: TenantFeatureAccess = {
       isLoading: false,
@@ -111,7 +129,7 @@ export function useTenantAccess(feature?: string): TenantFeatureAccess {
 
     setAccessState(result);
     accessCache.set(cacheKey, { timestamp: now, result });
-  }, [teamsLoading, teams, teamSlug, feature, cacheKey]);
+  }, [teamsLoading, teams, teamSlug, feature, cacheKey, isTeamUsingVendors, vendorSettingsLoading]);
 
   return accessState;
 }
@@ -169,9 +187,9 @@ export function withTenantAccess<P extends object>(
       useTenantAccess(requiredFeature);
     const teamSlug = router.query.slug as string | undefined;
 
-    // Default fallback is the dashboard
+    // Default fallback is the 404
     const redirectUrl =
-      fallbackUrl || (teamSlug ? `/teams/${teamSlug}/dashboard` : '/');
+      fallbackUrl || (teamSlug ? `/teams/${teamSlug}/404` : '/');
 
     useEffect(() => {
       // Only redirect if we've confirmed no access and we have a team slug
@@ -306,3 +324,105 @@ export const TenantFeature: React.FC<{
   // Use standard return without JSX syntax in .ts file
   return hasAccess ? children : fallback;
 };
+
+/**
+ * Hook to manage vendor settings for a team
+ * @returns Object with vendor settings and methods to update them
+ */
+export function useVendorSettings({ teamSlug }: { teamSlug: string }): {
+  isTeamUsingVendors: boolean | null;
+  isLoading: boolean;
+  error: string | null;
+  updateVendorSettings: (useVendors: boolean) => Promise<void>;
+} {
+  const [useVendors, setUseVendors] = useState<boolean | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch the current vendor settings
+  useEffect(() => {
+    if (!teamSlug) {
+      setIsLoading(false);
+      return;
+    }
+
+    const fetchVendorSettings = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/teams/${teamSlug}/toggleVendorSetting`,
+          {
+            method: 'GET',
+            headers: defaultHeaders,
+          }
+        );
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(
+            data.error?.message || 'Failed to fetch vendor settings'
+          );
+        }
+
+        const data = await response.json();
+        setUseVendors(data.useVendors);
+        setError(null);
+      } catch (err: any) {
+        setError(
+          err.message || 'An error occurred while fetching vendor settings'
+        );
+        console.error('Error fetching vendor settings:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchVendorSettings();
+  }, [teamSlug]);
+
+  // Function to update vendor settings
+  const updateVendorSettings = async (newUseVendors: boolean) => {
+    if (!teamSlug) {
+      setError('No team selected');
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const response = await fetch(
+        `/api/teams/${teamSlug}/toggleVendorSetting`,
+        {
+          method: 'PUT',
+          headers: defaultHeaders,
+          body: JSON.stringify({ useVendors: newUseVendors }),
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(
+          data.error?.message || 'Failed to update vendor settings'
+        );
+      }
+
+      const data = await response.json();
+      setUseVendors(data.useVendors);
+      setError(null);
+    } catch (err: any) {
+      setError(
+        err.message || 'An error occurred while updating vendor settings'
+      );
+      console.error('Error updating vendor settings:', err);
+      throw err; // Re-throw to let the component handle it
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    isTeamUsingVendors: useVendors,
+    isLoading,
+    error,
+    updateVendorSettings,
+  };
+}

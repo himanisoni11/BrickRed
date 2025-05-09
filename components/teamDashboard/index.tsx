@@ -5,6 +5,7 @@ import GenericDashboard from './ppe/GenericDashboard';
 import useTeams from 'hooks/useTeams';
 import { useState, useEffect } from 'react';
 import { Loading } from '../shared';
+import FarmDashboard from './farm/FarmDashboard';
 
 export const Dashboard = () => {
   const router = useRouter();
@@ -15,6 +16,7 @@ export const Dashboard = () => {
   const teamSlug = router.query.slug as string;
   const currentTeam = (teams || []).find((team) => team.slug === teamSlug);
   const isPpeTeam = currentTeam?.TenantType?.name === 'PPE';
+  const isFarmTeam = currentTeam?.TenantType?.name === 'Farm';
 
   useEffect(() => {
     if (!isLoading) {
@@ -32,6 +34,10 @@ export const Dashboard = () => {
   // Render different dashboards based on tenant type
   if (isPpeTeam) {
     return <PPEDashboard />;
+  }
+
+  if(isFarmTeam) {
+    return <FarmDashboard teamSlug={teamSlug} />
   }
 
   // Default to generic dashboard for other tenant types

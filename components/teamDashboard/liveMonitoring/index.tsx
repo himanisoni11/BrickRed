@@ -7,7 +7,7 @@ import {
   BsCameraVideoOff,
 } from 'react-icons/bs';
 import { FiMapPin } from 'react-icons/fi';
-import DashboardHeader from '../../../shared/DashboardHeader';
+import DashboardHeader from '../../shared/DashboardHeader';
 import StatusTiles from './StatusTiles';
 import CameraFilters from './CameraFilters';
 import CameraGrid from './CameraGrid';
@@ -16,7 +16,7 @@ import DashboardSection from '@/components/shared/DashboardSection';
 import {
   useStatusSummary,
   useAllLocationZones,
-  useCamerasFiltered,
+  useCamerasFiltered as useDevicesFiltered,
 } from './hooks';
 import { Loading } from '@/components/shared';
 
@@ -68,11 +68,11 @@ export const LiveMonitoringPage: React.FC = () => {
 
   // Fetch cameras with pagination - note we pass the current page to the hook
   const {
-    data: camerasData,
-    error: camerasError,
-    isLoading: camerasLoading,
-    mutate: reloadCameras,
-  } = useCamerasFiltered(
+    data: devicesData,
+    error: devicesError,
+    isLoading: devicesLoading,
+    mutate: reloadDevices,
+  } = useDevicesFiltered(
     teamSlug,
     allZones,
     locationFilter,
@@ -184,7 +184,7 @@ export const LiveMonitoringPage: React.FC = () => {
   const handleReloadCameras = async () => {
     setIsReloading(true);
     try {
-      await reloadCameras();
+      await reloadDevices();
     } finally {
       setTimeout(() => setIsReloading(false), 500);
     }
@@ -213,15 +213,15 @@ export const LiveMonitoringPage: React.FC = () => {
   }, [locationFilter, zoneFilter, router.query.device]);
 
   // Find selected camera details
-  const selectedCameraDetails = camerasData?.data?.find(
+  const selectedCameraDetails = devicesData?.data?.find(
     (cam) => cam.id === selectedCamera
   );
 
 
-  console.log('Selected Camera Details:', camerasData);
+  console.log('Selected Camera Details:', devicesData);
 
   // Error state
-  const hasError = statusError || zonesError || camerasError;
+  const hasError = statusError || zonesError || devicesError;
 
   if (hasError) {
     return (
@@ -238,7 +238,7 @@ export const LiveMonitoringPage: React.FC = () => {
     );
   }
 
-  if(camerasLoading){
+  if(devicesLoading){
     return (
       <Loading/>
     );
@@ -288,11 +288,12 @@ export const LiveMonitoringPage: React.FC = () => {
         {/* Main Content */}
         {selectedCamera ? (
           <CameraDetailView
-            selectedCamera={selectedCamera}
-            selectedCameraDetails={selectedCameraDetails}
-            camerasData={camerasData?.data}
+            selectedDevice={selectedCamera}
+            selectedDeviceDetails={selectedCameraDetails}
+            deviceData={devicesData?.data}
             onBackClick={handleBackClick}
             onCameraSelect={handleCameraSelect}
+            reloadCameraStatus={reloadDevices}
           />
         ) : (
           <div>
@@ -306,9 +307,9 @@ export const LiveMonitoringPage: React.FC = () => {
 
             {/* Camera Grid with server pagination */}
             <CameraGrid
-              camerasData={camerasData}
-              camerasError={camerasError}
-              camerasLoading={camerasLoading || zonesLoading}
+              camerasData={devicesData}
+              camerasError={devicesError}
+              camerasLoading={devicesLoading || zonesLoading}
               locationFilter={locationFilter}
               zoneFilter={zoneFilter}
               isReloading={isReloading}
