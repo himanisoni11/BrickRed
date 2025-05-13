@@ -10,8 +10,6 @@ export default async function handler(
 ) {
   const { method } = req;
 
-  console.log('PPE Items API called with method:', method);
-
   try {
     switch (method) {
       case 'GET':
@@ -48,13 +46,11 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     try {
-      // Get all PPE items
-      console.log('Fetching PPE items');
       const ppeItems = await prisma.pPEItem.findMany({
         orderBy: { name: 'asc' },
       });
 
-      console.log('Successfully fetched PPE items:', ppeItems.length);
+
 
       return res.status(200).json({
         success: true,
@@ -72,10 +68,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           orderBy: { name: 'asc' },
         });
 
-        console.log(
-          'Successfully fetched PPE items with alternate case:',
-          ppeItems.length
-        );
 
         return res.status(200).json({
           success: true,
@@ -92,11 +84,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           const ppeItems = await prisma.pPEItem.findMany({
             orderBy: { name: 'asc' },
           });
-
-          console.log(
-            'Successfully fetched PPE items with pPEItem case:',
-            ppeItems.length
-          );
 
           return res.status(200).json({
             success: true,

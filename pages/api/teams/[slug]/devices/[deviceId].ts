@@ -98,7 +98,6 @@ export default async function handler(
       return res.status(404).json({ message: 'Device not found' });
     }
 
-    // console.log('Device found with dataaaaa:', device);
 
     // Format the response to send to the client
     const formattedDevice = {

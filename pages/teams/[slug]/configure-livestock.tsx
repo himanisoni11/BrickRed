@@ -48,18 +48,12 @@ export function ConfigureLivestockPage() {
       setIsLoading(true);
 
       try {
-        console.log('Fetching Livestock items from API...');
+
 
         // Fetch all available Livestock items
         const response = await fetch('/api/livestock-items', {
           headers: defaultHeaders,
         });
-
-        console.log(
-          'Livestock items API response status:',
-          response.status,
-          response.statusText
-        );
 
         if (!response.ok) {
           const errorText = await response.text();
@@ -83,9 +77,9 @@ export function ConfigureLivestockPage() {
           );
         }
 
-        console.log('Parsing API response...');
+
         const result = await response.json();
-        console.log('API result structure:', Object.keys(result));
+
 
         if (!result.success || !result.data) {
           console.error('API result error:', result);
@@ -95,7 +89,6 @@ export function ConfigureLivestockPage() {
           );
         }
 
-        console.log('Successfully fetched Livestock items:', result.data.length);
 
         // Get all team Livestock items to determine which ones are active
         const teamLivestockResponse = await fetch(`/api/teams/${slug}/livestock-items`);

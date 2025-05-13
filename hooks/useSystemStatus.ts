@@ -38,15 +38,6 @@ export function useSystemStatus(teamSlug: string | undefined) {
     { refreshInterval: 60000 } // refresh every minute
   );
 
-  // Log data to console without modifying UI
-  useEffect(() => {
-    if (data) {
-      console.log('System Status from API:', data);
-    }
-    if (error) {
-      console.error('System Status Error:', error);
-    }
-  }, [data, error]);
 
   return {
     data,

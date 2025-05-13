@@ -115,13 +115,13 @@ async function main() {
     }
 
     // Create livestock detection records
-    console.log('Creating livestock detection records...');
+    //console.log('Creating livestock detection records...');
     const totalRecordsToCreate = 500;
     const batchSize = 50;
     const detectionStatusOptions = Object.values(DetectionStatus);
     
     for (let i = 0; i < totalRecordsToCreate; i += batchSize) {
-      const recordsToCreate = [];
+      const recordsToCreate:any = [];
       
       for (let j = 0; j < batchSize && i + j < totalRecordsToCreate; j++) {
         // Randomly select a filter device

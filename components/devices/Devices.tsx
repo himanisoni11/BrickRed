@@ -7,6 +7,7 @@ import { TableBodyType } from '../shared/table/TableBody';
 import { useCamerasFiltered, useAllLocationZones } from '../teamDashboard/liveMonitoring/hooks';
 import { FiFilter, FiChevronDown } from 'react-icons/fi';
 import { WithLoadingAndError } from '../shared';
+import { DeviceStatus } from '@prisma/client';
 
 const Devices: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -134,18 +135,18 @@ const Devices: React.FC = () => {
   // Map camera/device data to the format expected by the Table component
   const formatDevicesForTable = (): TableBodyType[] => {
     if (!deviceData?.data) return [];
-    console.log('Cameras Data:', deviceData.data);
+
     return deviceData.data.map((device) => ({
       id: device.id,
       cells: [
         { text: device.name },
-        { text: device.zone || 'N/A' },
-        { text: device.location || 'N/A' },
+        { text: typeof device.zone === 'string' ? device.zone : device.zone?.name || 'N/A' },
+        { text: typeof device.location === 'string' ? device.location : device.location?.name || 'N/A' },
         { text: device.ipAddress || 'N/A' },
         {
           badge: {
             text: device.status.toUpperCase(),
-            color: device.status === 'online' ? 'success' : 'error'
+            color: device.status === DeviceStatus.ONLINE ? 'success' : 'error'
           }
         },
         {

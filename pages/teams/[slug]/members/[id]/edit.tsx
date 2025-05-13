@@ -63,7 +63,7 @@ const EditUser = () => {
           throw new Error('Failed to fetch user');
         }
         const data = await res.json();
-        console.log('User Data: ', data);
+
         setUser(data.data);
       } catch (error) {
         console.error('Failed to fetch user:', error);

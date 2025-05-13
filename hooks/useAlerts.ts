@@ -78,7 +78,7 @@ export function useResolveAlert(teamSlug: string | undefined) {
         return false;
       }
 
-      console.log(`Alert ${alertId} resolved successfully`);
+
       return true;
     } catch (error) {
       console.error('Failed to resolve alert:', error);

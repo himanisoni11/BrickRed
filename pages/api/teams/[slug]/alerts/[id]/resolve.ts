@@ -48,7 +48,6 @@ export default async function handler(
     // we'll just return a success response.
     // In a real-world scenario, you would update a resolution status in the database.
 
-    console.log(`Alert ${id} marked as resolved for team ${slug}`);
     res
       .status(200)
       .json({ success: true, message: `Alert ${id} marked as resolved` });

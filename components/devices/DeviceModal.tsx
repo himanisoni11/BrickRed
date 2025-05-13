@@ -57,7 +57,7 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
         ppeItems: initialDevice.ppeItems ?? [],
       };
       
-      console.log('Setting complete device:', completeDevice);
+
       setEditingDevice(completeDevice);
     }
   }, [initialDevice]);
@@ -80,7 +80,7 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
         ppeItems: formData.ppeItems ?? [],
       };
       
-      console.log('Device data to be sent:', deviceData);
+
 
       if (editingDevice?.id) {
         // Use the hook to update the device

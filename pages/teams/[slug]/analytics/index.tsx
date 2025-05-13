@@ -7,7 +7,6 @@ import { useTenantAccess, withTenantAccess } from 'utils/tenantAccess';
 const AnalyticsPage: NextPageWithLayout = () =>{
   const {tenantType} = useTenantAccess();
 
-  console.log(tenantType)
   if (tenantType == 'PPE') {
     return <PPEAnalytics />;
   }

@@ -44,7 +44,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const location = req.query.location as string;
   const zone = req.query.zone as string;
 
-  // console.log('all-devices.ts - Request query parameters:', { slug, page, pageSize, location, zone });
 
   try {
     // Basic validation
@@ -108,7 +107,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         where: whereClause,
       });
 
-      // console.log(`Found ${totalCount} total devices matching query criteria`);
 
       // Get paginated devices
       const devices = await prisma.device.findMany({
@@ -143,7 +141,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       // Calculate total pages
       const totalPages = Math.ceil(totalCount / pageSize);
 
-      // console.log(`Returning ${devices.length} devices for page ${page} out of ${totalPages} pages`);
 
       return res.status(200).json({
         data: devices,

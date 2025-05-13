@@ -46,7 +46,7 @@ export function ConfigurePPEPage() {
       setIsLoading(true);
 
       try {
-        console.log('Fetching PPE items from API...');
+
 
         // Fetch all available PPE items
         const response = await fetch('/api/ppe-items', {
@@ -54,12 +54,6 @@ export function ConfigurePPEPage() {
             Accept: 'application/json',
           },
         });
-
-        console.log(
-          'PPE items API response status:',
-          response.status,
-          response.statusText
-        );
 
         if (!response.ok) {
           const errorText = await response.text();
@@ -83,9 +77,9 @@ export function ConfigurePPEPage() {
           );
         }
 
-        console.log('Parsing API response...');
+
         const result = await response.json();
-        console.log('API result structure:', Object.keys(result));
+
 
         if (!result.success || !result.data) {
           console.error('API result error:', result);
@@ -95,7 +89,7 @@ export function ConfigurePPEPage() {
           );
         }
 
-        console.log('Successfully fetched PPE items:', result.data.length);
+
 
         // Get all team PPE items to determine which ones are active
         const teamPPEResponse = await fetch(`/api/teams/${slug}/ppe-items`);

@@ -29,7 +29,7 @@ const useVendors = (teamSlug:string) => {
               });
         if (!response.ok) throw new Error('Failed to fetch vendors');
         const data = await response.json();
-        console.log('Fetched vendors Data:', data);
+
         setVendors(data.data);
         setIsError(false);
         setIsLoading(false);
@@ -55,7 +55,7 @@ const Vendors = ({ canCreate = true }) => {
 
   const currentTeamSlug = slug as string;
 
-  console.log('Current Team vendors:', vendors, isLoading, isError);
+
 
   const filteredVendors = vendors
     ? vendors.filter((vendor) =>

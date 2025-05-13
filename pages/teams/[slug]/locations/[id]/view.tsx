@@ -55,7 +55,7 @@ const LocationSettings = () => {
     locationId as string
   );
 
-  console.log("Location Details", locationDetails)
+
 
   // When locationDetails loads, extract zones
   useEffect(() => {

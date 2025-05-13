@@ -47,14 +47,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const locationId = req.query.id as string;
   const zoneId = req.query.zoneId as string;
 
-  // console.log('devices.ts - Request query parameters:', {
-  //   slug,
-  //   page,
-  //   pageSize,
-  //   locationId,
-  //   zoneId,
-  // });
-
   try {
     // Check if this is a multi-zone or multi-location request
     // If locationId is 'All' or zoneId is 'All', redirect to all-devices endpoint
@@ -177,9 +169,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       // Calculate total pages
       const totalPages = Math.ceil(totalCount / pageSize);
 
-      console.log(
-        `Found ${devices.length} devices out of ${totalCount} total for zone ${zoneId}`
-      );
 
       return res.status(200).json({
         data: devices,

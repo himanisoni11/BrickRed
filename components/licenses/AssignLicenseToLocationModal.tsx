@@ -3,7 +3,7 @@ import { useTranslation } from 'next-i18next';
 import { FiX, FiAlertCircle, FiMapPin } from 'react-icons/fi';
 import { License, PurchasedLicense } from 'types/license';
 import useLocations, {
-  LocationWithAnimalsAndZones,
+  LocationWithAnimalsAndZonesAndVendors,
 } from 'hooks/useLocationHooks';
 import { toast } from '@/lib/toast';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
@@ -201,7 +201,7 @@ export const AssignLicenseToLocationModal = ({
     }
   };
 
-  const renderLocationItem = (location: LocationWithAnimalsAndZones) => {
+  const renderLocationItem = (location: LocationWithAnimalsAndZonesAndVendors) => {
     const isOriginallyAssigned = originalAssignedLocations.includes(
       location.id
     );

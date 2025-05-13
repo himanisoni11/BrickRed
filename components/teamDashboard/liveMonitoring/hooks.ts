@@ -180,7 +180,7 @@ export const useZoneDetails = (
     fetchZoneDetails();
   }, [teamSlug, zoneId]);
 
-  console.log('Zone details in hooks:', zoneDetails);
+
 
   return { zoneDetails, isLoading, error };
 };
@@ -319,7 +319,7 @@ export const useCamerasFiltered = (
       try {
         const response = await fetcher(url);
 
-        console.log('Device API response data:', response.data);
+
 
         if (!response || !response.data) {
           console.error('Invalid response format from API:', response);
@@ -393,7 +393,7 @@ export const useCamerasFiltered = (
     };
   }, [result.data, isDataLoading, page, pageSize]);
   
-  console.log('Transformed data:', transformedData);
+
   return {
     data: transformedData,
     error: result.error,

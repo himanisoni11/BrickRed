@@ -10,8 +10,6 @@ export default async function handler(
 ) {
   const { method } = req;
 
-  console.log('Livestock Items API called with method:', method);
-
   try {
     switch (method) {
       case 'GET':
@@ -51,7 +49,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         orderBy: { name: 'asc' },
       });
 
-      console.log('Successfully fetched livestock items:', livestockItems.length);
 
       return res.status(200).json({
         success: true,

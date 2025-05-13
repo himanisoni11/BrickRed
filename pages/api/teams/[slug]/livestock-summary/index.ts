@@ -12,7 +12,6 @@ export default async function handler(
   const { method } = req;
   const { slug } = req.query;
 
-  console.log('Livestock Summary API called with method:', method, { slug, query: req.query });
 
   try {
     switch (method) {
@@ -63,7 +62,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
       };
     }
     
-    // console.log('Team found:', { id: team.id, name: team.name });
 
     // Extract optional filters
     const { 
@@ -228,7 +226,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
         typeCount: typeDistribution.length
       };
       
-      console.log('Successfully fetched summary data');
 
       return {
         status: 200,

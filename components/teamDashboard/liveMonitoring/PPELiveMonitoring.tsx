@@ -39,7 +39,7 @@ const PPELiveMonitoring: React.FC<PPELiveMonitoringProps> = ({
     }
   }, [status, cameraIndex, videoSources]);
 
-  // console.log('Video Sources:', selectedVideoSource);
+
   // Generate random detection counts for today
   const detectionCounts = {
     helmet: Math.floor(Math.random() * 5) + 1,

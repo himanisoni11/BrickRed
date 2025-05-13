@@ -22,15 +22,6 @@ export function useTrends(
     { refreshInterval: 3600000 } // refresh every hour
   );
 
-  // Log data to console without modifying UI
-  // useEffect(() => {
-  //   if (data) {
-  //     console.log(`Trends Data (${period}) from API:`, data);
-  //   }
-  //   if (error) {
-  //     console.error('Trends Data Error:', error);
-  //   }
-  // }, [data, error, period]);
 
   return {
     data,

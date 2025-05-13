@@ -30,7 +30,7 @@ const getDevicesByLocation = (
   }
   
   return devices.filter((device) => 
-    device.zone.location.name === locationName
+    device.zone?.location.name === locationName
   );
 };
 
@@ -69,9 +69,9 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
   
   // Use device data as fallback when selectedDeviceDetails is undefined
   const deviceDetails = selectedDeviceDetails || device;
-  const locationName = deviceDetails?.zone.location.name || 'All Locations';
+  const locationName = deviceDetails?.zone?.location.name || 'All Locations';
   
-  console.log('deviceDetails', deviceData);  
+
   
   // Use the function to get filtered device data
   // setSafeDeviceData(getDevicesByLocation(deviceData, locationName));
@@ -94,7 +94,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
   const locationCameras =
     locationName === 'All Locations'
       ? totalCameras
-      : safeDeviceData.filter((cam) => cam.zone.location.name === locationName).length;
+      : safeDeviceData.filter((cam) => cam.zone?.location.name === locationName).length;
 
   const onlineDevices = safeDeviceData.filter(
     (cam) => cam.status === DeviceStatus.ONLINE
@@ -116,7 +116,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
               {deviceDetails?.name || 'Unknown Camera'}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              {deviceDetails?.zone.name || 'Unknown Zone'}
+              {deviceDetails?.zone?.name || 'Unknown Zone'}
             </p>
           </div>
         </button>
@@ -174,9 +174,9 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
                       key={device.id || 'unknown'}
                       id={device.id || 'unknown'}
                       name={device.name || 'Unknown Camera'}
-                      location={device.zone.location.name || 'Unknown Location'}
+                      location={device.zone?.location.name || 'Unknown Location'}
                       status={device.status as DeviceStatus}
-                      zone={device.zone.name || 'Unknown Zone'}
+                      zone={device.zone?.name || 'Unknown Zone'}
                       isSelected={device.id === selectedDevice}
                       onClick={onCameraSelect}
                     />

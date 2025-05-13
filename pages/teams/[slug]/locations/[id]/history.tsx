@@ -39,7 +39,6 @@ const fetchTableData = async (query, webvisUrl) => {
   }
   const response = await fetch(`${webvisUrl}/data?${params.toString()}`);
   const data = await response.json();
-  console.log('Data for table: ', data);
   return data;
 };
 

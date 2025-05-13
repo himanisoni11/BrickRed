@@ -31,7 +31,7 @@ const NewUser = () => {
   const router = useRouter();
   const { slug } = router.query;
 
-  console.log(showAddUserModal, setTeamUsers, isModalOpen);
+
 
   useEffect(() => {
     const fetchRoles = async () => {

@@ -218,7 +218,7 @@ export const LiveMonitoringPage: React.FC = () => {
   );
 
 
-  console.log('Selected Camera Details:', devicesData);
+
 
   // Error state
   const hasError = statusError || zonesError || devicesError;

@@ -102,9 +102,6 @@ export default async function handler(
       }
     });
 
-    // console.log(
-    //   `Active compliance fields for team ${slug}: ${Array.from(activeComplianceFields).join(', ')}`
-    // );
 
     // Create a map of filter IDs to zone and location info
     const filterInfo: Record<

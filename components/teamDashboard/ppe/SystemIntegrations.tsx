@@ -26,15 +26,6 @@ const SystemIntegrationsCard: React.FC<SystemIntegrationsCardProps> = ({
   // Call the hook to log data, but don't use it for UI yet
   const { data, error } = useSystemStatus(teamSlug);
 
-  React.useEffect(() => {
-    if (data) {
-      console.log('System Status from team API:', data);
-    }
-    if (error) {
-      console.error('System Status Error:', error);
-    }
-  }, [data, error]);
-
   // Static data for UI display
   const integrations: IntegrationItem[] = [
     {

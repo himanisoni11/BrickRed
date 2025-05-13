@@ -7,7 +7,6 @@ import { getSession } from '@/lib/session';
 import { getUserBySession } from 'models/user';
 import { prisma } from 'lib/prisma';
 import DeviceForm, {
-  DeviceFormData,
   TeamPPEItemWithDetails,
 } from 'components/devices/DeviceForm';
 import useOrgTheme from 'hooks/useOrgTheme';
@@ -16,6 +15,7 @@ import { toast } from '@/lib/toast';
 import { IoIosArrowBack } from 'react-icons/io';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/hooks';
+import { DeviceData } from 'hooks/useZoneDevice';
 
 export default function NewDevicePage() {
   const router = useRouter();
@@ -69,7 +69,7 @@ export default function NewDevicePage() {
     }
   };
 
-  const handleSubmit = async (formData: DeviceFormData) => {
+  const handleSubmit = async (formData: DeviceData) => {
     if (!selectedZoneId) {
       toast.error('Please select a zone for the device');
       return;
@@ -87,12 +87,11 @@ export default function NewDevicePage() {
       // Convert deviceType to enum value expected by API
       const deviceData = {
         ...formData,
-        deviceType: formData.type,
+        deviceType: formData.deviceType,
         ppeItems: formData.ppeItems,
         zoneId: selectedZoneId,
       };
 
-      console.log('Device data to be sent:', deviceData);
 
       const response = await fetch(
         `/api/teams/${slug}/locations/${selectedZone.locationId}/zones/${selectedZoneId}/devices`,

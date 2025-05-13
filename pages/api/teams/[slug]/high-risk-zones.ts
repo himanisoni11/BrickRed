@@ -66,9 +66,7 @@ export default async function handler(
       }
     });
 
-    console.log(
-      `Active compliance fields for team ${slug}: ${Array.from(activeComplianceFields).join(', ')}`
-    );
+
 
     // Configuration - minimum number of non-compliant records to be considered high risk
     // You can adjust this threshold as needed
@@ -94,14 +92,12 @@ export default async function handler(
       },
     });
 
-    console.log(`Found ${locations.length} locations for team ${slug}`);
 
     // Calculate high-risk zones based on compliance data
     const highRiskZones: ZoneRiskData[] = [];
     const zoneViolationCounts: Record<string, Record<string, number>> = {};
 
     for (const location of locations) {
-      // console.log(`Processing location: ${location.name} with ${location.Zone.length} zones`);
 
       for (const zone of location.Zone) {
         // Skip zones with no devices
@@ -177,7 +173,6 @@ export default async function handler(
 
           // Only include zones that meet the threshold
           if (isHighRiskZone || meetsThreshold) {
-            // console.log(`Adding high risk zone ${zone.name}: ${totalViolations} violations, ${complianceRate}% compliance rate`);
 
             highRiskZones.push({
               id: zone.id,
@@ -188,16 +183,12 @@ export default async function handler(
             });
 
             // Log detailed violation counts for debugging
-            // console.log(`Violation details for ${zone.name}:`, zoneViolationCounts[zone.id]);
-          } else {
-            // console.log(`Skipping zone ${zone.name}: ${totalViolations} violations (below threshold of ${MIN_VIOLATIONS_THRESHOLD})`);
-          }
+          } 
         }
       }
     }
 
     // Log summary of violations by zone
-    // console.log(`Found ${highRiskZones.length} high risk zones meeting the threshold of ${MIN_VIOLATIONS_THRESHOLD} violations`);
     Object.entries(zoneViolationCounts).forEach(([zoneId, violations]) => {
       const zone = highRiskZones.find((z) => z.id === zoneId);
       if (zone) {
@@ -205,14 +196,13 @@ export default async function handler(
           (sum, count) => sum + count,
           0
         );
-        // console.log(`${zone.name} in ${zone.location}: ${violationSum} total violations`, violations);
       }
     });
 
     // Sort by compliance rate (lowest first)
     highRiskZones.sort((a, b) => a.complianceRate - b.complianceRate);
 
-    // console.log(`Returning ${highRiskZones.length} high risk zones`);
+
     return res.status(200).json(highRiskZones);
   } catch (error) {
     console.error('Error fetching high risk zones:', error);

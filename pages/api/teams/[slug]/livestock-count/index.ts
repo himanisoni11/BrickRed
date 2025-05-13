@@ -35,11 +35,10 @@ export default async function handler(
   const cacheKey = getRequestCacheKey(req);
   const cachedResult = processedRequests.get(cacheKey);
   if (cachedResult && Date.now() - cachedResult.timestamp < 5000) { // 5 second cache
-    console.log('Returning cached result for:', cacheKey);
+
     return res.status(200).json(cachedResult.result);
   }
 
-  console.log('Livestock Count API called with method:', method, { slug, query: req.query });
 
   try {
     let result;
@@ -82,13 +81,12 @@ export default async function handler(
 
 // Get livestock detection data with optional filtering
 const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string) => {
-  console.log('Starting handleGET for livestock count', { slug, query: req.query });
   
   try {
     // Check if user is authenticated
     const session = await getSession(req, res);
     if (!session?.user?.email) {
-      console.log('Authentication failed for livestock count API');
+
       return {
         status: 401,
         data: {
@@ -101,7 +99,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
     // Get the team from slug
     const team = await getTeam({slug});
     if (!team) {
-      // console.log('Team not found for slug:', slug);
+
       return {
         status: 404,
         data: {
@@ -111,7 +109,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
       };
     }
     
-    // console.log('Team found:', { id: team.id, name: team.name });
+
 
     const { 
       status, 
@@ -205,7 +203,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
       // Extract livestock names to filter detections
       const activeTypeNames = activeTeamLivestockItems.map(item => item.livestock.name);
       
-      // console.log('Active livestock types for team:', activeTypeNames);
+
       
       // Add active livestock filter to the query
       filters.type = {
@@ -213,14 +211,14 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
       };
       
       // Get total count for pagination
-      // console.log('Fetching count with filters:', filters);
+
       const totalCount = await prisma.livestockDetection.count({
         where: filters,
       });
-      // console.log('Total count result:', totalCount);
+
 
       // Get paginated data with relations
-      // console.log('Fetching livestock detections');
+
       const livestockDetections = await prisma.livestockDetection.findMany({
         where: filters,
         orderBy: { timestamp: 'desc' },
@@ -259,7 +257,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
         },
       });
       
-      console.log('Livestock detections fetched:', livestockDetections.length);
+
 
       // Format data for client consumption
       const formattedData = livestockDetections.map(detection => {
@@ -274,14 +272,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
           const deviceData = detection.filterDevice?.device;
           const zoneData = deviceData?.zone;
           const locationData = zoneData?.location;
-          
-          // console.log('Processing detection:', { 
-          //   id: detection.id, 
-          //   hasVendor: !!detection.vendor,
-          //   hasDevice: !!deviceData,
-          //   hasZone: !!zoneData,
-          //   hasLocation: !!locationData
-          // });
+
           
           return {
             id: detection.id,
@@ -310,7 +301,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse, slug: string
         }
       }).filter(item => item !== null) as any[];
       
-      //console.log('Successfully formatted livestock detections:', formattedData.length);
 
       return {
         status: 200,
@@ -469,7 +459,6 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, slug: strin
       },
     });
 
-    console.log('Successfully created livestock detection:', newDetection.id);
 
     return {
       status: 201,
@@ -578,7 +567,6 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       data: updateData,
     });
 
-    console.log('Successfully updated livestock detection:', updatedDetection.id);
 
     return {
       status: 200,

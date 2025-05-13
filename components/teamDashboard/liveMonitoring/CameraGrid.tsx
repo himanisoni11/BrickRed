@@ -3,12 +3,12 @@ import CameraCard from './CameraCard';
 import EmptyCameraState from './EmptyCameraState';
 import ShimmerCard from './ShimmerCard';
 import Pagination from './Pagination';
-import { Camera } from './types';
+import { DeviceData } from 'hooks/useZoneDevice';
 
 interface CameraGridProps {
   camerasData:
     | {
-        data: Camera[];
+        data: DeviceData[];
         meta: {
           totalCount: number;
           currentPage: number;

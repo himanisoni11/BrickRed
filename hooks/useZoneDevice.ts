@@ -43,20 +43,22 @@ interface DeviceConfig {
 export interface DeviceData {
   id: string;
   name: string;
-  deviceType: DeviceType; // You could use a literal type e.g., 'CAMERA' | 'SENSOR' if known
+  deviceType: DeviceType;
   serialNumber: string;
   model: string;
   manufacturer: string;
   ipAddress: string;
   macAddress: string;
   firmwareVersion: string;
-  status: DeviceStatus; // You could use a literal type e.g., 'ONLINE' | 'OFFLINE' if known
+  status: DeviceStatus;
   zoneId: string;
   createdAt: string; // Or Date
   updatedAt: string; // Or Date
   lastPing: string; // Or Date
   config: DeviceConfig;
-  zone: Zone;
+  zone?: Zone; // Optional zone property
+  location?: Location; // Added optional location property
+  ppeItems?: string[]; // Optional array of strings for PPE item IDs
 }
 
 interface UseZoneDeviceProps {

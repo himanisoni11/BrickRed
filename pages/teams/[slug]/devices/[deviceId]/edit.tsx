@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { DeviceStatus, DeviceType } from '@prisma/client';
 import { IoIosArrowBack } from 'react-icons/io';
 import useZoneDevice, { DeviceData } from 'hooks/useZoneDevice';
+import useTeam from 'hooks/useTeam';
 
 interface DeviceEditPageProps {
   slug: string;
@@ -21,6 +22,9 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
   const [error, setError] = useState<string | null>(null);
   const [zoneId, setZoneId] = useState<string>('');
   const [locationId, setLocationId] = useState<string>('');
+
+  // Get team information to access tenant type
+  const { team } = useTeam();
 
   // First, we need to get the zone and location IDs from the device info
   // since getDevice requires them as parameters
@@ -95,21 +99,31 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
     try {
       // Prepare device data for API
       const deviceData: DeviceData = {
+        ...device, // Start with existing device data to maintain required fields
+        id: device.id, // Ensure ID is preserved
+        zoneId: device.zoneId, // Ensure zoneId is preserved
+        createdAt: device.createdAt, // Preserve timestamps
+        updatedAt: device.updatedAt,
+        lastPing: device.lastPing,
         name: formData.name,
-        deviceType: DeviceType[formData.deviceType as keyof typeof DeviceType],
-        serialNumber: formData.serialNumber || null,
-        model: formData.model || null,
-        manufacturer: formData.manufacturer || null,
-        ipAddress: formData.ipAddress || null,
-        macAddress: formData.macAddress || null,
-        firmwareVersion: formData.firmwareVersion || null,
-        status: DeviceStatus[formData.status as keyof typeof DeviceStatus],
+        deviceType: formData.deviceType,
+        serialNumber: formData.serialNumber,
+        model: formData.model,
+        manufacturer: formData.manufacturer,
+        ipAddress: formData.ipAddress,
+        macAddress: formData.macAddress,
+        firmwareVersion: formData.firmwareVersion,
+        status: formData.status,
         config: {
           ...formData.config,
           fps: typeof formData.config?.fps === 'string' 
             ? parseInt(formData.config?.fps, 10) 
             : formData.config?.fps,
         },
+        // Preserve optional fields if they exist
+        ppeItems: formData.ppeItems,
+        zone: device.zone,
+        location: device.location
       };
 
       // Use the hook's updateDevice function
@@ -143,9 +157,14 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
       ? (typeof fps === 'string' ? parseInt(fps, 10) : fps) 
       : 30;
     
+    // Make sure we pass a complete DeviceData object
     return {
+      // Keep all original fields from device
+      ...device,
+      // Ensure all required fields are present
+      id: device.id,
       name: device.name,
-      type: String(device.deviceType),
+      deviceType: device.deviceType,
       serialNumber: device.serialNumber ?? '',
       status: device.status,
       model: device.model ?? '',
@@ -153,8 +172,12 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
       ipAddress: device.ipAddress ?? '',
       macAddress: device.macAddress ?? '',
       firmwareVersion: device.firmwareVersion ?? '',
-      deviceType: device.deviceType,
+      zoneId: device.zoneId,
+      createdAt: device.createdAt,
+      updatedAt: device.updatedAt,
+      lastPing: device.lastPing,
       config: {
+        ...(device.config || {}),
         connectionType: device.config?.connectionType || 'rtsp',
         rtspUrl: device.config?.rtspUrl || '',
         username: device.config?.username || '',
@@ -167,6 +190,10 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
         webSocketUrl: device.config?.webSocketUrl || '',
       },
       ppeItems: device.ppeItems || [],
+      // Keep zone if it exists
+      zone: device.zone,
+      // Keep location if it exists
+      location: device.location
     };
   }, [device]);
 
@@ -201,6 +228,7 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
                 initialData={formInitialData}
                 isEdit={true}
                 isSubmitting={isSubmitting}
+                tenantType={team?.tenantTypeId!} // Pass the tenant type
               />
             </div>
           )}

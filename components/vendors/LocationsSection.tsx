@@ -2,13 +2,13 @@ import React from 'react';
 import { FormikProps } from 'formik';
 import { VendorFormData } from './types';
 import { Loading } from '@/components/shared';
-import { LocationWithAnimalsAndZones } from 'hooks/useLocationHooks';
+import { LocationWithAnimalsAndZonesAndVendors } from 'hooks/useLocationHooks';
 
 interface LocationsSectionProps {
   formik: FormikProps<VendorFormData>;
   groupFieldClass: string;
   inputClass: string;
-  locations: LocationWithAnimalsAndZones[] | undefined;
+  locations: LocationWithAnimalsAndZonesAndVendors[] | undefined;
   selectedLocations: string[];
   setSelectedLocations: (locations: string[]) => void;
   isLoading: boolean;

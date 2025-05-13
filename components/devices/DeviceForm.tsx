@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useRouter } from 'next/router';
-import { TeamPPEItem, DeviceType, DeviceStatus } from '@prisma/client';
+import { TeamPPEItem, DeviceType, DeviceStatus, Zone } from '@prisma/client';
 import { DeviceData } from 'hooks/useZoneDevice';
 
 // Connection type options
@@ -62,6 +62,7 @@ interface DeviceFormProps {
   isEdit?: boolean;
   isSubmitting?: boolean;
   availablePPEItems?: TeamPPEItemWithDetails[];
+  tenantType?: string; // Add tenant type to props
 }
 
 const DeviceForm: React.FC<DeviceFormProps> = ({
@@ -71,6 +72,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
   isEdit = false,
   isSubmitting = false,
   availablePPEItems = [],
+  tenantType = '', // Default to empty string
 }) => {
   const router = useRouter();
   const { slug } = router.query as { slug: string };
@@ -78,14 +80,13 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
     []
   );
 
-  // // Debug initial data received in form
-  // useEffect(() => {
-  //   if (initialData) {
-  //     console.log("DeviceForm received initialData:", initialData);
-  //   }
-  // }, [initialData]);
+  // Check if the tenant is a PPE tenant
+  const isPPETenant = tenantType === 'PPE';
 
   useEffect(() => {
+    // Only fetch PPE items if this is a PPE tenant
+    if (!isPPETenant) return;
+
     // If availablePPEItems is provided as prop, use it
     if (availablePPEItems.length > 0) {
       setTeamPPEItems(availablePPEItems);
@@ -107,68 +108,89 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
       };
       fetchTeamPPE();
     }
-  }, [slug]);
+  }, [slug, isPPETenant, availablePPEItems]);
 
-  
+  // Convert DeviceData to DeviceFormData format to avoid type errors
+  // Using useMemo for performance optimization
+  const formInitialData = useMemo(() => {
+    if (!initialData) return undefined;
 
-  // Create default initial values
-  const defaultValues: DeviceData = {
-    name: '',
-    deviceType: 'CAMERA',
-    serialNumber: '',
-    status: 'OFFLINE',
-    model: '',
-    manufacturer: '',
-    ipAddress: '',
-    macAddress: '',
-    firmwareVersion: '',
-    config: {
-      connectionType: 'http',
-      rtspUrl: '',
-      username: '',
-      password: '',
-      fps: 30,
-      resolution: '1920x1080',
-      authenticated: true,
-      apiEndpoint: '',
-      apiKey: '',
-      webSocketUrl: '',
-    },
-    ppeItems: [],
-  };
+    // Ensure fps is properly converted to a number
+    const fps = initialData.config?.fps;
+    const parsedFps =
+      fps !== undefined
+        ? typeof fps === 'string'
+          ? parseInt(fps, 10)
+          : fps
+        : 30;
 
-  // Ensure initialData is preserved but has all required fields
-  const formInitialValues = initialData
-    ? {
-        ...initialData,
-        // Only set defaults for missing fields
-        serialNumber: initialData.serialNumber ?? '',
-        model: initialData.model ?? '',
-        manufacturer: initialData.manufacturer ?? '',
-        ipAddress: initialData.ipAddress ?? '',
-        macAddress: initialData.macAddress ?? '',
-        firmwareVersion: initialData.firmwareVersion ?? '',
-        config: {
-          ...(initialData.config || {}),
-          // Set defaults only for missing config properties
-          connectionType: initialData.config?.connectionType ?? 'http',
-          rtspUrl: initialData.config?.rtspUrl ?? '',
-          username: initialData.config?.username ?? '',
-          password: initialData.config?.password ?? '',
-          fps: initialData.config?.fps ?? 30,
-          resolution: initialData.config?.resolution ?? '1920x1080',
-          authenticated: initialData.config?.authenticated ?? true,
-          apiEndpoint: initialData.config?.apiEndpoint ?? '',
-          apiKey: initialData.config?.apiKey ?? '',
-          webSocketUrl: initialData.config?.webSocketUrl ?? '',
-        },
-        ppeItems: initialData.ppeItems ?? [],
-      }
-    : defaultValues;
+    return {
+      // Ensure all required fields from DeviceData interface are included
+      id: initialData.id || '',
+      zoneId: initialData.zoneId || '',
+      createdAt: initialData.createdAt || '',
+      updatedAt: initialData.updatedAt || '',
+      lastPing: initialData.lastPing || '',
+      name: initialData.name,
+      deviceType: initialData.deviceType,
+      serialNumber: initialData.serialNumber ?? '',
+      status: initialData.status,
+      model: initialData.model ?? '',
+      manufacturer: initialData.manufacturer ?? '',
+      ipAddress: initialData.ipAddress ?? '',
+      macAddress: initialData.macAddress ?? '',
+      firmwareVersion: initialData.firmwareVersion ?? '',
+      config: {
+        connectionType: initialData.config?.connectionType || 'rtsp',
+        rtspUrl: initialData.config?.rtspUrl || '',
+        username: initialData.config?.username || '',
+        password: initialData.config?.password || '',
+        fps: parsedFps,
+        resolution: initialData.config?.resolution || '1920x1080',
+        authenticated: initialData.config?.authenticated ?? true,
+        apiEndpoint: initialData.config?.apiEndpoint || '',
+        apiKey: initialData.config?.apiKey || '',
+        webSocketUrl: initialData.config?.webSocketUrl || '',
+      },
+      ppeItems: initialData.ppeItems || [],
+      // Include zone property if it exists in original data
+      ...(initialData.zone && { zone: initialData.zone }),
+      // Include location property if it exists in original data
+      ...(initialData.location && { location: initialData.location }),
+    };
+  }, [initialData]);
 
   // Initialize form with Formik
   const formik = useFormik({
-    initialValues: formInitialValues,
+    initialValues: formInitialData || {
+      id: '',
+      name: '',
+      deviceType: 'CAMERA' as DeviceType, // Cast as DeviceType to fix type issue
+      serialNumber: '',
+      status: 'OFFLINE' as DeviceStatus, // Cast as DeviceStatus to fix type issue
+      model: '',
+      manufacturer: '',
+      ipAddress: '',
+      macAddress: '',
+      firmwareVersion: '',
+      zoneId: '', // Required by the interface
+      createdAt: '', // Required by the interface
+      updatedAt: '', // Required by the interface
+      lastPing: '', // Required by the interface
+      config: {
+        connectionType: 'http',
+        rtspUrl: '',
+        username: '',
+        password: '',
+        fps: 30,
+        resolution: '1920x1080',
+        authenticated: true,
+        apiEndpoint: '',
+        apiKey: '',
+        webSocketUrl: '',
+      },
+      ppeItems: [],
+    },
     enableReinitialize: true, // This ensures the form reinitializes when initialData changes
     validationSchema: Yup.object({
       name: Yup.string().required('Device name is required'),
@@ -184,34 +206,29 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
           alert('RTSP URL is required for RTSP connection type');
           return;
         }
-        if (
-          config.authenticated &&
-          (!config.username || !config.password)
-        ) {
+        if (config.authenticated && (!config.username || !config.password)) {
           alert(
             'Username and Password are required when authentication is enabled'
           );
           return;
         }
-      } else if (
-        config.connectionType === 'http' &&
-        !config.apiEndpoint
-      ) {
+      } else if (config.connectionType === 'http' && !config.apiEndpoint) {
         alert('API Endpoint is required for HTTP connection type');
         return;
-      } else if (
-        config.connectionType === 'ws' &&
-        !config.webSocketUrl
-      ) {
+      } else if (config.connectionType === 'ws' && !config.webSocketUrl) {
         alert('WebSocket URL is required for WebSocket connection type');
         return;
       }
 
-      console.log('Form submitted with values:', values);
 
-      // Make sure the submission data preserves existing values
+
+      // Make sure the submission data preserves existing values and has correct types
       const submissionData: DeviceData = {
         ...values,
+        // Ensure deviceType is of type DeviceType enum
+        deviceType: values.deviceType as DeviceType,
+        // Ensure status is of type DeviceStatus enum
+        status: values.status as DeviceStatus,
         // Set defaults only for missing fields
         serialNumber: values.serialNumber ?? '',
         model: values.model ?? '',
@@ -220,7 +237,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         macAddress: values.macAddress ?? '',
         firmwareVersion: values.firmwareVersion ?? '',
         config: values.config || {},
-        ppeItems: values.ppeItems ?? [],
+        ppeItems: values.ppeItems ?? [], // Set empty array as default if not provided
       };
 
       onSubmit(submissionData);
@@ -235,8 +252,10 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
   // Function to handle PPE item checkbox changes
   const handlePPEItemChange = (id: string, checked: boolean) => {
-    // Ensure ppeItems is always an array
-    const currentPPEItems = Array.isArray(formik.values.ppeItems) ? [...formik.values.ppeItems] : [];
+    // Initialize ppeItems as an empty array if it doesn't exist or isn't an array
+    const currentPPEItems = Array.isArray(formik.values.ppeItems)
+      ? [...formik.values.ppeItems]
+      : [];
 
     if (checked) {
       if (!currentPPEItems.includes(id)) {
@@ -632,9 +651,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {renderConnectionSpecificFields()}
           </div>
         </div>
-        
+
         {/* PPE Section - Only show for PPE tenants */}
-        {teamPPEItems.length > 0 && (
+        {isPPETenant && teamPPEItems.length > 0 && (
           <div className={groupFieldClass}>
             <h2 className="font-semibold text-xl dark:text-gray-300">
               Required PPE Equipment
@@ -647,7 +666,10 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     name={`ppe-${item.id}`}
                     type="checkbox"
                     className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-                    checked={Array.isArray(formik.values.ppeItems) && formik.values.ppeItems.includes(item.id)}
+                    checked={
+                      Array.isArray(formik.values.ppeItems) &&
+                      formik.values.ppeItems?.includes(item.id)
+                    }
                     onChange={(e) =>
                       handlePPEItemChange(item.id, e.target.checked)
                     }
@@ -683,8 +705,8 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {isSubmitting
               ? 'Saving...'
               : isEdit
-                ? 'Update Device'
-                : 'Save Device'}
+              ? 'Update Device'
+              : 'Save Device'}
           </ButtonFromTheme>
         </div>
       </div>

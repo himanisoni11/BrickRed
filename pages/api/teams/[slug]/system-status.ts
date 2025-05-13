@@ -133,7 +133,6 @@ export default async function handler(
       },
     };
 
-    // console.log(`Team ${slug} system status:`, systemStatus);
     return res.status(200).json(systemStatus);
   } catch (error) {
     console.error('Error fetching system status:', error);

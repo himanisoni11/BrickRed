@@ -48,9 +48,7 @@ export default async function handler(
     const sortOrder = (req.query.sortOrder as string) || 'desc';
 
     // Log the configuration
-    console.log(
-      `Fetching repeat offenders with at least ${minViolations} violations, limit ${limit}, sorted by ${sortBy} ${sortOrder}`
-    );
+
 
     // Find team by slug
     const team = await prisma.team.findUnique({
@@ -106,9 +104,6 @@ export default async function handler(
       }
     }
 
-    console.log(
-      `Active compliance fields: ${Array.from(activeComplianceFields).join(', ')}`
-    );
 
     // Create a map to store zone and location info by filterId
     const filterInfo: Record<
@@ -311,9 +306,7 @@ export default async function handler(
     // Apply limit after sorting
     repeatOffenders = repeatOffenders.slice(0, limit);
 
-    console.log(
-      `Found ${repeatOffenders.length} repeat offenders with ${minViolations}+ violations`
-    );
+
     return res.status(200).json(repeatOffenders);
   } catch (error) {
     console.error('Error fetching repeat offenders:', error);

@@ -24,11 +24,11 @@ const ZoneView = () => {
     isLoading,
     error,
   } = useZoneDetails(slug as string, zoneId as string);
-  console.log('Zone Details:', zone?.devices);
+
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
 
-  console.log('selectedDevice Details:', selectedDevice);
+
 
   const handleDeleteZone = async () => {
     if (
@@ -74,7 +74,6 @@ const ZoneView = () => {
 
   const handleEditDevice = (device: DeviceData) => {
    
-    console.log('Setting selected device:', device);
     setSelectedDevice(device);
     setIsDeviceModalOpen(true);
   };
