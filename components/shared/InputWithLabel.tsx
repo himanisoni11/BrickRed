@@ -16,7 +16,7 @@ const InputWithLabel = (props: InputWithLabelProps) => {
   ];
   
   if (isAuth) {
-    classes.push('bg-black', 'text-white', 'border-gray-700');
+    classes.push('bg-black', 'text-white', 'border-gray-700', 'rounded-3xl');
   } else {
     classes.push('dark:bg-surfaceColor', 'dark:border-borderColor', 'dark:border');
   }
