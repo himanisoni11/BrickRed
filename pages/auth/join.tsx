@@ -51,14 +51,23 @@ const Signup: NextPageWithLayout<
       <Head>
         <title>{t('sign-up-title') + app.name}</title>
       </Head>
-      <div className="rounded p-6 border">
+      <div className="rounded p-6">
         <div className="flex gap-2 flex-wrap">
-          {authProviders.github && <GithubButton />}
-          {authProviders.google && <GoogleButton />}
+          {/* {authProviders.github && <GithubButton />}
+          {authProviders.google && <GoogleButton />} */}
+
+          {authProviders.saml && (
+            <Link
+              href="/auth/sso"
+              className="btn bg-[#2C2C2C] rounded-3xl text-white btn-outline w-full border-[#707070]"
+            >
+              &nbsp;{t('continue-with-saml-sso')}
+            </Link>
+          )}
         </div>
 
         {(authProviders.github || authProviders.google) &&
-          authProviders.credentials && <div className="divider">{t('or')}</div>}
+          authProviders.credentials && <div className="divider before:bg-white after:bg-white">{t('or')}</div>}
 
         {authProviders.credentials && (
           <>
@@ -73,13 +82,13 @@ const Signup: NextPageWithLayout<
           </>
         )}
       </div>
-      <p className="text-center text-sm text-gray-600 mt-3 dark:text-white">
+      <p className="text-center text-sm text-white mt-3 dark:text-white">
         {t('already-have-an-account')}
         <Link
           href={`/auth/login/${params}`}
-          className="font-medium text-primary hover:text-[color-mix(in_oklab,oklch(var(--p)),black_7%)]"
+          className="font-medium ml-1 text-[#BA5CFF] underline hover:text-[color-mix(in_oklab,oklch(var(--p)),black_7%)]"
         >
-          &nbsp;{t('sign-in')}
+          {t('sign-in')}
         </Link>
       </p>
     </>

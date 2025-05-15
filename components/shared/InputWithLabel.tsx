@@ -4,16 +4,23 @@ interface InputWithLabelProps extends InputProps {
   label: string | React.ReactNode;
   error?: string;
   descriptionText?: string;
+  isAuth?: boolean;
 }
 
 const InputWithLabel = (props: InputWithLabelProps) => {
-  const { label, error, descriptionText, ...rest } = props;
+  const { label, error, descriptionText, isAuth, ...rest } = props;
 
+  // Define classes based on isAuth and error
   const classes = [
     'text-sm',
-    'dark:bg-surfaceColor',
-    'dark:border-borderColor dark:border',
   ];
+  
+  if (isAuth) {
+    classes.push('bg-black', 'text-white', 'border-gray-700');
+  } else {
+    classes.push('dark:bg-surfaceColor', 'dark:border-borderColor', 'dark:border');
+  }
+  
   if (error) {
     classes.push('input-error');
   }
@@ -22,7 +29,9 @@ const InputWithLabel = (props: InputWithLabelProps) => {
     <div className="form-control w-full">
       {typeof label === 'string' ? (
         <label className="label">
-          <span className="label-text dark:text-textColor ">{label}</span>
+          <span className={`label-text ${isAuth ? 'text-white' : 'dark:text-textColor'}`}>
+            {label}
+          </span>
         </label>
       ) : (
         label

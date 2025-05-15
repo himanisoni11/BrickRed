@@ -11,9 +11,9 @@ const TogglePasswordVisibility = ({
       type="button"
     >
       {!isPasswordVisible ? (
-        <EyeIcon className="h-6 w-4 text-primary" />
+        <EyeIcon className="h-6 w-4 text-[#BA5CFF]" />
       ) : (
-        <EyeSlashIcon className="h-6 w-4 text-primary" />
+        <EyeSlashIcon className="h-6 w-4 text-[#BA5CFF]" />
       )}
     </button>
   );
