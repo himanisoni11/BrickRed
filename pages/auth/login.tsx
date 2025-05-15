@@ -122,14 +122,27 @@ const Login: NextPageWithLayout<
           {t(message.text)}
         </Alert>
       )}
-      <div className="rounded p-6 border">
+      <div className="rounded p-6">
         <div className="flex gap-2 flex-wrap">
-          {authProviders.github && <GithubButton />}
-          {authProviders.google && <GoogleButton />}
+          {/* {authProviders.github && <GithubButton />}
+          {authProviders.google && <GoogleButton />} */}
+
+          {authProviders.saml && (
+            <Link
+              href="/auth/sso"
+              className="btn bg-[#2C2C2C] border-[#707070] rounded-3xl text-white btn-outline w-full"
+            >
+              &nbsp;{t('continue-with-saml-sso')}
+            </Link>
+          )}
         </div>
 
         {(authProviders.github || authProviders.google) &&
-          authProviders.credentials && <div className="divider">{t('or')}</div>}
+          authProviders.credentials && (
+            <div className="divider after:bg-white before:bg-white">
+              {t('or')}
+            </div>
+          )}
 
         {authProviders.credentials && (
           <form
@@ -143,6 +156,7 @@ const Login: NextPageWithLayout<
                 type="email"
                 label="Email"
                 name="email"
+                isAuth={true}
                 placeholder={t('email')}
                 value={formik.values.email}
                 error={formik.touched.email ? formik.errors.email : undefined}
@@ -150,13 +164,14 @@ const Login: NextPageWithLayout<
               />
               <div className="relative flex">
                 <InputWithLabel
+                  isAuth={true}
                   type={isPasswordVisible ? 'text' : 'password'}
                   name="password"
                   placeholder={t('password')}
                   value={formik.values.password}
                   label={
                     <label className="label">
-                      <span className="label-text dark:text-white">
+                      <span className="label-text text-white">
                         {t('password')}
                       </span>
                       <span className="label-text-alt">
@@ -188,10 +203,9 @@ const Login: NextPageWithLayout<
             <div className="mt-3 space-y-3">
               <Button
                 type="submit"
-                color="primary"
+                className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white border-none rounded-full px-5 py-2 transition-all duration-300 w-full"
                 loading={formik.isSubmitting}
                 active={formik.dirty}
-                fullWidth
                 size="md"
               >
                 {t('sign-in')}
@@ -215,23 +229,23 @@ const Login: NextPageWithLayout<
             </Link>
           )}
 
-          {authProviders.saml && (
+          {/* {authProviders.saml && (
             <Link
               href="/auth/sso"
               className="btn btn-outline w-full dark:border-white dark:text-white"
             >
               &nbsp;{t('continue-with-saml-sso')}
             </Link>
-          )}
+          )} */}
         </div>
       </div>
-      <p className="text-center text-sm text-gray-600 mt-3 dark:border-white dark:text-white">
+      <p className="text-center text-sm text-white mt-3 dark:border-white dark:text-white">
         {t('dont-have-an-account')}
         <Link
           href={`/auth/join${params}`}
-          className="font-medium text-primary hover:text-[color-mix(in_oklab,oklch(var(--p)),black_7%)]"
+          className="font-medium ml-1 text-[#BA5CFF] underline hover:text-[color-mix(in_oklab,oklch(var(--p)),black_7%)]"
         >
-          &nbsp;{t('create-a-free-account')}
+          {t('create-a-free-account')}
         </Link>
       </p>
     </>

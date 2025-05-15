@@ -54,8 +54,8 @@ function generateFilterId(): string {
 function generateWorkerIds(team: string, count: number): string[] {
   const workerIds: string[] = [];
 
-  if (team === 'Viridor') {
-    // Viridor format: VIR-W-XXXX
+  if (team === 'iAPC') {
+    // iAPC format: VIR-W-XXXX
     for (let i = 1; i <= count; i++) {
       workerIds.push(`VIR-W-${String(i).padStart(4, '0')}`);
     }
@@ -69,8 +69,8 @@ function generateWorkerIds(team: string, count: number): string[] {
   return workerIds;
 }
 
-// Viridor locations data from seedLocations.ts
-const viridorLocations: LocationData[] = [
+// iAPC locations data from seedLocations.ts
+const iAPCLocations: LocationData[] = [
   {
     name: 'Ardley ERF',
     addressL1: '123 Ardley Road',
@@ -78,7 +78,7 @@ const viridorLocations: LocationData[] = [
     city: 'Ardley',
     state: 'Oxfordshire',
     zip: 'OX27 7PH',
-    email: 'ardley@viridor.com',
+    email: 'ardley@iAPC.com',
     phone: '01865-123456',
   },
   {
@@ -88,7 +88,7 @@ const viridorLocations: LocationData[] = [
     city: 'Bristol',
     state: 'Avon',
     zip: 'BS11 9FE',
-    email: 'avonmouth@viridor.com',
+    email: 'avonmouth@iAPC.com',
     phone: '01179-234567',
   },
   {
@@ -98,7 +98,7 @@ const viridorLocations: LocationData[] = [
     city: 'Croydon',
     state: 'London',
     zip: 'CR0 4TD',
-    email: 'beddington@viridor.com',
+    email: 'beddington@iAPC.com',
     phone: '02086-345678',
   },
   {
@@ -108,7 +108,7 @@ const viridorLocations: LocationData[] = [
     city: 'Cardiff',
     state: 'Wales',
     zip: 'CF10 4GA',
-    email: 'cardiff@viridor.com',
+    email: 'cardiff@iAPC.com',
     phone: '02920-456789',
   },
 ];
@@ -199,17 +199,17 @@ async function main() {
     // Create teams with their themes
     console.log('Creating teams with themes...');
 
-    // Create Viridor team (PPE tenant)
-    const viridorTeam = await prisma.team.create({
+    // Create i-APC Consulting team (PPE tenant)
+    const iAPCTeam = await prisma.team.create({
       data: {
-        name: 'Viridor',
-        slug: 'viridor',
-        domain: 'viridor.com',
+        name: 'i-APC Consulting',
+        slug: 'i-apc-consulting',
+        domain: 'i-apc-consulting.com',
         defaultRole: Role.MEMBER,
         tenantTypeId: ppeTenantType.id,
         theme: {
           create: {
-            primaryColor: '#006E51', // Viridor green
+            primaryColor: '#006E51', // iAPC green
             secondaryColor: '#5E6A71',
           },
         },
@@ -239,22 +239,22 @@ async function main() {
     console.log('Creating admin users...');
 
     // Create a TeamRole for ADMIN permissions
-    const viridorAdminRole = await createAdminRole(viridorTeam.id);
+    const iAPCAdminRole = await createAdminRole(iAPCTeam.id);
     const cattleUSAAdminRole = await createAdminRole(cattleUSATeam.id);
 
-    // Create Viridor admin user
-    const viridorAdmin = await prisma.user.create({
+    // Create iAPC admin user
+    const iAPCAdmin = await prisma.user.create({
       data: {
-        name: 'Viridor Admin',
-        firstName: 'Viridor',
+        name: 'iApc Admin',
+        firstName: 'iAPC',
         lastName: 'Admin',
-        email: 'admin@viridor.com',
+        email: 'admin@iAPC.com',
         password: await hash('1234567890', 10),
         TeamMember: {
           create: {
-            teamId: viridorTeam.id,
+            teamId: iAPCTeam.id,
             role: Role.ADMIN,
-            teamRoleId: viridorAdminRole.id,
+            teamRoleId: iAPCAdminRole.id,
           },
         },
       },
@@ -284,13 +284,13 @@ async function main() {
     console.log('Seeding PPE items...');
     await seedPPEItems();
 
-    // Create locations, zones, devices for Viridor
-    console.log('Creating Viridor locations and infrastructure...');
-    const viridorLocationEntities = await createLocations(
-      viridorLocations,
-      viridorTeam.id
+    // Create locations, zones, devices for iAPC
+    console.log('Creating iAPC locations and infrastructure...');
+    const iAPCLocationEntities = await createLocations(
+      iAPCLocations,
+      iAPCTeam.id
     );
-    await createZonesAndDevices(viridorLocationEntities, viridorTeam.id, [
+    await createZonesAndDevices(iAPCLocationEntities, iAPCTeam.id, [
       'North Zone',
       'South Zone',
       'East Zone',
@@ -315,25 +315,25 @@ async function main() {
 
     // Associate PPE items with teams
     console.log('Associating PPE items with teams...');
-    await associatePPEItemsWithTeams(viridorTeam.id, cattleUSATeam.id);
+    await associatePPEItemsWithTeams(iAPCTeam.id, cattleUSATeam.id);
 
     // Create filter devices
     console.log('Creating filter devices...');
-    await createFilterDevices(viridorTeam.id);
+    await createFilterDevices(iAPCTeam.id);
     await createFilterDevices(cattleUSATeam.id);
 
     // Create system notifications
     console.log('Creating system notifications...');
     await createSystemNotifications(
-      viridorTeam.id,
+      iAPCTeam.id,
       cattleUSATeam.id,
-      viridorAdmin.id,
+      iAPCAdmin.id,
       cattleUSAAdmin.id
     );
 
     // Generate compliance data
     console.log('Generating compliance data...');
-    await generateComplianceData(viridorTeam.id, 'Viridor');
+    await generateComplianceData(iAPCTeam.id, 'iAPC');
     await generateComplianceData(cattleUSATeam.id, 'CattleUSA');
 
     console.log('Seed completed successfully!');
@@ -498,22 +498,22 @@ async function createAnimalData(locations: Location[]): Promise<void> {
 
 // Helper function to associate PPE items with teams
 async function associatePPEItemsWithTeams(
-  viridorTeamId: string,
+  iAPCTeamId: string,
   cattleUSATeamId: string
 ): Promise<void> {
   // Get all PPE items
   const ppeItems = await prisma.pPEItem.findMany();
 
-  // Define the specific PPE items for Viridor
-  const viridorActiveItems = ['Hard Hat', 'Gloves', 'Vest'];
+  // Define the specific PPE items for iAPC
+  const iAPCActiveItems = ['Hard Hat', 'Gloves', 'Vest'];
 
-  // Associate items with Viridor team - only the specified 3 items as active
+  // Associate items with iAPC team - only the specified 3 items as active
   for (const item of ppeItems) {
     await prisma.teamPPEItem.create({
       data: {
-        teamId: viridorTeamId,
+        teamId: iAPCTeamId,
         ppeItemId: item.id,
-        active: viridorActiveItems.includes(item.name), // Only activate specific items
+        active: iAPCActiveItems.includes(item.name), // Only activate specific items
       },
     });
   }
@@ -530,7 +530,7 @@ async function associatePPEItemsWithTeams(
   }
 
   console.log(
-    `Set PPE items for Viridor team: ${viridorActiveItems.join(', ')}`
+    `Set PPE items for iAPC team: ${iAPCActiveItems.join(', ')}`
   );
 }
 
@@ -565,9 +565,9 @@ async function createFilterDevices(teamId: string): Promise<void> {
 
 // Helper function to create system notifications
 async function createSystemNotifications(
-  viridorTeamId: string,
+  iAPCTeamId: string,
   cattleUSATeamId: string,
-  viridorAdminId: string,
+  iAPCAdminId: string,
   cattleUSAAdminId: string
 ): Promise<void> {
   // Common notifications for both teams
@@ -590,8 +590,8 @@ async function createSystemNotifications(
     },
   ];
 
-  // Viridor-specific notifications (PPE related)
-  const viridorNotifications = [
+  // iAPC-specific notifications (PPE related)
+  const iAPCNotifications = [
     {
       title: 'New PPE Compliance Reports Available',
       message:
@@ -648,7 +648,7 @@ async function createSystemNotifications(
 
   // Create common notifications for both teams
   for (const notification of commonNotifications) {
-    // For Viridor
+    // For iAPC
     await prisma.notification.create({
       data: {
         title: notification.title,
@@ -656,16 +656,16 @@ async function createSystemNotifications(
         type: notification.type,
         isGlobal: notification.isGlobal,
         status: notification.status,
-        teamId: viridorTeamId,
+        teamId: iAPCTeamId,
         User: {
-          connect: { id: viridorAdminId },
+          connect: { id: iAPCAdminId },
         },
         // Mark as read for some notifications
         readBy:
           notification.type === 'INFO'
             ? {
                 create: {
-                  userId: viridorAdminId,
+                  userId: iAPCAdminId,
                 },
               }
             : undefined,
@@ -697,8 +697,8 @@ async function createSystemNotifications(
     });
   }
 
-  // Create Viridor-specific notifications
-  for (const notification of viridorNotifications) {
+  // Create iAPC-specific notifications
+  for (const notification of iAPCNotifications) {
     await prisma.notification.create({
       data: {
         title: notification.title,
@@ -706,9 +706,9 @@ async function createSystemNotifications(
         type: notification.type,
         isGlobal: notification.isGlobal,
         status: notification.status,
-        teamId: viridorTeamId,
+        teamId: iAPCTeamId,
         User: {
-          connect: { id: viridorAdminId },
+          connect: { id: iAPCAdminId },
         },
         metadata: {
           category: 'safety',

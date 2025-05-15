@@ -92,6 +92,7 @@ const Join = ({ recaptchaSiteKey }: JoinProps) => {
           name="name"
           placeholder={t('your-name')}
           value={formik.values.name}
+          isAuth={true}
           error={formik.touched.name ? formik.errors.name : undefined}
           onChange={formik.handleChange}
         />
@@ -99,6 +100,7 @@ const Join = ({ recaptchaSiteKey }: JoinProps) => {
           type="text"
           label={t('team')}
           name="team"
+          isAuth={true}
           placeholder={t('team-name')}
           value={formik.values.team}
           error={formik.errors.team}
@@ -108,6 +110,7 @@ const Join = ({ recaptchaSiteKey }: JoinProps) => {
           type="email"
           label={t('email')}
           name="email"
+          isAuth={true}
           placeholder={t('email-placeholder')}
           value={formik.values.email}
           error={formik.errors.email}
@@ -118,6 +121,7 @@ const Join = ({ recaptchaSiteKey }: JoinProps) => {
             type={isPasswordVisible ? 'text' : 'password'}
             label={t('password')}
             name="password"
+            isAuth={true}
             placeholder={t('password')}
             value={formik.values.password}
             error={formik.errors.password}
@@ -137,10 +141,9 @@ const Join = ({ recaptchaSiteKey }: JoinProps) => {
       <div className="mt-3 space-y-3">
         <Button
           type="submit"
-          color="primary"
+          className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white border-none rounded-full px-5 py-2 transition-all duration-300 w-full"
           loading={formik.isSubmitting}
           active={formik.dirty}
-          fullWidth
           size="md"
         >
           {t('create-account')}
