@@ -525,6 +525,7 @@ model PPECompliance {
   filterId     String
   timestamp    DateTime
   compliances  Json?
+  imageUrl     String?      // Added optional image URL for the detection
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   filterDevice FilterDevice @relation(fields: [filterId], references: [filterId], onDelete: Cascade)

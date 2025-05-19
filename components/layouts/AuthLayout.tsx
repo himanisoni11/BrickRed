@@ -8,12 +8,14 @@ interface AuthLayoutProps {
   children: React.ReactNode;
   heading?: string;
   description?: string;
+  hideRightLogo?: boolean; // New prop to control right side logo visibility
 }
 
 export default function AuthLayout({
   children,
   heading,
   description,
+  hideRightLogo = false, // Default to false to maintain backward compatibility
 }: AuthLayoutProps) {
   const { t } = useTranslation('common');
 
@@ -55,33 +57,35 @@ export default function AuthLayout({
         <div className="w-full md:w-1/2 flex flex-col justify-center px-6 py-20 lg:px-8 bg-[#111111] text-white">
           {/* Logo (shown on all screens in right half) */}
           <div className="sm:mx-auto sm:w-full sm:max-w-md mb-8">
-            <div className="md:hidden flex flex-col items-center justify-center space-y-10">
-              {/* Logo for mobile - smaller size */}
-              <div className="w-20 h-20 relative">
-                <Image
-                  src={authImg}
-                  alt={app.name}
-                  width={80}
-                  height={80}
-                  className="object-contain"
-                  priority
-                  sizes="80px"
-                />
+            {!hideRightLogo && (
+              <div className="md:hidden flex flex-col items-center justify-center space-y-10">
+                {/* Logo for mobile - smaller size */}
+                <div className="w-20 h-20 relative">
+                  <Image
+                    src={authImg}
+                    alt={app.name}
+                    width={80}
+                    height={80}
+                    className="object-contain"
+                    priority
+                    sizes="80px"
+                  />
+                </div>
+                
+                {/* Main illustration for mobile - larger size */}
+                <div className="w-full max-w-md relative">
+                  <Image
+                    src={mainImg}
+                    alt="Main illustration"
+                    width={700}
+                    height={560}
+                    className="object-contain w-full"
+                    priority
+                    sizes="700px"
+                  />
+                </div>
               </div>
-              
-              {/* Main illustration for mobile - larger size */}
-              <div className="w-full max-w-md relative">
-                <Image
-                  src={mainImg}
-                  alt="Main illustration"
-                  width={700}
-                  height={560}
-                  className="object-contain w-full"
-                  priority
-                  sizes="700px"
-                />
-              </div>
-            </div>
+            )}
             
             {/* Text always displayed above form */}
             {heading && (

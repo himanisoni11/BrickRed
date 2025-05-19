@@ -10,6 +10,7 @@ export interface Detection {
   eventType: string;
   severity: 'high' | 'medium' | 'low' | 'none';
   personId: string;
+  imageUrl?: string; // Added optional image URL
 }
 
 interface UseRecentDetectionsOptions {
@@ -31,13 +32,16 @@ export function useRecentDetections(
   const { sortBy = 'time', sortOrder = 'desc', limit = 50, camera } = options;
 
   const cameraParam = camera ? `&camera=${encodeURIComponent(camera)}` : '';
+  
+  // Set refresh interval based on environment
+  const refreshInterval = process.env.NODE_ENV === 'production' ? 1000 : 10000;
 
   const { data, error, isLoading, mutate } = useSWR<Detection[]>(
     teamSlug
       ? `/api/teams/${teamSlug}/detections?sortBy=${sortBy}&order=${sortOrder}&limit=${limit}${cameraParam}`
       : null,
     fetcher,
-    { refreshInterval: 10000 } // refresh every 10 seconds
+    { refreshInterval } // 1 second in production, 10 seconds otherwise
   );
 
   return {

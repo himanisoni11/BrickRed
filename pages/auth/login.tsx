@@ -254,7 +254,11 @@ const Login: NextPageWithLayout<
 
 Login.getLayout = function getLayout(page: ReactElement) {
   return (
-    <AuthLayout heading="welcome-back" description="log-in-to-account">
+    <AuthLayout 
+      heading="welcome-back" 
+      description="log-in-to-account"
+      hideRightLogo={true}
+    >
       {page}
     </AuthLayout>
   );
