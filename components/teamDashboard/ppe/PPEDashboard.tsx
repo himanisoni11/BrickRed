@@ -56,7 +56,7 @@ const PPEDashboard: React.FC = () => {
         ? teamPPEItems
             .filter((item) => item.active)
             .map((item) => item.ppeItem.name)
-        : ['Hard Hat', 'Vest', 'Safety Glasses', 'Gloves']; // Default items if team data is empty
+        : ['Not Active']; // Default items if team data is empty
 
       // Create a dynamic mapping for all PPE items from the API response
       const ppeCompliance: Record<string, number> = {};

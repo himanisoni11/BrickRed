@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { FiCalendar } from 'react-icons/fi';
+import { FiCalendar, FiChevronDown } from 'react-icons/fi';
 
 interface CalendarDay {
   date: Date;
@@ -128,6 +128,8 @@ const Calendar: React.FC<CalendarProps> = ({
         <span className="text-white text-sm cursor-pointer">
           {formatDateForDisplay(selectedDate)}
         </span>
+        
+        <FiChevronDown className="h-4 w-4 text-white ml-1" />
       </div>
 
       {isDatePickerVisible && (

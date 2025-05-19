@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FiClock, FiFilter, FiChevronDown } from 'react-icons/fi';
+import { FiClock, FiFilter, FiChevronDown, FiImage } from 'react-icons/fi';
 import { useRecentDetections } from 'hooks/useRecentDetections';
 import { useRouter } from 'next/router';
 import { Loading } from '../../shared';
+import Image from 'next/image';
 
 interface Detection {
   id: string;
@@ -13,6 +14,7 @@ interface Detection {
   eventType: string;
   severity: 'high' | 'medium' | 'low' | 'none';
   personId: string;
+  imageUrl?: string; // Add imageUrl to the interface
 }
 
 const RecentDetections: React.FC = () => {
@@ -232,11 +234,21 @@ const RecentDetections: React.FC = () => {
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="h-12 w-16 bg-gray-200 dark:bg-gray-700 overflow-hidden flex items-center justify-center shadow-sm">
-                      {/* Updated rectangular placeholder for ID only */}
-                      <div className="text-center text-xs text-gray-500 dark:text-gray-400 p-1">
-                        {detection.personId}
-                      </div>
+                    <div className="h-12 w-16 bg-gray-200 dark:bg-gray-700 overflow-hidden flex items-center justify-center rounded-md shadow-sm">
+                      {detection.imageUrl ? (
+                        <Image
+                          src={detection.imageUrl}
+                          alt={detection.eventType}
+                          width={64}
+                          height={48}
+                          className="object-cover h-full w-full"
+                        />
+                      ) : (
+                        <div className="text-center text-xs text-gray-500 dark:text-gray-400 p-1 flex flex-col items-center">
+                          <FiImage className="h-4 w-4 mb-1 opacity-50" />
+                          <span>{detection.personId.substring(0, 6)}</span>
+                        </div>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -26,6 +26,7 @@ interface Detection {
   eventType: string;
   severity: 'high' | 'medium' | 'low' | 'none';
   personId: string;
+  imageUrl?: string | null; // Update to accept null values as well
 }
 
 export default async function handler(
@@ -73,12 +74,12 @@ export default async function handler(
 
     // Create a set of active compliance fields
     const activeComplianceFields = new Set<string>();
-    const ppeItemMap = new Map<string, string>();
+    const ppeItemMap = new Map<string, { name: string }>();
     team.teamPPEItem.forEach((item) => {
       const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
       if (complianceField) {
         activeComplianceFields.add(complianceField);
-        ppeItemMap.set(complianceField, item.ppeItem.name);
+        ppeItemMap.set(complianceField, { name: item.ppeItem.name });
       }
     });
 
@@ -156,7 +157,10 @@ export default async function handler(
         .filter(
           ([key, value]) => value === 'No' && activeComplianceFields.has(key)
         )
-        .map(([key]) => ppeItemMap.get(key) || key.replace('Compliance', ''));
+        .map(([key]) => {
+          const item = ppeItemMap.get(key);
+          return item?.name || key.replace('Compliance', '');
+        });
 
       // Determine event type and severity based on violations
       let eventType = 'All PPE Compliant';
@@ -201,6 +205,7 @@ export default async function handler(
         eventType,
         severity,
         personId: record.workerId,
+        imageUrl: record.imageUrl || undefined, // Convert null to undefined if needed
       };
     });
 
