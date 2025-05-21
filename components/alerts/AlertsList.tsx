@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, ComplianceStatusInfo } from 'hooks/useAlerts';
-import { format } from 'date-fns';
-import { CheckCircleIcon, EyeIcon, ArrowRightIcon, ChatBubbleLeftIcon } from '@heroicons/react/24/outline';
-import ButtonFromTheme from '../shared/ButtonFromTheme';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import Modal from '../shared/Modal';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
+import AlertListTile from './AlertListTile';
 
 interface AlertsListProps {
   alerts: Alert[];
@@ -146,46 +144,34 @@ export const AlertsList: React.FC<AlertsListProps> = ({
     }
   };
 
-  // Helper to format severity display
-  const formatSeverity = (severity: string): string => {
-    if (severity === 'NOT_SET') return 'Not Set';
-    return severity;
+  /**
+   * Handle request for status change from tile component
+   */
+  const handleRequestStatusChange = (alertId: string, nextStatusId: string) => {
+    // Determine if we need severity selection (first status) or just comment
+    const alert = alerts.find(a => a.id === alertId);
+    if (!alert) return;
+    
+    const isFirstStatusInFlow = isFirstStatus(alert.status?.id);
+    
+    if (isFirstStatusInFlow) {
+      handleMoveWithSeverity(alertId, nextStatusId);
+    } else {
+      handleMoveWithComment(alertId, nextStatusId);
+    }
   };
-
-  // Helper to display alert comments
-  const renderComments = (alert: Alert) => {
-    if (!alert.comments || alert.comments.length === 0) return null;
-
-    // Get the latest comment for the preview
-    const latestComment = alert.comments[alert.comments.length - 1];
-
-    return (
-      <div className="mt-2">
-        <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-          <ChatBubbleLeftIcon className="h-4 w-4" />
-          <span className="font-medium">Latest comment:</span>
-          <span className="truncate">{latestComment.text}</span>
-          
-          {/* Show button to view full history if more than one comment */}
-          {alert.comments.length > 1 && (
-            <button 
-              onClick={() => {
-                setSelectedAlertForComments(alert);
-                setIsCommentsModalOpen(true);
-              }}
-              className="ml-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 text-xs"
-            >
-              View history ({alert.comments.length})
-            </button>
-          )}
-        </div>
-      </div>
-    );
+  
+  /**
+   * Handle showing comment history
+   */
+  const handleViewComments = (alert: Alert) => {
+    setSelectedAlertForComments(alert);
+    setIsCommentsModalOpen(true);
   };
 
   return (
     <>
-      <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+      <ul className="space-y-4">
         {alerts.map((alert) => {
           // Get the next status (available for all states except the last one)
           const nextStatus = getNextStatus(alert.status?.id || '');
@@ -197,89 +183,17 @@ export const AlertsList: React.FC<AlertsListProps> = ({
           const isLastStatusInFlow = isLastStatus(alert.status?.id);
           
           return (
-            <li key={alert.id} className="p-4 flex flex-col sm:flex-row justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
-              <div className="mb-2 sm:mb-0 flex-grow">
-                <div className="flex items-center flex-wrap gap-2">
-                  <span className="font-medium text-gray-900 dark:text-white">
-                    Worker ID: {alert.workerId}
-                  </span>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-                    {alert.violations.length} {alert.violations.length === 1 ? 'violation' : 'violations'}
-                  </span>
-                  
-                  {/* Status Badge (if present) */}
-                  {alert.status && (
-                    <span 
-                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                      style={{ 
-                        backgroundColor: `${alert.status.color}22` || '#F3F4F6', 
-                        color: alert.status.color || '#374151'
-                      }}
-                    >
-                      {alert.status.name}
-                    </span>
-                  )}
-                  
-                  {/* Severity Badge - Always show, even for NOT_SET */}
-                  <span className={`
-                    inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                    ${alert.severity === 'LOW' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100' : ''}
-                    ${alert.severity === 'MEDIUM' ? 'bg-orange-100 text-orange-800 dark:bg-orange-800 dark:text-orange-100' : ''}
-                    ${alert.severity === 'HIGH' ? 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100' : ''}
-                    ${alert.severity === 'CRITICAL' ? 'bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100' : ''}
-                    ${alert.severity === 'NOT_SET' ? 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300' : ''}
-                  `}>
-                    {formatSeverity(alert.severity)}
-                  </span>
-                </div>
-                <div className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                  <p>Location: {alert.location} / {alert.zone}</p>
-                  <p>Time: {format(new Date(alert.timestamp), 'MMM d, yyyy h:mm a')}</p>
-                  <div className="mt-1">
-                    <span className="font-medium text-gray-700 dark:text-gray-300">Violations:</span>{' '}
-                    {alert.violations.join(', ')}
-                  </div>
-                  
-                  {/* Display latest comment if available */}
-                  {renderComments(alert)}
-                </div>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Link href={`/teams/${teamSlug}/incidents?id=${alert.id}`} passHref>
-                  <ButtonFromTheme
-                    className="inline-flex items-center gap-2 px-4 py-2 border text-sm font-medium rounded-md shadow-sm"
-                    outline={true}
-                    icon={<EyeIcon className="h-5 w-5" />}
-                  >
-                    View Details
-                  </ButtonFromTheme>
-                </Link>
-                
-                {/* Action button based on current status */}
-                {nextStatus ? (
-                  <ButtonFromTheme
-                    onClick={
-                      isFirstStatusInFlow 
-                        ? () => handleMoveWithSeverity(alert.id, nextStatus.id)
-                        : () => handleMoveWithComment(alert.id, nextStatus.id)
-                    }
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md shadow-sm"
-                    primaryColor={nextStatus.color}
-                    icon={<ArrowRightIcon className="h-5 w-5" />}
-                  >
-                    {isLastStatusInFlow ? 'Complete' : `Move to ${nextStatus.name}`}
-                  </ButtonFromTheme>
-                ) : (
-                  <ButtonFromTheme
-                    onClick={() => onResolveAlert(alert.id)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md shadow-sm"
-                    icon={<CheckCircleIcon className="h-5 w-5" />}
-                  >
-                    Complete
-                  </ButtonFromTheme>
-                )}
-              </div>
-            </li>
+            <AlertListTile 
+              key={alert.id}
+              alert={alert}
+              teamSlug={teamSlug}
+              nextStatus={nextStatus}
+              isFirstStatusInFlow={isFirstStatusInFlow}
+              isLastStatusInFlow={isLastStatusInFlow}
+              onViewComments={handleViewComments}
+              onRequestStatusChange={handleRequestStatusChange}
+              onResolveAlert={onResolveAlert}
+            />
           );
         })}
       </ul>
