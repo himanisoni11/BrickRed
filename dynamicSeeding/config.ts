@@ -4,17 +4,17 @@
  */
 
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'Farm'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = 'Progressive Meats'; // Will be used for team name
+export const COMPANY_NAME = 'Viridor'; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
 // Theme Configuration
 export const THEME = {
-  primaryColor: '#3B82F6', // Blue
-  secondaryColor: '#10B981', // Green
+  primaryColor: '#00853b', // Blue
+  secondaryColor: '#00853b', // Green
   logo: '', // URL to logo image
 };
 
