@@ -27,15 +27,15 @@ export const IncidentsComponent: React.FC = () => {
   // For now we're returning mock data
   const { data, error, isLoading, mutate } = useSWR<{ data: Incident[] }>(
     teamSlug ? `/api/teams/${teamSlug}/incidents` : null,
-    () => {
+    async (url: string) => {
       // Mock response for incidents
-      return Promise.resolve({
+      return {
         data: [
           {
             id: '1',
             title: 'Missing Hard Hat in Zone A',
-            status: 'open',
-            priority: 'high',
+            status: 'open' as const,
+            priority: 'high' as const,
             dateReported: new Date().toISOString(),
             description: 'Worker detected without hard hat in high risk area',
             location: 'Warehouse / Zone A',
@@ -43,8 +43,8 @@ export const IncidentsComponent: React.FC = () => {
           {
             id: '2',
             title: 'Multiple Safety Violations in Processing Area',
-            status: 'investigating',
-            priority: 'medium',
+            status: 'investigating' as const,
+            priority: 'medium' as const,
             dateReported: new Date(Date.now() - 86400000).toISOString(),
             description: 'Multiple workers found without proper PPE during shift change',
             location: 'Processing / Zone C',
@@ -53,15 +53,15 @@ export const IncidentsComponent: React.FC = () => {
           {
             id: '3',
             title: 'Damaged Safety Equipment',
-            status: 'resolved',
-            priority: 'low',
+            status: 'resolved' as const,
+            priority: 'low' as const,
             dateReported: new Date(Date.now() - 172800000).toISOString(),
             description: 'Safety harnesses found to be damaged in storage area',
             location: 'Equipment Room / Zone B',
             assignedTo: 'Jane Smith',
           },
         ],
-      });
+      };
     }
   );
   
