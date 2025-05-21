@@ -30,7 +30,7 @@ const ZoneChartSection: React.FC<ZoneChartSectionProps> = ({
                   <Legend />
                   <Bar
                     dataKey="count"
-                    name={t('cattle_count')}
+                    name={t('count')}
                     fill={theme?.primaryColor || '#8884d8'}
                   />
                 </BarChart>

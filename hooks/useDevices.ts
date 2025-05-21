@@ -1,35 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
-import { DeviceType } from '@prisma/client';
 import { DeviceData } from './useZoneDevice';
 
-// Define types for device data based on the API response
-interface PPEItemType {
-  id: string;
-  name: string;
-  description?: string;
-  imageUrl?: string;
-}
 
-interface TeamPPEItemType {
-  id: string;
-  ppeItem: PPEItemType;
-}
-
-interface DevicePPEItemType {
-  id: string;
-  teamPPEItem: TeamPPEItemType;
-}
-
-interface ZoneType {
-  id: string;
-  name: string;
-  location: {
-    id: string;
-    name: string;
-    teamId: string;
-  };
-}
 
 interface DeviceResponse {
   success: boolean;

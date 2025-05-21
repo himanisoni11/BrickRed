@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { FiCalendar, FiChevronDown } from 'react-icons/fi';
+import classNames from 'classnames';
 
 interface CalendarDay {
   date: Date;
@@ -12,12 +13,16 @@ interface CalendarProps {
   selectedDate: Date;
   onDateChange: (date: Date) => void;
   formatDateForDisplay: (date: Date) => string;
+  backgroundColor?: string; // Optional prop for background color
+  textColor?: string; // New optional prop for text color
 }
 
 const Calendar: React.FC<CalendarProps> = ({
   selectedDate,
   onDateChange,
   formatDateForDisplay,
+  backgroundColor,
+  textColor, // Add text color parameter
 }) => {
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
   const [viewedMonth, setViewedMonth] = useState(
@@ -117,19 +122,52 @@ const Calendar: React.FC<CalendarProps> = ({
     year: 'numeric',
   });
 
+  // Apply background color using classNames if provided
+  const calendarButtonClasses = classNames(
+    "relative cursor-pointer flex gap-2 items-center justify-center p-2.5 rounded-full mr-3",
+    {
+      "bg-gray-500/20": !backgroundColor, // Default background
+      [`bg-${backgroundColor}`]: backgroundColor && !backgroundColor.startsWith('#'), // For Tailwind classes
+    }
+  );
+
+  // Apply text color using classNames if provided
+  const textClasses = classNames("text-sm cursor-pointer", {
+    "text-white": !textColor, // Default text color
+    [`text-${textColor}`]: textColor && !textColor.startsWith('#'), // For Tailwind classes
+  });
+
+  const iconClasses = classNames("h-5 w-[1.25rem]", {
+    "text-white": !textColor, // Default icon color
+    [`text-${textColor}`]: textColor && !textColor.startsWith('#'), // For Tailwind classes
+  });
+
+  const chevronClasses = classNames("h-4 w-4 ml-1", {
+    "text-white": !textColor, // Default chevron color
+    [`text-${textColor}`]: textColor && !textColor.startsWith('#'), // For Tailwind classes
+  });
+
+  // Prepare inline styles for hex colors
+  const inlineStyle: React.CSSProperties = {};
+  if (backgroundColor?.startsWith('#')) {
+    inlineStyle.backgroundColor = backgroundColor;
+  }
+  if (textColor?.startsWith('#')) {
+    inlineStyle.color = textColor;
+  }
+
   return (
     <div className="relative flex items-center">
       <div
-        className="relative cursor-pointer flex gap-2 items-center justify-center p-2.5 rounded-full bg-gray-500/20 mr-3"
+        className={calendarButtonClasses}
         onClick={handleCalendarClick}
+        style={inlineStyle}
       >
-        <FiCalendar className="h-5 w-[1.25rem] text-white" />
-
-        <span className="text-white text-sm cursor-pointer">
+        <FiCalendar className={iconClasses} />
+        <span className={textClasses}>
           {formatDateForDisplay(selectedDate)}
         </span>
-        
-        <FiChevronDown className="h-4 w-4 text-white ml-1" />
+        <FiChevronDown className={chevronClasses} />
       </div>
 
       {isDatePickerVisible && (

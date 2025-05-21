@@ -40,10 +40,10 @@ export const TENANT_FEATURES: TenantFeatureMap = {
     'analytics',
     'reports',
     'configure-ppe',
+    'alerts'
   ],
-  CLINICAL: ['patients', 'appointments', 'medical-records', 'dashboard'],
-  RETAIL: ['inventory', 'pos', 'customers', 'dashboard'],
-  Farm: ['dashboard', 'records', 'live-monitoring', 'configure-livestock', 'vendors'],
+  VisualInspection: ['inventory', 'pos', 'customers', 'dashboard',],
+  Farm: ['dashboard', 'records', 'alerts', 'live-monitoring', 'configure-livestock', 'vendors'],
   DEFAULT: ['dashboard'],
 };
 
