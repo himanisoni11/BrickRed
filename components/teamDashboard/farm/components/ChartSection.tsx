@@ -39,7 +39,7 @@ const ChartSection: React.FC<ChartSectionProps> = ({
                   <Legend />
                   <Area
                     type="monotone"
-                    name={t('cattle_count')}
+                    name={t('count')}
                     dataKey="count"
                     stroke={theme?.primaryColor || '#8884d8'}
                     fill={theme?.secondaryColor || '#8884d8'}

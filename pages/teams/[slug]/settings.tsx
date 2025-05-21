@@ -10,10 +10,13 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { TeamFeature } from 'types';
 import UpdateLogo from '@/components/team/UpdateLogo';
 import FarmVendors from '@/components/team/FarmVendors';
+import TeamAlertStatus from '@/components/team/TeamAlertStatus';
+import { useTenantAccess } from 'utils/tenantAccess';
 
 const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
   const { t } = useTranslation('common');
   const { isLoading, isError, team } = useTeam();
+  const { tenantType } = useTenantAccess();
 
   if (isLoading) {
     return <Loading />;
@@ -32,7 +35,8 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
       <div className="space-y-6 py-5 lg:px-8">
         <TeamSettings team={team} />
         <AccessControl resource="team" actions={['update']}>
-          <FarmVendors team={team} />
+          {tenantType === 'Farm' && <FarmVendors team={team} />}
+          <TeamAlertStatus team={team} />
           <UpdateColors team={team} />
           <UpdateLogo team={team} />
         </AccessControl>

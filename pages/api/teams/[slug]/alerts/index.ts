@@ -1,6 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { PrismaClient } from '@prisma/client';
-import { getSession } from 'next-auth/react';
+import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 
 const prisma = new PrismaClient();
@@ -28,6 +27,14 @@ interface Alert {
   zone: string;
   location: string;
   violations: string[];
+  severity: Severity;
+  status?: {
+    id: string;
+    name: string;
+    code: string;
+    color?: string;
+    icon?: string;
+  };
 }
 
 export default async function handler(
@@ -41,13 +48,13 @@ export default async function handler(
   try {
     const { slug, limit = '10', offset = '0' } = req.query;
 
-        if (!slug || typeof slug !== 'string') {
-          return res.status(400).json({ message: 'Team slug is required' });
-        }
-        const session = await throwIfNoTeamAccess(req, res);
-        if (!session) {
-          return res.status(401).json({ message: 'Unauthorized' });
-        }
+    if (!slug || typeof slug !== 'string') {
+      return res.status(400).json({ message: 'Team slug is required' });
+    }
+    const session = await throwIfNoTeamAccess(req, res);
+    if (!session) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
 
     // Parse limit and offset
     const limitNum = parseInt(limit as string, 10) || 10;
@@ -102,7 +109,6 @@ export default async function handler(
       }
     });
 
-
     // Create a map of filter IDs to zone and location info
     const filterInfo: Record<
       string,
@@ -153,6 +159,9 @@ export default async function handler(
         filterId: { in: filterIds },
         timestamp: { gte: oneHourAgo }, // Only records from the last hour
       },
+      include: {
+        complianceStatus: true, // Include the related status
+      },
       orderBy: {
         timestamp: 'desc',
       },
@@ -197,6 +206,16 @@ export default async function handler(
         zone: filter.zoneName,
         location: filter.locationName,
         violations: violations,
+        severity: record.severity,
+        status: record.complianceStatus
+          ? {
+              id: record.complianceStatus.id,
+              name: record.complianceStatus.name,
+              code: record.complianceStatus.code,
+              color: record.complianceStatus.color || undefined,
+              icon: record.complianceStatus.icon || undefined,
+            }
+          : undefined,
       });
     }
 

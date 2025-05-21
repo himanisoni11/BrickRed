@@ -4,45 +4,17 @@ import { toZonedTime } from 'date-fns-tz';
 import { Error as ErrorComponent, Loading, WithLoadingAndError } from '@/components/shared';
 import useLocations, { useLocationDetails, LocationWithAnimalsAndZonesAndVendors } from 'hooks/useLocationHooks';
 import useOrgTheme from 'hooks/useOrgTheme';
-import { getWebvisUrl } from '@/lib/config/webvis';
 import { toast } from 'react-hot-toast';
 import DashboardHeader from '@/components/shared/DashboardHeader';
 import DashboardFilters from './components/DashboardFilters';
 import AnimalCardsSection from './components/AnimalCardsSection';
 import ChartSection from './components/ChartSection';
 import ZoneChartSection from './components/ZoneChartSection';
-import { defaultHeaders } from '@/lib/common';
 import { useLivestockCount } from 'hooks/useLivestockCount';
 import { useLivestockSummary } from 'hooks/useLivestockSummary';
 import { DetectionStatus } from '@prisma/client';
-
-// Helper functions to extract animal information from location details
-const getAnimalCounts = (locationDetails?: LocationWithAnimalsAndZonesAndVendors) => {
-    if (!locationDetails?.Animal || locationDetails.Animal.length === 0) {
-        return {
-            totalActive: 0,
-            totalInactive: 0,
-            totalAnimals: 0
-        };
-    }
-
-    // Calculate totals by summing the active and inactive animals
-    const totalActive = locationDetails.Animal.reduce(
-        (total, animal) => total + (animal.activeAnimal || 0),
-        0
-    );
-
-    const totalInactive = locationDetails.Animal.reduce(
-        (total, animal) => total + (animal.inactiveAnimal || 0),
-        0
-    );
-
-    return {
-        totalActive,
-        totalInactive,
-        totalAnimals: totalActive + totalInactive
-    };
-};
+import { Table } from '@/components/shared/table/Table';
+import { TableBodyType } from '@/components/shared/table/TableBody';
 
 // Define interfaces for our data structures
 interface TimeSeriesData {
@@ -54,103 +26,10 @@ interface TimeSeriesData {
 interface ZoneData {
     id: string;
     name: string;
-    bulls: number;
-    cows: number;
-    calves: number;
     count: number;
     percentage: number;
+    [animalType: string]: string | number;
 }
-
-// Fetch time series data using WebVis URL (similar to history.tsx)
-const fetchTimeSeriesData = async (
-    webvisUrl: string,
-    startDate: Date,
-    endDate: Date
-): Promise<TimeSeriesData[]> => {
-    try {
-        if (!webvisUrl) {
-            return [];
-        }
-
-        const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const params = new URLSearchParams();
-
-        params.append('start', format(toZonedTime(startDate, TZ), "yyyy-MM-dd'T'HH:mm:ssXXX"));
-        params.append('end', format(toZonedTime(endDate, TZ), "yyyy-MM-dd'T'HH:mm:ssXXX"));
-        params.append('aggregate', 'day'); // Aggregate data by day for the chart
-
-        const response = await fetch(
-            `${webvisUrl}/analytics/time-series?${params.toString()}`,
-            { headers: defaultHeaders }
-        );
-
-        if (!response.ok) {
-            throw new Error(`WebVis API responded with status: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        if (!result.data || !Array.isArray(result.data)) {
-            console.warn('Unexpected data format from WebVis API', result);
-            return [];
-        }
-
-        // Transform the WebVis data to match our required TimeSeriesData format
-        return result.data.map((item: any) => ({
-            date: format(new Date(item.date), 'yyyy-MM-dd'),
-            count: item.total || 0,
-            Bulls: item.bulls || 0,
-            Cows: item.cows || 0,
-            Calves: item.calves || 0
-        }));
-    } catch (error) {
-        console.error('Error fetching time series data:', error);
-        throw error;
-    }
-};
-
-// Fetch zone data using WebVis URL (similar pattern to time series)
-const fetchZoneData = async (webvisUrl: string): Promise<ZoneData[]> => {
-    try {
-        if (!webvisUrl) {
-            return [];
-        }
-
-        const response = await fetch(
-            `${webvisUrl}/analytics/zones`,
-            { headers: defaultHeaders }
-        );
-
-        if (!response.ok) {
-            throw new Error(`WebVis API responded with status: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        if (!result.data || !Array.isArray(result.data)) {
-            console.warn('Unexpected data format from WebVis API', result);
-            return [];
-        }
-
-        // Calculate total animals across all zones
-        const totalAnimals = result.data.reduce((sum: number, zone: any) =>
-            sum + (zone.total || 0), 0);
-
-        // Transform and return the data
-        return result.data.map((zone: any) => ({
-            id: zone.id || `zone-${zone.name}`,
-            name: zone.name,
-            bulls: zone.bulls || 0,
-            cows: zone.cows || 0,
-            calves: zone.calves || 0,
-            count: zone.total || 0,
-            percentage: totalAnimals > 0 ? Math.round((zone.total / totalAnimals) * 100) : 0
-        }));
-    } catch (error) {
-        console.error('Error fetching zone data:', error);
-        throw error;
-    }
-};
 
 // Fallback for time series data when API fails
 const getEmptyTimeSeriesData = (startDate: Date, endDate: Date, locationDetails?: LocationWithAnimalsAndZonesAndVendors): TimeSeriesData[] => {
@@ -222,7 +101,6 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         selectedLocationId !== 'all' ? selectedLocationId : ''
     );
     const { locations, isLoading: locationsLoading, isError: locationsError, mutateLocations } = useLocations(teamSlug);
-    const WEBVIS_URL = getWebvisUrl('DATA', selectedLocationId);
 
     // Create livestock filters to match the Records page approach - EXACTLY matching FarmRecords
     const livestockFilters = useMemo(() => ({
@@ -276,8 +154,7 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         fetchSummary
     } = useLivestockSummary(summaryFilters);
 
-    // Calculate animal statistics from locationDetails or use summary data
-    // Using the same approach as FarmRecords.tsx to show accurate count
+    // Calculate animal statistics from summary data or livestockCounts
     const getAnimalCountsFromData = useCallback(() => {
         if (summaryData) {
             return {
@@ -317,11 +194,127 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
             };
         }
         
-        // Fallback to location details
-        return getAnimalCounts(locationDetails);
-    }, [summaryData, livestockCounts, locationDetails]);
+        // Simple fallback to zero
+        return {
+            totalActive: 0,
+            totalInactive: 0,
+            totalAnimals: 0
+        };
+    }, [summaryData, livestockCounts]);
 
     const { totalActive, totalInactive, totalAnimals } = getAnimalCountsFromData();
+
+    // Prepare data for Table component - Time Series
+    const prepareTimeSeriesTableData = useCallback((): TableBodyType[] => {
+        if (!timeSeriesData || timeSeriesData.length === 0) {
+            return [];
+        }
+        
+        // Filter out days with no data
+        return timeSeriesData
+            .filter(data => data.count > 0)
+            .map(data => {
+                const cells = [
+                    { text: data.date },
+                    { text: data.count.toString() }
+                ];
+                
+                // Add all other animal types as separate cells
+                Object.keys(data)
+                    .filter(key => key !== 'date' && key !== 'count')
+                    .forEach(type => {
+                        cells.push({ text: data[type].toString() });
+                    });
+                
+                return {
+                    id: `time-series-${data.date}`,
+                    cells
+                };
+            });
+    }, [timeSeriesData]);
+    
+    // Prepare columns for Time Series Table
+    const timeSeriesColumns = useMemo(() => {
+        if (!timeSeriesData || timeSeriesData.length === 0) {
+            return ['Date', 'Total Count'];
+        }
+        
+        const columns = ['Date', 'Total Count'];
+        
+        // Add all animal types as columns
+        if (timeSeriesData[0]) {
+            Object.keys(timeSeriesData[0])
+                .filter(key => key !== 'date' && key !== 'count')
+                .forEach(type => {
+                    columns.push(type);
+                });
+        }
+        
+        return columns;
+    }, [timeSeriesData]);
+
+    // Prepare data for Table component - Zone Data
+    const prepareZoneTableData = useCallback((): TableBodyType[] => {
+        if (!zoneData || zoneData.length === 0) {
+            return [];
+        }
+        
+        return zoneData.map(zone => {
+            const cells = [
+                { text: zone.name },
+                { text: zone.count.toString() }
+            ];
+            
+            // Get all animal types dynamically
+            const animalTypes = Object.keys(zone).filter(key => 
+                key !== 'id' && 
+                key !== 'name' && 
+                key !== 'count' && 
+                key !== 'percentage' && 
+                typeof zone[key] === 'number'
+            );
+            
+            // Add all animal types as cells
+            animalTypes.forEach(type => {
+                cells.push({ text: zone[type].toString() });
+            });
+            
+            // Always add percentage as the last column
+            cells.push({ text: `${zone.percentage}%` });
+            
+            return {
+                id: zone.id,
+                cells
+            };
+        });
+    }, [zoneData]);
+
+    // Generate Zone Table columns dynamically based on available data
+    const zoneColumns = useMemo(() => {
+        const baseColumns = ['Zone', 'Total Count'];
+        
+        if (!zoneData || zoneData.length === 0) {
+            return [...baseColumns, 'Percentage']; // Default columns
+        }
+        
+        // Get all animal type properties from the first zone object
+        const firstZone = zoneData[0];
+        const animalTypes = Object.keys(firstZone).filter(key => 
+            key !== 'id' && 
+            key !== 'name' && 
+            key !== 'count' && 
+            key !== 'percentage' && 
+            typeof firstZone[key] === 'number'
+        );
+        
+        // Add animal types as columns
+        const typeColumns = animalTypes.map(type => 
+            // Capitalize first letter for display
+            type.charAt(0).toUpperCase() + type.slice(1)
+        );
+        
+        return [...baseColumns, ...typeColumns, 'Percentage'];
+    }, [zoneData]);
 
     // Fetch time series data when filters or location changes
     const fetchTimeSeriesDataForDashboard = useCallback(async () => {
@@ -329,10 +322,13 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         setTimeSeriesError(null);
 
         try {
-            // Use livestock data to enhance time series if available
+            // Use livestock data to build time series
             let data: TimeSeriesData[] = [];
             
             if (livestockCounts && livestockCounts.length > 0) {
+                // Get unique animal types from livestock data
+                const animalTypes = Array.from(new Set(livestockCounts.map(item => item.type)));
+                
                 // Group by date (following pattern from FarmRecords.tsx TrendsView)
                 const dateMap: Record<string, Record<string, number>> = {};
                 
@@ -342,7 +338,14 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                     const currentDate = new Date(filters.start);
                     currentDate.setDate(currentDate.getDate() + i);
                     const dateStr = format(currentDate, 'yyyy-MM-dd');
+                    
+                    // Initialize with count and all animal types
                     dateMap[dateStr] = { count: 0 };
+                    
+                    // Initialize all animal types with 0
+                    animalTypes.forEach(type => {
+                        dateMap[dateStr][type] = 0;
+                    });
                 }
                 
                 // Add livestock counts to the map
@@ -350,6 +353,10 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                     const dateStr = item.timestamp.split('T')[0];
                     if (!dateMap[dateStr]) {
                         dateMap[dateStr] = { count: 0 };
+                        // Initialize all animal types with 0
+                        animalTypes.forEach(type => {
+                            dateMap[dateStr][type] = 0;
+                        });
                     }
                     
                     // Add type if not exists
@@ -377,13 +384,13 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                 // Sort by date
                 data.sort((a, b) => a.date.localeCompare(b.date));
                 
-            } else if (selectedLocationId !== 'all' && WEBVIS_URL) {
-                // Fallback to original WebVis API
-                data = await fetchTimeSeriesData(
-                    WEBVIS_URL,
-                    filters.start,
-                    filters.end
-                );
+                // Debug the first data item to see what properties it has
+                if (data.length > 0) {
+                    console.log('First timeSeriesData item after processing:', data[0]);
+                }
+            } else {
+                // Use empty data when no livestock counts
+                data = getEmptyTimeSeriesData(filters.start, filters.end, locationDetails);
             }
 
             setTimeSeriesData(data);
@@ -396,7 +403,7 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         } finally {
             setTimeSeriesLoading(false);
         }
-    }, [WEBVIS_URL, selectedLocationId, filters.start, filters.end, locationDetails, livestockCounts]);
+    }, [filters.start, filters.end, locationDetails, livestockCounts]);
 
     // Fetch zone data when location changes
     const fetchZoneDataForDashboard = useCallback(async () => {
@@ -404,7 +411,7 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         setZoneError(null);
 
         try {
-            // Use livestock data to build zone data if available
+            // Use livestock data to build zone data
             let data: ZoneData[] = [];
             
             if (livestockCounts && livestockCounts.length > 0) {
@@ -416,17 +423,22 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                     }
                 });
                 
+                // Get unique animal types
+                const animalTypes = Array.from(new Set(livestockCounts.map(item => item.type.toLowerCase())));
+                
                 if (uniqueZones.size === 0 && livestockCounts.length > 0) {
                     // If we have livestock but no zone data, create a default zone
-                    const singleZone: ZoneData = {
+                    const singleZone: any = {
                         id: 'default-zone',
                         name: livestockCounts[0].locationName || 'Default Zone',
-                        bulls: 0,
-                        cows: 0, 
-                        calves: 0,
                         count: 0,
                         percentage: 100  // Single zone gets 100%
                     };
+                    
+                    // Initialize all animal types with 0
+                    animalTypes.forEach(type => {
+                        singleZone[type] = 0;
+                    });
                     
                     // Add all livestock to this zone
                     livestockCounts.forEach(detection => {
@@ -437,37 +449,36 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                             
                         singleZone.count += actualCount;
                         
-                        // Map any animal type to schema categories
+                        // Increment the count for this specific animal type
                         const animalType = detection.type.toLowerCase();
-                        if (animalType.includes('bull')) {
-                            singleZone.bulls += actualCount;
-                        } else if (animalType.includes('cow')) {
-                            singleZone.cows += actualCount;
-                        } else if (animalType.includes('calf')) {
-                            singleZone.calves += actualCount;
+                        if (singleZone[animalType] !== undefined) {
+                            singleZone[animalType] += actualCount;
                         } else {
-                            // Other types like 'horse' - add to total but not specific categories
-                            // Count is already added to the total above
+                            singleZone[animalType] = actualCount;
                         }
                     });
                     
                     data = [singleZone];
                 } else {
                     // Group livestock data by zone using a Map
-                    const zoneMap = new Map<string, ZoneData>();
+                    const zoneMap = new Map<string, any>();
                     
                     // Initialize all zones from locationDetails if available
                     if (locationDetails?.Zone) {
                         locationDetails.Zone.forEach(zone => {
-                            zoneMap.set(zone.id, {
+                            const zoneData: any = {
                                 id: zone.id,
                                 name: zone.name,
-                                bulls: 0,
-                                cows: 0,
-                                calves: 0,
                                 count: 0,
                                 percentage: 0
+                            };
+                            
+                            // Initialize all animal types with 0
+                            animalTypes.forEach(type => {
+                                zoneData[type] = 0;
                             });
+                            
+                            zoneMap.set(zone.id, zoneData);
                         });
                     }
                     
@@ -476,15 +487,19 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                         if (!detection.zoneId) return;
                         
                         if (!zoneMap.has(detection.zoneId)) {
-                            zoneMap.set(detection.zoneId, {
+                            const newZone: any = {
                                 id: detection.zoneId,
                                 name: detection.zoneName || 'Unknown Zone',
-                                bulls: 0,
-                                cows: 0,
-                                calves: 0,
                                 count: 0,
                                 percentage: 0
+                            };
+                            
+                            // Initialize all animal types with 0
+                            animalTypes.forEach(type => {
+                                newZone[type] = 0;
                             });
+                            
+                            zoneMap.set(detection.zoneId, newZone);
                         }
                         
                         const zone = zoneMap.get(detection.zoneId)!;
@@ -496,16 +511,13 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                                 
                         zone.count += actualCount;
                         
-                        // Map any animal type to schema categories
+                        // Increment the count for this specific animal type
                         const animalType = detection.type.toLowerCase();
-                        if (animalType.includes('bull')) {
-                            zone.bulls += actualCount;
-                        } else if (animalType.includes('cow')) {
-                            zone.cows += actualCount;
-                        } else if (animalType.includes('calf')) {
-                            zone.calves += actualCount;
+                        if (zone[animalType] !== undefined) {
+                            zone[animalType] += actualCount;
+                        } else {
+                            zone[animalType] = actualCount;
                         }
-                        // Other types are just counted in the total
                     });
                     
                     // Calculate total animals across all zones
@@ -519,9 +531,6 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                             percentage: totalAnimals > 0 ? Math.round((zone.count / totalAnimals) * 100) : 0
                         }));
                 }
-            } else if (selectedLocationId !== 'all' && WEBVIS_URL) {
-                // Fallback to original WebVis API
-                data = await fetchZoneData(WEBVIS_URL);
             }
             
             setZoneData(data);
@@ -533,7 +542,7 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         } finally {
             setZoneLoading(false);
         }
-    }, [WEBVIS_URL, selectedLocationId, livestockCounts, locationDetails]);
+    }, [selectedLocationId, livestockCounts, locationDetails]);
 
     // Fetch data when filters or location changes
     useEffect(() => {
@@ -857,59 +866,12 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                                     theme={theme}
                                 />
                             ) : (
-                                <div className="bg-white rounded-lg p-4 shadow-sm">
-                                    <h2 className="text-lg font-medium text-gray-900 mb-4">
-                                        Livestock Count Table
-                                    </h2>
-                                    {timeSeriesData && timeSeriesData.length > 0 ? (
-                                        <div className="overflow-x-auto">
-                                            <table className="min-w-full divide-y divide-gray-200">
-                                                <thead className="bg-gray-50">
-                                                    <tr>
-                                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            Date
-                                                        </th>
-                                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                            Total Count
-                                                        </th>
-                                                        {timeSeriesData[0] && Object.keys(timeSeriesData[0])
-                                                            .filter(key => key !== 'date' && key !== 'count')
-                                                            .map((type) => (
-                                                                <th key={type} scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                    {type}
-                                                                </th>
-                                                            ))}
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="bg-white divide-y divide-gray-200">
-                                                    {timeSeriesData
-                                                        .filter(data => data.count > 0) // Only show days with data
-                                                        .map((data, index) => (
-                                                            <tr key={`time-series-${index}`}>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {data.date}
-                                                                </td>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {data.count}
-                                                                </td>
-                                                                {Object.keys(data)
-                                                                    .filter(key => key !== 'date' && key !== 'count')
-                                                                    .map((type) => (
-                                                                        <td key={`${type}-${index}`} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                            {data[type]}
-                                                                        </td>
-                                                                    ))}
-                                                            </tr>
-                                                        ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    ) : (
-                                        <div className="text-center py-8 text-gray-500">
-                                            No data available
-                                        </div>
-                                    )}
-                                </div>
+                                <Table 
+                                    heading="Livestock Count Table"
+                                    cols={timeSeriesColumns}
+                                    body={prepareTimeSeriesTableData()}
+                                    noMoreResults={timeSeriesData.length === 0 || !timeSeriesData.some(data => data.count > 0)}
+                                />
                             )}
                         </WithSectionLoadingAndError>
 
@@ -926,67 +888,12 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                                         theme={theme}
                                     />
                                 ) : (
-                                    <div className="bg-white rounded-lg p-4 shadow-sm">
-                                        <h2 className="text-lg font-medium text-gray-900 mb-4">
-                                            Zone Count Table
-                                        </h2>
-                                        {zoneData && zoneData.length > 0 ? (
-                                            <div className="overflow-x-auto">
-                                                <table className="min-w-full divide-y divide-gray-200">
-                                                    <thead className="bg-gray-50">
-                                                        <tr>
-                                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                Zone
-                                                            </th>
-                                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                Total Count
-                                                            </th>
-                                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                Bulls
-                                                            </th>
-                                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                Cows
-                                                            </th>
-                                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                Calves
-                                                            </th>
-                                                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                                                Percentage
-                                                            </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="bg-white divide-y divide-gray-200">
-                                                        {zoneData.map((zone) => (
-                                                            <tr key={zone.id}>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {zone.name}
-                                                                </td>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {zone.count}
-                                                                </td>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {zone.bulls}
-                                                                </td>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {zone.cows}
-                                                                </td>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {zone.calves}
-                                                                </td>
-                                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                                    {zone.percentage}%
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        ) : (
-                                            <div className="text-center py-8 text-gray-500">
-                                                No zone data available
-                                            </div>
-                                        )}
-                                    </div>
+                                    <Table 
+                                        heading="Zone Count Table"
+                                        cols={zoneColumns}
+                                        body={prepareZoneTableData()}
+                                        noMoreResults={zoneData.length === 0}
+                                    />
                                 )}
                             </WithSectionLoadingAndError>
                         )}

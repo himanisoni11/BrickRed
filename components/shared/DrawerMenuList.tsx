@@ -20,6 +20,9 @@ import { ForwardRefExoticComponent, SVGProps, RefAttributes } from 'react';
 import { useTenantAccess, useVendorSettings } from 'utils/tenantAccess';
 import { HiOutlineUserAdd } from "react-icons/hi";
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { TbAlertSquareRounded } from "react-icons/tb";
+import { MdOutlineMap } from "react-icons/md";
+import { TbReportAnalytics } from "react-icons/tb";
 
 // Define a type that can be either IconType or Heroicon component
 type IconComponent =
@@ -73,6 +76,12 @@ const DrawerMenuList = () => {
     if (tenantType === 'Farm') return 'Farm';
     return t('locations');
   };
+
+  // Get the warehouse section name based on tenant type
+  const getWarehouseName = (): string => {
+    if (tenantType === 'PPE') return 'Warehouse';
+    return 'Storage';
+  };
   
   // Dashboard group menu items for PPE tenant type
   const dashboardGroupItems = [
@@ -115,6 +124,34 @@ const DrawerMenuList = () => {
       href: currentTeam ? `/teams/${currentTeam.slug}/records` : '#',
       icon: BsClipboard2Data,
       tenantTypes: ['Farm'],
+    },
+  ];
+
+  // Alert management group items
+  const alertManagementItems = [
+    {
+      name: 'Alerts',
+      id: 1,
+      slug: 'alerts',
+      href: currentTeam ? `/teams/${currentTeam.slug}/alerts` : '#',
+      icon: TbAlertSquareRounded,
+      tenantTypes: ['PPE', 'Farm'],
+    },
+    {
+      name:'Incidents',
+      id: 2,
+      slug: 'incidents',
+      href: currentTeam ? `/teams/${currentTeam.slug}/incidents` : '#',
+      icon: TbReportAnalytics,
+      tenantTypes: ['PPE', 'Farm'],
+    },
+    {
+      name: `${getWarehouseName()} Map`,
+      id: 3,
+      slug: 'warehouse-map',
+      href: currentTeam ? `/teams/${currentTeam.slug}/warehouse-map` : '#',
+      icon: MdOutlineMap,
+      tenantTypes: ['PPE', 'Farm'],
     },
   ];
 
@@ -203,6 +240,25 @@ const DrawerMenuList = () => {
     }
   }
 
+  // Add alert management group only if user has team update permission or is admin
+  if (tenantType && (canAccess('team', ['update']) || canAccess('team_member', ['update', 'delete']))) {
+    const filteredAlertItems = alertManagementItems.filter((item) =>
+      item.tenantTypes.includes(tenantType)
+    );
+
+    if (filteredAlertItems.length > 0) {
+      menus.push({
+        id: 2,
+        name: 'Alert Management',
+        items: filteredAlertItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          href: item.href,
+          icon: item.icon,
+        })),
+      });
+    }
+  }
 
   if (tenantType === 'Farm' && isTeamUsingVendors) {
     locationItems.push(vendorItem);
@@ -231,7 +287,7 @@ const DrawerMenuList = () => {
   };
 
   const userSettingTile = {
-    id: 2,
+    id: 4,
     name: 'User Settings',
     items: (userSettingItems || []).map((userSetting) => ({
       id: userSetting.id,
