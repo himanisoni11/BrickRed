@@ -184,7 +184,7 @@ const EditLocation = () => {
 
   const formik = useFormik({
     initialValues: {
-      locationName: locationDetails?.name || '',
+      name: locationDetails?.name || '',
       address1: locationDetails?.addressL1 || '',
       address2: locationDetails?.addressL2 || '',
       zip: locationDetails?.zip || '',
@@ -196,7 +196,7 @@ const EditLocation = () => {
     },
     enableReinitialize: true,
     validationSchema: Yup.object().shape({
-      locationName: Yup.string().required('Location name is required'),
+      name: Yup.string().required(`${getLocationTypeName()} name is required`),
       address1: Yup.string().required('Address Line 1 is required'),
       zip: Yup.string().required('Zip code is required'),
       state: Yup.string().required('State is required'),

@@ -1,16 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { MapView } from './MapView';
-import { ZoneSelector } from './ZoneSelector';
-import { useComplianceData } from 'hooks/useComplianceData';
 import { useTenantAccess } from 'utils/tenantAccess';
 import { WithLoadingAndError } from '../shared';
+import { useZoneDevicesWithCompliance } from 'hooks/useZoneDevicesWithCompliance';
+import useLocations from 'hooks/useLocationHooks';
+import RecentDetections from '../teamDashboard/ppe/RecentDetections';
 
 export const WarehouseMapComponent: React.FC = () => {
   const router = useRouter();
   const teamSlug = router.query.slug as string;
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
+  const [selectedLocationName, setSelectedLocationName] = useState<string>("");
   const { tenantType } = useTenantAccess();
+  const { locations } = useLocations(teamSlug);
   
   // Get warehouse name based on tenant type
   const getWarehouseName = (): string => {
@@ -18,62 +22,76 @@ export const WarehouseMapComponent: React.FC = () => {
     return 'Storage';
   };
   
-  // Fetch compliance data to show on the map
-  const { data: complianceData, isLoading, error } = useComplianceData(teamSlug);
+  // Update selected location name when location changes
+  useEffect(() => {
+    if (selectedLocation && locations) {
+      const location = locations.find(loc => loc.id === selectedLocation);
+      setSelectedLocationName(location?.name || "");
+    } else {
+      setSelectedLocationName("");
+    }
+  }, [selectedLocation, locations]);
+  
+  // Fetch devices with compliance data based on selected location and zone
+  const { zones, isLoading, error, refetch } = useZoneDevicesWithCompliance(
+    teamSlug, 
+    selectedLocation, 
+    selectedZone
+  );
+  
+  // Handle location selection change
+  const handleLocationChange = (locationId: string | null) => {
+    setSelectedLocation(locationId);
+    // Reset zone selection when location changes
+    setSelectedZone(null);
+  };
+  
+  // Handle zone selection change
+  const handleZoneChange = (zoneId: string | null) => {
+    setSelectedZone(zoneId);
+  };
   
   return (
-    <WithLoadingAndError isLoading={isLoading} error={error}>
-      <div className="px-4 sm:px-6 lg:px-8 py-8">
-        <div className="sm:flex sm:items-center mb-6">
-          <div className="sm:flex-auto">
-            <h1 className="text-base font-semibold leading-6 text-gray-900 dark:text-white">
-              {getWarehouseName()} Map
-            </h1>
-            <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-              Interactive map showing compliance status across different zones
-            </p>
-          </div>
-        </div>
-        
-        {/* Zone Selector */}
-        <div className="mb-6">
-          <ZoneSelector 
-            selectedZone={selectedZone}
-            onZoneChange={setSelectedZone}
-            teamSlug={teamSlug}
-          />
-        </div>
-        
-        {/* Map View */}
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-          <MapView 
-            selectedZone={selectedZone} 
-            complianceData={complianceData}
-            isLoading={isLoading}
-          />
-        </div>
-        
-        {/* Compliance Legend */}
-        <div className="mt-6 bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-          <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-3">
-            Compliance Legend
-          </h3>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex items-center">
-              <span className="w-4 h-4 bg-green-500 rounded-full mr-2"></span>
-              <span className="text-sm text-gray-700 dark:text-gray-300">High Compliance (90-100%)</span>
-            </div>
-            <div className="flex items-center">
-              <span className="w-4 h-4 bg-yellow-500 rounded-full mr-2"></span>
-              <span className="text-sm text-gray-700 dark:text-gray-300">Medium Compliance (70-89%)</span>
-            </div>
-            <div className="flex items-center">
-              <span className="w-4 h-4 bg-red-500 rounded-full mr-2"></span>
-              <span className="text-sm text-gray-700 dark:text-gray-300">Low Compliance (&lt;70%)</span>
-            </div>
-          </div>
+    <div className="px-4 sm:px-6 lg:px-8 py-8">
+      <div className="sm:flex sm:items-center mb-6">
+        <div className="sm:flex-auto">
+          <h1 className="text-2xl font-light leading-6 text-gray-900 dark:text-white">
+            {getWarehouseName()} Map
+          </h1>
+          <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+            Interactive map showing devices across different zones
+          </p>
         </div>
       </div>
-    </WithLoadingAndError>
+      
+      {/* Main content with map on left (3/4) and recent detections on right (1/4) */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Map View (75% width on large screens) */}
+        <div className="lg:w-3/4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+            <WithLoadingAndError isLoading={isLoading} error={error}>
+              <MapView 
+                selectedZone={selectedZone}
+                complianceData={undefined}
+                isLoading={isLoading}
+                zones={zones}
+                error={error}
+                teamSlug={teamSlug}
+                selectedLocation={selectedLocation}
+                onLocationChange={handleLocationChange}
+                selectedLocationName={selectedLocationName}
+              />
+            </WithLoadingAndError>
+          </div>
+        </div>
+        
+        {/* Recent Detections (25% width on large screens) */}
+        <div className="lg:w-1/4">
+          <RecentDetections />
+        </div>
+      </div>
+    </div>
   );
 };
+
+export default WarehouseMapComponent;

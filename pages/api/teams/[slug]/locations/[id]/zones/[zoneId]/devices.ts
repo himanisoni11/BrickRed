@@ -213,7 +213,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 // Handle POST request to create a new device
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const { slug } = req.query;
-  const { name, ipAddress, zoneId, config, ppeItems, deviceType, status } =
+  const { name, ipAddress, zoneId, config, ppeItems, deviceType, status, filterId } =
     req.body;
 
   try {
@@ -291,32 +291,106 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       });
     }
 
-    // Create new device
-    const newDevice = await prisma.device.create({
-      data: {
-        name,
-        ipAddress,
-        deviceType,
-        status,
-        config: config || {},
-        zoneId,
-        ppeItems: ppeItems || [],
-      },
-      include: {
-        zone: {
-          select: {
-            id: true,
-            name: true,
-            location: {
+    // Create device with or without filter device based on whether filterId is provided
+    let newDevice;
+    
+    if (filterId) {
+      // Use a transaction to create both a device and a filter device
+      newDevice = await prisma.$transaction(async (prisma) => {
+        // Create the device first
+        const device = await prisma.device.create({
+          data: {
+            name,
+            ipAddress,
+            deviceType,
+            status,
+            config: config || {},
+            zoneId,
+          },
+          include: {
+            zone: {
               select: {
                 id: true,
                 name: true,
+                location: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        // Create FilterDevice using the provided filterId and new device id
+        await prisma.filterDevice.create({
+          data: {
+            id: undefined, // Let Prisma generate a UUID
+            filterId,
+            deviceId: device.id,
+          }
+        });
+
+        // For PPE items, create the device-PPE relationships if any are provided
+        if (ppeItems && ppeItems.length > 0) {
+          for (const ppeItemId of ppeItems) {
+            await prisma.devicePPE.create({
+              data: {
+                deviceId: device.id,
+                teamPPEItemId: ppeItemId,
+              },
+            });
+          }
+        }
+        
+        // Return the created device with its associated filter
+        return {
+          ...device,
+          filterDevice: {
+            filterId
+          }
+        };
+      });
+    } else {
+      // Create just the device without a filter device
+      newDevice = await prisma.device.create({
+        data: {
+          name,
+          ipAddress,
+          deviceType,
+          status,
+          config: config || {},
+          zoneId,
+        },
+        include: {
+          zone: {
+            select: {
+              id: true,
+              name: true,
+              location: {
+                select: {
+                  id: true,
+                  name: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      });
+      
+      // Handle PPE items separately if no filter device
+      if (ppeItems && ppeItems.length > 0) {
+        for (const ppeItemId of ppeItems) {
+          await prisma.devicePPE.create({
+            data: {
+              deviceId: newDevice.id,
+              teamPPEItemId: ppeItemId,
+            },
+          });
+        }
+      }
+    }
 
     return res.status(201).json({ data: newDevice });
   } catch (error: any) {

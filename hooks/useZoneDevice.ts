@@ -28,16 +28,25 @@ interface Zone {
 }
 
 interface DeviceConfig {
-  fps: number;
-  apiKey: string;
-  rtspUrl: string;
-  password: string;
-  username: string;
-  resolution: string;
-  apiEndpoint: string;
-  webSocketUrl: string;
-  authenticated: boolean;
-  connectionType: string; // You could use a literal type e.g., 'http' | 'rtsp' if known
+  fps?: number;
+  apiKey?: string;
+  rtspUrl?: string;
+  password?: string;
+  username?: string;
+  resolution?: string;
+  apiEndpoint?: string;
+  webSocketUrl?: string;
+  authenticated?: boolean;
+  connectionType?: string; // You could use a literal type e.g., 'http' | 'rtsp' if known
+  [key: string]: any; // Add index signature to allow additional properties
+}
+
+interface FilterDevice {
+  id: string;
+  filterId: string;
+  deviceId: string;
+  createdAt: string; // Or Date
+  updatedAt: string; // Or Date
 }
 
 export interface DeviceData {
@@ -55,10 +64,12 @@ export interface DeviceData {
   createdAt: string; // Or Date
   updatedAt: string; // Or Date
   lastPing: string; // Or Date
-  config: DeviceConfig;
+  config?: DeviceConfig; // Make config optional with '?'
   zone?: Zone; // Optional zone property
   location?: Location; // Added optional location property
   ppeItems?: string[]; // Optional array of strings for PPE item IDs
+  filterId?: string; // Optional filter ID field
+  filterDevice?: FilterDevice; // Add filterDevice relation
 }
 
 interface UseZoneDeviceProps {

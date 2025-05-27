@@ -1,14 +1,52 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, DeviceType, DeviceStatus } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
+
+// Define strict types for device data with index signature for Prisma JSON compatibility
+interface DeviceConfig {
+  connectionType?: string;
+  rtspUrl?: string;
+  username?: string;
+  password?: string;
+  fps?: number;
+  resolution?: string;
+  authenticated?: boolean;
+  apiEndpoint?: string;
+  apiKey?: string;
+  webSocketUrl?: string;
+  [key: string]: any; // Add index signature to allow arbitrary properties
+}
+
+interface DeviceUpdateData {
+  name: string;
+  deviceType: DeviceType;
+  status: DeviceStatus;
+  serialNumber?: string;
+  model?: string;
+  manufacturer?: string;
+  ipAddress?: string;
+  macAddress?: string;
+  firmwareVersion?: string;
+  config?: DeviceConfig;
+  ppeItems?: string[];
+  filterId?: string;
+}
+
+interface ApiResponse<T = any> {
+  data?: T;
+  error?: {
+    message: string;
+    details?: string;
+  };
+}
 
 // Create a single PrismaClient instance
 const prisma = new PrismaClient();
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse<ApiResponse>
 ) {
   const { method } = req;
 
@@ -41,13 +79,20 @@ export default async function handler(
 }
 
 // Get a specific device by ID
-const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { slug, id: locationId, zoneId, deviceId } = req.query;
+const handleGET = async (
+  req: NextApiRequest,
+  res: NextApiResponse<ApiResponse>
+) => {
+  const { slug, zoneId, deviceId } = req.query;
 
   try {
     // Basic validation
     if (!slug || typeof slug !== 'string') {
       return res.status(400).json({ error: { message: 'Team slug is required' } });
+    }
+
+    if (!zoneId || typeof zoneId !== 'string') {
+      return res.status(400).json({ error: { message: 'Zone ID is required' } });
     }
 
     if (!deviceId || typeof deviceId !== 'string') {
@@ -59,23 +104,15 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       const teamMember = await throwIfNoTeamAccess(req, res);
       throwIfNotAllowed(teamMember, 'LOCATION', 'read');
     } catch (authError: any) {
+      console.error('Authentication error:', authError);
       return res.status(401).json({
         error: { message: authError?.message || 'Authentication failed' },
       });
     }
 
-    // Get device with validation that it belongs to the correct zone, location, and team
-    const device = await prisma.device.findFirst({
-      where: {
-        id: deviceId,
-        zone: {
-          id: zoneId as string,
-          location: {
-            id: locationId as string,
-            Team: { slug: slug as string },
-          },
-        },
-      },
+    // Get the device with filterDevice relation included
+    const device = await prisma.device.findUnique({
+      where: { id: deviceId },
       include: {
         zone: {
           select: {
@@ -89,134 +126,291 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
             },
           },
         },
+        ppeItems: true,
+        filterDevice: true, // Include filterDevice relation
       },
     });
 
     if (!device) {
-      return res.status(404).json({ 
-        error: { message: 'Device not found or access denied' } 
+      return res.status(404).json({ error: { message: 'Device not found' } });
+    }
+
+    // Check if the device belongs to the specified zone
+    if (device.zoneId !== zoneId) {
+      return res.status(400).json({
+        error: { message: 'Device does not belong to the specified zone' },
       });
     }
 
-    return res.status(200).json({ data: device });
+    // Map ppeItems to an array of IDs if needed
+    const formattedDevice = {
+      ...device,
+      ppeItems: device.ppeItems.map((item: any) => item.teamPPEItemId),
+    };
+
+    return res.status(200).json({ data: formattedDevice });
   } catch (error: any) {
     console.error('Error in handleGET:', error);
     return res.status(500).json({
       error: {
-        message: 'Server error handling the request',
+        message: 'Server error retrieving device',
         details: error?.message || 'Unknown error',
       },
     });
   }
 };
 
-// Update a device
-const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { slug, id: locationId, zoneId, deviceId } = req.query;
-  const { 
-    name, 
-    deviceType, 
-    ipAddress, 
-    macAddress, 
-    serialNumber, 
-    model, 
-    manufacturer, 
-    firmwareVersion, 
-    status, 
-    config 
-  } = req.body;
-
+// Update an existing device
+const handlePUT = async (
+  req: NextApiRequest,
+  res: NextApiResponse<ApiResponse>
+) => {
+  const { slug, zoneId, deviceId } = req.query;
+  
   try {
-    // Basic validation
+    // Safely extract and validate request body
+    if (!req.body || typeof req.body !== 'object') {
+      return res.status(400).json({ error: { message: 'Invalid request body' } });
+    }
+    
+    console.log('Request body:', req.body);
+    
+    // Type-safe extraction with defaults to prevent nulls
+    const {
+      name,
+      deviceType,
+      status,
+      config = {},
+      ppeItems = [],
+      filterId,
+      serialNumber = '',
+      model = '',
+      manufacturer = '',
+      ipAddress = '',
+      macAddress = '',
+      firmwareVersion = '',
+      ...otherFields
+    } = req.body as DeviceUpdateData;
+
+    // Basic validation with safety checks
     if (!slug || typeof slug !== 'string') {
       return res.status(400).json({ error: { message: 'Team slug is required' } });
+    }
+
+    if (!zoneId || typeof zoneId !== 'string') {
+      return res.status(400).json({ error: { message: 'Zone ID is required' } });
     }
 
     if (!deviceId || typeof deviceId !== 'string') {
       return res.status(400).json({ error: { message: 'Device ID is required' } });
     }
 
-    // Check authentication and authorization
+    // Required field validation
+    if (!name) {
+      return res.status(400).json({ error: { message: 'Device name is required' } });
+    }
+
+    if (!deviceType) {
+      return res.status(400).json({ error: { message: 'Device type is required' } });
+    }
+
+    if (!status) {
+      return res.status(400).json({ error: { message: 'Device status is required' } });
+    }
+
+    // Check authentication and authorization - with safer error handling
     try {
       const teamMember = await throwIfNoTeamAccess(req, res);
-      throwIfNotAllowed(teamMember, 'LOCATION', 'update');
+      if (teamMember) {
+        throwIfNotAllowed(teamMember, 'LOCATION', 'update');
+      } else {
+        return res.status(401).json({
+          error: { message: 'Authentication failed - no team member found' }
+        });
+      }
     } catch (authError: any) {
+      console.error('Authentication error:', authError);
       return res.status(401).json({
-        error: { message: authError?.message || 'Authentication failed' },
+        error: { message: authError?.message || 'Authentication failed' }
       });
     }
 
-    // Verify the device exists and belongs to the correct team
-    const existingDevice = await prisma.device.findFirst({
-      where: {
-        id: deviceId,
-        zone: {
-          id: zoneId as string,
-          location: {
-            id: locationId as string,
-            Team: { slug: slug as string },
+    // Type-safe device update with explicit transaction error handling
+    let updatedDevice;
+    try {
+      updatedDevice = await prisma.$transaction(async (prisma) => {
+        // First, update the device record with strong typing
+        const device = await prisma.device.update({
+          where: { id: deviceId },
+          data: {
+            name, 
+            deviceType,
+            status,
+            serialNumber,
+            model,
+            manufacturer,
+            ipAddress,
+            macAddress,
+            firmwareVersion,
+            // Ensure config is a plain object compatible with Prisma JSON
+            config: config ? JSON.parse(JSON.stringify(config)) : {},
+            ...otherFields,
           },
-        },
-      },
-    });
-
-    if (!existingDevice) {
-      return res.status(404).json({ 
-        error: { message: 'Device not found or access denied' } 
-      });
-    }
-
-    // Update the device
-    const updatedDevice = await prisma.device.update({
-      where: { id: deviceId },
-      data: {
-        name,
-        deviceType,
-        ipAddress,
-        macAddress,
-        serialNumber,
-        model,
-        manufacturer,
-        firmwareVersion,
-        status,
-        config,
-      },
-      include: {
-        zone: {
-          select: {
-            id: true,
-            name: true,
-            location: {
+          include: {
+            zone: {
               select: {
                 id: true,
                 name: true,
+                location: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
               },
             },
+            filterDevice: true,
           },
-        },
-      },
-    });
+        });
 
-    return res.status(200).json({ data: updatedDevice });
+        if (!device) {
+          throw new Error('Failed to update device record');
+        }
+
+        // Log the filter device handling data
+        console.log('FilterDevice check:', {
+          filterId, 
+          hasExisting: !!device.filterDevice,
+          existingFilterId: device.filterDevice?.filterId
+        });
+
+        // Handle filter device - create, update or delete with strong type checking
+        if (filterId) {
+          if (device.filterDevice) {
+            // Update existing filter device if filterId changed
+            if (device.filterDevice.filterId !== filterId) {
+              await prisma.filterDevice.update({
+                where: { deviceId },
+                data: { filterId },
+              });
+            }
+          } else {
+            // Create new filter device if none exists
+            await prisma.filterDevice.create({
+              data: {
+                filterId,
+                deviceId,
+              },
+            });
+          }
+        } else if (device.filterDevice) {
+          // Delete filter device if it exists but filterId is removed
+          await prisma.filterDevice.delete({
+            where: { deviceId },
+          });
+        }
+
+        // Now handle PPE items - clear existing and add new ones
+        if (Array.isArray(ppeItems)) {
+          // Remove existing PPE items for this device
+          await prisma.devicePPE.deleteMany({
+            where: { deviceId },
+          });
+
+          // Add new PPE items
+          for (const ppeItemId of ppeItems) {
+            if (ppeItemId) {
+              await prisma.devicePPE.create({
+                data: {
+                  deviceId,
+                  teamPPEItemId: ppeItemId,
+                },
+              });
+            }
+          }
+        }
+
+        // Fetch the updated device with all relations
+        const updatedDevice = await prisma.device.findUnique({
+          where: { id: deviceId },
+          include: {
+            zone: {
+              select: {
+                id: true,
+                name: true,
+                location: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+            },
+            ppeItems: true,
+            filterDevice: true,
+          },
+        });
+        
+        if (!updatedDevice) {
+          throw new Error('Device not found after update');
+        }
+        
+        return updatedDevice;
+      });
+    } catch (dbError: any) {
+      console.error('Database transaction error:', dbError);
+      return res.status(500).json({
+        error: {
+          message: 'Database error updating device',
+          details: dbError?.message || 'Unknown database error'
+        }
+      });
+    }
+
+    if (!updatedDevice) {
+      return res.status(404).json({ 
+        error: { message: 'Device not found after update' }
+      });
+    }
+
+    // Format the response safely with null checks
+    const formattedDevice = {
+      ...updatedDevice,
+      ppeItems: updatedDevice.ppeItems?.map((item: any) => item.teamPPEItemId) || [],
+    };
+    
+    // Log the response data before sending
+    console.log('Sending response:', { data: formattedDevice });
+
+    // Return strictly typed response
+    return res.status(200).json({ data: formattedDevice });
   } catch (error: any) {
     console.error('Error in handlePUT:', error);
+    // Ensure error response has consistent structure
     return res.status(500).json({
       error: {
         message: 'Server error updating device',
-        details: error?.message || 'Unknown error',
-      },
+        details: error?.message || 'Unknown error'
+      }
     });
   }
 };
 
-// Delete a device
-const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
-  const { slug, id: locationId, zoneId, deviceId } = req.query;
+// Delete an existing device
+const handleDELETE = async (
+  req: NextApiRequest,
+  res: NextApiResponse<ApiResponse>
+) => {
+  const { slug, zoneId, deviceId } = req.query;
 
   try {
     // Basic validation
     if (!slug || typeof slug !== 'string') {
       return res.status(400).json({ error: { message: 'Team slug is required' } });
+    }
+
+    if (!zoneId || typeof zoneId !== 'string') {
+      return res.status(400).json({ error: { message: 'Zone ID is required' } });
     }
 
     if (!deviceId || typeof deviceId !== 'string') {
@@ -228,28 +422,9 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       const teamMember = await throwIfNoTeamAccess(req, res);
       throwIfNotAllowed(teamMember, 'LOCATION', 'delete');
     } catch (authError: any) {
+      console.error('Authentication error:', authError);
       return res.status(401).json({
         error: { message: authError?.message || 'Authentication failed' },
-      });
-    }
-
-    // Verify the device exists and belongs to the correct team
-    const existingDevice = await prisma.device.findFirst({
-      where: {
-        id: deviceId,
-        zone: {
-          id: zoneId as string,
-          location: {
-            id: locationId as string,
-            Team: { slug: slug as string },
-          },
-        },
-      },
-    });
-
-    if (!existingDevice) {
-      return res.status(404).json({ 
-        error: { message: 'Device not found or access denied' } 
       });
     }
 
@@ -258,9 +433,7 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       where: { id: deviceId },
     });
 
-    return res.status(200).json({ 
-      data: { message: 'Device deleted successfully' } 
-    });
+    return res.status(200).json({ data: { message: 'Device deleted successfully' } });
   } catch (error: any) {
     console.error('Error in handleDELETE:', error);
     return res.status(500).json({

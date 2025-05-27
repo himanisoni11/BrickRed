@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { Device } from '@prisma/client';
 
 interface Zone {
   id: string;
@@ -8,7 +9,7 @@ interface Zone {
   locationId: string;
   createdAt: string;
   updatedAt: string;
-  devices?: any[];
+  devices?: Device[];
 }
 
 const useZones = (locationId?: string) => {

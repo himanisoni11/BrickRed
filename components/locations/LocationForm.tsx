@@ -1,5 +1,7 @@
 import React from 'react';
 import { FormikProps } from 'formik';
+import { useTenantAccess } from 'utils/tenantAccess';
+import { WithLoadingAndError } from '../shared';
 
 interface LocationFormProps {
   formik: FormikProps<any>;
@@ -12,25 +14,37 @@ const LocationForm: React.FC<LocationFormProps> = ({
   inputClass,
   groupFieldClass,
 }) => {
+    // Get tenant type access information
+    const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+    const isFarmTenant = tenantType === 'Farm';
+    const isPPETenant = tenantType === 'PPE';
+  
+    // Function to get location type name based on tenant
+    const getLocationTypeName = () => {
+      if (isPPETenant) return 'Facility';
+      if (isFarmTenant) return 'Farm';
+      return 'Location';
+    };
   return (
-    <div className={groupFieldClass}>
-      <h2 className="font-bold">Location Information</h2>
+    <WithLoadingAndError isLoading={isTenantLoading} error={null}>
+      <div className={groupFieldClass}>
+      <h2 className="font-bold">{getLocationTypeName()} Information</h2>
       <label className="flex flex-col w-full sm:w-1/2 gap-2">
-        Location Name
+        {getLocationTypeName()} Name
         <input
           type="text"
-          name="locationName"
+          name="name"
           className={inputClass}
           onChange={formik.handleChange}
-          value={formik.values.locationName}
+          value={formik.values.name}
           placeholder="Please enter name of the location"
         />
-        {formik.touched.locationName && formik.errors.locationName && (
-          <div className="text-red-500">{formik.errors.locationName}</div>
+        {formik.touched.name && formik.errors.name && (
+          <div className="text-red-500">{formik.errors.name}</div>
         )}
       </label>
       <label className="flex flex-col w-full sm:w-1/2">
-        Address of the location
+        Address of the {getLocationTypeName()}
         <div className="flex flex-col mt-2 gap-4">
           <input
             className={inputClass}
@@ -89,6 +103,7 @@ const LocationForm: React.FC<LocationFormProps> = ({
         </div>
       </label>
     </div>
+    </WithLoadingAndError>
   );
 };
 

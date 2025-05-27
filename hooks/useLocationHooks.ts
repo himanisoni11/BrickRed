@@ -114,7 +114,7 @@ export const useLocationUsers = (teamSlug: string, locationId: string) => {
 
 // Interface for location data
 interface LocationData {
-  locationName: string;
+  name: string;
   address1: string;
   address2?: string;
   zip: string;
@@ -142,7 +142,7 @@ export const useCreateLocation = (teamSlug: string) => {
 
     try {
       const {
-        locationName,
+        name,
         address1,
         address2,
         zip,
@@ -166,7 +166,7 @@ export const useCreateLocation = (teamSlug: string) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name: locationName,
+          name,
           addressL1: address1,
           addressL2: address2,
           zip,
@@ -248,7 +248,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
 
     try {
       const {
-        locationName,
+        name,
         address1,
         address2,
         zip,
@@ -274,7 +274,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            name: locationName,
+            name,
             addressL1: address1,
             addressL2: address2,
             zip,
