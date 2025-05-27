@@ -14,6 +14,7 @@ import useZones from 'hooks/useZones';
 import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/hooks';
 import LocationSelect from './LocationSelect';
 import Link from 'next/link';
+import { useTenantAccess } from 'utils/tenantAccess';
 
 // Define Zone type similar to the one in zoneService
 interface Zone {
@@ -42,6 +43,16 @@ const Zones = () => {
     isLoading: isZonesLoading,
     error: zonesError,
   } = useAllLocationZones(slug as string);
+      const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+      const isFarmTenant = tenantType === 'Farm';
+      const isPPETenant = tenantType === 'PPE';
+    
+      // Function to get location type name based on tenant
+      const getLocationTypeName = () => {
+        if (isPPETenant) return 'Facility';
+        if (isFarmTenant) return 'Farm';
+        return 'Location';
+      };
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
@@ -139,7 +150,7 @@ const Zones = () => {
         value={locationFilter || ''}
         onChange={(e) => setLocationFilter(e.target.value)}
       >
-        <option value="">All Locations</option>
+        <option value="">All {getLocationTypeName()}</option>
         {locations?.map((location) => (
           <option key={location.id} value={location.id}>
             {location.name} ({groupedZones[location.id]?.length || 0})
@@ -165,7 +176,7 @@ const Zones = () => {
 
   return (
     <WithLoadingAndError
-      isLoading={isLocationsLoading || isZonesLoading}
+      isLoading={isLocationsLoading || isZonesLoading ||isTenantLoading}
       error={zonesError || isLocationsError}
     >
       <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
@@ -175,7 +186,7 @@ const Zones = () => {
               Zones
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Manage zones across all locations
+              Manage zones across all {getLocationTypeName().toLocaleLowerCase()}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -212,7 +223,7 @@ const Zones = () => {
               cols={[
                 'Zone Name',
                 'Description',
-                'Location',
+                `${getLocationTypeName()} Name`,
                 'Device Count',
                 'Actions',
               ]}
@@ -251,7 +262,7 @@ const Zones = () => {
                     },
                     {
                       wrap: false,
-                      text: String(zone.devices?.length || 0),
+                      text: String(zone.deviceCount || 0),
                     },
                     {
                       wrap: false,

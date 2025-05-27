@@ -233,7 +233,7 @@ const LocationSettings = () => {
             </h2>
             <div className="flex flex-1 gap-2">
               <div className="flex flex-col flex-1">
-                <p>Location Name</p>
+                <p>{getLocationTypeName()} Name</p>
                 <p className="text-[#464A53] text-xl font-[600]">
                   {' '}
                   {locationDetails.name}

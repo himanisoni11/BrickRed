@@ -31,7 +31,7 @@ const ContactInfoForm: React.FC<ContactInfoFormProps> = ({
           )}
         </label>
         <label className="flex flex-col flex-1 gap-2">
-          Email Id of the Location Manager (Optional, if any)
+          Email Id of the Manager (Optional, if any)
           <input
             type="email"
             className={`${inputClass}`}

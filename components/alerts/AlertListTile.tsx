@@ -121,7 +121,7 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
       </div>
 
       <div className="pr-0 sm:pr-32 mb-16 sm:mb-0 pt-8 sm:pt-0">
-        {/* Header Section with violations heading and values inline - badges removed */}
+        {/* Header Section with violations heading and values inline */}
         <div className="mb-4">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <div className="flex items-center mr-1">
@@ -135,10 +135,10 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
           </div>
         </div>
 
-        {/* Content Section - with consistent styling */}
-        <div className="mt-3 grid grid-cols-3 gap-4">
+        {/* Content Section - with improved truly centered dividers */}
+        <div className="mt-3 flex items-stretch">
           {/* Location Section */}
-          <div className="flex flex-col">
+          <div className="flex-1 flex flex-col">
             <div className="flex items-center mb-1">
               <MapPinIcon className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-1" />
               <span className="font-medium text-gray-700 dark:text-gray-300 text-sm">Location</span>
@@ -146,8 +146,13 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
             <span className="text-gray-600 dark:text-gray-400 text-base">{alert.location}</span>
           </div>
           
+          {/* Centered Vertical Divider - with flexbox centering */}
+          <div className="mx-6 flex items-center">
+            <div className="h-16 border-l-2 border-gray-300 dark:border-gray-600"></div>
+          </div>
+          
           {/* Zone Section */}
-          <div className="flex flex-col">
+          <div className="flex-1 flex flex-col">
             <div className="flex items-center mb-1">
               <ViewfinderCircleIcon className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-1" />
               <span className="font-medium text-gray-700 dark:text-gray-300 text-sm">Zone</span>
@@ -155,8 +160,13 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
             <span className="text-gray-600 dark:text-gray-400 text-base">{alert.zone}</span>
           </div>
           
+          {/* Centered Vertical Divider - with flexbox centering */}
+          <div className="mx-6 flex items-center">
+            <div className="h-16 border-l-2 border-gray-300 dark:border-gray-600"></div>
+          </div>
+          
           {/* Worker ID Section */}
-          <div className="flex flex-col">
+          <div className="flex-1 flex flex-col">
             <div className="flex items-center mb-1">
               <UserIcon className="h-4 w-4 text-gray-500 dark:text-gray-400 mr-1" />
               <span className="font-medium text-gray-700 dark:text-gray-300 text-sm">Worker ID</span>
@@ -168,21 +178,18 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
 
       {/* Action Buttons Section - Position bottom right */}
       <div className="absolute bottom-5 right-5 flex flex-row gap-2">
-        {/* Action button based on current status - moved to be first */}
+        {/* Action button based on current status - always shows "Acknowledge" */}
         {nextStatus ? (
           <ButtonFromTheme
             onClick={() => onRequestStatusChange(alert.id, nextStatus.id)}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md w-full sm:w-auto"
-            primaryColor={nextStatus.color}
-            icon={<ArrowRightIcon className="h-4 w-4" />}
           >
-            {isLastStatusInFlow ? 'Complete' : `Move to ${nextStatus.name}`}
+            Acknowledge
           </ButtonFromTheme>
         ) : (
           <ButtonFromTheme
             onClick={() => onResolveAlert(alert.id)}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md w-full sm:w-auto"
-            icon={<CheckCircleIcon className="h-4 w-4" />}
           >
             Complete
           </ButtonFromTheme>

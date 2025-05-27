@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { IncidentsList } from './IncidentsList';
 import { IncidentDetails } from './IncidentDetails';
+import { AlertDetailView } from './AlertDetailView';
 import { NewIncidentButton } from './NewIncidentButton';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
@@ -21,12 +22,13 @@ export interface Incident {
 export const IncidentsComponent: React.FC = () => {
   const router = useRouter();
   const teamSlug = router.query.slug as string;
+  const alertId = router.query.id as string | undefined;
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   
   // This should be replaced with a real API endpoint when available
   // For now we're returning mock data
   const { data, error, isLoading, mutate } = useSWR<{ data: Incident[] }>(
-    teamSlug ? `/api/teams/${teamSlug}/incidents` : null,
+    teamSlug && !alertId ? `/api/teams/${teamSlug}/incidents` : null,
     async (url: string) => {
       // Mock response for incidents
       return {
@@ -68,6 +70,25 @@ export const IncidentsComponent: React.FC = () => {
   const incidents = data?.data || [];
   const selectedIncident = incidents.find(inc => inc.id === selectedIncidentId);
 
+  // Navigate back to incidents list by clearing the alert ID
+  const handleBackToIncidents = () => {
+    router.push(`/teams/${teamSlug}/incidents`);
+  };
+
+  // If alertId is present, show the alert detail view instead of the regular incidents UI
+  if (alertId) {
+    return (
+      <div className="px-4 sm:px-6 lg:px-8 py-8">
+        <AlertDetailView 
+          alertId={alertId} 
+          teamSlug={teamSlug} 
+          onBackClick={handleBackToIncidents} 
+        />
+      </div>
+    );
+  }
+
+  // Otherwise show the regular incidents UI
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
       <div className="px-4 sm:px-6 lg:px-8 py-8">

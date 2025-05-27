@@ -4,7 +4,6 @@ import { useAllAlerts, useResolveAlert, useTeamComplianceStatuses, Alert, Violat
 import { useTeamStatus } from 'hooks/useTeamStatus';
 import useColors from 'hooks/useColors';
 import { AlertsList } from './AlertsList';
-import { AlertsStats } from './AlertsStats';
 import { AlertsPagination } from './AlertsPagination';
 import { Loading, WithLoadingAndError } from '../shared';
 import Card from '@/components/shared/Card';
@@ -376,7 +375,7 @@ export const AlertsComponent: React.FC = () => {
       <div className="px-4 sm:px-6 lg:px-8 py-8">
         <div className="sm:flex sm:items-center sm:justify-between mb-6">
           <div className="sm:flex-auto">
-            <h1 className="text-base font-semibold leading-6 text-gray-900 dark:text-gray-100">
+            <h1 className="text-2xl font-normal leading-7 text-gray-900 dark:text-gray-100">
               Alert Management
             </h1>
             <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
@@ -652,9 +651,6 @@ export const AlertsComponent: React.FC = () => {
             </div>
           </div>
         )}
-        
-        {/* Statistics Cards */}
-        <AlertsStats stats={stats} isLoading={isLoading} />
         
         {/* Status Tabs */}
         <div className="mt-6">

@@ -5,7 +5,6 @@ import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
 import DeviceForm from '@/components/devices/DeviceForm';
 import toast from 'react-hot-toast';
-import { DeviceStatus, DeviceType } from '@prisma/client';
 import { IoIosArrowBack } from 'react-icons/io';
 import useZoneDevice, { DeviceData } from 'hooks/useZoneDevice';
 import useTeam from 'hooks/useTeam';
@@ -114,6 +113,7 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
         macAddress: formData.macAddress,
         firmwareVersion: formData.firmwareVersion,
         status: formData.status,
+        filterId: formData.filterId, // Include filterId in the update
         config: {
           ...formData.config,
           fps: typeof formData.config?.fps === 'string' 

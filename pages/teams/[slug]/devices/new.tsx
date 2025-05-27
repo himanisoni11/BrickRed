@@ -90,8 +90,8 @@ export default function NewDevicePage() {
         deviceType: formData.deviceType,
         ppeItems: formData.ppeItems,
         zoneId: selectedZoneId,
+        filterId: formData.filterId, // Include filterId in the request
       };
-
 
       const response = await fetch(
         `/api/teams/${slug}/locations/${selectedZone.locationId}/zones/${selectedZoneId}/devices`,

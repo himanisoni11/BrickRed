@@ -9,7 +9,7 @@ import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
 import { BsCameraVideo } from 'react-icons/bs';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
-import { DeviceStatus, DeviceType } from '@prisma/client';
+import { DeviceStatus } from '@prisma/client';
 import DeviceModal from '@/components/devices/DeviceModal';
 import { useZoneDetails } from '@/components/teamDashboard/liveMonitoring/hooks';
 import { DeviceData } from 'hooks/useZoneDevice';
@@ -27,15 +27,19 @@ const ZoneView = () => {
 
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
+  // Add state for delete confirmation
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  const handleDeleteClick = () => {
+    setShowDeleteConfirm(true);
+  };
 
+  const handleCancelDelete = () => {
+    setShowDeleteConfirm(false);
+  };
 
   const handleDeleteZone = async () => {
-    if (
-      !window.confirm('Are you sure you want to delete this zone?') ||
-      !zone ||
-      !slug
-    ) {
+    if (!zone || !slug) {
       return;
     }
 
@@ -48,12 +52,14 @@ const ZoneView = () => {
       );
 
       if (response.ok) {
+        setShowDeleteConfirm(false);
         router.push(`/teams/${slug}/zones`);
       } else {
         throw new Error('Failed to delete zone');
       }
     } catch (error) {
       console.error('Error deleting zone:', error);
+      setShowDeleteConfirm(false);
     }
   };
 
@@ -142,7 +148,7 @@ const ZoneView = () => {
               <ButtonFromTheme
                 outline={true}
                 className="border border-solid rounded-md my-2.5 px-6 hover:text-white"
-                onClick={handleDeleteZone}
+                onClick={handleDeleteClick}
               >
                 Delete
               </ButtonFromTheme>
@@ -156,6 +162,36 @@ const ZoneView = () => {
               </ButtonFromTheme>
             </div>
           </header>
+
+          {/* Custom Delete Confirmation Modal */}
+          {showDeleteConfirm && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+              <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-lg p-6 max-w-md w-full shadow-xl">
+                <h3 className="text-lg font-semibold mb-2">Delete Zone</h3>
+                <div className="mb-6">
+                  <p className="text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    Are you sure you want to delete this zone? This action cannot be undone.
+                  </p>
+                </div>
+                <div className="flex justify-end space-x-3">
+                  <button 
+                    type="button" 
+                    onClick={handleCancelDelete} 
+                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={handleDeleteZone} 
+                    className="px-4 py-2 bg-red-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-red-700"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <h2 className="font-semibold text-xl">Zone Information</h2>

@@ -63,6 +63,7 @@ interface DeviceFormProps {
   isSubmitting?: boolean;
   availablePPEItems?: TeamPPEItemWithDetails[];
   tenantType?: string; // Add tenant type to props
+  showFilterId?: boolean; // Optional flag to show filter ID field
 }
 
 const DeviceForm: React.FC<DeviceFormProps> = ({
@@ -73,6 +74,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
   isSubmitting = false,
   availablePPEItems = [],
   tenantType = '', // Default to empty string
+  showFilterId = true, // Show filter ID field by default
 }) => {
   const router = useRouter();
   const { slug } = router.query as { slug: string };
@@ -124,6 +126,10 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
           : fps
         : 30;
 
+    // Extract filterId from either the direct property or the filterDevice relation
+    const filterId = initialData.filterId || 
+                    (initialData.filterDevice ? initialData.filterDevice.filterId : '');
+
     return {
       // Ensure all required fields from DeviceData interface are included
       id: initialData.id || '',
@@ -140,6 +146,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
       ipAddress: initialData.ipAddress ?? '',
       macAddress: initialData.macAddress ?? '',
       firmwareVersion: initialData.firmwareVersion ?? '',
+      filterId: filterId, // Use the extracted filterId
       config: {
         connectionType: initialData.config?.connectionType || 'rtsp',
         rtspUrl: initialData.config?.rtspUrl || '',
@@ -173,6 +180,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
       ipAddress: '',
       macAddress: '',
       firmwareVersion: '',
+      filterId: '', // Add filter ID field with empty default
       zoneId: '', // Required by the interface
       createdAt: '', // Required by the interface
       updatedAt: '', // Required by the interface
@@ -220,8 +228,6 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         return;
       }
 
-
-
       // Make sure the submission data preserves existing values and has correct types
       const submissionData: DeviceData = {
         ...values,
@@ -236,6 +242,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         ipAddress: values.ipAddress ?? '',
         macAddress: values.macAddress ?? '',
         firmwareVersion: values.firmwareVersion ?? '',
+        filterId: values.filterId ?? '', // Include filter ID in submission
         config: values.config || {},
         ppeItems: values.ppeItems ?? [], // Set empty array as default if not provided
       };
@@ -413,6 +420,44 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] dark:border-borderColor dark:bg-surfaceColor placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
+
+  // Add this before the final return statement
+  const renderFilterIdField = () => {
+    if (!showFilterId) return null;
+
+    const hasExistingFilter = initialData?.filterDevice || 
+                            (initialData?.filterId && initialData.filterId.length > 0);
+
+    return (
+      <div className={groupFieldClass}>
+        <h2 className="font-semibold text-xl dark:text-gray-300">
+          Filter Integration
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex flex-col">
+            <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              Filter ID {hasExistingFilter && isEdit ? '(Connected)' : ''}
+            </label>
+            <input
+              type="text"
+              id="filterId"
+              name="filterId"
+              value={formik.values.filterId || ''}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              className={`${inputClass} ${hasExistingFilter && isEdit ? 'border-green-500' : ''}`}
+              placeholder="Enter filter ID for this device"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              {hasExistingFilter && isEdit 
+                ? 'This device is connected to a filter'
+                : 'Associate this device with a filter for detection processing'}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="bg-[#f6f6fa] dark:bg-backgroundColor py-5">
@@ -651,6 +696,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {renderConnectionSpecificFields()}
           </div>
         </div>
+
+        {/* Filter ID Section - Add this before the PPE section */}
+        {renderFilterIdField()}
 
         {/* PPE Section - Only show for PPE tenants */}
         {isPPETenant && teamPPEItems.length > 0 && (

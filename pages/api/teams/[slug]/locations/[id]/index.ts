@@ -58,7 +58,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const locationId = req.query.id as string;
   const {
-    locationName,
+    name,
     address1,
     address2,
     zip,
@@ -82,7 +82,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Update the location
   const updatedLocation = await updateLocation(locationId, {
-    name: locationName,
+    name,
     addressL1: address1,
     addressL2: address2,
     zip,
