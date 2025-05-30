@@ -6,18 +6,46 @@ interface IncidentDetailsProps {
   incident: Incident | undefined;
   teamSlug: string;
   onIncidentUpdated: () => void;
+  tenantType: string | null;
 }
 
 export const IncidentDetails: React.FC<IncidentDetailsProps> = ({
   incident,
   teamSlug,
   onIncidentUpdated,
+  tenantType,
 }) => {
+  // Get terminology based on tenant type
+  const getTerminology = () => {
+    switch (tenantType) {
+      case 'PPE':
+        return {
+          selectMessage: 'Select a PPE violation incident to view its details',
+          descriptionLabel: 'Violation Description',
+          actionsLabel: 'Investigation Actions',
+        };
+      case 'Farm':
+        return {
+          selectMessage: 'Select a livestock monitoring incident to view its details',
+          descriptionLabel: 'Incident Description',
+          actionsLabel: 'Investigation Actions',
+        };
+      default:
+        return {
+          selectMessage: 'Select a compliance violation incident to view its details',
+          descriptionLabel: 'Violation Description',
+          actionsLabel: 'Investigation Actions',
+        };
+    }
+  };
+
+  const terminology = getTerminology();
+
   if (!incident) {
     return (
       <div className="p-6 text-center">
         <p className="text-gray-500 dark:text-gray-400">
-          Select an incident to view its details
+          {terminology.selectMessage}
         </p>
       </div>
     );
@@ -98,18 +126,24 @@ export const IncidentDetails: React.FC<IncidentDetailsProps> = ({
       </div>
 
       <div className="mt-6">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Description</h3>
-        <p className="mt-1 text-sm text-gray-900 dark:text-white">{incident.description}</p>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
+          {terminology.descriptionLabel}
+        </h3>
+        <p className="mt-1 text-sm text-gray-900 dark:text-white">
+          {incident.description}
+        </p>
       </div>
 
       <div className="mt-6">
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Actions</h3>
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
+          {terminology.actionsLabel}
+        </h3>
         <div className="mt-2 flex space-x-3">
           <button
             type="button"
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800"
           >
-            Edit Incident
+            Update Investigation
           </button>
           {incident.status !== 'resolved' && (
             <button
@@ -117,7 +151,7 @@ export const IncidentDetails: React.FC<IncidentDetailsProps> = ({
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:focus:ring-offset-gray-800"
               onClick={() => handleStatusChange('resolved')}
             >
-              Resolve Incident
+              Close Investigation
             </button>
           )}
         </div>

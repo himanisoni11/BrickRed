@@ -9,10 +9,7 @@ import RealtimeAlertCard from './RealtimeAlertCard';
 import ComplianceOverview, {
   ComplianceData as UIComplianceData,
 } from '../../shared/ComplianceOverview';
-import {
-  useComplianceData,
-  ComplianceData,
-} from 'hooks/useComplianceData';
+import { useComplianceData, ComplianceData } from 'hooks/useComplianceData';
 import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
 import { useAlerts, useResolveAlert } from 'hooks/useAlerts';
 import { useTrends } from 'hooks/useTrends';
@@ -52,11 +49,12 @@ const PPEDashboard: React.FC = () => {
       }
 
       // Extract active PPE items from the team data
-      const activeItems = teamPPEItems && teamPPEItems.length > 0
-        ? teamPPEItems
-            .filter((item) => item.active)
-            .map((item) => item.ppeItem.name)
-        : ['Not Active']; // Default items if team data is empty
+      const activeItems =
+        teamPPEItems && teamPPEItems.length > 0
+          ? teamPPEItems
+              .filter((item) => item.active)
+              .map((item) => item.ppeItem.name)
+          : ['Not Active']; // Default items if team data is empty
 
       // Create a dynamic mapping for all PPE items from the API response
       const ppeCompliance: Record<string, number> = {};
@@ -78,7 +76,6 @@ const PPEDashboard: React.FC = () => {
         if (apiField && apiComplianceData[apiField] !== undefined) {
           ppeCompliance[item] = apiComplianceData[apiField];
         } else {
-          console.warn(`No compliance data found for PPE item: ${item}`);
           ppeCompliance[item] = 0; // Default to 0 if data is missing
         }
       });
@@ -191,7 +188,6 @@ const PPEDashboard: React.FC = () => {
     const originalId = idMapping.get(id);
 
     if (!originalId) {
-      console.error(`Could not find original ID for numeric ID ${id}`);
       return;
     }
 
@@ -219,18 +215,13 @@ const PPEDashboard: React.FC = () => {
       // Call the legacy API handler
       fetch(`/api/alerts/${id}/resolve`, {
         method: 'POST',
-      }).catch((error) => {
-        console.error('Error resolving alert (legacy):', error);
+      }).catch(() => {
         // On error, revert the optimistic update
         reloadAlerts();
       });
 
       // Call the new API handler with the original string ID
-      resolveAlertFromAPI(originalId).then((success) => {
-        console.log(
-          `Team API resolve alert result: ${success ? 'success' : 'failed'}`
-        );
-      });
+      resolveAlertFromAPI(originalId);
     }
   };
 
@@ -275,11 +266,13 @@ const PPEDashboard: React.FC = () => {
         style={{ marginTop: '-100px' }}
       >
         <ComplianceOverview
-          complianceData={transformedComplianceData || {
-            overall: 0, 
-            ppeCompliance: {}, 
-            activePpeItems: []
-          }}
+          complianceData={
+            transformedComplianceData || {
+              overall: 0,
+              ppeCompliance: {},
+              activePpeItems: [],
+            }
+          }
           isLoading={isLoading}
           primaryColor={primaryColor}
           teamSlug={teamSlug}

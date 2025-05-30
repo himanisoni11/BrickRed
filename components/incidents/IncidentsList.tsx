@@ -8,6 +8,7 @@ interface IncidentsListProps {
   onSelectIncident: (id: string) => void;
   isLoading: boolean;
   error: any;
+  tenantType: string | null;
 }
 
 export const IncidentsList: React.FC<IncidentsListProps> = ({
@@ -16,7 +17,20 @@ export const IncidentsList: React.FC<IncidentsListProps> = ({
   onSelectIncident,
   isLoading,
   error,
+  tenantType,
 }) => {
+  // Get terminology based on tenant type
+  const getViolationTerminology = () => {
+    switch (tenantType) {
+      case 'PPE':
+        return 'PPE violation incidents';
+      case 'Farm':
+        return 'livestock monitoring incidents';
+      default:
+        return 'compliance violation incidents';
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="p-4 text-center">
@@ -36,7 +50,7 @@ export const IncidentsList: React.FC<IncidentsListProps> = ({
   if (incidents.length === 0) {
     return (
       <div className="p-4 text-center">
-        <p className="text-gray-500 dark:text-gray-400">No incidents found.</p>
+        <p className="text-gray-500 dark:text-gray-400">No {getViolationTerminology()} found.</p>
       </div>
     );
   }

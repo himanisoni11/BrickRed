@@ -29,6 +29,7 @@ export interface Alert {
     statusFrom?: string;
     statusTo: string;
   }[];
+  imageUrl?: string; // <-- Add this line
 }
 
 // Fix ViolationStats interface to work with numeric operations

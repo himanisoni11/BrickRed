@@ -1,15 +1,20 @@
+/**
+ * Configuration file for dynamic seeding
+ * Customize these variables to control what data gets seeded
+ */
+
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = 'Titan America'; // Will be used for team name
+export const COMPANY_NAME = 'Dynamic Company'; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
 // Theme Configuration
 export const THEME = {
-  primaryColor: '#20286D', 
-  secondaryColor: '#20286D', 
+  primaryColor: '#3B82F6', // Blue
+  secondaryColor: '#10B981', // Green
   logo: '', // URL to logo image
 };
 
@@ -23,31 +28,26 @@ export const ADMIN_USER = {
 
 // Data Volume Configuration
 export const DATA_VOLUME = {
-  locations: 1, // Number of locations to create
-  zonesPerLocation: 6, // Number of zones per location
-  devicesPerZone: 1, // Number of devices (cameras) per zone
+  locations: 5, // Number of locations to create
+  zonesPerLocation: 3, // Number of zones per location
+  devicesPerZone: 2, // Number of devices (cameras) per zone
   workersCount: 10, // Number of workers for PPE compliance data
-  livestockCount: 3, // Number of livestock types for Farm tenant
+  livestockCount: 5, // Number of livestock types for Farm tenant
   ppeItemsCount: 3, // Number of active PPE items for PPE tenant
 };
 
 // Time Range Configuration
 export const TIME_RANGE = {
-  daysOfData: 1, // Number of days to generate historical data
+  daysOfData: 14, // Number of days to generate historical data
   entriesPerDay: {
     min: 5, // Minimum entries per day
-    max: 10, // Maximum entries per day
+    max: 15, // Maximum entries per day
   },
 };
 
 // Randomization Configuration
 export const RANDOMIZATION = {
-  deviceOfflineChance: 0, // Probability of a device being offline (0-1)
-  complianceViolationChance: 1, // Probability of PPE compliance violation (0-1)
+  deviceOfflineChance: 0.2, // Probability of a device being offline (0-1)
+  complianceViolationChance: 0.2, // Probability of PPE compliance violation (0-1)
   livestockConfidenceRange: { min: 0.7, max: 0.98 }, // Range for livestock detection confidence
-};
-
-// Database Configuration
-export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: false, // Set to false to keep existing data
 };
