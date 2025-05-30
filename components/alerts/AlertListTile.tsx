@@ -81,7 +81,7 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
   const hasComments = alert.comments && alert.comments.length > 0;
 
   return (
-    <li className="p-5 relative rounded-md bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750">
+    <li className="p-5 relative rounded-md bg-white dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-750">
       {/* Timestamp, Severity, Status and Violations badges in top right corner */}
       <div className="absolute top-3 right-5 flex items-center text-sm whitespace-nowrap gap-2">
         {/* Status Badge (if present) - moved to top right */}
@@ -198,7 +198,7 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
         {/* View Details button - now icon only and placed after the action button */}
         <Link href={`/teams/${teamSlug}/incidents?id=${alert.id}`} passHref>
           <button
-            className="inline-flex items-center justify-center p-2 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors"
+            className="inline-flex items-center justify-center p-2 rounded-md text-textColor dark:text-textColor hover:bg-gray-200 dark:hover:bg-hoverColor transition-colors"
             aria-label="View Details"
             title="View Details"
           >

@@ -70,36 +70,57 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     switch (ppeType.toLowerCase()) {
       case 'overall compliance':
         return (
-          <FiShield className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FiShield className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'hard hat':
         return (
-          <FaHelmetSafety className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+           <FaHelmetSafety className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'vest':
-        return <FaShirt className="h-6 w-6 text-gray-600 dark:text-gray-400" />;
+        return (
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaShirt className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
+        );
       case 'gloves':
-        return <FaHand className="h-6 w-6 text-gray-600 dark:text-gray-400" />;
+        return (
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaHand className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
+        );
       case 'safety glasses':
         return (
-          <FaGlasses className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaGlasses className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
-      case 'steel toe boots':
       case 'steel-toe boots':
         return (
-          <FaBootstrap className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaBootstrap className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'respiratory mask':
         return (
-          <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'ear protection':
         return (
-          <FaEarListen className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaEarListen className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       default:
         return (
-          <MdSafetyDivider className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <MdSafetyDivider className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
     }
   };

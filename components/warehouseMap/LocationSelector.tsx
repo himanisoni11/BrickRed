@@ -25,7 +25,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           id="location-selector"
           value={selectedLocation || ''}
           onChange={(e) => onLocationChange(e.target.value || null)}
-          className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white text-ellipsis"
+          className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md bg-backgroundColor text-textColor dark:bg-backgroundColor dark:text-textColor dark:border-borderColor text-ellipsis"
           disabled={isLoading}
           style={{ textOverflow: 'ellipsis' }}
         >

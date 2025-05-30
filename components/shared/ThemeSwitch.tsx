@@ -42,11 +42,11 @@ const ThemeSwitch: React.FC<ThemeSwitchProps> = ({ showText = false }) => {
     <div className="flex items-center mr-3">
       <button
         onClick={handleThemeChange}
-        className="relative w-[68px] h-7 rounded-full bg-gray-200 dark:bg-gray-700 p-1 transition-colors duration-200"
+        className="relative w-[68px] h-7 rounded-full bg-surfaceColor dark:bg-surfaceColor border border-borderColor p-1 transition-colors duration-200"
         aria-label={t('change_theme')}
       >
         {/* Track with theme indicators */}
-        <div className="absolute inset-0 flex items-center justify-between px-[10px] pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-between px-[6px] pointer-events-none">
           <SunIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
           <ComputerDesktopIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
           <MoonIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />

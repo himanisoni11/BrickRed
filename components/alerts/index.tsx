@@ -668,8 +668,11 @@ export const AlertsComponent: React.FC = () => {
               >
                 All Alerts
                 {/* Show the total count from stats or fall back to the total state */}
-                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                  {(stats._totalAlerts !== undefined) ? stats._totalAlerts : total}
+                <span
+                  className="ml-2 text-xs font-medium align-middle"
+                  style={{ color: primaryColor || '#3B82F6' }}
+                >
+                  [{(stats._totalAlerts !== undefined) ? stats._totalAlerts : total}]
                 </span>
               </button>
               

@@ -20,6 +20,7 @@ import ButtonFromTheme from '../../../shared/ButtonFromTheme';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { getReportData, Report as SampleReport } from './reportsData';
+import { col } from 'sequelize';
 
 interface ComplianceReportsProps {
   // You can add props here as needed
@@ -289,18 +290,19 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
     return formatDate(range.start);
   };
 
-  // For the date picker dropdown
+  console.log('theme value:', theme);  // For the date picker dropdown
   const datePickerStyles = {
     position: 'absolute' as const,
     zIndex: 100,
     right: 0,
     top: '100%',
     minWidth: '300px',
-    backgroundColor: 'white',
+    backgroundColor: 'var(--background-color)',
     borderRadius: '0.5rem',
     boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
     padding: '0.5rem',
-    border: '1px solid #e5e7eb',
+    border: '1px solid var(--border-color)',
+    
   };
 
   // Add a separate click handler for the dropdown container to stop propagation
@@ -343,8 +345,34 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
       },
     ],
   }));
-
+  
   return (
+    <>
+    <style>
+      {`
+        .react-datepicker__day,
+        .react-datepicker__day-name {
+          color: ${'var(--text-color)'} !important;
+        }
+        .react-datepicker__header {
+          background-color: var(--surface-color, #f3f4f6) !important;
+          color: ${'var(--text-color)'} !important;
+        }
+        .react-datepicker__current-month,
+        .react-datepicker__day-name {
+          color: ${'var(--text-color)'} !important;
+        }
+        .react-datepicker__day--selected,
+          .react-datepicker__day--in-range,
+          .react-datepicker__day--in-selecting-range {
+          color: #fff !important;
+        }
+        .dark .react-datepicker__day:hover {
+          background-color: #374151 !important;
+          color: #e5e7eb !important;
+        }
+      `}
+    </style>
     <div>
       {/* Sample report tiles - using the same UI as the original */}
       <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -360,9 +388,16 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
           return (
             <div
               key={report.id}
-              className="bg-white dark:bg-gray-800 rounded-md shadow-sm border border-gray-200 dark:border-gray-700"
+              className="bg-surfaceColor dark:bg-surfaceColor rounded-md shadow-sm border border-borderColor dark:border-borderColor relative"
             >
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+              {/* Email icon in top right */}
+              <button
+                className="absolute top-4 right-4 text-textColor dark:text-textColor hover:text-gray-700 dark:hover:text-gray-400"
+                aria-label="Send report via email"
+              >
+                <FiMail className="h-5 w-5" />
+              </button>
+              <div className="p-4 border-b border-borderColor dark:border-borderColor">
                 <h4 className="text-sm font-semibold text-gray-900 dark:text-textColor">
                   {report.title}
                 </h4>
@@ -386,40 +421,56 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
               </div>
 
               <div className="p-4 flex justify-between items-center">
-                <ButtonFromTheme
-                  className="inline-flex items-center px-3 py-2 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-900"
-                  outline
-                  icon={
-                    activeReport === uniqueReportId ? (
-                      <FiLoader className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <FiDownload className="h-4 w-4 mr-2" />
-                    )
-                  }
-                  iconClassName=""
-                  onClick={() =>
-                    handleGenerateReport(
-                      uniqueReportId,
-                      report.title,
-                      reportTemplate.type
-                    )
-                  }
-                  disabled={activeReport === uniqueReportId}
-                >
-                  {activeReport === uniqueReportId
-                    ? 'Generating...'
-                    : 'Generate'}
-                </ButtonFromTheme>
+                <div className="flex items-center space-x-1"> {/* Add 4px space between buttons */}
+                  <ButtonFromTheme
+                    className="inline-flex items-center px-3 py-2 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-900"
+                    outline
+                    icon={
+                      activeReport === uniqueReportId ? (
+                        <FiLoader className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <FiDownload className="h-4 w-4 mr-2" />
+                      )
+                    }
+                    iconClassName=""
+                    onClick={() =>
+                      handleGenerateReport(
+                        uniqueReportId,
+                        report.title,
+                        reportTemplate.type
+                      )
+                    }
+                    disabled={activeReport === uniqueReportId}
+                  >
+                    {activeReport === uniqueReportId
+                      ? 'Generating...'
+                      : 'Generate'}
+                  </ButtonFromTheme>
 
-                <div className="flex items-center space-x-2">
                   {/* Date picker icon and dropdown */}
-                  <div className="relative">
+                  <div className="relative"> {/* Add 4px (mr-1) gap to the right */}
                     <button
-                      className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                      className={`
+                        flex items-center gap-2 px-4 py-2 rounded-full
+                        hover:bg-surfaceColor text-white font-medium transition shadow-sm
+                        border border-borderColor
+                        `}
                       onClick={() => toggleDatePicker(uniqueReportId)}
                       aria-label="Select date range"
                     >
                       <FiCalendar className="h-5 w-5" />
+                      <span className="text-xs">
+                        {formatDateRange(uniqueReportId)}
+                      </span>
+                      <svg
+                        className="ml-2 h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
                     </button>
 
                     {openDropdown &&
@@ -428,7 +479,7 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                         <div
                           ref={dropdownContainerRef}
                           style={datePickerStyles}
-                          className="dark:bg-gray-800 dark:border-gray-700"
+                          className="dark:bg-gray-800 dark:border-borderColor"
                           onClick={handleDropdownContentClick}
                         >
                           <div className="mb-2 flex justify-between items-center">
@@ -454,73 +505,86 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                             endDate={dateRanges[uniqueReportId]?.end}
                             selectsRange
                             inline
-                            calendarClassName="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-200"
+                            calendarClassName={`
+                              !bg-surfaceColor dark:!bg-surfaceColor
+                              rounded-lg shadow-lg border border-borderColor dark:border-borderColor p-2
+                            `}
+                            dayClassName={date =>
+                              "rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                            }         
                             shouldCloseOnSelect={false}
+                            renderCustomHeader={({
+                              date,
+                              decreaseMonth,
+                              increaseMonth,
+                              prevMonthButtonDisabled,
+                              nextMonthButtonDisabled,
+                            }) => (
+                              <div className="flex items-center justify-between p-2 bg-surfaceColor text-textColor">
+                                <button onClick={decreaseMonth} disabled={prevMonthButtonDisabled}>{'<'}</button>
+                                <span>
+                                  {date.toLocaleString('default', { month: 'long' })} {date.getFullYear()}
+                                </span>
+                                <button onClick={increaseMonth} disabled={nextMonthButtonDisabled}>{'>'}</button>
+                              </div>
+                            )}
                           />
                         </div>
                       )}
                   </div>
-
-                  {/* Format dropdown */}
-                  <div className="relative">
-                    <button
-                      className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                      onClick={() => toggleFormatDropdown(uniqueReportId)}
-                      aria-label="Select formats"
-                    >
-                      <FiFileText className="h-5 w-5" />
-                    </button>
-
-                    {openDropdown &&
-                      openDropdown.type === 'format' &&
-                      openDropdown.id === uniqueReportId && (
-                        <div
-                          ref={dropdownContainerRef}
-                          className="absolute z-10 mt-1 right-0 w-32 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-gray-300 dark:border-gray-700"
-                          onClick={handleDropdownContentClick}
-                        >
-                          <div className="py-1">
-                            {(['PDF', 'EXCEL', 'CSV'] as ReportFormat[]).map(
-                              (format) => (
-                                <div
-                                  key={format}
-                                  className="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center"
-                                  onClick={() =>
-                                    toggleFormat(uniqueReportId, format)
-                                  }
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={(
-                                      formats[uniqueReportId] || ['PDF']
-                                    ).includes(format)}
-                                    onChange={() => {}}
-                                    className="mr-2"
-                                  />
-                                  <span className="flex items-center text-sm">
-                                    {
-                                      formatIcons[
-                                        format as keyof typeof formatIcons
-                                      ]
-                                    }{' '}
-                                    {format}
-                                  </span>
-                                </div>
-                              )
-                            )}
-                          </div>
-                        </div>
-                      )}
-                  </div>
-
-                  <button className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
-                    <FiMail className="h-5 w-5" />
-                  </button>
                 </div>
-              </div>
 
-              <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 text-right text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700">
-                {report.pages} pages
+                {/* Format dropdown */}
+                <div className="relative">
+                  <button
+                    className="text-textColor dark:text-textColor hover:text-gray-700 dark:hover:text-gray-400"
+                    onClick={() => toggleFormatDropdown(uniqueReportId)}
+                    aria-label="Select formats"
+                  >
+                    <FiFileText className="h-5 w-5" />
+                  </button>
+
+                  {openDropdown &&
+                    openDropdown.type === 'format' &&
+                    openDropdown.id === uniqueReportId && (
+                      <div
+                        ref={dropdownContainerRef}
+                        className="absolute z-10 mt-1 right-0 w-32 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-borderColor dark:border-borderColor"
+                        onClick={handleDropdownContentClick}
+                      >
+                        <div className="py-1">
+                          {(['PDF', 'EXCEL', 'CSV'] as ReportFormat[]).map(
+                            (format) => (
+                              <div
+                                key={format}
+                                className="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center"
+                                onClick={() =>
+                                  toggleFormat(uniqueReportId, format)
+                                }
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={(
+                                    formats[uniqueReportId] || ['PDF']
+                                  ).includes(format)}
+                                  onChange={() => {}}
+                                  className="mr-2"
+                                />
+                                <span className="flex items-center text-sm">
+                                  {
+                                    formatIcons[
+                                      format as keyof typeof formatIcons
+                                    ]
+                                  }{' '}
+                                  {format}
+                                </span>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+                </div>
               </div>
             </div>
           );
@@ -556,6 +620,7 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
         )}
       </div>
     </div>
+    </>
   );
 };
 

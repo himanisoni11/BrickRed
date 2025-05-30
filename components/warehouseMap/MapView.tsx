@@ -53,7 +53,7 @@ export const MapView: React.FC<MapViewProps> = ({
     return (
       <div className="flex items-center justify-center h-96 bg-gray-100 dark:bg-gray-700 rounded-lg">
         <p className="text-red-500 dark:text-red-400">Error: {error}</p>
-      </div>
+      </div>  
     );
   }
 
@@ -93,7 +93,7 @@ export const MapView: React.FC<MapViewProps> = ({
   const locationStats = getLocationStats();
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
+    <div className="bg-white dark:bg-surfaceColor rounded-lg overflow-hidden">
       {/* Header with location name and selector - removed the border-b classes */}
       <div className="p-4 flex flex-col">
         <div className="flex justify-between items-center mb-2">
@@ -130,10 +130,10 @@ export const MapView: React.FC<MapViewProps> = ({
           const stats = getZoneStats(zone.devices);
           
           return (
-            <div key={zone.id} className="bg-white dark:bg-gray-800 rounded-lg p-4">
+            <div key={zone.id} className="bg-white dark:bg-surfaceColor rounded-lg p-4">
               {/* Enhanced zone header with black background covering zone name and badges */}
               <div className="pb-0 mb-1">
-                <div className="bg-black text-white rounded-md p-3">
+                <div className="bg-backgroundColor border border-borderColor text-textColor rounded-md p-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-medium">
                       {zone.name}
@@ -153,14 +153,20 @@ export const MapView: React.FC<MapViewProps> = ({
                 </div>
               </div>
               
-              {/* Devices grid - reduced gap further */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-0.5">
+              {/* Devices grid - auto-fit columns to fill width */}
+              <div
+                className="grid gap-0.5"
+                style={{
+                  gridTemplateColumns: `repeat(${zone.devices.length}, minmax(0, 1fr))`,
+                }}
+              >
                 {zone.devices.map((device) => (
-                  <DeviceIcon 
-                    key={device.id} 
-                    device={device} 
-                    onClick={handleDeviceClick}
-                  />
+                  <div className="flex h-16 w-full items-center justify-center" key={device.id}>
+                    <DeviceIcon 
+                      device={device} 
+                      onClick={handleDeviceClick}
+                    />
+                  </div>
                 ))}
               </div>
             </div>

@@ -68,6 +68,7 @@ const DrawerMenuList = () => {
   const secondaryColor = theme?.secondaryColor;
   
   // Use the tenant access hook to determine feature visibility
+  
   const { tenantType } = useTenantAccess('dashboard');
   
   // Get the location section name based on tenant type
@@ -173,7 +174,9 @@ const DrawerMenuList = () => {
     },
   ];
 
-  const {isTeamUsingVendors} = useVendorSettings({teamSlug})
+  if (tenantType === 'Farm') {
+    const {isTeamUsingVendors} = useVendorSettings({teamSlug})
+  }
 
   const vendorItem = {
     name: 'Vendors',
@@ -422,7 +425,7 @@ const DrawerMenuList = () => {
                 </div>
               </div>
 
-              {name && <li className="mb-2 m-0" key={`${id}-divider`} />}
+              {name && <li className="mb-1 m-0" key={`${id}-divider`} />}
             </React.Fragment>
           );
         })}

@@ -235,7 +235,9 @@ const Locations = () => {
                         {
                           text: t('Live Monitoring'),
                           icon: (
-                            <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                            <span className="inline-flex items-center justify-center bg-hoverColor hover:bg-backgroundColor rounded-full p-2 border border-borderColor">
+                              <BsCameraVideo className="text-[#606060] dark:text-textColor" />
+                            </span>
                           ),
                           onClick: navigateToLiveMonitoring,
                         },

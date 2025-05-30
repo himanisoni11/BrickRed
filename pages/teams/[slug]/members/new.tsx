@@ -25,9 +25,9 @@ const NewUser = () => {
   const { sendInvitation } = useTeamInvitation();
 
   const groupFieldClass =
-    'bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-surfaceColor text-headerColor border border-borderColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
-    'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
+    'w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500';
   const router = useRouter();
   const { slug } = router.query;
 
@@ -136,7 +136,7 @@ const NewUser = () => {
           <div className="flex items-start">
             <button
               onClick={() => router.back()}
-              className="text-3xl mt-1 text-[#5E6C84]"
+              className="text-3xl mt-1 text-textColor"
             >
               <IoIosArrowBack />
             </button>
@@ -144,8 +144,8 @@ const NewUser = () => {
               <h1 className="text-4xl font-semibold font-montserrat">
                 New User
               </h1>
-              <p className="text-[#5E6C84]">
-                Fill out some basic information about who you&quot;re adding as
+              <p className="text-textColor">
+                Fill out some basic information about who you're adding as
                 a user
               </p>
             </div>
@@ -168,7 +168,7 @@ const NewUser = () => {
                 className={inputClass}
                 onChange={formik.handleChange}
                 value={formik.values.firstName}
-                placeholder="First Name"
+                placeholder="John"
               />
             </label>
             <label className="flex flex-1 flex-col w-1/2 gap-2">
@@ -179,7 +179,7 @@ const NewUser = () => {
                 className={inputClass}
                 onChange={formik.handleChange}
                 value={formik.values.lastName}
-                placeholder="Last Name"
+                placeholder="Doe"
               />
             </label>
           </div>
@@ -192,7 +192,7 @@ const NewUser = () => {
                 className={inputClass}
                 onChange={formik.handleChange}
                 value={formik.values.dislplayName}
-                placeholder="Display Name"
+                placeholder="Username"
               />
             </label>
             <div className="flex-1"></div>
@@ -209,11 +209,11 @@ const NewUser = () => {
                 name="phoneNumber"
                 onChange={formik.handleChange}
                 value={formik.values.phoneNumber}
-                placeholder="Phone Number"
+                placeholder="999-999-9999"
               />
             </label>
             <label className="flex flex-col flex-1 gap-2">
-              Email Id of the Manager (Optional, If any)
+              Email Id of Manager (Optional)
               <input
                 type="email"
                 className={`${inputClass}`}
@@ -273,7 +273,7 @@ const NewUser = () => {
               Select Role
               <select
                 name="role"
-                className={inputClass}
+                className={`${inputClass} bg-backgroundColor text-textColor`}
                 onChange={formik.handleChange}
                 value={formik.values.role}
                 required
@@ -311,7 +311,7 @@ const NewUser = () => {
             </div>
           </div>
           {teamUsers.length === 0 ? (
-            <p className="text-black mt-4 text-center">
+            <p className="text-textColor mt-4 text-center">
               There is no assigned Locations to this user yet.
             </p>
           ) : (

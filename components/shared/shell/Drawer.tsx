@@ -48,7 +48,7 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
 
       {/* Sidebar (when not collapsed) */}
       <div className="hidden mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
-        <div className="flex grow flex-col justify-between h-full overflow-hidden border-r border-gray-200 dark:border-gray-700 px-6">
+        <div className="flex grow flex-col justify-between h-full overflow-hidden border-r border-borderColor dark:border-borderColor px-6">
           <DrawerMenuList />
           <div className="flex-grow" />
           <Navigation />

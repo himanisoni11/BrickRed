@@ -12,6 +12,7 @@ import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import useOrgTheme from 'hooks/useOrgTheme';
 import Switch from 'components/shared/Switch';
 import { toast } from 'react-hot-toast';
+import { Loading } from '@/components/shared';
 
 // Define types for PPE items
 interface PPEItem {
@@ -207,15 +208,15 @@ export function ConfigurePPEPage() {
           </div>
 
           {isLoading ? (
-            <div className="mt-8 flex justify-center">
-              <div className="loader">Loading PPE items...</div>
-            </div>
+            <Loading>
+            
+            </Loading>
           ) : (
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {ppeItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 border border-gray-200 dark:border-gray-700"
+                  className="bg-surfaceColor shadow-sm rounded-lg p-6 border border-borderColor"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">

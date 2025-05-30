@@ -93,9 +93,14 @@ const RepeatOffenders: React.FC = () => {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 pb-10 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)]">
-      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex justify-between items-center">
+    <div
+      className="overflow-hidden rounded-lg border bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)] pb-10"
+      style={{ borderColor: 'var(--border-color)', borderWidth: 1, borderStyle: 'solid' }}
+    >
+      <div className="px-6 py-4 border-b bg-white dark:bg-surfaceColor"
+        style={{ borderBottom: '1px solid var(--border-color)' }}
+      >
+        <div className="flex items-center justify-between">
           <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
             Repeat Offenders
           </h2>
@@ -103,7 +108,7 @@ const RepeatOffenders: React.FC = () => {
           {/* Sort dropdown with updated text - changed "Department" to "Zone (Location)" */}
           <div className="relative" ref={sortDropdownRef}>
             <button
-              className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
+              className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-hoverColor dark:hover:bg-hoverColor"
               onClick={() => setShowSortDropdown(!showSortDropdown)}
             >
               <FiFilter className="h-4 w-4 mr-1.5" />
@@ -114,47 +119,56 @@ const RepeatOffenders: React.FC = () => {
             </button>
 
             {showSortDropdown && (
-              <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
-                <button
-                  onClick={() => handleSortSelect('violations')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Violations{' '}
-                  {sortBy === 'violations' &&
-                    (sortOrder === 'desc' ? '(High-Low)' : '(Low-High)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('lastViolation')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Last Violation{' '}
-                  {sortBy === 'lastViolation' &&
-                    (sortOrder === 'desc' ? '(Recent)' : '(Oldest)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('name')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Name{' '}
-                  {sortBy === 'name' &&
-                    (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('location')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Zone (Location){' '}
-                  {sortBy === 'location' &&
-                    (sortOrder === 'desc' ? '(Z-A)' : '(A-Z)')}
-                </button>
-                <button
-                  onClick={() => handleSortSelect('riskLevel')}
-                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                >
-                  Risk Level{' '}
-                  {sortBy === 'riskLevel' &&
-                    (sortOrder === 'desc' ? '(High-Low)' : '(Low-High)')}
-                </button>
+              <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-backgroundColor dark:bg-backgroundColor ring-1 ring-black ring-opacity-5 z-10">
+                {/*
+                  Using array map to generate sort options
+                  Each button has dynamic classes for border and rounding
+                */}
+                { [
+                  // For violations, always show the opposite of the current sort order as the first option
+                  { key: 'violations', label: `Violations (${sortBy === 'violations' && sortOrder === 'asc' ? 'High-Low' : 'Low-High'})`, isViolations: true },
+                  { key: 'lastViolation', label: `Last Violation${sortBy === 'lastViolation' ? (sortOrder === 'asc' ? ' (Oldest)' : ' (Recent)') : ''}` },
+                  { key: 'name', label: `Name${sortBy === 'name' ? (sortOrder === 'asc' ? ' (A-Z)' : ' (Z-A)') : ''}` },
+                  { key: 'location', label: `Zone (Location)${sortBy === 'location' ? (sortOrder === 'asc' ? ' (A-Z)' : ' (Z-A)') : ''}` },
+                  { key: 'riskLevel', label: `Risk Level${sortBy === 'riskLevel' ? (sortOrder === 'asc' ? ' (Low-High)' : ' (High-Low)') : ''}` },
+                ].map((item, idx, arr) => {
+                  if (item.isViolations) {
+                    return (
+                      <button
+                        key={item.key}
+                        onClick={() => {
+                          if (sortBy === 'violations') {
+                            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                          } else {
+                            setSortBy('violations');
+                            setSortOrder('asc');
+                          }
+                          setShowSortDropdown(false);
+                        }}
+                        className={
+                          `block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-hoverColor dark:hover:bg-hoverColor border-t border-borderColor dark:border-borderColor` +
+                          (idx === 0 ? ' border-t-0 rounded-t-md' : '') +
+                          (idx === arr.length - 1 ? ' rounded-b-md' : '')
+                        }
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  }
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => handleSortSelect(item.key as typeof sortBy)}
+                      className={
+                        `block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-hoverColor dark:hover:bg-hoverColor border-t border-borderColor dark:border-borderColor` +
+                        (idx === 0 ? ' border-t-0 rounded-t-md' : '') +
+                        (idx === arr.length - 1 ? ' rounded-b-md' : '')
+                      }
+                    >
+                      {item.label}
+                    </button>
+                  );
+                }) }
               </div>
             )}
           </div>
@@ -194,7 +208,7 @@ const RepeatOffenders: React.FC = () => {
             {offenders.map((offender) => (
               <div
                 key={offender.id}
-                className="bg-white dark:bg-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden w-full"
+                className="bg-backgroundColor dark:bg-backgroundColor border border-borderColor dark:border-borderColor rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden w-full"
               >
                 <div className="p-4 flex items-center justify-between">
                   <div className="flex items-start space-x-3">

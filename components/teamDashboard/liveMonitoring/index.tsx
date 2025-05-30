@@ -87,7 +87,7 @@ export const LiveMonitoringPage: React.FC = () => {
       title: 'Total Zones',
       value: allZones?.length || 0,
       icon: FiMapPin,
-      iconBgColor: 'bg-purple-100',
+      iconBgColor: 'bg-[#C91DF0]/10',
       iconColor: 'text-purple-600 dark:text-purple-400',
       showDot: false,
       headingColor: 'text-gray-800 dark:text-textColor',

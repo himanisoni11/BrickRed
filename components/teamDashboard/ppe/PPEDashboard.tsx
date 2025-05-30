@@ -295,12 +295,12 @@ const PPEDashboard: React.FC = () => {
 
               <div className="relative trend-filter-container">
                 <button
-                  className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
+                  className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-4 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
                   onClick={() => setShowTrendFilter(!showTrendFilter)}
                 >
                   {trendFilter}
                   <svg
-                    className="ml-2 h-4 w-[1rem] flex-shrink-0"
+                    className="ml-1 h-5 w-5 flex-shrink-0 -mt-1"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 24 24"

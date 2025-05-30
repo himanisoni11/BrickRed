@@ -59,14 +59,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const members = await getTeamMembers(teamMember.team.slug);
 
+  const users = members.map((member) => member.user);
+
   recordMetric('member.fetched');
 
-  res.status(200).json({ data: members });
+  res.status(200).json({ users });
 };
 
 // Delete the member from the team
 const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
-  const teamMember = await throwIfNoTeamAccess(req, res);
+const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'delete');
 
   const { memberId } = validateWithSchema(
