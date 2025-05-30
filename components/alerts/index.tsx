@@ -15,6 +15,7 @@ import { toast } from '@/lib/toast';
 import Calendar from '@/components/shared/calendar';
 import { format } from 'date-fns';
 import classNames from 'classnames';
+import { useTenantAccess } from 'utils/tenantAccess';
 
 // Update the interface for zones to include locationName and locationId properties
 interface Zone {
@@ -370,6 +371,59 @@ export const AlertsComponent: React.FC = () => {
     );
   }
 
+  // Get tenant type information
+  const { tenantType } = useTenantAccess();
+  
+  // Get terminology based on tenant type
+  const getAlertTerminology = () => {
+    switch (tenantType) {
+      case 'PPE':
+        return 'PPE compliance violations';
+      case 'Farm':
+        return 'livestock monitoring violations';
+      default:
+        return 'compliance violations';
+    }
+  };
+
+  // Update empty state message
+  const renderAlertsList = () => {
+    if (isLoading) {
+      return <Loading/>;
+    } 
+    
+    if (error) {
+      return (
+        <div className="py-10 text-center text-red-600 dark:text-red-400">
+          Error loading alerts: {error.message}
+        </div>
+      );
+    } 
+    
+    if (alerts.length === 0) {
+      const emptyMessage = tenantType === 'PPE' 
+        ? 'No alerts found. All workers are compliant with PPE requirements.'
+        : tenantType === 'Farm'
+        ? 'No alerts found. All livestock monitoring is compliant.'
+        : 'No alerts found. All monitoring is compliant.';
+        
+      return (
+        <div className="py-10 text-center text-gray-500 dark:text-gray-400">
+          {emptyMessage}
+        </div>
+      );
+    }
+    
+    return (
+      <AlertsList 
+        alerts={alerts} 
+        onResolveAlert={handleResolveAlert}
+        onMoveToNextStatus={moveToNextStatus}
+        statuses={sortedStatuses}
+      />
+    );
+  };
+
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
       <div className="px-4 sm:px-6 lg:px-8 py-8">
@@ -379,7 +433,7 @@ export const AlertsComponent: React.FC = () => {
               Alert Management
             </h1>
             <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-              View and manage PPE compliance violations
+              View and manage {getAlertTerminology()}
             </p>
           </div>
           <div className="mt-4 sm:mt-0">
@@ -716,24 +770,7 @@ export const AlertsComponent: React.FC = () => {
         
         {/* Alerts List */}
         <div className="mt-4 overflow-hidden sm:rounded-md">
-          {isLoading ? (
-            <Loading/>
-          ) : error ? (
-            <div className="py-10 text-center text-red-600 dark:text-red-400">
-              Error loading alerts: {error.message}
-            </div>
-          ) : alerts.length === 0 ? (
-            <div className="py-10 text-center text-gray-500 dark:text-gray-400">
-              No alerts found. All workers are compliant with PPE requirements.
-            </div>
-          ) : (
-            <AlertsList 
-              alerts={alerts} 
-              onResolveAlert={handleResolveAlert}
-              onMoveToNextStatus={moveToNextStatus}
-              statuses={sortedStatuses}
-            />
-          )}
+          {renderAlertsList()}
         </div>
 
         {/* Pagination */}

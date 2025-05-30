@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
+import type { Alert } from 'hooks/useAlerts'; // Import Alert type from hooks/useAlerts for consistency
 
 const prisma = new PrismaClient();
 
@@ -18,23 +19,6 @@ const PPE_COMPLIANCE_MAP: Record<string, string> = {
 // To facilitate statistics in the frontend
 interface ViolationStats {
   [key: string]: number;
-}
-
-interface Alert {
-  id: string;
-  workerId: string;
-  timestamp: Date;
-  zone: string;
-  location: string;
-  violations: string[];
-  severity: Severity;
-  status?: {
-    id: string;
-    name: string;
-    code: string;
-    color?: string;
-    icon?: string;
-  };
 }
 
 export default async function handler(

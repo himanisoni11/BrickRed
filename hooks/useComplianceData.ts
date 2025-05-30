@@ -75,18 +75,25 @@ function processComplianceData(
   // Count total compliances by PPE type
   const compliances: Record<string, { total: number; compliant: number }> = {};
 
-  // Initialize the compliance counters
+  // Initialize the compliance counters and create lowercase lookup map
+  const compliancesKeys = {};
   Object.keys(REVERSE_PPE_COMPLIANCE_MAP).forEach((key) => {
     compliances[key] = { total: 0, compliant: 0 };
+    // Create lowercase keys mapping to original keys
+    compliancesKeys[key.toLowerCase()] = key;
   });
 
   // Process each record
   rawComplianceData.forEach((record) => {
     Object.entries(record).forEach(([key, value]) => {
-      if (key in compliances) {
-        compliances[key].total += 1;
+      // Convert key to lowercase for comparison
+      const keyLower = key.toLowerCase();
+      const originalKey = compliancesKeys[keyLower];
+      
+      if (originalKey) {
+        compliances[originalKey].total += 1;
         if (value === 'Yes') {
-          compliances[key].compliant += 1;
+          compliances[originalKey].compliant += 1;
         }
       }
     });
@@ -147,10 +154,8 @@ export function useComplianceData(
 
     // If the API already returns processed data, use it directly
     if (rawData.overall !== undefined) {
-      // Ensure gloves field exists even if not in the response
       return {
-        ...rawData,
-        gloves: rawData.gloves !== undefined ? rawData.gloves : 0,
+        ...rawData
       };
     }
 

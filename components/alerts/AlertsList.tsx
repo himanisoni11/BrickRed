@@ -304,18 +304,12 @@ export const AlertsList: React.FC<AlertsListProps> = ({
           // Get the next status for this alert
           const nextStatus = getNextStatus(alert.status?.id || '');
           
-          // Determine positional information
-          const isFirstStatusInFlow = isFirstStatus(alert.status?.id);
-          const isLastStatusInFlow = isLastStatus(alert.status?.id);
-          
           return (
             <AlertListTile 
               key={alert.id}
               alert={alert}
               teamSlug={teamSlug}
               nextStatus={nextStatus}
-              isFirstStatusInFlow={isFirstStatusInFlow}
-              isLastStatusInFlow={isLastStatusInFlow}
               onViewComments={handleViewComments}
               onRequestStatusChange={handleRequestStatusChange}
               onResolveAlert={onResolveAlert}

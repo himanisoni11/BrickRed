@@ -19,8 +19,6 @@ interface AlertListTileProps {
   alert: Alert;
   teamSlug: string;
   nextStatus?: ComplianceStatusInfo;
-  isFirstStatusInFlow: boolean;
-  isLastStatusInFlow: boolean;
   onViewComments: (alert: Alert) => void;
   onRequestStatusChange: (alertId: string, nextStatusId: string) => void;
   onResolveAlert: (alertId: string) => void;
@@ -30,8 +28,6 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
   alert,
   teamSlug,
   nextStatus,
-  isFirstStatusInFlow,
-  isLastStatusInFlow,
   onViewComments,
   onRequestStatusChange,
   onResolveAlert
@@ -191,7 +187,7 @@ const AlertListTile: React.FC<AlertListTileProps> = ({
             onClick={() => onResolveAlert(alert.id)}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md w-full sm:w-auto"
           >
-            Complete
+            Completed
           </ButtonFromTheme>
         )}
         

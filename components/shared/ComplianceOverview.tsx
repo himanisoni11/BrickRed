@@ -112,11 +112,15 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     const noData = totalCompliances === 0;
 
     // Start with the overall compliance
+    const rawPercentage = noData ? 0 : (complianceData.overall || 0);
+    const displayPercentage = Math.min(99.9, Number(rawPercentage.toFixed(1)));
+    const count = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
+    
     const cards: ComplianceCard[] = [
       {
         title: 'Overall Compliance',
-        percentage: noData ? 0 : Number((complianceData.overall || 0).toFixed(1)),
-        count: noData ? 0 : Math.round(((complianceData.overall || 0) / 100) * totalCompliances),
+        percentage: displayPercentage, // Cap at 99.9% unless it's truly 100%
+        count: count, // Use floor instead of round
         icon: getIcon('Overall Compliance'),
         showTotal: true,
         trend: 'up',
@@ -127,11 +131,12 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     if (complianceData.activePpeItems && complianceData.ppeCompliance) {
       complianceData.activePpeItems.forEach((ppeItem) => {
         const percentage = noData ? 0 : (complianceData.ppeCompliance[ppeItem] || 0);
-
+        const count = noData ? 0 : Math.floor((percentage / 100) * totalCompliances); // Use floor for count calculation
+        
         cards.push({
           title: `${ppeItem} Compliance`,
-          percentage: noData ? 0 : Number(percentage.toFixed(1)),
-          count: noData ? 0 : Math.round((percentage / 100) * totalCompliances),
+          percentage: Math.min(99.9, Number(percentage.toFixed(1))), // Cap at 99.9% unless it's truly 100%
+          count: count, // Use the calculated count
           icon: getIcon(ppeItem),
           showTotal: false,
           trend: percentage > 90 ? 'up' : percentage > 75 ? 'stable' : 'down',

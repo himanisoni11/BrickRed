@@ -39,6 +39,7 @@ const Settings = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
           <TeamAlertStatus team={team} />
           <UpdateColors team={team} />
           <UpdateLogo team={team} />
+          {/* FETCH USER EMAILS */}
         </AccessControl>
 
         <AccessControl resource="team" actions={['delete']}>

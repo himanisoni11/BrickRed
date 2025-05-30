@@ -98,10 +98,13 @@ export default async function handler(
       { total: number; compliant: number }
     > = {};
 
-    // Initialize counts for all potential compliance fields
+    // Initialize counts for all potential compliance fields and create lowercase lookup map
+    const complianceStatsKeys = {};
     Object.keys(PPE_COMPLIANCE_MAP).forEach((item) => {
       const dbField = PPE_COMPLIANCE_MAP[item];
       complianceStats[dbField] = { total: 0, compliant: 0 };
+      // Create lowercase keys mapping to original keys
+      complianceStatsKeys[dbField.toLowerCase()] = dbField;
     });
 
     // Count compliances
@@ -109,10 +112,14 @@ export default async function handler(
       const compliances = record.compliances as Record<string, string>;
 
       Object.entries(compliances).forEach(([field, value]) => {
-        if (complianceStats[field]) {
-          complianceStats[field].total++;
+        // Convert field name to lowercase for comparison
+        const fieldLower = field.toLowerCase();
+        const originalField = complianceStatsKeys[fieldLower];
+
+        if (originalField) {
+          complianceStats[originalField].total++;
           if (value === 'Yes') {
-            complianceStats[field].compliant++;
+            complianceStats[originalField].compliant++;
           }
         }
       });
@@ -150,6 +157,7 @@ export default async function handler(
     result.overall =
       overallTotal > 0 ? (overallCompliant / overallTotal) * 100 : 0;
 
+    // Return the compliance data
     return res.status(200).json(result);
   } catch (error) {
     console.error('Error fetching compliance data:', error);

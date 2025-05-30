@@ -1,7 +1,7 @@
 /**
  * Main entry point for dynamic seeding
  */
-import { TENANT_TYPE, DATABASE_OPTIONS } from './config';
+import { TENANT_TYPE } from './config';
 import { ensureTenantTypes } from './modules/tenantType';
 import { seedPPETenant } from './modules/ppeTenantSeeder';
 import { seedFarmTenant } from './modules/farmTenantSeeder';
@@ -14,7 +14,6 @@ async function main() {
   try {
     console.log('Starting dynamic seeding process...');
     console.log(`Tenant type: ${TENANT_TYPE}`);
-    console.log(`Clean database before seeding: ${DATABASE_OPTIONS.cleanBeforeSeeding}`);
     
     // Ensure tenant types exist
     await ensureTenantTypes();

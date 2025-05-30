@@ -1,7 +1,7 @@
 /**
  * Farm Tenant seeding module
  */
-import { TENANT_TYPE, DATABASE_OPTIONS } from '../config';
+import { TENANT_TYPE } from '../config';
 import { cleanDatabase } from '../utils/helpers';
 import { createTeam, createAdminRole } from './team';
 import { createAdminUser } from './users';
@@ -18,13 +18,8 @@ export async function seedFarmTenant() {
   console.log('Starting Farm tenant seeding...');
   
   try {
-    // Step 1: Clean database if configured to do so
-    if (DATABASE_OPTIONS.cleanBeforeSeeding) {
-      console.log('Cleaning database before seeding (can be disabled in config)...');
-      await cleanDatabase();
-    } else {
-      console.log('Skipping database cleaning (based on configuration)...');
-    }
+    // Step 1: Clean database
+    await cleanDatabase();
     
     // Step 2: Create team with Farm tenant type
     const team = await createTeam('Farm');

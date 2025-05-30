@@ -2,6 +2,8 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { getSession } from '@/lib/session';
+// Import Alert type from hooks/useAlerts for consistency
+import type { Alert } from 'hooks/useAlerts';
 
 const prisma = new PrismaClient();
 
@@ -19,24 +21,6 @@ const PPE_COMPLIANCE_MAP: Record<string, string> = {
 // Update the ViolationStats interface to allow numeric operations
 interface ViolationStats {
   [key: string]: number | Record<string, number> | any;
-}
-
-interface Alert {
-  id: string;
-  workerId: string;
-  timestamp: Date;
-  zone: string;
-  location: string;
-  violations: string[];
-  severity: Severity;
-  status?: {
-    id: string;
-    name: string;
-    code: string;
-    color?: string;
-    icon?: string;
-  };
-  comments?: { text: string; timestamp: string; user: string; statusFrom?: string; statusTo: string; }[];
 }
 
 export default async function handler(
@@ -124,7 +108,9 @@ export default async function handler(
     }
 
     // Find the default status (where isDefault is true)
-    const defaultStatus = team.complianceStatuses.find(status => status.isDefault);
+    const defaultStatus = team.complianceStatuses.find(
+      (status) => status.isDefault
+    );
 
     // Create a set of active compliance fields
     const activeComplianceFields = new Set<string>();
@@ -211,10 +197,7 @@ export default async function handler(
     if (status && typeof status === 'string') {
       // If we're filtering by the default status, include both that status ID and null values
       if (defaultStatus && status === defaultStatus.id) {
-        where.OR = [
-          { statusId: status },
-          { statusId: null }
-        ];
+        where.OR = [{ statusId: status }, { statusId: null }];
       } else {
         where.statusId = status;
       }
@@ -251,65 +234,68 @@ export default async function handler(
       where.filterId = { in: zoneFilterIds };
     }
 
-    // Count total alerts first (for pagination)
-    let totalComplianceRecords = 0;
-    
-    if (status && typeof status === 'string') {
-      // If filtering by status, use the where clause with status filter
-      totalComplianceRecords = await prisma.pPECompliance.count({ where });
-    } else {
-      // If showing all alerts (no status filter), count all records with violations
-      totalComplianceRecords = await prisma.pPECompliance.count({
-        where: {
-          filterId: { in: filterIds },
-          timestamp: dateFilter,
-          // Cast severity to Severity enum if provided
-          ...(severity && typeof severity === 'string' && Object.values(Severity).includes(severity as Severity) 
-              ? { severity: severity as Severity } 
-              : {}),
-          ...(zone && { filterId: { in: zoneFilterIds } })
-        }
-      });
-    }
+    // Instead of directly counting by status, we need to process each compliance record
+    // and only count those that would actually become alerts
 
-    // Create stats object for tracking alerts by status
-    const statusCounts: Record<string, number> = {};
-
-    // Get status counts using Prisma groupBy instead of raw query
-    const statusGroupResults = await prisma.pPECompliance.groupBy({
-      by: ['statusId'],
+    // Get all compliance records without pagination to calculate accurate status counts
+    const allComplianceRecords = await prisma.pPECompliance.findMany({
       where: {
         filterId: { in: filterIds },
         timestamp: dateFilter,
+        ...(severity && typeof severity === 'string' && Object.values(Severity).includes(severity as Severity)
+            ? { severity: severity as Severity }
+            : {}),
         ...(zone && { filterId: { in: zoneFilterIds } })
       },
-      _count: {
-        id: true
-      }
+      include: {
+        complianceStatus: true,
+      },
     });
 
-    // Process the groupBy results
-    statusGroupResults.forEach(group => {
-      if (group.statusId) {
-        statusCounts[group.statusId] = group._count.id;
-      }
-    });
+    // Initialize status counts
+    const statusCounts: Record<string, number> = {};
+    // Initialize validRecordsCount which will replace totalComplianceRecords
+    let validRecordsCount = 0;
 
-    // Count records with null statusId - these will be assigned default status
-    const nullStatusCount = await prisma.pPECompliance.count({
-      where: {
-        filterId: { in: filterIds },
-        timestamp: dateFilter,
-        statusId: null,
-        ...(zone && { filterId: { in: zoneFilterIds } })
+    // Process each compliance record using the same filtering logic as for alerts
+    for (const record of allComplianceRecords) {
+      const compliances = record.compliances as Record<string, string>;
+      
+      // Create a lowercase lookup map of compliances for case-insensitive matching
+      const compliancesLower: Record<string, string> = {};
+      Object.entries(compliances).forEach(([key, value]) => {
+        compliancesLower[key.toLowerCase()] = value;
+      });
+      
+      // Check if the record has active violations - using case-insensitive matching
+      const hasViolations = Array.from(activeComplianceFields).some(field => {
+        const fieldLower = field.toLowerCase();
+        return compliancesLower[fieldLower] === 'No';
+      });
+      
+      // Check if the record has valid filter/location info
+      const hasValidFilter = !!filterInfo[record.filterId];
+      
+      // Only count records that would actually become alerts
+      if (hasViolations && hasValidFilter) {
+        validRecordsCount++;
+        
+        // Get status ID - either the record's status or default status
+        const statusId = record.statusId || (defaultStatus ? defaultStatus.id : null);
+        
+        if (statusId) {
+          statusCounts[statusId] = (statusCounts[statusId] || 0) + 1;
+        }
+        
+        // Track null status count separately
+        if (!record.statusId && defaultStatus) {
+          statusCounts._pending = (statusCounts._pending || 0) + 1;
+        }
       }
-    });
-
-    // Assign null status count to default status
-    if (defaultStatus) {
-      statusCounts._pending = nullStatusCount;
-      statusCounts[defaultStatus.id] = (statusCounts[defaultStatus.id] || 0) + nullStatusCount;
     }
+    
+    // Use validRecordsCount instead of totalComplianceRecords
+    const totalComplianceRecords = validRecordsCount;
 
     // Calculate total alerts across all statuses for the "All" tab
     const totalAllAlerts = Object.values(statusCounts).reduce((sum, count) => {
@@ -324,7 +310,7 @@ export default async function handler(
     violationStats._statusCounts = statusCounts;
     violationStats._totalAlerts = totalAllAlerts;
 
-    // Get the compliance records with pagination and filtering
+    // Get the compliance records with pagination and filtering - keep existing logic
     const complianceRecords = await prisma.pPECompliance.findMany({
       where,
       include: {
@@ -337,20 +323,25 @@ export default async function handler(
       take: limitNum,
     });
 
-    // Process compliance records to create alerts
+    // Process compliance records to create alerts - keep existing logic
     const alerts: Alert[] = [];
 
     for (const record of complianceRecords) {
       const compliances = record.compliances as Record<string, string>;
+      
+      // Create a lowercase lookup map for case-insensitive matching
+      const compliancesLower: Record<string, string> = {};
+      Object.entries(compliances).forEach(([key, value]) => {
+        compliancesLower[key.toLowerCase()] = value;
+      });
 
       // Find violations (non-compliant items) and filter by active PPE items
-      const violations = Object.entries(compliances)
-        .filter(
-          ([key, value]) => value === 'No' && activeComplianceFields.has(key)
-        )
-        .map(([key]) => {
+      // using case-insensitive matching
+      const violations = Array.from(activeComplianceFields)
+        .filter(field => compliancesLower[field.toLowerCase()] === 'No')
+        .map(field => {
           // Track violation statistics - cast to number to fix the type issue
-          const itemName = ppeItemMap.get(key) || key.replace('Compliance', '');
+          const itemName = ppeItemMap.get(field) || field.replace('Compliance', '');
           if (typeof violationStats[itemName] === 'number') {
             violationStats[itemName] = (violationStats[itemName] as number) + 1;
           } else {
@@ -361,12 +352,16 @@ export default async function handler(
         });
 
       // Skip if no active violations
-      if (violations.length === 0) continue;
+      if (violations.length === 0) {
+        continue;
+      }
 
       const filter = filterInfo[record.filterId];
 
       // Skip if filter info not found
-      if (!filter) continue;
+      if (!filter) {
+        continue;
+      }
 
       // Determine the status to use - either the record's status or the default status
       let alertStatus;
@@ -389,6 +384,7 @@ export default async function handler(
         };
       }
 
+      // Add alert to the list
       alerts.push({
         id: record.id,
         workerId: record.workerId,
@@ -398,7 +394,20 @@ export default async function handler(
         violations: violations,
         severity: record.severity,
         status: alertStatus,
-        comments: record.comments as { text: string; timestamp: string; user: string; statusFrom?: string; statusTo: string; }[] || []
+        comments: record.comments 
+          ? (Array.isArray(record.comments) 
+              ? record.comments 
+              : typeof record.comments === 'object' 
+                ? [record.comments as any] 
+                : []
+            ) as {
+              text: string;
+              timestamp: string;
+              user: string;
+              statusFrom?: string;
+              statusTo: string;
+            }[]
+          : []
       });
     }
 

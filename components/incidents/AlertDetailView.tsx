@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow, differenceInHours } from 'date-fns';
 import { Alert } from 'hooks/useAlerts';
-import { ArrowLeftIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { ExclamationTriangleIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { ClockIcon, MapPinIcon, UserIcon, ViewfinderCircleIcon } from '@heroicons/react/24/solid';
+import { IoIosArrowBack } from 'react-icons/io';
+import ActivityTimeline from '../shared/ActivityTimeline';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
+import { Loading } from '../shared';
+import { toast } from '@/lib/toast';
 
 interface AlertDetailViewProps {
   alertId: string;
@@ -18,17 +23,27 @@ export const AlertDetailView: React.FC<AlertDetailViewProps> = ({
   const [alert, setAlert] = useState<Alert | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [statuses, setStatuses] = useState<any[]>([]);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   useEffect(() => {
     const fetchAlertDetails = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch(`/api/teams/${teamSlug}/alerts/${alertId}`);
-        if (!response.ok) {
+        // Fetch alert details
+        const alertResponse = await fetch(`/api/teams/${teamSlug}/alerts/${alertId}`);
+        if (!alertResponse.ok) {
           throw new Error('Failed to fetch alert details');
         }
-        const data = await response.json();
-        setAlert(data.alert);
+        const alertData = await alertResponse.json();
+        setAlert(alertData.alert);
+
+        // Fetch team compliance statuses
+        const statusResponse = await fetch(`/api/teams/${teamSlug}/compliance-statuses`);
+        if (statusResponse.ok) {
+          const statusData = await statusResponse.json();
+          setStatuses(statusData.statuses || []);
+        }
       } catch (err) {
         setError(err instanceof Error ? err : new Error('An unknown error occurred'));
       } finally {
@@ -39,211 +54,403 @@ export const AlertDetailView: React.FC<AlertDetailViewProps> = ({
     fetchAlertDetails();
   }, [alertId, teamSlug]);
 
-  // Helper to format severity for display
   const formatSeverity = (severity: string): string => {
     if (severity === 'NOT_SET') return 'Not Set';
     return severity;
   };
 
-  // Helper to get severity badge class
   const getSeverityBadgeClass = (severity: string): string => {
-    switch(severity) {
+    switch (severity) {
       case 'LOW':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100';
+        return 'bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-700';
       case 'MEDIUM':
-        return 'bg-orange-100 text-orange-800 dark:bg-orange-800 dark:text-orange-100';
+        return 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-700';
       case 'HIGH':
-        return 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100';
+        return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-700';
       case 'CRITICAL':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-800 dark:text-purple-100';
+        return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-700';
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+        return 'bg-gray-50 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700';
+    }
+  };
+
+  const getStatusBadgeStyle = (status?: { color?: string }) => ({
+    backgroundColor: status?.color ? `${status.color}15` : '#F9FAFB',
+    color: status?.color || '#6B7280',
+    borderColor: status?.color ? `${status.color}30` : '#E5E7EB',
+  });
+
+  const getSmartTime = (timestamp: string | Date): string => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    if (differenceInHours(now, date) >= 24) {
+      return format(date, 'MMM d, yyyy h:mm a');
+    } else {
+      return formatDistanceToNow(date, { addSuffix: true });
+    }
+  };
+
+  // Get the next status in workflow
+  const getNextStatus = () => {
+    if (!statuses.length || !alert?.status) return null;
+    
+    const sortedStatuses = [...statuses].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const currentIndex = sortedStatuses.findIndex(s => s.id === alert.status?.id);
+    
+    if (currentIndex === -1 || currentIndex === sortedStatuses.length - 1) {
+      return null;
+    }
+    
+    return sortedStatuses[currentIndex + 1];
+  };
+
+  // Handle status advancement
+  const handleAdvanceStatus = async () => {
+    const nextStatus = getNextStatus();
+    if (!nextStatus || !alert) return;
+
+    setIsUpdatingStatus(true);
+    try {
+      const response = await fetch(
+        `/api/teams/${teamSlug}/alerts/${alertId}/update-status`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            statusId: nextStatus.id,
+            comment: `Status advanced to ${nextStatus.name}`,
+            severity: alert.severity !== 'NOT_SET' ? alert.severity : 'LOW'
+          })
+        }
+      );
+
+      if (!response.ok) throw new Error('Failed to update status');
+
+      // Refresh alert data
+      const alertResponse = await fetch(`/api/teams/${teamSlug}/alerts/${alertId}`);
+      if (alertResponse.ok) {
+        const alertData = await alertResponse.json();
+        setAlert(alertData.alert);
+      }
+
+      toast.success(`Status updated to ${nextStatus.name}`);
+    } catch (error) {
+      console.error('Error updating status:', error);
+      toast.error('Failed to update status');
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
+
+  // Handle resolution
+  const handleResolve = async () => {
+    if (!alert) return;
+
+    setIsUpdatingStatus(true);
+    try {
+      const response = await fetch(
+        `/api/teams/${teamSlug}/alerts/${alertId}/resolve`,
+        { method: 'POST' }
+      );
+
+      if (!response.ok) throw new Error('Failed to resolve alert');
+
+      toast.success('Alert resolved successfully');
+      onBackClick(); // Go back to list after resolution
+    } catch (error) {
+      console.error('Error resolving alert:', error);
+      toast.error('Failed to resolve alert');
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
   if (isLoading) {
-    return (
-      <div className="p-6 text-center">
-        <p className="text-gray-500 dark:text-gray-400">Loading alert details...</p>
-      </div>
-    );
+    return <Loading />;
   }
 
   if (error) {
     return (
-      <div className="p-6 text-center">
-        <p className="text-red-500">Error: {error?.message || 'Failed to load alert details'}</p>
-        <button
-          onClick={onBackClick}
-          className="mt-4 inline-flex items-center px-4 py-2 border border-gray-300 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-        >
-          <ArrowLeftIcon className="-ml-1 mr-2 h-5 w-5" />
-          Back to Incidents
-        </button>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+          <div className="text-center py-8">
+            <ExclamationTriangleIcon className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              Failed to Load Alert
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              {error.message}
+            </p>
+            <ButtonFromTheme onClick={onBackClick}>
+              Back to Alerts
+            </ButtonFromTheme>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!alert) {
     return (
-      <div className="p-6 text-center">
-        <p className="text-gray-500 dark:text-gray-400">Alert not found</p>
-        <button
-          onClick={onBackClick}
-          className="mt-4 inline-flex items-center px-4 py-2 border border-gray-300 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-        >
-          <ArrowLeftIcon className="-ml-1 mr-2 h-5 w-5" />
-          Back to Incidents
-        </button>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+          <div className="text-center py-8">
+            <ExclamationTriangleIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              Alert Not Found
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              The requested alert could not be found.
+            </p>
+            <ButtonFromTheme onClick={onBackClick}>
+              Back to Alerts
+            </ButtonFromTheme>
+          </div>
+        </div>
       </div>
     );
   }
 
+  const nextStatus = getNextStatus();
+
   return (
-    <div className="p-6">
-      {/* Back button */}
-      <button
-        onClick={onBackClick}
-        className="mb-6 inline-flex items-center px-3 py-1.5 border border-gray-300 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-      >
-        <ArrowLeftIcon className="-ml-1 mr-2 h-5 w-5" />
-        Back to Incidents
-      </button>
-      
-      {/* Alert Header */}
-      <div className="mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Alert Details
-          </h1>
-          <div className="flex items-center space-x-2">
-            {/* Status Badge */}
-            {alert.status && (
-              <span 
-                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
-                style={{ 
-                  backgroundColor: `${alert.status.color}22` || '#F3F4F6', 
-                  color: alert.status.color || '#374151',
-                }}
+    <div className="min-h-screen w-full">
+      {/* Header */}
+      <div className="w-full">
+        <div className="w-full px-6 lg:px-6">
+          <div className="flex items-center justify-between py-6">
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={onBackClick}
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                aria-label="Back to alerts"
               >
-                {alert.status.name}
-              </span>
-            )}
+                <IoIosArrowBack className="h-8 w-8" />
+              </button>
+              <div>
+                <h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
+                  Alert Details
+                </h1>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  Worker {alert.workerId} • {alert.location} • {alert.zone}
+                </p>
+              </div>
+            </div>
             
-            {/* Severity Badge */}
-            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${getSeverityBadgeClass(alert.severity)}`}>
-              {formatSeverity(alert.severity)}
-            </span>
+            {/* Action Buttons - Use same logic as AlertListTile */}
+            <div className="flex items-center space-x-3">
+              {nextStatus ? (
+                <ButtonFromTheme
+                  onClick={handleAdvanceStatus}
+                  loading={isUpdatingStatus}
+                  className="gap-2"
+                  outline={true}
+                  icon={<CheckCircleIcon className="h-5 w-5" />}
+                >
+                  Acknowledge
+                </ButtonFromTheme>
+              ) : (
+                <ButtonFromTheme
+                  onClick={handleResolve}
+                  loading={isUpdatingStatus}
+                  className="gap-2"
+                  outline={true}
+                  icon={<CheckCircleIcon className="h-5 w-5" />}
+                >
+                  Complete
+                </ButtonFromTheme>
+              )}
+            </div>
           </div>
-        </div>
-        
-        {/* Timestamp */}
-        <div className="flex items-center text-gray-500 dark:text-gray-400 text-sm">
-          <ClockIcon className="h-4 w-4 mr-1" />
-          <span>
-            {format(new Date(alert.timestamp), 'MMMM d, yyyy h:mm:ss a')}
-          </span>
         </div>
       </div>
 
-      {/* Alert Content */}
-      <div className="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg">
-        <div className="px-4 py-5 sm:px-6 bg-gray-50 dark:bg-gray-700">
-          <h3 className="text-lg leading-6 font-medium text-gray-900 dark:text-white">Violation Information</h3>
-          <p className="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">Details about the safety violation.</p>
-        </div>
-        
-        <div className="border-t border-gray-200 dark:border-gray-700">
-          <dl>
-            <div className="bg-white dark:bg-gray-800 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Violations</dt>
-              <dd className="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                <ul className="list-disc list-inside">
-                  {alert.violations.map((violation, index) => (
-                    <li key={index} className="flex items-start">
-                      <ExclamationTriangleIcon className="h-5 w-5 text-yellow-500 mr-2 flex-shrink-0 mt-0.5" />
-                      <span>{violation}</span>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-            
-            <div className="bg-gray-50 dark:bg-gray-700 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Location</dt>
-              <dd className="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                <div className="flex items-center">
-                  <MapPinIcon className="h-5 w-5 text-gray-400 mr-2" />
-                  {alert.location}
-                </div>
-              </dd>
-            </div>
-            
-            <div className="bg-white dark:bg-gray-800 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Zone</dt>
-              <dd className="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                <div className="flex items-center">
-                  <ViewfinderCircleIcon className="h-5 w-5 text-gray-400 mr-2" />
-                  {alert.zone}
-                </div>
-              </dd>
-            </div>
-            
-            <div className="bg-gray-50 dark:bg-gray-700 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Worker ID</dt>
-              <dd className="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                <div className="flex items-center">
-                  <UserIcon className="h-5 w-5 text-gray-400 mr-2" />
-                  {alert.workerId}
-                </div>
-              </dd>
-            </div>
-
-            {/* Image Evidence - if present */}
-            {(alert as any).imageUrl && (
-              <div className="bg-white dark:bg-gray-800 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">Image Evidence</dt>
-                <dd className="mt-1 text-sm text-gray-900 dark:text-white sm:mt-0 sm:col-span-2">
-                  <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden w-full max-w-md">
-                    <img 
-                      src={(alert as any).imageUrl} 
-                      alt="Violation evidence" 
-                      className="w-full h-auto"
-                    />
+      {/* Main Content */}
+      <div className="w-full px-6 lg:px-8 py-6">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full w-full">
+            {/* Left Column - Alert Information */}
+            <div className="space-y-6 w-full">
+              {/* Status and Severity Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                {/* Status Card */}
+                <div className="rounded-lg p-6">
+                  <div>
+                    <p className="text-base font-medium text-gray-500 dark:text-gray-400">
+                      Current Status
+                    </p>
+                    <p className="text-xl font-medium text-gray-900 dark:text-white mt-1">
+                      {alert.status?.name || 'Pending'}
+                    </p>
                   </div>
-                </dd>
-              </div>
-            )}
+                </div>
 
-            {/* Comment History Section */}
-            {alert.comments && alert.comments.length > 0 && (
-              <div className="bg-gray-50 dark:bg-gray-700 px-4 py-5 sm:px-6">
-                <h3 className="text-lg leading-6 font-medium text-gray-900 dark:text-white">Comment History</h3>
-                <div className="mt-4 space-y-4">
-                  {alert.comments.map((comment, index) => (
-                    <div key={index} className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
-                      <div className="flex justify-between items-baseline text-sm">
-                        <span className="font-medium text-gray-700 dark:text-gray-300">
-                          {format(new Date(comment.timestamp), 'MMM d, yyyy h:mm a')}
+                {/* Severity Card */}
+                <div className="rounded-lg p-6">
+                  <div>
+                    <p className="text-base font-medium text-gray-500 dark:text-gray-400">
+                      Severity Level
+                    </p>
+                    <p className="text-xl font-medium text-gray-900 dark:text-white mt-1">
+                      {formatSeverity(alert.severity)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="border-t border-gray-200 dark:border-gray-600"></div>
+
+              {/* Violations Card */}
+              <div className="rounded-lg">
+                <div className="p-6 pb-4">
+                  <div className="flex items-center space-x-2">
+                    <h3 className="text-2xl font-medium text-gray-900 dark:text-white">Safety Violations</h3>
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                      {alert.violations.length} {alert.violations.length === 1 ? 'violation' : 'violations'}
+                    </span>
+                  </div>
+                </div>
+                <div className="px-6 pb-6">
+                  <ul className="space-y-3">
+                    {alert.violations.map((violation, idx) => (
+                      <li key={idx} className="flex items-center space-x-3">
+                        <div className="flex-shrink-0 w-3 h-3 bg-red-400 rounded-full"></div>
+                        <span className="text-lg text-gray-900 dark:text-white font-medium">
+                          Missing {violation}
                         </span>
-                        <span className="text-gray-500 dark:text-gray-400">
-                          {comment.user}
-                        </span>
-                      </div>
-                      {(comment.statusFrom || comment.statusTo) && (
-                        <div className="mt-1 text-sm text-blue-600 dark:text-blue-400">
-                          Status change: {comment.statusFrom || 'Initial'} → {comment.statusTo || 'Unknown'}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="border-t border-gray-200 dark:border-gray-600"></div>
+
+              {/* Location Details Card */}
+              <div className="rounded-lg">
+                <div className="p-6 pb-4">
+                  <h3 className="text-2xl font-medium text-gray-900 dark:text-white">Location Details</h3>
+                </div>
+                <div className="px-6 pb-6">
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                      <div className="flex items-start space-x-3">
+                        <MapPinIcon className="h-6 w-6 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-base font-medium text-gray-500 dark:text-gray-400">
+                            Facility
+                          </p>
+                          <p className="text-lg font-medium text-gray-900 dark:text-white">
+                            {alert.location}
+                          </p>
                         </div>
-                      )}
-                      <p className="mt-2 text-gray-800 dark:text-gray-200 text-sm whitespace-pre-wrap">
-                        {comment.text}
+                      </div>
+                      
+                      <div className="flex items-start space-x-3">
+                        <ViewfinderCircleIcon className="h-6 w-6 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-base font-medium text-gray-500 dark:text-gray-400">
+                            Zone
+                          </p>
+                          <p className="text-lg font-medium text-gray-900 dark:text-white">
+                            {alert.zone}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-start space-x-3">
+                        <UserIcon className="h-6 w-6 text-gray-400 mt-0.5" />
+                        <div>
+                          <p className="text-base font-medium text-gray-500 dark:text-gray-400">
+                            Worker ID
+                          </p>
+                          <p className="text-lg font-medium text-gray-900 dark:text-white">
+                            {alert.workerId}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Internal divider for timestamp */}
+                    <div className="border-t border-gray-100 dark:border-gray-700 pt-6">
+                      <div className="flex items-center space-x-3">
+                        <ClockIcon className="h-6 w-6 text-gray-400" />
+                        <div>
+                          <p className="text-base font-medium text-gray-500 dark:text-gray-400">
+                            Detection Time
+                          </p>
+                          <p className="text-lg font-medium text-gray-900 dark:text-white">
+                            {format(new Date(alert.timestamp), 'MMM d, yyyy h:mm a')}
+                          </p>
+                          <p className="text-base text-gray-500 dark:text-gray-400">
+                            {getSmartTime(alert.timestamp)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Activity Timeline */}
+              {alert.comments && alert.comments.length > 0 && (
+                <>
+                  {/* Divider */}
+                  <div className="border-t border-gray-200 dark:border-gray-600"></div>
+                  
+                  <div className="rounded-lg">
+                    <div className="p-6 pb-4">
+                      <div className="flex items-center space-x-2">
+                        <h3 className="text-2xl font-medium text-gray-900 dark:text-white">Activity Timeline</h3>
+                      </div>
+                      <p className="text-base text-gray-500 dark:text-gray-400 mt-1">
+                        Status changes and comments for this alert
                       </p>
                     </div>
-                  ))}
+                    <div className="px-6 pb-6">
+                      <ActivityTimeline 
+                        comments={alert.comments} 
+                        statuses={statuses}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Right Column - Image Evidence with Divider */}
+            {alert.imageUrl && (
+              <div className="lg:col-span-1 w-full relative">
+                {/* Divider - only visible on large screens */}
+                <div className="hidden lg:block absolute left-0 top-0 bottom-0 -ml-3">
+                  <div className="border-l border-gray-200 dark:border-gray-600 h-full"></div>
+                </div>
+                
+                {/* Mobile divider - only visible on small screens */}
+                <div className="lg:hidden border-t border-gray-200 dark:border-gray-600 mb-6"></div>
+
+                <div className="rounded-lg lg:pl-6">
+                  <div className="p-6 pb-4">
+                    <h3 className="text-2xl font-medium text-gray-900 dark:text-white">Visual Evidence</h3>
+                    <p className="text-base text-gray-500 dark:text-gray-400 mt-1">
+                      Image captured during violation detection
+                    </p>
+                  </div>
+                  <div className="p-0 h-[calc(100vh-16rem)] w-full">
+                    <div className="h-full w-full">
+                      <img 
+                        src={alert.imageUrl} 
+                        alt="Safety violation evidence" 
+                        className="w-full h-full object-cover rounded-b-lg"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
-          </dl>
+          </div>
         </div>
       </div>
     </div>
