@@ -140,7 +140,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
                   isFarmTenant={isFarmTenant}
                   status={deviceDetails?.status as DeviceStatus || DeviceStatus.OFFLINE}
                   cameraIndex={onlineCameraIndex !== -1 ? onlineCameraIndex : 0}
-                  apiEndpoint={deviceDetails?.config.apiEndpoint || cameraConnection}
+                  apiEndpoint={deviceDetails?.config?.apiEndpoint || cameraConnection}
                 />
               }
             </div>

@@ -104,9 +104,8 @@ const NewLocation = () => {
     }),
     onSubmit: async (values) => {
       const result = await createLocation({
+        name: values.locationName,
         ...values,
-        // If we're a PPE tenant, include the zones in the metadata
-        ...(isPPETenant && zones.length > 0 ? { zones } : {}),
       });
 
       if (result && result.id && teamUsers.length > 0) {
