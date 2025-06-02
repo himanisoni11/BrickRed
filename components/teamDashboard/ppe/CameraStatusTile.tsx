@@ -20,7 +20,7 @@ const CameraStatusTile: React.FC<CameraStatusTileProps> = ({
   name,
   location,
   status,
-  zone,
+  zone, 
   connectionType,
   ipAddress,
   isSelected = false,
@@ -32,10 +32,11 @@ const CameraStatusTile: React.FC<CameraStatusTileProps> = ({
         p-2 border rounded-md mb-2 cursor-pointer transition-all duration-200
         ${
           isSelected
-            ? 'border-primary bg-primary/5 dark:bg-primary/10'
-            : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/30'
+            ? 'border-[2.5px] border-[#FF9900]'
+            : 'border-borderColor'
         }
       `}
+      style={{ background: isSelected ? 'var(--hover-color)' : 'var(--surface-color)' }}
       onClick={() => onClick(id)}
     >
       <div className="flex items-center justify-between">

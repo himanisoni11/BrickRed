@@ -23,12 +23,12 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
   title,
   value,
   icon,
-  iconBgColor = 'bg-[#EAEAEA] dark:bg-gray-600',
+  iconBgColor = 'bg-surfaceColor',
   iconColor = 'text-gray-600 dark:text-gray-400',
   showDot = false,
   dotColor = '',
-  headingColor = 'text-gray-800 dark:text-textColor',
-  valueColor = 'text-gray-800 dark:text-gray-200',
+  headingColor = 'text-headerColor',
+  valueColor = 'text-textColor',
   valueSuffix,
   showProgressBar = false,
   progressPercentage = 0,
@@ -46,7 +46,7 @@ const DashboardCard: React.FC<DashboardCardProps> = ({
 
   return (
     <div
-      className={`relative bg-white dark:bg-surfaceColor rounded-xl shadow-sm border border-borderColor dark:border-borderColor w-full flex flex-col ${height} ${additionalClasses}`}
+      className={`relative bg-surfaceColor rounded-xl shadow-sm border border-borderColor dark:border-borderColor w-full flex flex-col ${height} ${additionalClasses}`}
     >
       <div className="p-3 flex flex-col h-full">
         <div className="flex flex-grow">

@@ -36,7 +36,7 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
                 </button>
               </div>
               {/* Dark mode drawer background */}
-              <div className="flex grow flex-col gap-y-5 overflow-hidden bg-white dark:bg-backgroundColor px-6 pb-4">
+              <div className="flex grow flex-col gap-y-4 overflow-hidden bg-white dark:bg-backgroundColor px-6 pb-4">
                 <DrawerMenuList />
                 <div className="flex-grow" />
                 <Navigation />

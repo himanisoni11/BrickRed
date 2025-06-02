@@ -3,7 +3,6 @@ import { ComplianceData } from 'hooks/useComplianceData';
 import { ZoneWithDevices, DeviceWithCompliance } from 'hooks/useZoneDevicesWithCompliance';
 import { DeviceIcon } from './DeviceIcon';
 import { LocationSelector } from './LocationSelector';
-import Modal from '../shared/Modal';
 import { format } from 'date-fns';
 import { 
   ClockIcon, 
@@ -22,6 +21,8 @@ interface MapViewProps {
   selectedLocation: string | null;
   onLocationChange: (locationId: string | null) => void;
   selectedLocationName: string;
+  onZoneClick?: (zone: ZoneWithDevices) => void;
+  onDeviceClick?: (zone: ZoneWithDevices, device: DeviceWithCompliance) => void;
 }
 
 export const MapView: React.FC<MapViewProps> = ({
@@ -34,13 +35,14 @@ export const MapView: React.FC<MapViewProps> = ({
   selectedLocation,
   onLocationChange,
   selectedLocationName,
+  onZoneClick,
+  onDeviceClick,
 }) => {
-  const [selectedDevice, setSelectedDevice] = useState<DeviceWithCompliance | null>(null);
-  const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
-
-  const handleDeviceClick = (device: DeviceWithCompliance) => {
-    setSelectedDevice(device);
-    setIsDeviceModalOpen(true);
+  const handleZoneClick = (zone: ZoneWithDevices) => {
+    if (onZoneClick) onZoneClick(zone);
+  };
+  const handleDeviceClick = (zone: ZoneWithDevices, device: DeviceWithCompliance) => {
+    if (onDeviceClick) onDeviceClick(zone, device);
   };
 
   if (isLoading) {
@@ -125,46 +127,55 @@ export const MapView: React.FC<MapViewProps> = ({
       </div>
 
       {/* Zone grid - updated to 2 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-2">
         {zones.map((zone) => {
           const stats = getZoneStats(zone.devices);
           
           return (
-            <div key={zone.id} className="bg-white dark:bg-surfaceColor rounded-lg p-4">
+            <div key={zone.id} className="bg-white dark:bg-surfaceColor rounded-lg p-1">
               {/* Enhanced zone header with black background covering zone name and badges */}
               <div className="pb-0 mb-1">
-                <div className="bg-backgroundColor border border-borderColor text-textColor rounded-md p-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-medium">
-                      {zone.name}
-                    </h3>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium text-white" style={{ backgroundColor: '#17355D' }}>
-                        {stats.total} devices
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium text-white" style={{ backgroundColor: '#009B3D' }}>
-                        {stats.online} online
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium text-white" style={{ backgroundColor: '#FF0000' }}>
-                        {stats.offline} offline
-                      </span>
-                    </div>
+                <button
+                  className="w-full bg-backgroundColor border border-borderColor text-textColor rounded-md px-3 py-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none min-h-0 h-10"
+                  style={{ minHeight: 0, height: '2.25rem' }}
+                  onClick={() => handleZoneClick(zone)}
+                  type="button"
+                >
+                  <span className="text-lg font-medium truncate text-left flex-1">
+                    {zone.name}
+                  </span>
+                  <div className="flex items-center gap-0.5 flex-shrink-0 justify-end">
+                    <span className="px-1.5 py-0 rounded-full text-[9px] font-medium text-white flex items-center h-3.5 min-w-0" style={{ backgroundColor: '#17355D' }}>
+                      Total: {stats.total}
+                    </span>
+                    <span className="px-1.5 py-0 rounded-full text-[9px] font-medium text-white flex items-center h-3.5 min-w-0" style={{ backgroundColor: '#009B3D' }}>
+                      Online: {stats.online}
+                    </span>
+                    <span className="px-1.5 py-0 rounded-full text-[9px] font-medium text-white flex items-center h-3.5 min-w-0" style={{ backgroundColor: '#FF0000' }}>
+                      Offline: {stats.offline}
+                    </span>
                   </div>
-                </div>
+                </button>
               </div>
               
               {/* Devices grid - auto-fit columns to fill width */}
               <div
-                className="grid gap-0.5"
-                style={{
-                  gridTemplateColumns: `repeat(${zone.devices.length}, minmax(0, 1fr))`,
-                }}
+                className="flex gap-2 mt-2"
+                style={{ flexWrap: 'wrap' }}
               >
-                {zone.devices.map((device) => (
-                  <div className="flex h-16 w-full items-center justify-center" key={device.id}>
-                    <DeviceIcon 
-                      device={device} 
-                      onClick={handleDeviceClick}
+                {zone.devices.map((device, idx) => (
+                  <div
+                    key={device.id}
+                    className="flex items-center justify-center"
+                    style={{
+                      width: `calc((100% - 4 * 0.5rem) / 5)`, // 5 per row, 0.5rem gap between
+                      aspectRatio: '1 / 1',
+                      minWidth: 0,
+                    }}
+                  >
+                    <DeviceIcon
+                      device={device}
+                      onClick={() => handleDeviceClick(zone, device)}
                     />
                   </div>
                 ))}
@@ -173,81 +184,6 @@ export const MapView: React.FC<MapViewProps> = ({
           );
         })}
       </div>
-
-      {/* Device Detail Modal */}
-      <Modal
-        open={isDeviceModalOpen}
-        close={() => {
-          setIsDeviceModalOpen(false);
-          setSelectedDevice(null);
-        }}
-      >
-        <Modal.Header>Device Details</Modal.Header>
-        <Modal.Body>
-          {selectedDevice && (
-            <div className="space-y-4">
-              <div className="flex items-center">
-                <VideoCameraIcon className={`h-6 w-6 mr-2 ${selectedDevice.hasViolation ? 'text-red-500' : 'text-green-500'}`} />
-                <h3 className="text-lg font-medium">{selectedDevice.name}</h3>
-              </div>
-              
-              <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Status</p>
-                    <p className="font-medium">{selectedDevice.status}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Zone</p>
-                    <p className="font-medium">{selectedDevice.zone.name}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Location</p>
-                    <p className="font-medium">{selectedDevice.zone.location.name}</p>
-                  </div>
-                </div>
-              </div>
-              
-              {selectedDevice.hasViolation && selectedDevice.latestCompliance && (
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
-                  <div className="flex items-center mb-2">
-                    <ExclamationTriangleIcon className="h-5 w-5 text-red-500 mr-2" />
-                    <h4 className="text-md font-medium text-red-500">Compliance Violation</h4>
-                  </div>
-                  
-                  <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-md">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Severity</p>
-                        <p className="font-medium">{selectedDevice.latestCompliance.severity}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Detected</p>
-                        <p className="font-medium flex items-center">
-                          <ClockIcon className="h-4 w-4 mr-1" />
-                          {formatTimestamp(selectedDevice.latestCompliance.timestamp)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </Modal.Body>
-        <Modal.Footer>
-          <button
-            type="button"
-            onClick={() => {
-              setIsDeviceModalOpen(false);
-              setSelectedDevice(null);
-            }}
-            className="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500"
-          >
-            Close
-          </button>
-        </Modal.Footer>
-      </Modal>
     </div>
   );
 };

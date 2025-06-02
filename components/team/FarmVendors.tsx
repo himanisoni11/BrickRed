@@ -17,9 +17,7 @@ const FarmVendors = ({ team }: { team: Team }) => {
 
 
     useEffect(() => {
-        if (isTeamUsingVendors !== null) {
-            setLocalUseVendors(isTeamUsingVendors);
-        }
+        setLocalUseVendors(!!isTeamUsingVendors);
     }, [isTeamUsingVendors]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

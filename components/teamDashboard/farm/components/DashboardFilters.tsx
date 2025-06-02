@@ -22,17 +22,17 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
   const { t } = useTranslation('common');
 
   return (
-    <div className="bg-white dark:bg-surfaceColor rounded-lg shadow-sm mb-6 overflow-hidden">
+    <div className="bg-surfaceColor rounded-lg shadow-sm mb-6 overflow-hidden">
       {/* Top controls bar - Always visible, minimal design */}
       <div className="flex flex-wrap items-center justify-between p-3 border-b border-gray-100 dark:border-gray-800">
         {/* Left side - View toggle */}
         <div className="flex items-center space-x-2">
-          <div className="inline-flex bg-gray-50 dark:bg-gray-800 rounded-md p-0.5 text-sm">
+          <div className="inline-flex bg-shadowColor rounded-md p-0.5 text-sm">
             <button
               className={classNames(
                 "px-3 py-1 rounded-md transition-colors",
                 viewMode === 'chart' 
-                  ? "bg-white dark:bg-gray-700 shadow-sm text-gray-800 dark:text-gray-200" 
+                  ? "bg-surfaceColor shadow-sm text-textColor" 
                   : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               )}
               onClick={() => setViewMode('chart')}
@@ -45,7 +45,7 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
               className={classNames(
                 "px-3 py-1 rounded-md transition-colors",
                 viewMode === 'table' 
-                  ? "bg-white dark:bg-gray-700 shadow-sm text-gray-800 dark:text-gray-200" 
+                  ? "bg-surfaceColor shadow-sm text-textColor" 
                   : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               )}
               onClick={() => setViewMode('table')}
@@ -59,10 +59,10 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={classNames(
-              "text-sm px-3 py-1 rounded-md inline-flex items-center",
+              "text-sm px-3 py-1 rounded-md inline-flex items-center border border-borderColor transition-colors",
               showFilters 
-                ? `bg-${theme?.primaryColor || '16355D'}/10 text-${theme?.primaryColor || '16355D'}` 
-                : "bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                ? "bg-backgroundColor text-textColor hover:bg-hoverColor"
+                : "bg-surfaceColor text-textColor hover:bg-hoverColor"
             )}
             title={t('toggle_filters')}
             aria-label="Toggle filters"
@@ -78,12 +78,12 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
           <select
             value={selectedLocationId}
             onChange={handleLocationChange}
-            className="text-sm bg-gray-50 dark:bg-gray-800 border-0 rounded-md py-1 pl-2 pr-8 text-gray-600 dark:text-gray-300 focus:ring-1 focus:ring-gray-200 dark:focus:ring-gray-700"
+            className="text-sm bg-backgroundColor text-textColor border border-borderColor rounded-md py-1 pl-2 pr-8 hover:bg-hoverColor focus:ring-1 focus:ring-gray-200 dark:focus:ring-gray-700 transition-colors"
             aria-label="Select location"
           >
-            <option value="all">{t('all_locations')}</option>
+            <option value="all" className="border-b border-borderColor">{t('all_locations')}</option>
             {locations.map(location => (
-              <option key={location.id} value={location.id}>
+              <option key={location.id} value={location.id} className="border-b border-borderColor">
                 {location.name}
               </option>
             ))}
@@ -91,7 +91,7 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
 
           <button
             onClick={handleRefresh}
-            className="text-sm px-2 py-1 rounded-md bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+            className="text-sm px-2 py-1 rounded-md bg-backgroundColor text-textColor border border-borderColor hover:bg-hoverColor transition-colors"
             title={t('refresh_data')}
             aria-label="Refresh data"
           >
@@ -103,7 +103,11 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
       </div>
 
       {/* Date Filter Section */}
-      <DateFilterSection {...dateFilterProps} />
+      <div className="bg-surfaceColor border-t border-borderColor px-4 py-3">
+        <DateFilterSection
+          {...dateFilterProps}
+        />
+      </div>
     </div>
   );
 };

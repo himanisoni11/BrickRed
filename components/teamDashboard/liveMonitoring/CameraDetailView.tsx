@@ -124,7 +124,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-6">
-          <div className="bg-white dark:bg-surfaceColor shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+          <div className="bg-surfaceColor shadow-md rounded-lg overflow-hidden border border-borderColor">
             <div className="p-6">
               {isFarmTenant ?
                 <FarmLiveMonitoring
@@ -154,8 +154,10 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
         </div>
 
         <div className="lg:col-span-1">
-          <div className="bg-white dark:bg-surfaceColor shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-            <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+          <div className="shadow-md rounded-lg overflow-hidden border border-borderColor"
+            style={{ background: 'var(--surface-color)' }}
+          >
+            <div className="p-4 border-b border-borderColor">
               <div className="flex flex-col">
                 <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
                   Camera Status
@@ -166,7 +168,7 @@ const CameraDetailView: React.FC<CameraDetailViewProps> = ({
               </div>
             </div>
 
-            <div className="p-4">
+            <div className="p-4" style={{ background: 'var(--background-color)' }}>
               <div className="max-h-[600px] overflow-y-auto pr-1">
                 {safeDeviceData.length > 0 ? (
                   safeDeviceData.map((device) => (

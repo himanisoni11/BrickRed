@@ -12,8 +12,9 @@
   --border-color: #e0e0e0; /* Light theme border color */
   --shadow-color: rgba(0, 0, 0, 0.2); /* Light theme shadow color */
   --disabled-text-color: #9e9e9e; /* Light theme disabled text color */
-  --hover-color: #f6f7f9; /* Light theme hover color */
+  --hover-color: #ececec; /* Light theme hover color */
   --header-color: #111827; /* Light theme header color */
+  --hover-text-color: #2d3646; /* darker than textColor for light theme */
 }
 
 html,
@@ -46,6 +47,7 @@ body {
   --disabled-text-color: #666666;
   --hover-color: #000;
   --header-color: #ffffff;
+  --hover-text-color: #e0e0e0; /* slightly lighter than textColor for dark theme */
   background-color: var(--background-color);
   color: var(--text-color);
 }
@@ -164,4 +166,29 @@ a {
     rgba(255, 255, 255, 0.05) 40%,
     rgba(255, 255, 255, 0.05) 100%
   );
+}
+
+/* Custom horizontal scrollbar for tables */
+.custom-table-scrollbar {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-color) var(--background-color);
+}
+
+.custom-table-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--surface-color);
+  border-radius: 8px;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar-track {
+  background: var(--background-color);
+  border-radius: 8px;
+}
+
+.custom-table-scrollbar::-webkit-scrollbar-button {
+  display: none;
 }
