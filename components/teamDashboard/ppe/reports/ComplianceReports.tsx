@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   FiDownload,
-  FiMail,
   FiCalendar,
   FiFileText,
   FiGrid,
@@ -191,12 +190,8 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
   const toggleFormat = (reportId: string, format: ReportFormat) => {
     setFormats((prev) => {
       const currentFormats = [...(prev[reportId] || [])];
-
       if (currentFormats.includes(format)) {
-        // Don't remove the last format
-        if (currentFormats.length <= 1) {
-          return prev;
-        }
+        // Allow removing the last format (can be empty)
         return {
           ...prev,
           [reportId]: currentFormats.filter((f) => f !== format),
@@ -217,13 +212,11 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
   ) => {
     const dateRange = dateRanges[reportId];
     if (!dateRange?.start || !dateRange?.end) {
-      alert('Please select a date range first');
       return;
     }
 
     const reportFormats = formats[reportId];
     if (!reportFormats || reportFormats.length === 0) {
-      alert('Please select at least one format');
       return;
     }
 
@@ -297,12 +290,11 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
     right: 0,
     top: '100%',
     minWidth: '300px',
-    backgroundColor: 'var(--background-color)',
+    backgroundColor: 'var(--surface-color)', // switched to surfaceColor
     borderRadius: '0.5rem',
     boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
     padding: '0.5rem',
-    border: '1px solid var(--border-color)',
-    
+    border: 'none', // remove border
   };
 
   // Add a separate click handler for the dropdown container to stop propagation
@@ -355,8 +347,11 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
           color: ${'var(--text-color)'} !important;
         }
         .react-datepicker__header {
-          background-color: var(--surface-color, #f3f4f6) !important;
+          background-color: var(--background-color, #fff) !important;
           color: ${'var(--text-color)'} !important;
+          border: none !important;
+          border-radius: 0.5rem 0.5rem 0 0 !important;
+          border-bottom: 1px solid var(--border-color, #e5e7eb) !important;
         }
         .react-datepicker__current-month,
         .react-datepicker__day-name {
@@ -370,6 +365,12 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
         .dark .react-datepicker__day:hover {
           background-color: #374151 !important;
           color: #e5e7eb !important;
+        }
+        .react-datepicker,
+        .react-datepicker__month-container {
+          background-color: var(--surface-color) !important;
+          border: none !important;
+          border-radius: 0.5rem !important;
         }
       `}
     </style>
@@ -390,13 +391,6 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
               key={report.id}
               className="bg-surfaceColor dark:bg-surfaceColor rounded-md shadow-sm border border-borderColor dark:border-borderColor relative"
             >
-              {/* Email icon in top right */}
-              <button
-                className="absolute top-4 right-4 text-textColor dark:text-textColor hover:text-gray-700 dark:hover:text-gray-400"
-                aria-label="Send report via email"
-              >
-                <FiMail className="h-5 w-5" />
-              </button>
               <div className="p-4 border-b border-borderColor dark:border-borderColor">
                 <h4 className="text-sm font-semibold text-gray-900 dark:text-textColor">
                   {report.title}
@@ -409,52 +403,41 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                 </p>
               </div>
 
-              <div className="p-4 flex items-center space-x-4 text-gray-600 dark:text-gray-400 text-xs">
-                {report.formats.map((format) => (
-                  <div key={format} className="flex items-center">
-                    {formatIcons[
-                      format.toUpperCase() as keyof typeof formatIcons
-                    ] || <FiFileText className="h-4 w-4 mr-1" />}{' '}
-                    {formatReportFormat(format)}
-                  </div>
-                ))}
-              </div>
+              <div className="p-4">
+                {/* Format multioption icons as clickable buttons with icon + text */}
+                <div className="flex items-center gap-2 mb-3">
+                  {(['PDF', 'EXCEL', 'CSV'] as ReportFormat[]).map((format) => {
+                    const isSelected = formats[uniqueReportId]?.includes(format);
+                    return (
+                      <button
+                        key={format}
+                        type="button"
+                        onClick={() => toggleFormat(uniqueReportId, format)}
+                        className={`flex items-center gap-1 px-3 py-1 rounded-full border border-borderColor text-xs font-medium transition-colors
+                          ${isSelected
+                            ? 'bg-backgroundColor text-primary-700 border-primary-600'
+                            : 'bg-surfaceColor text-textColor hover:bg-hoverColor'}
+                        `}
+                        aria-label={`Toggle ${format}`}
+                      >
+                        {formatIcons[format as keyof typeof formatIcons]}
+                        {format}
+                      </button>
+                    );
+                  })}
+                </div>
 
-              <div className="p-4 flex justify-between items-center">
                 <div className="flex items-center space-x-1"> {/* Add 4px space between buttons */}
-                  <ButtonFromTheme
-                    className="inline-flex items-center px-3 py-2 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-900"
-                    outline
-                    icon={
-                      activeReport === uniqueReportId ? (
-                        <FiLoader className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <FiDownload className="h-4 w-4 mr-2" />
-                      )
-                    }
-                    iconClassName=""
-                    onClick={() =>
-                      handleGenerateReport(
-                        uniqueReportId,
-                        report.title,
-                        reportTemplate.type
-                      )
-                    }
-                    disabled={activeReport === uniqueReportId}
-                  >
-                    {activeReport === uniqueReportId
-                      ? 'Generating...'
-                      : 'Generate'}
-                  </ButtonFromTheme>
-
-                  {/* Date picker icon and dropdown */}
-                  <div className="relative"> {/* Add 4px (mr-1) gap to the right */}
+                  <div className="relative flex-[5_5_0%] w-6/10 mr-2"> {/* Date picker now first and 5/9 width */}
                     <button
                       className={`
-                        flex items-center gap-2 px-4 py-2 rounded-full
-                        hover:bg-surfaceColor text-white font-medium transition shadow-sm
+                        flex items-center gap-2 px-4 py-2 w-full
+                        rounded-md
+                        bg-surfaceColor text-textColor
+                        hover:bg-hoverColor
+                        font-medium transition shadow-sm
                         border border-borderColor
-                        `}
+                      `}
                       onClick={() => toggleDatePicker(uniqueReportId)}
                       aria-label="Select date range"
                     >
@@ -478,14 +461,19 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                       openDropdown.id === uniqueReportId && (
                         <div
                           ref={dropdownContainerRef}
-                          style={datePickerStyles}
-                          className="dark:bg-gray-800 dark:border-borderColor"
+                          style={{
+                            ...datePickerStyles,
+                            left: 0, // Align with left edge of button
+                            right: 'auto',
+                            top: 'calc(100% + 4px)', // 4px gap below the button
+                            backgroundColor: 'var(--surface-color)', // Use surfaceColor for dropdown
+                          }}
+                          className="bg-surfaceColor dark:bg-surfaceColor dark:border-borderColor"
                           onClick={handleDropdownContentClick}
                         >
+                          {/* Remove the dropdown title, only show the close button and range */}
                           <div className="mb-2 flex justify-between items-center">
-                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                              {formatDateRange(uniqueReportId)}
-                            </span>
+                            <span className="text-sm font-medium text-textColor pl-2">Select a date range</span>
                             <button
                               onClick={() => setOpenDropdown(null)}
                               className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
@@ -505,13 +493,22 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                             endDate={dateRanges[uniqueReportId]?.end}
                             selectsRange
                             inline
-                            calendarClassName={`
-                              !bg-surfaceColor dark:!bg-surfaceColor
-                              rounded-lg shadow-lg border border-borderColor dark:border-borderColor p-2
-                            `}
-                            dayClassName={date =>
-                              "rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-                            }         
+                            calendarClassName={`!bg-surfaceColor dark:!bg-surfaceColor rounded-lg shadow-lg border border-borderColor p-2`}
+                            dayClassName={date => {
+                              const isToday = (() => {
+                                const now = new Date();
+                                return (
+                                  date.getDate() === now.getDate() &&
+                                  date.getMonth() === now.getMonth() &&
+                                  date.getFullYear() === now.getFullYear()
+                                );
+                              })();
+                              let base = "rounded-full hover:bg-gray-100 dark:hover:bg-gray-800";
+                              if (isToday && !dateRanges[uniqueReportId]?.start && !dateRanges[uniqueReportId]?.end) {
+                                base += " bg-hoverColor";
+                              }
+                              return base;
+                            }}
                             shouldCloseOnSelect={false}
                             renderCustomHeader={({
                               date,
@@ -520,7 +517,7 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                               prevMonthButtonDisabled,
                               nextMonthButtonDisabled,
                             }) => (
-                              <div className="flex items-center justify-between p-2 bg-surfaceColor text-textColor">
+                              <div className="flex items-center justify-between p-2 bg-backgroundColor text-textColor rounded-t-lg border-b border-borderColor">
                                 <button onClick={decreaseMonth} disabled={prevMonthButtonDisabled}>{'<'}</button>
                                 <span>
                                   {date.toLocaleString('default', { month: 'long' })} {date.getFullYear()}
@@ -532,58 +529,43 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
                         </div>
                       )}
                   </div>
-                </div>
-
-                {/* Format dropdown */}
-                <div className="relative">
-                  <button
-                    className="text-textColor dark:text-textColor hover:text-gray-700 dark:hover:text-gray-400"
-                    onClick={() => toggleFormatDropdown(uniqueReportId)}
-                    aria-label="Select formats"
-                  >
-                    <FiFileText className="h-5 w-5" />
-                  </button>
-
-                  {openDropdown &&
-                    openDropdown.type === 'format' &&
-                    openDropdown.id === uniqueReportId && (
-                      <div
-                        ref={dropdownContainerRef}
-                        className="absolute z-10 mt-1 right-0 w-32 bg-white dark:bg-gray-800 rounded-md shadow-lg border border-borderColor dark:border-borderColor"
-                        onClick={handleDropdownContentClick}
-                      >
-                        <div className="py-1">
-                          {(['PDF', 'EXCEL', 'CSV'] as ReportFormat[]).map(
-                            (format) => (
-                              <div
-                                key={format}
-                                className="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center"
-                                onClick={() =>
-                                  toggleFormat(uniqueReportId, format)
-                                }
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={(
-                                    formats[uniqueReportId] || ['PDF']
-                                  ).includes(format)}
-                                  onChange={() => {}}
-                                  className="mr-2"
-                                />
-                                <span className="flex items-center text-sm">
-                                  {
-                                    formatIcons[
-                                      format as keyof typeof formatIcons
-                                    ]
-                                  }{' '}
-                                  {format}
-                                </span>
-                              </div>
+                  <div className="flex-[4_4_0%] w-4/10">
+                    <ButtonFromTheme
+                      className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-900 w-full
+                        ${
+                          formats[uniqueReportId]?.length > 0 && dateRanges[uniqueReportId]?.start && dateRanges[uniqueReportId]?.end
+                            ? 'bg-primary-600 text-textColor hover:bg-primary-700 border-primary-600 cursor-pointer'
+                            : 'bg-surfaceColor text-textColor border border-borderColor opacity-60 cursor-not-allowed pointer-events-none'
+                        }
+                      `}
+                      outline={false}
+                      icon={
+                        activeReport === uniqueReportId ? (
+                          <FiLoader className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <FiDownload className="h-4 w-4 mr-2" />
+                        )
+                      }
+                      iconClassName=""
+                      onClick={() =>
+                        formats[uniqueReportId]?.length > 0 && dateRanges[uniqueReportId]?.start && dateRanges[uniqueReportId]?.end
+                          ? handleGenerateReport(
+                              uniqueReportId,
+                              report.title,
+                              reportTemplate.type
                             )
-                          )}
-                        </div>
-                      </div>
-                    )}
+                          : undefined
+                      }
+                      disabled={
+                        activeReport === uniqueReportId ||
+                        !(formats[uniqueReportId]?.length > 0 && dateRanges[uniqueReportId]?.start && dateRanges[uniqueReportId]?.end)
+                      }
+                    >
+                      {activeReport === uniqueReportId
+                        ? 'Generating...'
+                        : 'Generate'}
+                    </ButtonFromTheme>
+                  </div>
                 </div>
               </div>
             </div>
