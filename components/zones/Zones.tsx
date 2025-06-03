@@ -146,7 +146,7 @@ const Zones = () => {
   const customLocationDropdown = (
     <div className="relative w-full sm:w-48">
       <select
-        className="bg-[#F9F9F9] dark:bg-surfaceColor border border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none"
+        className="bg-backgroundColor hover:bg-hoverColor border border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none"
         value={locationFilter || ''}
         onChange={(e) => setLocationFilter(e.target.value)}
       >

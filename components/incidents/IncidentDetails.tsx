@@ -64,16 +64,6 @@ export const IncidentDetails: React.FC<IncidentDetailsProps> = ({
             >
               {incident.status.charAt(0).toUpperCase() + incident.status.slice(1)}
             </p>
-
-            <select
-              className="ml-2 text-xs border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-              value={incident.status}
-              onChange={(e) => handleStatusChange(e.target.value)}
-            >
-              <option value="open">Open</option>
-              <option value="investigating">Investigating</option>
-              <option value="resolved">Resolved</option>
-            </select>
           </div>
         </div>
 

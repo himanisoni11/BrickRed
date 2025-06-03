@@ -52,13 +52,27 @@ export const WarehouseMapComponent: React.FC = () => {
   const handleZoneClick = (zone: ZoneWithDevices) => {
     setSelectedZone(zone);
     setExpandedDeviceId(null);
+    setSelectedDevice(null); // Always reset device when a zone is clicked
   };
   
   // Handle device selection change
   const handleDeviceClick = (zone: ZoneWithDevices, device: DeviceWithCompliance) => {
     setSelectedZone(zone);
     setExpandedDeviceId(device.id);
+    setSelectedDevice(device);
   };
+  
+  useEffect(() => {
+    // Listen for custom device selection events from DeviceDetailsPanel
+    const handleSelectDevice = (e: Event) => {
+      const customEvent = e as CustomEvent<{ device: DeviceWithCompliance; zone: ZoneWithDevices }>;
+      if (customEvent.detail && customEvent.detail.device && customEvent.detail.zone) {
+        handleDeviceClick(customEvent.detail.zone, customEvent.detail.device);
+      }
+    };
+    window.addEventListener('select-device', handleSelectDevice);
+    return () => window.removeEventListener('select-device', handleSelectDevice);
+  }, [zones]);
   
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-8">
@@ -73,11 +87,11 @@ export const WarehouseMapComponent: React.FC = () => {
         </div>
       </div>
       
-      {/* Main content with map on left (3/4) and device details on right (1/4) */}
+      {/* Main content with map on left (2/3) and device details on right (1/3) */}
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Map View (66% width on large screens) */}
         <div className="lg:w-2/3">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div className="bg-surfaceColor border border-borderColor rounded-lg shadow">
             <WithLoadingAndError isLoading={isLoading} error={error}>
               <MapView
                 selectedZone={selectedZone ? selectedZone.id : null}
@@ -99,11 +113,13 @@ export const WarehouseMapComponent: React.FC = () => {
         {/* Device Details Panel (33% width on large screens) */}
         <div className="lg:w-1/3">
           <DeviceDetailsPanel
-            zone={selectedZone}
+            zone={selectedDevice ? null : selectedZone}
+            device={selectedDevice}
             expandedDeviceId={expandedDeviceId}
             onClose={() => {
               setSelectedZone(null);
               setExpandedDeviceId(null);
+              setSelectedDevice(null);
             }}
           />
         </div>

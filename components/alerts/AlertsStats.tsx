@@ -1,5 +1,6 @@
 import React from 'react';
 import { ViolationStats } from 'hooks/useAlerts';
+import { Loading } from '../shared';
 
 interface AlertsStatsProps {
   stats: ViolationStats;
@@ -14,7 +15,7 @@ export const AlertsStats: React.FC<AlertsStatsProps> = ({ stats, isLoading, prim
   return (
     <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {isLoading ? (
-        <div className="col-span-full py-4 text-center text-gray-500 dark:text-gray-400">Loading statistics...</div>
+        <Loading/>
       ) : filteredStats.length === 0 ? (
         <div className="col-span-full py-4 text-center text-gray-500 dark:text-gray-400">
           No violations found.

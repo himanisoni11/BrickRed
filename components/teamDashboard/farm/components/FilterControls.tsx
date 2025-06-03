@@ -47,18 +47,25 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
         : [];
 
     return (
-        <div className="bg-white dark:bg-surfaceColor mb-6 p-4 rounded-lg shadow-sm">
+        <div className="bg-surfaceColor border border-borderColor mb-6 p-4 rounded-lg shadow-sm">
             {/* First Row: Location, Zone, Device, Time Range */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-4">
                 {/* Location Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">Location</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>Location</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedLocationId}
                         onChange={handlers.handleLocationChange}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         <option value="">All Locations</option>
                         {locations?.map((location) => (
@@ -71,14 +78,21 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
 
                 {/* Zone Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">Zone</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>Zone</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedZoneId}
                         onChange={handlers.handleZoneChange}
                         disabled={!filters.selectedLocationId}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         <option value="">All Zones</option>
                         {availableZones.map((zone) => (
@@ -91,14 +105,21 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
 
                 {/* Device Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">Device</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>Device</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedDeviceId}
                         onChange={handlers.handleDeviceChange}
                         disabled={!filters.selectedZoneId}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         <option value="">All Devices</option>
                         {availableDevices.map((device) => (
@@ -111,13 +132,20 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
 
                 {/* Time Range Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">Time Range</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>Time Range</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedTimeframe}
                         onChange={handlers.handleTimeframeChange}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         {timeRangeOptions.map(option => (
                             <option key={option.value} value={option.value}>
@@ -132,13 +160,20 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {/* View Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">View</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>View</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedView}
                         onChange={handlers.handleViewChange}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         {viewOptions.map(option => (
                             <option key={option.value} value={option.value}>
@@ -150,13 +185,20 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
 
                 {/* Status Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">Status</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>Status</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedStatus}
                         onChange={handlers.handleStatusChange}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         {statusOptions.map(option => (
                             <option key={option.value} value={option.value}>
@@ -168,13 +210,20 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
 
                 {/* Livestock Type Select */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-textColor mb-1">Livestock Type</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'var(--header-color)' }}>Livestock Type</label>
                     <select
-                        className="block w-full border border-gray-300 dark:border-borderColor rounded-md shadow-sm py-2 px-3 
-                        focus:outline-none focus:ring-primary focus:border-primary sm:text-sm
-                        bg-white dark:bg-surfaceColor dark:text-textColor"
+                        style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--background-color)',
+                            color: 'var(--text-color)',
+                            borderWidth: '1px',
+                            borderStyle: 'solid'
+                        }}
+                        className="block w-full rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm transition-colors"
                         value={filters.selectedType}
                         onChange={handlers.handleTypeChange}
+                        onMouseOver={e => e.currentTarget.style.backgroundColor = 'var(--hover-color)'}
+                        onMouseOut={e => e.currentTarget.style.backgroundColor = 'var(--background-color)'}
                     >
                         <option value="">All Types</option>
                         {livestockTypes.map(type => (

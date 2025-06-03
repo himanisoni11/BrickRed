@@ -1,19 +1,81 @@
 import React, { useState } from 'react';
-import { ExclamationTriangleIcon, ClockIcon, VideoCameraIcon } from '@heroicons/react/24/outline';
+import { VideoCameraIcon } from '@heroicons/react/24/outline';
 import { DeviceWithCompliance, ZoneWithDevices } from 'hooks/useZoneDevicesWithCompliance';
 import { format } from 'date-fns';
+import { ZoneGridPagination } from './MapView';
 
 interface DeviceDetailsPanelProps {
   zone: ZoneWithDevices | null;
+  device?: DeviceWithCompliance | null;
   expandedDeviceId?: string | null;
   onClose: () => void;
 }
 
-const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, expandedDeviceId: expandedDeviceIdProp, onClose }) => {
+const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, device, expandedDeviceId: expandedDeviceIdProp, onClose }) => {
+  // If a device is selected, show device details page
+  if (device) {
+    // Use all available compliance alerts if present, otherwise fallback to latestCompliance as a single alert
+    const complianceAlerts = Array.isArray((device as any).complianceAlerts)
+      ? (device as any).complianceAlerts
+      : device.latestCompliance
+        ? [device.latestCompliance]
+        : [];
+
+    return (
+      <div className="inline-flex flex-col bg-white dark:bg-surfaceColor border border-borderColor rounded-lg shadow p-6 overflow-y-auto w-full max-w-md" style={{ maxHeight: '90vh', height: 'auto' }}>
+        <div className="flex flex-row justify-between items-start mb-4">
+          <h3 className="text-lg font-semibold text-headerColor break-words leading-snug mb-1">
+            {device.name}
+          </h3>
+          <button onClick={onClose} className="text-m text-textColor dark:hover:text-gray-200 mb-2">×</button>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-headerColor font-medium">Status:</span>
+            <span className={device.status === 'ONLINE' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>{device.status === 'ONLINE' ? 'Online' : 'Offline'}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-headerColor font-medium">Zone:</span>
+            <span className="text-textColor">{device.zone?.name}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-headerColor font-medium">Location:</span>
+            <span className="text-textColor">{device.zone?.location?.name}</span>
+          </div>
+          {complianceAlerts.length > 0 && (
+            <div className="mt-4">
+              <div className="flex items-center mb-2">
+                <h4 className="text-md font-medium text-headerColor">Compliance Alerts</h4>
+              </div>
+              <div className="space-y-3">
+                {complianceAlerts.map((alert, idx) => (
+                  <div key={alert.id || idx} className="p-3 rounded-md border border-borderColor bg-backgroundColor">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-xs text-headerColor">Severity</p>
+                        <p className="font-medium text-textColor">{alert.severity}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-headerColor">Detected</p>
+                        <p className="font-medium text-textColor">
+                          {format(new Date(alert.timestamp), 'MMM d, yyyy h:mm a')}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // If no zone is selected, show placeholder
   if (!zone) {
     return (
-      <div className="h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
+      <div className="inline-flex items-center justify-center text-gray-400 dark:text-gray-500 bg-white dark:bg-surfaceColor border border-borderColor rounded-lg shadow p-6 w-full" style={{ minHeight: 0, height: 'auto' }}>
         <span>Select a zone or device to view details</span>
       </div>
     );
@@ -25,10 +87,16 @@ const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, expandedD
   // State to track which device card is expanded (controlled by prop if provided)
   const [expandedDeviceId, setExpandedDeviceId] = useState<string | null>(expandedDeviceIdProp || null);
   const [filter, setFilter] = useState<'all' | 'online' | 'offline'>('all');
+  // Pagination for device cards in zone details
+  const DEVICES_PER_PAGE = 6;
+  const [devicePage, setDevicePage] = useState(1); // 1-based
+  const totalDevicePages = Math.ceil(allDevices.length / DEVICES_PER_PAGE);
+  const paginatedDevices = allDevices.slice((devicePage - 1) * DEVICES_PER_PAGE, devicePage * DEVICES_PER_PAGE);
 
   React.useEffect(() => {
     setExpandedDeviceId(expandedDeviceIdProp || null);
-  }, [expandedDeviceIdProp, zone?.id]);
+    setDevicePage(1); // Reset device page on zone/filter change
+  }, [expandedDeviceIdProp, zone?.id, filter]);
 
   const formatTimestamp = (timestamp: string) => {
     return format(new Date(timestamp), 'MMM d, yyyy h:mm a');
@@ -42,7 +110,7 @@ const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, expandedD
         );
 
   return (
-    <div className="h-full flex flex-col bg-white dark:bg-surfaceColor rounded-lg shadow p-6 overflow-y-auto">
+    <div className="inline-flex flex-col bg-white dark:bg-surfaceColor border border-borderColor rounded-lg shadow p-6 overflow-y-auto w-full max-w-md" style={{ maxHeight: '90vh', height: 'auto' }}>
       {/* Zone header */}
       <div className="flex flex-row justify-between items-start mb-4">
         <div className="flex flex-col flex-1 min-w-0">
@@ -67,7 +135,7 @@ const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, expandedD
             ×
           </button>
           <select
-            className="block w-24 text-xs rounded border border-borderColor bg-surfaceColor text-textColor px-2 py-1 focus:outline-none"
+            className="block w-24 text-xs rounded border border-borderColor bg-backgroundColor hover:bg-hoverColor text-textColor px-2 py-1 focus:outline-none"
             value={filter}
             onChange={e => setFilter(e.target.value as 'all' | 'online' | 'offline')}
           >
@@ -79,12 +147,23 @@ const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, expandedD
       </div>
       {/* List of device cards */}
       <div className="space-y-2">
-        {filteredDevices.map((dev) => (
-          <div key={dev.id} className="bg-surfaceColor border border-borderColor rounded-md flex flex-col relative">
+        {paginatedDevices.map((dev) => (
+          <div
+            key={dev.id}
+            className="bg-backgroundColor border border-borderColor rounded-md flex flex-col relative cursor-pointer transition hover:bg-hoverColor"
+            onClick={() => {
+              // Dispatch a custom event to parent to select this device
+              const event = new CustomEvent('select-device', {
+                detail: { device: dev, zone },
+                bubbles: true,
+              });
+              window.dispatchEvent(event);
+            }}
+          >
             <div className="w-full flex items-center justify-center px-4 py-1.5 mb-0">
               <span
                 className={
-                  `font-medium break-words w-full text-center ` +
+                  `font-medium break-words w-full text-left ` +
                   (dev.status === 'ONLINE'
                     ? 'text-green-600 dark:text-green-400'
                     : 'text-red-600 dark:text-red-400')
@@ -109,33 +188,21 @@ const DeviceDetailsPanel: React.FC<DeviceDetailsPanelProps> = ({ zone, expandedD
                 <span className="text-xs text-headerColor font-medium align-middle" style={{ fontSize: '0.75rem' }}>Location:</span>
                 <span className="text-xs text-headerColor font-medium align-middle ml-1" style={{ fontSize: '0.75rem' }}>{dev.zone.location.name}</span>
               </div>
-              {dev.hasViolation && dev.latestCompliance && (
-                <div className="border-t border-borderColor pt-2 mt-2">
-                  <div className="flex items-center mb-2">
-                    <ExclamationTriangleIcon className="h-5 w-5 text-red-500 mr-2" />
-                    <h4 className="text-md font-medium text-red-500">Compliance Violation</h4>
-                  </div>
-                  <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-md">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs text-headerColor">Severity</p>
-                        <p className="font-medium text-textColor">{dev.latestCompliance.severity}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-headerColor">Detected</p>
-                        <p className="font-medium text-textColor flex items-center">
-                          <ClockIcon className="h-4 w-4 mr-1" />
-                          {formatTimestamp(dev.latestCompliance.timestamp)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         ))}
       </div>
+      {/* Device pagination for zone details (bottom right) */}
+      {totalDevicePages > 1 && (
+        <div className="flex justify-end items-center pt-2">
+          <ZoneGridPagination
+            currentPage={devicePage}
+            totalPages={totalDevicePages}
+            onPageChange={setDevicePage}
+            primaryColor="#17355D"
+          />
+        </div>
+      )}
     </div>
   );
 };

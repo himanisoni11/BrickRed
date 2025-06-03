@@ -29,12 +29,12 @@ const LocationForm: React.FC<LocationFormProps> = ({
     <WithLoadingAndError isLoading={isTenantLoading} error={null}>
       <div className={groupFieldClass}>
       <h2 className="font-bold">{getLocationTypeName()} Information</h2>
-      <label className="flex flex-col w-full sm:w-1/2 gap-2">
-        {getLocationTypeName()} Name
+      <label className="flex flex-col w-full gap-2">
+        <span className="text-textColor">{getLocationTypeName()} Name</span>
         <input
           type="text"
           name="name"
-          className={inputClass}
+          className={inputClass + " w-full"}
           onChange={formik.handleChange}
           value={formik.values.name}
           placeholder="Please enter name of the location"
@@ -43,11 +43,11 @@ const LocationForm: React.FC<LocationFormProps> = ({
           <div className="text-red-500">{formik.errors.name}</div>
         )}
       </label>
-      <label className="flex flex-col w-full sm:w-1/2">
-        Address of the {getLocationTypeName()}
+      <label className="flex flex-col w-full">
+        <span className="text-textColor">Address of the {getLocationTypeName()}</span>
         <div className="flex flex-col mt-2 gap-4">
           <input
-            className={inputClass}
+            className={inputClass + " w-full"}
             type="text"
             name="address1"
             onChange={formik.handleChange}
@@ -59,7 +59,7 @@ const LocationForm: React.FC<LocationFormProps> = ({
           )}
           <input
             type="text"
-            className={inputClass}
+            className={inputClass + " w-full"}
             name="address2"
             onChange={formik.handleChange}
             value={formik.values.address2}
@@ -68,7 +68,7 @@ const LocationForm: React.FC<LocationFormProps> = ({
           <div className="flex flex-col sm:flex-row gap-2 overflow-hidden">
             <input
               type="text"
-              className={`${inputClass} w-full sm:w-1 sm:flex-1`}
+              className={inputClass + " w-full sm:w-1 sm:flex-1"}
               name="zip"
               onChange={formik.handleChange}
               value={formik.values.zip}
@@ -79,7 +79,7 @@ const LocationForm: React.FC<LocationFormProps> = ({
             )}
             <input
               type="text"
-              className={`${inputClass} w-full sm:flex-1`}
+              className={inputClass + " w-full sm:flex-1"}
               name="state"
               onChange={formik.handleChange}
               value={formik.values.state}
@@ -90,7 +90,7 @@ const LocationForm: React.FC<LocationFormProps> = ({
             )}
             <input
               type="text"
-              className={`${inputClass} w-full sm:flex-1`}
+              className={inputClass + " w-full sm:flex-1"}
               name="city"
               onChange={formik.handleChange}
               value={formik.values.city}

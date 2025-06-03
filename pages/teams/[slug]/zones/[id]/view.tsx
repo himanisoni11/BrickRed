@@ -239,8 +239,8 @@ const ZoneView = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <div className="flex justify-between border-b pb-3 items-center">
+          <div className="bg-backgroundColor border-borderColor border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+            <div className="flex justify-between border-b border-borderColor pb-3 items-center">
               <h2 className="font-semibold text-xl">Devices</h2>
               <ButtonFromTheme
                 outline={true}
@@ -255,8 +255,8 @@ const ZoneView = () => {
               </ButtonFromTheme>
             </div>
             {!zone?.devices ? (
-              <div className="flex justify-center items-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-900 dark:border-gray-100"></div>
+              <div className="bg-backgroundColor flex justify-center items-center py-8">
+                <div className="bg-backgroundColor animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-900 dark:border-gray-100"></div>
               </div>
             ) : zone.devices.length === 0 ? (
               <div className="text-center py-4 text-gray-500 dark:text-gray-400">

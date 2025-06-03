@@ -72,9 +72,9 @@ const NewLocation = () => {
   } = usePurchasedLicense(slug as string);
 
   const groupFieldClass =
-    'bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-surfaceColor border border-borderColor text-headerColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
-    'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
+    'bg-backgroundColor rounded-[5px] border border-borderColor text-hoverTextColor hover:bg-hoverColor placeholder:text-textColor p-2 outline-none';
 
   const formik = useFormik({
     initialValues: {
