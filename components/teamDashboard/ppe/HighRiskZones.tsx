@@ -3,6 +3,7 @@ import { FiMapPin, FiFilter, FiChevronDown } from 'react-icons/fi';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
 import useHighRiskZones from 'hooks/useHighRiskZones';
+import { Loading } from '../../shared';
 
 // Interface for zone risk data
 interface ZoneRiskData {
@@ -207,20 +208,7 @@ const HighRiskZones: React.FC = () => {
       {/* Zone cards - fixed height with scrollbar */}
       <div className="h-[450px] overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
         {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="animate-pulse flex space-x-4">
-              <div className="flex-1 space-y-6 py-1">
-                <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded col-span-2"></div>
-                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded col-span-1"></div>
-                  </div>
-                  <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <Loading/>
         ) : isError ? (
           <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-8 text-center">
             <h3 className="mt-2 text-sm font-medium text-red-800 dark:text-red-200">

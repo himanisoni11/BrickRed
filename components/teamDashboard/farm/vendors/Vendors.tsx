@@ -10,6 +10,7 @@ import { Vendor } from 'types/vendor';
 import { defaultHeaders } from '@/lib/common';
 import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
+import { ZoneGridPagination } from '@/components/warehouseMap/MapView';
 
 // Custom hook for vendors
 const useVendors = (teamSlug:string) => {
@@ -52,16 +53,22 @@ const Vendors = ({ canCreate = true }) => {
   const { isLoading, isError, vendors } = useVendors(slug as string);
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
 
-  const currentTeamSlug = slug as string;
-
-
-
+  const ROWS_PER_PAGE = 3;
   const filteredVendors = vendors
     ? vendors.filter((vendor) =>
         vendor.companyName.toLowerCase().includes(searchTerm.toLowerCase())
       )
     : [];
+
+  const totalPages = Math.ceil(filteredVendors.length / ROWS_PER_PAGE);
+  const paginatedVendors = filteredVendors.slice(
+    (page - 1) * ROWS_PER_PAGE,
+    page * ROWS_PER_PAGE
+  );
+
+  const currentTeamSlug = slug as string;
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={isError}>
@@ -100,108 +107,117 @@ const Vendors = ({ canCreate = true }) => {
           <div className="min-w-full md:w-auto">
             <Table
               heading="Active Vendors"
+              showDropdown={false}
               cols={['Company Name', 'Contact', 'Email/Phone', 'Location', 'Status', 'Actions']}
-              body={filteredVendors.map((vendor) => {
-                return {
-                  id: vendor.id,
-                  cells: [
-                    {
-                      wrap: false,
-                      element: (
-                        <Link
-                          href={`/teams/${currentTeamSlug}/vendors/${vendor.id}/view`}
-                        >
-                          <div className="flex items-center justify-start space-x-2">
-                            <span
-                              className="underline max-w-[150px] truncate"
-                              title={vendor.companyName}
-                            >
-                              {vendor.companyName}
-                            </span>
-                          </div>
-                        </Link>
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      element: (
-                        <div
-                          className="max-w-[120px] truncate"
-                          title={vendor.contactName}
-                        >
-                          {vendor.contactName}
-                        </div>
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      element: (
-                        <div className="max-w-[200px]">
-                          <div className="truncate" title={vendor.contactEmail}>
-                            {vendor.contactEmail}
-                          </div>
-                          <div className="truncate text-gray-500 dark:text-gray-400" title={vendor.contactPhone}>
-                            {vendor.contactPhone}
-                          </div>
-                        </div>
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      element: (
-                        <div
-                          className="max-w-[150px] truncate"
-                          title={`${vendor.address.city}, ${vendor.address.state}`}
-                        >
-                          {vendor.address.city}, {vendor.address.state}
-                        </div>
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      element: (
-                        <div className="flex items-center">
+              body={paginatedVendors.map((vendor) => ({
+                id: vendor.id,
+                cells: [
+                  {
+                    wrap: false,
+                    element: (
+                      <Link
+                        href={`/teams/${currentTeamSlug}/vendors/${vendor.id}/view`}
+                      >
+                        <div className="flex items-center justify-start space-x-2">
                           <span
-                            className={`px-2 py-1 text-xs rounded-full ${
-                              vendor.active
-                                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                                : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
-                            }`}
+                            className="underline max-w-[150px] truncate"
+                            title={vendor.companyName}
                           >
-                            {vendor.active ? 'Active' : 'Inactive'}
+                            {vendor.companyName}
                           </span>
                         </div>
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      actions: [
-                        {
-                          text: t('Edit'),
-                          icon: <ImPencil/>,
-                          onClick: () => router.push(`/teams/${currentTeamSlug}/vendors/${vendor.id}/edit`),
+                      </Link>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    element: (
+                      <div
+                        className="max-w-[120px] truncate"
+                        title={vendor.contactName}
+                      >
+                        {vendor.contactName}
+                      </div>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    element: (
+                      <div className="max-w-[200px]">
+                        <div className="truncate" title={vendor.contactEmail}>
+                          {vendor.contactEmail}
+                        </div>
+                        <div className="truncate text-gray-500 dark:text-gray-400" title={vendor.contactPhone}>
+                          {vendor.contactPhone}
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    element: (
+                      <div
+                        className="max-w-[150px] truncate"
+                        title={`${vendor.address.city}, ${vendor.address.state}`}
+                      >
+                        {vendor.address.city}, {vendor.address.state}
+                      </div>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    element: (
+                      <div className="flex items-center">
+                        <span
+                          className={`px-2 py-1 text-xs rounded-full ${
+                            vendor.active
+                              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
+                              : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+                          }`}
+                        >
+                          {vendor.active ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+                    ),
+                  },
+                  {
+                    wrap: false,
+                    actions: [
+                      {
+                        text: t('Edit'),
+                        icon: <ImPencil/>,
+                        onClick: () => router.push(`/teams/${currentTeamSlug}/vendors/${vendor.id}/edit`),
+                      },
+                      {
+                        text: t('Delete'),
+                        icon: <MdDeleteOutline/>,
+                        onClick: () => {
+                          if (confirm('Are you sure you want to delete this vendor?')) {
+                            fetch(`/api/teams/${currentTeamSlug}/vendors/${vendor.id}`, {
+                              method: 'DELETE',
+                            }).then(() => {
+                              window.location.reload();
+                            });
+                          }
                         },
-                        {
-                          text: t('Delete'),
-                          icon: <MdDeleteOutline/>,
-                          onClick: () => {
-                            if (confirm('Are you sure you want to delete this vendor?')) {
-                              fetch(`/api/teams/${currentTeamSlug}/vendors/${vendor.id}`, {
-                                method: 'DELETE',
-                              }).then(() => {
-                                window.location.reload();
-                              });
-                            }
-                          },
-                        },
-                      ],
-                    },
-                  ],
-                };
-              })}
+                      },
+                    ],
+                  },
+                ],
+              }))}
             />
           </div>
         </div>
+        {totalPages > 1 && (
+          <div className="flex justify-center w-full mt-4">
+            <ZoneGridPagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              primaryColor="#17355D"
+            />
+          </div>
+        )}
       </div>
     </WithLoadingAndError>
   );

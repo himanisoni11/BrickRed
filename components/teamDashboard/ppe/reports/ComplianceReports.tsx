@@ -20,6 +20,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { getReportData, Report as SampleReport } from './reportsData';
 import { col } from 'sequelize';
+import { Loading } from '@/components/shared';
 
 interface ComplianceReportsProps {
   // You can add props here as needed
@@ -285,7 +286,7 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
 
   console.log('theme value:', theme);  // For the date picker dropdown
   const datePickerStyles = {
-    position: 'absolute' as const,
+    position: 'absolute' as const,  
     zIndex: 100,
     right: 0,
     top: '100%',
@@ -317,7 +318,7 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
             {report.formats.map((format) => (
               <span
                 key={format}
-                className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs flex items-center"
+                className="px-2 py-1 bg-surfaceColor border border-borderColor rounded text-xs flex items-center text-textColor"
               >
                 {formatIcons[format as keyof typeof formatIcons]} {format}
               </span>
@@ -583,9 +584,7 @@ const ComplianceReports: React.FC<ComplianceReportsProps> = () => {
         />
 
         {isLoading && (
-          <div className="flex justify-center items-center p-8">
-            <FiLoader className="h-8 w-8 animate-spin text-primary-500" />
-          </div>
+          <Loading/>
         )}
 
         {!isLoading && reports.length === 0 && (

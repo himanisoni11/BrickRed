@@ -10,7 +10,7 @@ interface DrawerProps {
   setSidebarOpen: (open: boolean) => void;
 }
 
-const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
+const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess();
 
@@ -36,7 +36,7 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
                 </button>
               </div>
               {/* Dark mode drawer background */}
-              <div className="flex grow flex-col gap-y-4 overflow-hidden bg-white dark:bg-backgroundColor px-6 pb-4">
+              <div className="flex grow flex-col gap-y-4 overflow-hidden bg-backgroundColor px-6 pb-4">
                 <DrawerMenuList />
                 <div className="flex-grow" />
                 <Navigation />
@@ -46,14 +46,16 @@ const Drawer = ({ sidebarOpen, setSidebarOpen }: DrawerProps) => {
         </div>
       )}
 
-      {/* Sidebar (when not collapsed) */}
-      <div className="hidden mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
-        <div className="flex grow flex-col justify-between h-full overflow-hidden border-r border-borderColor dark:border-borderColor px-6">
-          <DrawerMenuList />
-          <div className="flex-grow" />
-          <Navigation />
+      {/* Sidebar (collapsible on all screen sizes) */}
+      {sidebarOpen && (
+        <div className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 fixed inset-y-0 flex w-64 flex-col">
+          <div className="flex grow flex-col justify-between h-full overflow-hidden border-r border-borderColor dark:border-borderColor px-6">
+            <DrawerMenuList />
+            <div className="flex-grow" />
+            <Navigation />
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 };

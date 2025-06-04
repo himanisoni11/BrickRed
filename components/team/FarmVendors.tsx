@@ -53,7 +53,7 @@ const FarmVendors = ({ team }: { team: Team }) => {
                     </Card.Header>
                     <div className="mt-4 flex items-center justify-between">
                         <div>
-                            <h3 className="text-sm font-medium text-gray-700">
+                            <h3 className="text-sm font-medium text-textColor">
                                 {t('Use Vendors?')}
                             </h3>
                             <p className="text-sm text-gray-500">

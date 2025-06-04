@@ -108,7 +108,7 @@ export const IncidentsComponent: React.FC = () => {
 
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left column: Incidents list */}
-          <div className="lg:col-span-1 bg-surfaceColor shadow overflow-hidden sm:rounded-md">
+          <div className="lg:col-span-1 justify-center items-start bg-transparent shadow-none overflow-visible sm:rounded-none">
             <IncidentsList 
               incidents={incidents} 
               selectedIncidentId={selectedIncidentId}

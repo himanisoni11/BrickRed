@@ -680,7 +680,7 @@ export const AlertsComponent: React.FC = () => {
                   className="ml-2 text-xs font-medium align-middle"
                   style={{ color: primaryColor || '#3B82F6' }}
                 >
-                  [{(stats._totalAlerts !== undefined) ? stats._totalAlerts : total}]
+                  ({(stats._totalAlerts !== undefined) ? stats._totalAlerts : total})
                 </span>
               </button>
               
@@ -713,7 +713,7 @@ export const AlertsComponent: React.FC = () => {
                       className="ml-2 text-xs font-medium align-middle"
                       style={{ color: status.color || '#3B82F6' }}
                     >
-                      [{count}]
+                      ({count})
                     </span>
                   </button>
                 );

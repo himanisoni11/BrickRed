@@ -4,7 +4,7 @@ import { useState, ReactNode } from 'react';
 import ButtonFromTheme from '../ButtonFromTheme';
 
 const tableWrapperClass =
-  'relative overflow-x-auto scrollbar bg-white rounded-[20px] bg-white border border-borderColor opacity-100 custom-table-scrollbar';
+  'relative overflow-x-auto scrollbar bg-backgroundColor rounded-[20px] border border-borderColor opacity-100 custom-table-scrollbar';
 const tableClass = 'w-full text-left text-sm text-gray-500 dark:text-textColor';
 
 export const Table = ({

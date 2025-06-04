@@ -39,13 +39,13 @@ const CameraStatusCard: React.FC<CameraStatusCardProps> = ({ teamSlug }) => {
       title: 'Total Devices',
       value: cameraStatus?.total || 0,
       icon: BsCameraVideoFill,
-      bgColor: 'bg-gray-50 dark:bg-surfaceColor',
-      borderColor: 'border-gray-200 dark:border-gray-700',
-      textColor: 'text-gray-800 dark:text-gray-200',
+      bgColor: 'bg-surfaceColor',
+      borderColor: 'border-borderColor',
+      textColor: 'text-textColor',
       iconBgColor: 'bg-[#1D62F0]/10', // Blue background with 10% opacity
       iconColor: 'text-blue-600 dark:text-blue-400',
       showDot: false,
-      headingColor: 'text-gray-800 dark:text-textColor',
+      headingColor: 'text-headerColor',
     },
     {
       title: 'Online Devices',
@@ -77,11 +77,11 @@ const CameraStatusCard: React.FC<CameraStatusCardProps> = ({ teamSlug }) => {
 
   return (
     <div className="overflow-hidden rounded-md">
-      <div className="px-4 py-2 sm:px-1 border-gray-200 dark:border-gray-700">
-        <h3 className="text-2xl leading-6 font-semibold text-black dark:text-textColor">
+      <div className="px-4 py-2 sm:px-1">
+        <h3 className="text-2xl leading-6 font-semibold text-headerColor">
           Device Status
         </h3>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-1 text-sm text-textColor">
           Smart insight of current performance of your work
         </p>
       </div>
@@ -93,10 +93,10 @@ const CameraStatusCard: React.FC<CameraStatusCardProps> = ({ teamSlug }) => {
               statusTiles.map((_, index) => (
                 <div
                   key={index}
-                  className="rounded-2xl p-3 bg-white dark:bg-surfaceColor border border-[#EFEFF4] dark:border-gray-700 h-[84px] w-full animate-pulse"
+                  className="rounded-2xl p-3 bg-white dark:bg-surfaceColor border border-borderColor dark:border-borderColor h-[84px] w-full animate-pulse"
                 >
                   <div className="flex items-center">
-                    <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+                    <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded-full border border-borderColor dark:border-borderColor"></div>
                     <div className="ml-3 space-y-2 w-full">
                       <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
                       <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
@@ -107,11 +107,11 @@ const CameraStatusCard: React.FC<CameraStatusCardProps> = ({ teamSlug }) => {
             : statusTiles.map((tile, index) => (
                 <div
                   key={index}
-                  className="rounded-2xl p-3 flex items-center bg-white dark:bg-surfaceColor border border-[#EFEFF4] dark:border-gray-700 hover:shadow-sm transition-all duration-200 h-[84px] w-full md:max-w-[330px]"
+                  className="rounded-2xl p-3 flex items-center bg-white dark:bg-surfaceColor border border-borderColor dark:border-borderColor hover:shadow-sm transition-all duration-200 h-[84px] w-full md:max-w-[330px]"
                 >
                   <div className="mr-3">
                     <div
-                      className={`h-12 w-12 rounded-full ${tile.iconBgColor} flex items-center justify-center`}
+                      className={`h-12 w-12 rounded-full ${tile.iconBgColor} flex items-center justify-center border border-borderColor dark:border-borderColor`}
                     >
                       <tile.icon className={`h-6 w-6 ${tile.iconColor}`} />
                     </div>

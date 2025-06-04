@@ -175,7 +175,7 @@ export const PPEAnalytics: React.FC = () => {
             <div className="bg-white dark:bg-surfaceColor shadow overflow-hidden rounded-md p-6">
               <div className="text-center">
                 <svg
-                  className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500"
+                  className="mx-auto h-12 w-12 text-textColor"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -188,8 +188,8 @@ export const PPEAnalytics: React.FC = () => {
                     d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
                   />
                 </svg>
-                <h3 className="mt-2 text-lg font-medium text-gray-900 dark:text-white">No data available</h3>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                <h3 className="mt-2 text-lg font-medium text-headerColor">No data available</h3>
+                <p className="mt-1 text-sm text-textColor">
                   No compliance data found for {selectedDate.toLocaleDateString()}
                 </p>
                 <div className="mt-6">

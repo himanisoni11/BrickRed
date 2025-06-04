@@ -34,12 +34,16 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
 
   const { user } = data;
 
+  const handleSidebarToggle = () => {
+    setSidebarOpen((prev) => !prev);
+  };
+
   return (
-    <div className="sticky top-0 z-20 flex h-20 shrink-0 items-center border-b px-4 sm:gap-x-6 sm:px-6 lg:px-8 bg-white dark:bg-backgroundColor border-borderColor dark:border-borderColor dark:text-white">
+    <div className="sticky top-0 z-20 flex h-20 shrink-0 items-center border-b px-4 sm:gap-x-6 sm:px-6 lg:px-8 bg-hoverColor border-borderColor dark:border-borderColor dark:text-white">
       <button
         type="button"
-        className="-m-2.5 p-2.5 text-gray-700 dark:text-gray-50"
-        onClick={() => setSidebarOpen(true)}
+        className="-m-2.5 p-2.5 text-textColor rounded-full transition-colors hover:bg-backgroundColor"
+        onClick={handleSidebarToggle}
       >
         <span className="sr-only">{t('open-sidebar')}</span>
         <Bars3Icon className="h-6 w-6" aria-hidden="true" />

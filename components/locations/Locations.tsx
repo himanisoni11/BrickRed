@@ -14,6 +14,7 @@ import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import { exportToCSV } from '@/lib/exportToCSV';
+import { ZoneGridPagination } from '../warehouseMap/MapView';
 
 const Locations = () => {
   const router = useRouter();
@@ -28,6 +29,7 @@ const Locations = () => {
   } = useLocations(slug as string);
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
 
   // Combine loading states to prevent premature API calls
   const isDataLoading = isLocationsLoading || !slug;
@@ -87,11 +89,17 @@ const Locations = () => {
     router.push({ pathname: `/teams/${slug}/live-monitoring` });
   };
 
+  const ROWS_PER_PAGE = 3;
   const filteredLocations = locations
     ? locations.filter((location) =>
       location.name.toLowerCase().includes(searchTerm.toLowerCase())
     )
     : [];
+  const totalPages = Math.ceil(filteredLocations.length / ROWS_PER_PAGE);
+  const paginatedLocations = filteredLocations.slice(
+    (page - 1) * ROWS_PER_PAGE,
+    page * ROWS_PER_PAGE
+  );
 
   // Define table columns based on tenant type
   const tableColumns = isPPE
@@ -147,8 +155,9 @@ const Locations = () => {
           <div className="min-w-full md:w-auto">
             <Table
               heading={`Active ${getLocationTitle()}`}
+              showDropdown={false}
               cols={tableColumns}
-              body={filteredLocations.map((location) => {
+              body={paginatedLocations.map((location) => {
                 const totalAnimals = location.Animal.reduce(
                   (sum, animal) =>
                     sum + animal.activeAnimal + animal.inactiveAnimal,
@@ -287,6 +296,16 @@ const Locations = () => {
             />
           </div>
         </div>
+        {totalPages > 1 && (
+          <div className="flex justify-center w-full mt-4">
+            <ZoneGridPagination
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              primaryColor="#17355D"
+            />
+          </div>
+        )}
       </div>
     </WithLoadingAndError>
   );

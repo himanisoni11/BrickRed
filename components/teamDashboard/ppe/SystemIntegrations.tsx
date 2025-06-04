@@ -62,11 +62,11 @@ const SystemIntegrationsCard: React.FC<SystemIntegrationsCardProps> = ({
 
   return (
     <div className="overflow-hidden rounded-md">
-      <div className="px-4 py-3 sm:px-1 border-gray-200 dark:border-gray-700">
-        <h3 className="text-2xl leading-6 font-semibold text-black dark:text-textColor">
+      <div className="px-4 py-3 sm:px-1 ">
+        <h3 className="text-2xl leading-6 font-semibold text-headerColor">
           System Integrations
         </h3>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-1 text-sm text-textColor">
           Status of connected systems
         </p>
       </div>
@@ -75,7 +75,7 @@ const SystemIntegrationsCard: React.FC<SystemIntegrationsCardProps> = ({
           {integrations.map((item, index) => (
             <div
               key={index}
-              className="bg-white dark:bg-surfaceColor rounded-md p-3 flex items-center justify-between border border-gray-200 dark:border-gray-700"
+              className="bg-white dark:bg-surfaceColor rounded-md p-3 flex items-center justify-between border border-borderColor dark:border-borderColor"
             >
               <div>
                 <h4 className="text-sm font-medium text-gray-800 dark:text-textColor">
@@ -90,7 +90,7 @@ const SystemIntegrationsCard: React.FC<SystemIntegrationsCardProps> = ({
                   item.status === 'connected'
                     ? 'bg-[#52BA871A] border border-[#52BA8780] text-green-800 dark:text-green-300'
                     : 'bg-[#FF95001A] border border-[#FF950080] text-amber-800 dark:text-amber-300'
-                }`}
+                } border border-borderColor dark:border-borderColor`}
               >
                 {item.status === 'connected' ? 'Connected' : 'Optimal'}
               </span>

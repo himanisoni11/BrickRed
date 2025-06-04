@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import RealtimeAlertTile from './RealtimeAlert';
 import {
   FaHand,
@@ -10,6 +10,7 @@ import {
   FaGlasses,
 } from 'react-icons/fa6';
 import { ViolationStats } from 'hooks/useAlerts';
+import { ZoneGridPagination } from '../../warehouseMap/MapView';
 
 interface Alert {
   id: number;
@@ -44,24 +45,22 @@ interface StatCircleProps {
 
 const StatCircle: React.FC<StatCircleProps> = ({
   value,
-  color = 'bg-[#EAEAEA] dark:bg-gray-600',
+  color = 'bg-backgroundColor',
   label,
   icon,
 }) => {
   return (
     <div className="flex flex-col items-center">
       <div
-        className={`h-8 w-[2rem] rounded-full ${color} mb-1 flex items-center justify-center`}
+        className={`h-8 w-[2rem] rounded-full ${color} mb-1 flex items-center justify-center border border-borderColor`}
         aria-label={label}
       >
         {icon &&
           React.cloneElement(icon as React.ReactElement, {
-            className: 'h-4 w-[1rem] text-gray-600 dark:text-gray-300',
+            className: 'h-4 w-[1rem] text-textColor',
           })}
       </div>
-      <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
-        {value}
-      </span>
+      <span className="text-xs font-medium text-textColor">{value}</span>
     </div>
   );
 };
@@ -83,6 +82,10 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
 
   // State to store resolved alerts
   const [resolvedAlerts, setResolvedAlerts] = useState<Alert[]>([]);
+
+  // Pagination state
+  const ALERTS_PER_PAGE = 7;
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Get the top 3 most common violations for the StatCircles
   const topViolations = useMemo(() => {
@@ -129,19 +132,31 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
   };
 
   const filteredAlerts = getFilteredAlerts();
+  const totalPages = Math.ceil(filteredAlerts.length / ALERTS_PER_PAGE);
+  const paginatedAlerts = filteredAlerts.slice(
+    (currentPage - 1) * ALERTS_PER_PAGE,
+    currentPage * ALERTS_PER_PAGE
+  );
+
+  // Reset to page 1 if filter changes and current page is out of range
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(1);
+    }
+  }, [alertFilter, filteredAlerts.length, totalPages]);
 
   return (
-    <div className="bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 overflow-hidden rounded-md">
+    <div className="bg-white dark:bg-surfaceColor border border-borderColor overflow-hidden rounded-md">
       {/* Header with title, subtitle, and filter */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="p-4 border-b border-borderColor">
         <div className="flex flex-col">
           {/* Title with Tailwind font styling instead of precise values */}
-          <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
+          <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-headerColor">
             Real-time Alerts
           </h2>
 
           {/* Subheading */}
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-3">
+          <p className="text-sm text-textColor mt-1 mb-3">
             PPE compliance violations detected in the last hour
           </p>
 
@@ -150,7 +165,7 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
             {/* Filter Dropdown */}
             <div className="relative w-full">
               <button
-                className="flex items-center justify-between w-full text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
+                className="flex items-center justify-between w-full text-sm dark:text-textColor border border-borderColor rounded-xl px-3 py-1.5 bg-surfaceColor hover:bg-hoverColor"
                 onClick={toggleFilterDropdown}
               >
                 {alertFilter}
@@ -170,40 +185,40 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
               </button>
 
               {isFilterOpen && (
-                <div className="absolute left-0 mt-2 w-full rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
+                <div className="absolute left-0 mt-2 w-full rounded-md shadow-lg py-1 bg-backgroundColor border border-borderColor ring-1 ring-black ring-opacity-5 z-10">
                   <button
                     onClick={() => handleFilterSelect('All')}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                   >
                     All
                   </button>
                   <button
                     onClick={() => handleFilterSelect('Active')}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                   >
                     Active only
                   </button>
                   <button
                     onClick={() => handleFilterSelect('Resolved')}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                   >
                     Resolved only
                   </button>
                   <button
                     onClick={() => handleFilterSelect('High')}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                   >
                     High priority
                   </button>
                   <button
                     onClick={() => handleFilterSelect('Medium')}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                   >
                     Medium priority
                   </button>
                   <button
                     onClick={() => handleFilterSelect('Low')}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                   >
                     Low priority
                   </button>
@@ -213,7 +228,7 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
 
             {/* Missing indicators - aligned with filter dropdown */}
             <div className="flex items-center space-x-4">
-              <div className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <div className="text-sm font-medium text-headerColor">
                 Missing:
               </div>
               <div className="flex space-x-4">
@@ -253,8 +268,8 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
 
       {/* Alert list with both active and resolved items */}
       <ul className="p-2 space-y-2 bg-white dark:bg-surfaceColor max-h-[600px] overflow-y-auto">
-        {filteredAlerts.length > 0 ? (
-          filteredAlerts.map((alert) => (
+        {paginatedAlerts.length > 0 ? (
+          paginatedAlerts.map((alert) => (
             <RealtimeAlertTile
               key={alert.id}
               alert={alert}
@@ -262,11 +277,22 @@ const RealtimeAlertCard: React.FC<RealtimeAlertCardProps> = ({
             />
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+          <li className="px-4 py-6 text-center text-textColor bg-backgroundColor rounded-lg border border-borderColor">
             No alerts to display
           </li>
         )}
       </ul>
+      {/* Pagination controls, only show if more than 1 page */}
+      {totalPages > 1 && (
+        <div className="flex justify-end items-center p-4">
+          <ZoneGridPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            primaryColor="#17355D"
+          />
+        </div>
+      )}
     </div>
   );
 };

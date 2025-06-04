@@ -3,6 +3,7 @@ import { FiFilter, FiChevronDown, FiMapPin, FiCalendar } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { useRouter } from 'next/router';
 import { RepeatOffender, useRepeatOffenders } from 'hooks/useRepeatOffenders';
+import { Loading } from '../../shared';
 
 const RepeatOffenders: React.FC = () => {
   const router = useRouter();
@@ -16,12 +17,13 @@ const RepeatOffenders: React.FC = () => {
   const [showSortDropdown, setShowSortDropdown] = useState(false);
 
   // Use the hook to get data from API
+
   const {
     data: offenders,
     isLoading,
     error,
   } = useRepeatOffenders(teamSlug, {
-    minViolations: 5, // Lower threshold for better results
+    minViolations: 5,
     limit: 5,
     sortBy,
     sortOrder,
@@ -182,24 +184,7 @@ const RepeatOffenders: React.FC = () => {
       <div className="h-[450px] overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
         {/* Loading state */}
         {isLoading && (
-          <div className="flex flex-col space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div
-                key={i}
-                className="bg-white dark:bg-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg p-4 animate-pulse"
-              >
-                <div className="flex items-start space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700"></div>
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/3"></div>
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-                  </div>
-                  <div className="h-6 w-20 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Loading/>
         )}
 
         {/* Offenders list */}
