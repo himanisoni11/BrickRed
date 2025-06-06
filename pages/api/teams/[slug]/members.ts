@@ -59,11 +59,9 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const members = await getTeamMembers(teamMember.team.slug);
 
-  const users = members.map((member) => member.user);
-
   recordMetric('member.fetched');
 
-  res.status(200).json({ users });
+  res.status(200).json({ data: members });
 };
 
 // Delete the member from the team

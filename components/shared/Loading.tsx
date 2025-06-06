@@ -17,7 +17,7 @@ const Loading = ({ size = 'h-10 w-10' }: { size?: string }) => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[40vh]">
+    <div className="flex items-center justify-center min-h-full">
       <div role="status">
         <Spinner
           size={getSize()}

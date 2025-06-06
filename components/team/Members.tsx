@@ -14,6 +14,7 @@ import Link from 'next/link';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import Switch from '@/components/shared/Switch';
+import { InviteMember } from '../invitation';
 
 const Members = ({
   team,
@@ -104,10 +105,15 @@ const Members = ({
             />
           </div>
           <Link href={`/teams/${team.slug}/members/new`} passHref legacyBehavior>
-            <ButtonFromTheme as="a">
-              {t('Add New User')}
-            </ButtonFromTheme>
+            <a>
+              <ButtonFromTheme>
+                {t('Add New User')}
+              </ButtonFromTheme>
+            </a>
           </Link>
+          <ButtonFromTheme onClick={() => setVisible(!visible)}>
+            {t('add-member')}
+          </ButtonFromTheme>
         </div>
       </div>
 
@@ -200,6 +206,7 @@ const Members = ({
           email: selectedMember?.user.email,
         })}
       </ConfirmationDialog>
+      <InviteMember visible={visible} setVisible={setVisible} team={team} />
     </div>
   );
 };
