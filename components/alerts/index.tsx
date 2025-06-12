@@ -451,19 +451,19 @@ export const AlertsComponent: React.FC = () => {
         {showFilters && (
           <Card >
             <Card.Body>
-              <h3 className="text-lg font-medium mb-5 text-gray-900 dark:text-gray-100">Filter Alerts</h3>
+              <h3 className="text-lg font-medium mb-5 text-headerColor">Filter Alerts</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* Date Range Section */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-1">Date Range</h4>
+                  <h4 className="text-sm font-medium text-textColor border-b border-borderColor pb-1">Date Range</h4>
                   {/* Start Date */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label className="block text-sm font-medium text-textColor mb-1">
                       Start Date
                     </label>
                     <div className="relative">
                       <Calendar
-                        selectedDate={startDate || new Date()}
+                        selectedDate={startDate || new Date()}  
                         onDateChange={setStartDate}
                         formatDateForDisplay={formatDateForDisplay}
                         backgroundColor={primaryColor || 'blue-600'}
@@ -473,7 +473,7 @@ export const AlertsComponent: React.FC = () => {
                   </div>
                   {/* End Date */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label className="block text-sm font-medium text-textColor mb-1">
                       End Date
                     </label>
                     <div className="relative">
@@ -490,20 +490,22 @@ export const AlertsComponent: React.FC = () => {
                 
                 {/* Location and Zone Section */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-1">Location</h4>
+                  <h4 className="text-sm font-medium text-textColor border-b border-borderColor pb-1">Location</h4>
                   {/* Location Filter */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label className="block text-sm font-medium text-textColor mb-1">
                       Facility
                     </label>
                     <select
                       value={selectedLocation}
                       onChange={(e) => setSelectedLocation(e.target.value)}
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm transition-colors duration-150 hover:bg-hoverColor"
                     >
                       <option value="">All Facilities</option>
                       {locations.map((location) => (
-                        <option key={location.id} value={location.id}>{location.name}</option>
+                        <option key={location.id} value={location.id}>
+                          {location.name}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -517,15 +519,17 @@ export const AlertsComponent: React.FC = () => {
                       value={selectedZone}
                       onChange={(e) => setSelectedZone(e.target.value)}
                       disabled={!selectedLocation}
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 hover:bg-hoverColor"
                     >
                       <option value="">All Zones</option>
                       {selectedLocation && locations.find(loc => loc.id === selectedLocation)?.zones.map((zone) => (
-                        <option key={zone.id} value={zone.id}>{zone.name}</option>
+                        <option key={zone.id} value={zone.id}>
+                          {zone.name}
+                        </option>
                       ))}
                     </select>
                     {!selectedLocation && (
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Select a facility first</p>
+                      <p className="mt-1 text-xs text-textColor">Select a facility first</p>
                     )}
                   </div>
                 </div>
@@ -541,16 +545,18 @@ export const AlertsComponent: React.FC = () => {
                     <select
                       value={selectedStatus}
                       onChange={(e) => setSelectedStatus(e.target.value)}
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm transition-colors duration-150 hover:bg-hoverColor"
                       disabled={activeTab !== 'all'}
                     >
                       <option value="">All Statuses</option>
                       {sortedStatuses.map((status) => (
-                        <option key={status.id} value={status.id}>{status.name}</option>
+                        <option key={status.id} value={status.id}>
+                          {status.name}
+                        </option>
                       ))}
                     </select>
                     {activeTab !== 'all' && (
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Status filter is applied from tabs</p>
+                      <p className="mt-1 text-xs text-textColor">Status filter is applied from tabs</p>
                     )}
                   </div>
                   
@@ -562,11 +568,13 @@ export const AlertsComponent: React.FC = () => {
                     <select
                       value={selectedSeverity}
                       onChange={(e) => setSelectedSeverity(e.target.value)}
-                      className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm transition-colors duration-150 hover:bg-hoverColor"
                     >
                       <option value="">All Severities</option>
                       {severities && severities.map((severity) => (
-                        <option key={severity} value={severity}>{severity}</option>
+                        <option key={severity} value={severity}>
+                          {severity}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -577,7 +585,7 @@ export const AlertsComponent: React.FC = () => {
                 <button
                   onClick={resetFilters}
                   type="button"
-                  className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                  className="inline-flex items-center px-4 py-2 border border-borderColor shadow-sm text-sm font-medium rounded-md text-textColor bg-surfaceColor hover:bg-hoverColor focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
                 >
                   Reset Filters
                 </button>
@@ -722,8 +730,11 @@ export const AlertsComponent: React.FC = () => {
               >
                 All Alerts
                 {/* Show the total count from stats or fall back to the total state */}
-                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
-                  {(stats._totalAlerts !== undefined) ? stats._totalAlerts : total}
+                <span
+                  className="ml-2 text-xs font-medium align-middle"
+                  style={{ color: primaryColor || '#3B82F6' }}
+                >
+                  ({(stats._totalAlerts !== undefined) ? stats._totalAlerts : total})
                 </span>
               </button>
               
@@ -751,15 +762,12 @@ export const AlertsComponent: React.FC = () => {
                         : undefined
                     }}
                   >
-                    {status.name} 
-                    {/* Always show count badge with consistent text styling */}
-                    <span className={classNames(
-                      "ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-gray-800 dark:text-gray-300",
-                      activeTab === status.id 
-                        ? "bg-white/20" 
-                        : "bg-gray-100 dark:bg-gray-700"
-                    )}>
-                      {count}
+                    {status.name}
+                    <span
+                      className="ml-2 text-xs font-medium align-middle"
+                      style={{ color: status.color || '#3B82F6' }}
+                    >
+                      ({count})
                     </span>
                   </button>
                 );

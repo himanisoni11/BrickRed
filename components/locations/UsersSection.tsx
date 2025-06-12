@@ -26,7 +26,7 @@ const UsersSection: React.FC<UsersSectionProps> = ({
 }) => {
   return (
     <div className={groupFieldClass}>
-      <div className="flex flex-col md:flex-row md:justify-between border-b pb-3 items-center">
+      <div className="flex flex-col md:flex-row md:justify-between border-b border-borderColor pb-3 items-center">
         <h2 className="font-semibold mb-4 md:mb-0">Users</h2>
         <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
           <ButtonFromTheme

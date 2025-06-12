@@ -34,11 +34,11 @@ const AnimalCardsSection: React.FC<AnimalCardsSectionProps> = ({
           title={t('total_animals')}
           value={totalAnimals || 0}
           icon={<FaCow className="h-5 w-5" />}
-          iconBgColor="bg-gray-100 dark:bg-gray-700"
+          iconBgColor="bg-backgroundColor"
           iconColor="text-gray-600 dark:text-gray-400"
           valueSuffix={
             selectedLocationId !== 'all' && locationDetails ?
-              <span className="text-xs text-gray-500"> @ {locationDetails.name || ''}</span> :
+              <span className="text-xs text-textColor"> @ {locationDetails.name || ''}</span> :
               ''
           }
         />
@@ -46,7 +46,7 @@ const AnimalCardsSection: React.FC<AnimalCardsSectionProps> = ({
           title={t('active_animals')}
           value={totalActive || 0}
           icon={<FaCow className="h-5 w-5" />}
-          iconBgColor={classNames(`bg-${theme?.primaryColor || '16355D'}/10`)}
+          iconBgColor="bg-backgroundColor"
           iconColor="text-gray-600 dark:text-gray-400"
           valueSuffix={
             totalAnimals > 0
@@ -62,7 +62,7 @@ const AnimalCardsSection: React.FC<AnimalCardsSectionProps> = ({
           title={t('inactive_animals')}
           value={totalInactive || 0}
           icon={<FaHorseHead className="h-5 w-5" />}
-          iconBgColor={classNames(`bg-${theme?.secondaryColor || 'BA2025'}/10`)}
+          iconBgColor="bg-backgroundColor"
           iconColor="text-gray-600 dark:text-gray-400"
           valueSuffix={
             totalAnimals > 0

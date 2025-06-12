@@ -53,28 +53,42 @@ const CameraFilters: React.FC<CameraFiltersProps> = ({
 
   return (
     <div className="mb-6 flex justify-between items-center">
-      <h3 className="text-2xl leading-6 font-semibold text-black dark:text-textColor">
+      <h3 className="text-2xl leading-6 font-semibold text-headerColor">
         Camera Monitoring
-        <span className="block mt-1 text-sm font-normal text-gray-500 dark:text-textColor">
+        <span className="block mt-1 text-sm font-normal text-textColor">
           Live feed from all connected cameras
         </span>
       </h3>
       <div className="relative" ref={dropdownRef}>
         <button
-          className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 bg-white dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800 shadow-sm"
+          className="flex items-center justify-between text-sm border rounded-lg px-4 py-2 shadow-sm"
+          style={{
+            background: 'var(--surface-color)',
+            color: 'var(--text-color)',
+            borderColor: 'var(--border-color)',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover-color)')}
+          onMouseLeave={e => (e.currentTarget.style.background = 'var(--surface-color)')}
           onClick={() => setShowFilterDropdown(!showFilterDropdown)}
         >
           <div className="flex items-center">
-            <FiFilter className="h-4 w-4 mr-2 text-gray-500" />
+            <FiFilter className="h-4 w-4 mr-2" style={{ color: 'var(--text-color)' }} />
             <span>{getFilterDisplayText()}</span>
           </div>
           <FiChevronDown
-            className={`ml-2 h-4 w-4 text-gray-500 transform transition-transform duration-150 ${showFilterDropdown ? 'rotate-180' : ''}`}
+            className={`ml-2 h-4 w-4 transform transition-transform duration-150 ${showFilterDropdown ? 'rotate-180' : ''}`}
+            style={{ color: 'var(--text-color)' }}
           />
         </button>
 
         {showFilterDropdown && (
-          <div className="absolute right-0 mt-2 w-64 rounded-lg shadow-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 z-20">
+          <div
+            className="absolute right-0 mt-2 w-64 rounded-lg shadow-lg border z-20"
+            style={{
+              background: 'var(--surface-color)',
+              borderColor: 'var(--border-color)',
+            }}
+          >
             <div className="max-h-96 overflow-y-auto py-1">
               {/* All Cameras option */}
               <button
@@ -82,17 +96,25 @@ const CameraFilters: React.FC<CameraFiltersProps> = ({
                   onFilterChange('All', 'All');
                   setShowFilterDropdown(false);
                 }}
-                className={`block w-full text-left px-4 py-2.5 text-sm ${
+                className={`block w-full text-left px-4 py-2.5 text-sm rounded-md`}
+                style={{
+                  background:
+                    locationFilter === 'All' && zoneFilter === 'All'
+                      ? 'var(--hover-color)'
+                      : 'var(--surface-color)',
+                  color: 'var(--text-color)',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover-color)')}
+                onMouseLeave={e => (e.currentTarget.style.background =
                   locationFilter === 'All' && zoneFilter === 'All'
-                    ? 'bg-gray-100 dark:bg-gray-700 text-primary font-medium'
-                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
-                }`}
+                    ? 'var(--hover-color)'
+                    : 'var(--surface-color)')}
               >
                 All Cameras
               </button>
 
               {safeLocationsWithZones.length > 0 && (
-                <div className="h-px bg-gray-200 dark:bg-gray-700 my-1"></div>
+                <div className="h-px my-1" style={{ background: 'var(--border-color)' }}></div>
               )}
 
               {/* Location and Zone options */}
@@ -104,12 +126,19 @@ const CameraFilters: React.FC<CameraFiltersProps> = ({
                       onFilterChange(location.locationName || 'Unknown', 'All');
                       setShowFilterDropdown(false);
                     }}
-                    className={`block w-full text-left px-4 py-2 text-sm font-medium ${
-                      locationFilter === location.locationName &&
-                      zoneFilter === 'All'
-                        ? 'bg-gray-100 dark:bg-gray-700 text-primary'
-                        : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
-                    }`}
+                    className={`block w-full text-left px-4 py-2 text-sm font-medium rounded-md`}
+                    style={{
+                      background:
+                        locationFilter === location.locationName && zoneFilter === 'All'
+                          ? 'var(--hover-color)'
+                          : 'var(--surface-color)',
+                      color: 'var(--text-color)',
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover-color)')}
+                    onMouseLeave={e => (e.currentTarget.style.background =
+                      locationFilter === location.locationName && zoneFilter === 'All'
+                        ? 'var(--hover-color)'
+                        : 'var(--surface-color)')}
                   >
                     {location.locationName || 'Unknown Location'}
                   </button>
@@ -128,12 +157,19 @@ const CameraFilters: React.FC<CameraFiltersProps> = ({
                               );
                               setShowFilterDropdown(false);
                             }}
-                            className={`block w-full text-left px-4 py-2 text-sm ${
-                              locationFilter === location.locationName &&
-                              zoneFilter === zone.name
-                                ? 'bg-gray-100 dark:bg-gray-700 text-primary'
-                                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
-                            }`}
+                            className={`block w-full text-left px-4 py-2 text-sm rounded-md`}
+                            style={{
+                              background:
+                                locationFilter === location.locationName && zoneFilter === zone.name
+                                  ? 'var(--hover-color)'
+                                  : 'var(--surface-color)',
+                              color: 'var(--text-color)',
+                            }}
+                            onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover-color)')}
+                            onMouseLeave={e => (e.currentTarget.style.background =
+                              locationFilter === location.locationName && zoneFilter === zone.name
+                                ? 'var(--hover-color)'
+                                : 'var(--surface-color)')}
                           >
                             {zone.name || 'Unknown Zone'}
                           </button>
@@ -146,14 +182,14 @@ const CameraFilters: React.FC<CameraFiltersProps> = ({
                     safeLocationsWithZones[
                       safeLocationsWithZones.length - 1
                     ] && (
-                    <div className="h-px bg-gray-200 dark:bg-gray-700 my-1"></div>
+                    <div className="h-px my-1" style={{ background: 'var(--border-color)' }}></div>
                   )}
                 </div>
               ))}
 
               {/* Show message if no locations or zones are available */}
               {safeLocationsWithZones.length === 0 && (
-                <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
+                <div className="px-4 py-2 text-sm" style={{ color: 'var(--text-color)' }}>
                   No locations found
                 </div>
               )}

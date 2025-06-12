@@ -25,15 +25,15 @@ const CameraCard: React.FC<CameraCardProps> = ({ camera, onClick }) => {
 
   return (
     <div
-      className="bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-all duration-200 group"
+      className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg overflow-hidden cursor-pointer hover:shadow-lg transition-all duration-200 group"
       onClick={() => onClick(safeCamera.id)}
     >
-      <div className="h-48 bg-white dark:bg-gray-800 relative overflow-hidden">
+      <div className="h-48 relative overflow-hidden" style={{ background: 'var(--hover-color)' }}>
         {isOnline ? (
           <div className="h-full w-full relative">
             <div className="h-full w-full flex items-center justify-center">
               <svg
-                className="h-14 w-14 text-gray-400 dark:text-gray-600 opacity-40"
+                className="h-14 w-14 text-textColor opacity-40"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -51,7 +51,7 @@ const CameraCard: React.FC<CameraCardProps> = ({ camera, onClick }) => {
           <div className="h-full w-full relative">
             <div className="h-full w-full flex items-center justify-center">
               <svg
-                className="h-14 w-14 text-gray-400 dark:text-gray-600 opacity-40"
+                className="h-14 w-14 text-textColor opacity-40"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -95,13 +95,13 @@ const CameraCard: React.FC<CameraCardProps> = ({ camera, onClick }) => {
           </span>
         </div>
       </div>
-      <div className="p-5 border-t border-gray-200 dark:border-gray-700">
+      <div className="p-5 border-t" style={{ borderTop: '1.5px solid var(--border-color)', background: 'var(--surface-color)' }}>
         <div className="flex items-start">
           <div>
             <h4 className="font-medium text-gray-900 dark:text-gray-100 text-base">
               {safeCamera.name}
             </h4>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1.5 flex items-center">
+            <p className="text-sm mt-1.5 flex items-center" style={{ color: 'var(--text-color)' }}>
               <svg
                 className="h-3.5 w-3.5 mr-1.5"
                 fill="none"

@@ -8,6 +8,7 @@ import {
   FaBootstrap,
   FaHeadSideMask,
   FaEarListen,
+  FaHandBackFist,
 } from 'react-icons/fa6';
 import { MdSafetyDivider } from 'react-icons/md';
 import DashboardCard from './DashboardCard';
@@ -67,39 +68,66 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     totalCompliances === 0;
 
   const getIcon = (ppeType: string) => {
-    switch (ppeType.toLowerCase()) {
+    switch (ppeType.trim().toLowerCase()) {
       case 'overall compliance':
         return (
-          <FiShield className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FiShield className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'hard hat':
         return (
-          <FaHelmetSafety className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+           <FaHelmetSafety className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'vest':
-        return <FaShirt className="h-6 w-6 text-gray-600 dark:text-gray-400" />;
-      case 'gloves':
-        return <FaHand className="h-6 w-6 text-gray-600 dark:text-gray-400" />;
+        return (
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaShirt className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
+        );
+      case 'safety gloves':
+        return (
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaHandBackFist className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
+        );
       case 'safety glasses':
         return (
-          <FaGlasses className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaGlasses className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
-      case 'steel toe boots':
       case 'steel-toe boots':
         return (
-          <FaBootstrap className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaBootstrap className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'respiratory mask':
         return (
-          <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       case 'ear protection':
         return (
-          <FaEarListen className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaEarListen className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
+        );
+      case 'face shield':
+        return (
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
       default:
         return (
-          <MdSafetyDivider className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+            <MdSafetyDivider className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          </span>
         );
     }
   };
@@ -200,7 +228,7 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
       dynamicDateTitle={true}
     >
       {hasNoDataForDate && !isComponentLoading && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4 mb-4">
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-borderColor dark:border-borderColor rounded-lg p-4 mb-4">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg
@@ -242,10 +270,10 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
             Array.from({ length: getLoadingPlaceholderCount() }).map((_, index) => (
               <div
                 key={index}
-                className="bg-white dark:bg-surfaceColor rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 w-full h-[84px] animate-pulse"
+                className="bg-white dark:bg-surfaceColor rounded-xl shadow-sm border border-borderColor dark:border-borderColor w-full h-[84px] animate-pulse"
               >
                 <div className="flex p-3 items-center">
-                  <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded-full flex-shrink-0"></div>
+                  <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded-full flex-shrink-0 border border-borderColor dark:border-borderColor"></div>
                   <div className="ml-3 space-y-2 w-full">
                     <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
                     <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
@@ -256,26 +284,27 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
             ))
           : complianceData &&
             getComplianceCards().map((card, index) => (
-              <DashboardCard
-                key={index}
-                title={card.title}
-                value={card.count || 0}
-                icon={card.icon}
-                iconBgColor={`bg-${primaryColor}/10`}
-                iconColor="text-gray-600 dark:text-gray-400"
-                valueSuffix={
-                  card.showTotal ? (
-                    <span className="whitespace-nowrap">
-                      {' '}
-                      / {totalCompliances || 'N/A'}
-                    </span>
-                  ) : null
-                }
-                showProgressBar={true}
-                progressPercentage={card.percentage || 0}
-                progressBarColor={primaryColor}
-                height="h-auto"
-              />
+              <div key={index} className="border border-borderColor dark:border-borderColor rounded-xl h-full">
+                <DashboardCard
+                  title={card.title}
+                  value={card.count || 0}
+                  icon={card.icon}
+                  iconBgColor={`bg-${primaryColor}/10`}
+                  iconColor="text-gray-600 dark:text-gray-400"
+                  valueSuffix={
+                    card.showTotal ? (
+                      <span className="whitespace-nowrap">
+                        {' '}
+                        / {totalCompliances || 'N/A'}
+                      </span>
+                    ) : null
+                  }
+                  showProgressBar={true}
+                  progressPercentage={card.percentage || 0}
+                  progressBarColor={primaryColor}
+                  height="h-auto"
+                />
+              </div>
             ))}
       </div>
     </DashboardSection>

@@ -282,18 +282,18 @@ const PPEDashboard: React.FC = () => {
         <div className="mb-4">
           <div className="px-4 py-2 sm:px-1 border-gray-200 dark:border-gray-700">
             <div className="flex justify-between items-center">
-              <h3 className="text-2xl leading-6 font-semibold text-black dark:text-textColor">
+              <h3 className="text-2xl leading-6 font-semibold text-headerColor">
                 Trends
               </h3>
 
               <div className="relative trend-filter-container">
                 <button
-                  className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
+                  className="flex items-center justify-between text-sm text-textColor border border-borderColor rounded-xl px-4 py-1.5 bg-surfaceColor hover:bg-hoverColor"
                   onClick={() => setShowTrendFilter(!showTrendFilter)}
                 >
                   {trendFilter}
                   <svg
-                    className="ml-2 h-4 w-[1rem] flex-shrink-0"
+                    className="ml-1 h-5 w-5 flex-shrink-0 -mt-1"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 24 24"
@@ -308,28 +308,28 @@ const PPEDashboard: React.FC = () => {
                 </button>
 
                 {showTrendFilter && (
-                  <div className="absolute right-0 mt-2 w-[10rem] rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
+                  <div className="absolute right-0 mt-2 w-[10rem] rounded-md shadow-lg py-1 bg-surfaceColor ring-1 ring-black ring-opacity-5 z-10">
                     <button
                       onClick={() => handleTrendFilterSelect('All')}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                     >
                       All
                     </button>
                     <button
                       onClick={() => handleTrendFilterSelect('Weekly')}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                     >
                       Weekly
                     </button>
                     <button
                       onClick={() => handleTrendFilterSelect('Monthly')}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                     >
                       Monthly
                     </button>
                     <button
                       onClick={() => handleTrendFilterSelect('Quarterly')}
-                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      className="block w-full text-left px-4 py-2 text-sm text-textColor hover:bg-hoverColor"
                     >
                       Quarterly
                     </button>

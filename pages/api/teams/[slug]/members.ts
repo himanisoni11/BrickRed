@@ -66,7 +66,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // Delete the member from the team
 const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
-  const teamMember = await throwIfNoTeamAccess(req, res);
+const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'TEAM_MEMBER', 'delete');
 
   const { memberId } = validateWithSchema(

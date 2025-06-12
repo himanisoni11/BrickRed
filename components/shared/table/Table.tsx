@@ -4,7 +4,7 @@ import { useState, ReactNode } from 'react';
 import ButtonFromTheme from '../ButtonFromTheme';
 
 const tableWrapperClass =
-  'relative overflow-x-auto scrollbar bg-white rounded-[20px] bg-white border border-[#EFEFF4] dark:border-borderColor opacity-100';
+  'relative overflow-x-auto scrollbar bg-backgroundColor rounded-[20px] border border-borderColor opacity-100 custom-table-scrollbar';
 const tableClass = 'w-full text-left text-sm text-gray-500 dark:text-textColor';
 
 export const Table = ({
@@ -53,10 +53,10 @@ export const Table = ({
       tabIndex={0}
     >
       {heading && (
-        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-b dark:bg-backgroundColor dark:border-borderColor">
+        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border bg-surfaceColor border-borderColor">
           <div className="mb-2 sm:mb-0 text-center sm:text-left">
             {typeof heading === 'string' ? (
-              <h2 className="text-md font-normal">{heading}</h2>
+              <h2 className="text-md text-headerColor font-normal">{heading}</h2>
             ) : (
               heading
             )}
@@ -68,12 +68,12 @@ export const Table = ({
           {/* Render default dropdown if showDropdown is true and no custom dropdown */}
           {showDropdown && !customDropdown && (
             <div className="relative w-full sm:w-32">
-              <select className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
+              <select className="bg-backgroundColor text-headerColor hover:bg-hoverColor border border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
                 <option value="">All</option>
                 <option value="">Some</option>
                 {/* Add options here */}
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-textColor">
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-textColor">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
@@ -91,14 +91,14 @@ export const Table = ({
           )}
         </div>
       )}
-      <div className="overflow-x-auto w-full">
+      <div className="overflow-x-auto w-full custom-table-scrollbar">
         <table className={tableClass}>
           <TableHeader cols={cols} />
           <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />
         </table>
       </div>
       {onPageChange && totalPages && totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-t dark:border-borderColor">
+        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border border-borderColor bg-surfaceColor">
           <ButtonFromTheme
             className="btn btn-primary mb-2 sm:mb-0 w-full sm:w-auto"
             onClick={() => handlePageChange(currentPage - 1)}
@@ -106,7 +106,7 @@ export const Table = ({
           >
             Previous
           </ButtonFromTheme>
-          <span className="text-center mb-2 sm:mb-0 dark:text-textColor">
+          <span className="text-center mb-2 sm:mb-0 text-headerColor">
             Page {currentPage} of {totalPages}
           </span>
           <ButtonFromTheme

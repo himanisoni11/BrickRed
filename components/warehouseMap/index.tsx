@@ -3,16 +3,18 @@ import { useRouter } from 'next/router';
 import { MapView } from './MapView';
 import { useTenantAccess } from 'utils/tenantAccess';
 import { WithLoadingAndError } from '../shared';
-import { useZoneDevicesWithCompliance } from 'hooks/useZoneDevicesWithCompliance';
+import { useZoneDevicesWithCompliance, DeviceWithCompliance, ZoneWithDevices } from 'hooks/useZoneDevicesWithCompliance';
 import useLocations from 'hooks/useLocationHooks';
-import RecentDetections from '../teamDashboard/ppe/RecentDetections';
+import DeviceDetailsPanel from './DeviceDetailsPanel';
 
 export const WarehouseMapComponent: React.FC = () => {
   const router = useRouter();
   const teamSlug = router.query.slug as string;
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-  const [selectedZone, setSelectedZone] = useState<string | null>(null);
+  const [selectedZone, setSelectedZone] = useState<ZoneWithDevices | null>(null);
   const [selectedLocationName, setSelectedLocationName] = useState<string>("");
+  const [selectedDevice, setSelectedDevice] = useState<DeviceWithCompliance | null>(null);
+  const [expandedDeviceId, setExpandedDeviceId] = useState<string | null>(null);
   const { tenantType } = useTenantAccess();
   const { locations } = useLocations(teamSlug);
   
@@ -36,7 +38,7 @@ export const WarehouseMapComponent: React.FC = () => {
   const { zones, isLoading, error, refetch } = useZoneDevicesWithCompliance(
     teamSlug, 
     selectedLocation, 
-    selectedZone
+    null // Do not filter by selectedZone; always show all zones
   );
   
   // Handle location selection change
@@ -47,9 +49,30 @@ export const WarehouseMapComponent: React.FC = () => {
   };
   
   // Handle zone selection change
-  const handleZoneChange = (zoneId: string | null) => {
-    setSelectedZone(zoneId);
+  const handleZoneClick = (zone: ZoneWithDevices) => {
+    setSelectedZone(zone);
+    setExpandedDeviceId(null);
+    setSelectedDevice(null); // Always reset device when a zone is clicked
   };
+  
+  // Handle device selection change
+  const handleDeviceClick = (zone: ZoneWithDevices, device: DeviceWithCompliance) => {
+    setSelectedZone(zone);
+    setExpandedDeviceId(device.id);
+    setSelectedDevice(device);
+  };
+  
+  useEffect(() => {
+    // Listen for custom device selection events from DeviceDetailsPanel
+    const handleSelectDevice = (e: Event) => {
+      const customEvent = e as CustomEvent<{ device: DeviceWithCompliance; zone: ZoneWithDevices }>;
+      if (customEvent.detail && customEvent.detail.device && customEvent.detail.zone) {
+        handleDeviceClick(customEvent.detail.zone, customEvent.detail.device);
+      }
+    };
+    window.addEventListener('select-device', handleSelectDevice);
+    return () => window.removeEventListener('select-device', handleSelectDevice);
+  }, [zones]);
   
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-8">
@@ -64,14 +87,14 @@ export const WarehouseMapComponent: React.FC = () => {
         </div>
       </div>
       
-      {/* Main content with map on left (3/4) and recent detections on right (1/4) */}
+      {/* Main content with map on left (2/3) and device details on right (1/3) */}
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* Map View (75% width on large screens) */}
-        <div className="lg:w-3/4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+        {/* Map View (66% width on large screens) */}
+        <div className="lg:w-2/3">
+          <div className="bg-surfaceColor border border-borderColor rounded-lg shadow">
             <WithLoadingAndError isLoading={isLoading} error={error}>
-              <MapView 
-                selectedZone={selectedZone}
+              <MapView
+                selectedZone={selectedZone ? selectedZone.id : null}
                 complianceData={undefined}
                 isLoading={isLoading}
                 zones={zones}
@@ -80,14 +103,25 @@ export const WarehouseMapComponent: React.FC = () => {
                 selectedLocation={selectedLocation}
                 onLocationChange={handleLocationChange}
                 selectedLocationName={selectedLocationName}
+                onZoneClick={handleZoneClick}
+                onDeviceClick={handleDeviceClick}
               />
             </WithLoadingAndError>
           </div>
         </div>
         
-        {/* Recent Detections (25% width on large screens) */}
-        <div className="lg:w-1/4">
-          <RecentDetections />
+        {/* Device Details Panel (33% width on large screens) */}
+        <div className="lg:w-1/3">
+          <DeviceDetailsPanel
+            zone={selectedDevice ? null : selectedZone}
+            device={selectedDevice}
+            expandedDeviceId={expandedDeviceId}
+            onClose={() => {
+              setSelectedZone(null);
+              setExpandedDeviceId(null);
+              setSelectedDevice(null);
+            }}
+          />
         </div>
       </div>
     </div>

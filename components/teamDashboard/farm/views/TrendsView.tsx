@@ -89,8 +89,9 @@ export const TrendsView: React.FC<TrendsViewProps> = ({
                                     }
                                     return '';
                                 }}
+                                tick={{ fill: 'var(--text-color)', dy: 4 }}
                             />
-                            <YAxis />
+                            <YAxis tick={{ fill: 'var(--text-color)', dx: -4 }} />
                             <Tooltip
                                 labelFormatter={(label) => {
                                     if (typeof label === 'string') {
@@ -128,8 +129,9 @@ export const TrendsView: React.FC<TrendsViewProps> = ({
                                     }
                                     return '';
                                 }}
+                                tick={{ fill: 'var(--text-color)', dy: 4 }}
                             />
-                            <YAxis />
+                            <YAxis tick={{ fill: 'var(--text-color)', dx: -4 }} />
                             <Tooltip
                                 labelFormatter={(label) => {
                                     if (typeof label === 'string') {

@@ -20,6 +20,8 @@ module.exports = {
         shadowColor: 'var(--shadow-color)',
         disabledTextColor: 'var(--disabled-text-color)',
         hoverColor: 'var(--hover-color)',
+        headerColor: 'var(--header-color)',
+        hoverTextColor: 'var(--hover-text-color)',
       },
       keyframes: tailwindAnimations.keyframes,
       animation: tailwindAnimations.animation,

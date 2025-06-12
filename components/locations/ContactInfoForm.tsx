@@ -13,14 +13,14 @@ const ContactInfoForm: React.FC<ContactInfoFormProps> = ({
   groupFieldClass,
 }) => {
   return (
-    <div className={groupFieldClass}>
-      <h2 className="text-poppins font-semibold">Contact Information</h2>
-      <div className="flex flex-col sm:flex-row gap-6 sm:gap-20">
-        <label className="flex flex-col flex-1 gap-2">
-          Phone Number
+    <div className={groupFieldClass + " bg-surfaceColor border border-borderColor h-full"} style={{minHeight: '100%'}}>
+      <h2 className="text-poppins font-semibold text-headerColor">Contact Information</h2>
+      <div className="flex flex-col gap-6 flex-1">
+        <label className="flex flex-col gap-2 w-full">
+          <span className="text-textColor">Phone Number</span>
           <input
             type="text"
-            className={inputClass}
+            className={inputClass + " w-full"}
             name="phoneNumber"
             onChange={formik.handleChange}
             value={formik.values.phoneNumber}
@@ -30,11 +30,11 @@ const ContactInfoForm: React.FC<ContactInfoFormProps> = ({
             <div className="text-red-500">{formik.errors.phoneNumber}</div>
           )}
         </label>
-        <label className="flex flex-col flex-1 gap-2">
-          Email Id of the Manager (Optional, if any)
+        <label className="flex flex-col gap-2 w-full">
+          <span className="text-textColor">Email Id of the Manager (Optional, if any)</span>
           <input
             type="email"
-            className={`${inputClass}`}
+            className={inputClass + " w-full"}
             name="email"
             onChange={formik.handleChange}
             value={formik.values.email}

@@ -12,9 +12,31 @@ const ZoneChartSection: React.FC<ZoneChartSectionProps> = ({
   const { t } = useTranslation('common');
   const hasData = Array.isArray(zoneData) && zoneData.length > 0;
 
+  // Custom diagonal tick for X axis with word wrap and moved down 6px
+  const DiagonalTick = (props: any) => {
+    const { x, y, payload } = props;
+    const words = String(payload.value).split(' ');
+    return (
+      <g transform={`rotate(-45,${x},${y + 6})`}>
+        {words.map((word: string, i: number) => (
+          <text
+            key={i}
+            x={x}
+            y={y + 6 + i * 14}
+            textAnchor="end"
+            fill="var(--text-color)"
+            fontSize={12}
+          >
+            {word}
+          </text>
+        ))}
+      </g>
+    );
+  };
+
   return (
     <DashboardSection titleColor='text-black dark:text-white' title={t('zone_analytics')}>
-      <div className="bg-white dark:bg-surfaceColor p-4 rounded-lg shadow-sm mb-6">
+      <div className="bg-surfaceColor p-4 rounded-lg shadow-sm mb-6 border border-borderColor">
         <div className="h-[400px]">
           {hasData ? (
             viewMode === 'chart' ? (
@@ -23,10 +45,21 @@ const ZoneChartSection: React.FC<ZoneChartSectionProps> = ({
                   data={zoneData}
                   margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <RechartsTooltip />
+                  <CartesianGrid stroke="var(--text-color)" strokeDasharray="3 3" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={<DiagonalTick />}
+                    axisLine={{ stroke: 'var(--header-color)' }}
+                    type="category"
+                    interval={0} // Show every bar's label
+                  />
+                  <YAxis
+                    tick={{ fill: 'var(--text-color)', dx: -4 }}
+                    axisLine={{ stroke: 'var(--header-color)' }}
+                    type="number"
+                    interval={0} // Show every hash line
+                  />
+                  <RechartsTooltip contentStyle={{ background: 'var(--background-color)', color: 'var(--text-color)', border: '1px solid var(--border-color)' }} />
                   <Legend />
                   <Bar
                     dataKey="count"
@@ -47,7 +80,7 @@ const ZoneChartSection: React.FC<ZoneChartSectionProps> = ({
                   </thead>
                   <tbody className="bg-white dark:bg-surfaceColor divide-y divide-gray-200 dark:divide-gray-700">
                     {zoneData.map((zone, index) => (
-                      <tr key={zone.id || index} className={index % 2 === 0 ? 'bg-gray-50 dark:bg-gray-800/50' : ''}>
+                      <tr key={zone.id || index} className={index % 2 === 0 ? 'bg-backgroundColor/80 dark:bg-backgroundColor/80' : ''}>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">{zone.name || '-'}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">{zone.count || 0}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
