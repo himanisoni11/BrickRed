@@ -28,12 +28,12 @@ const FarmLiveMonitoring: React.FC<FarmLiveMonitoringProps> = ({
                     webvis_url={apiEndpoint}
                 />
             ) : (
-                <div className="flex items-center justify-center h-full w-full bg-gray-500 dark:bg-gray-700">
+                <div className="flex items-center justify-center h-full w-full bg-surfaceColor">
                     <div className="text-center p-4">
-                        <div className="text-white text-lg font-medium mb-1">
+                        <div className="text-headerColor text-lg font-medium mb-1">
                             Camera Offline
                         </div>
-                        <div className="text-gray-200 text-sm">
+                        <div className="text-textColor text-sm">
                             This camera is currently unavailable
                         </div>
                     </div>

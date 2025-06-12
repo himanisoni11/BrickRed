@@ -62,10 +62,17 @@ export const ZoneDistribution: React.FC<ZoneDistributionProps> = ({
                         margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                     >
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="zone" />
-                        <YAxis />
+                        <XAxis 
+                            dataKey="zone" 
+                            tick={{ fill: 'var(--text-color)', dy: 4 }} 
+                            axisLine={{ stroke: 'var(--border-color)' }} 
+                        />
+                        <YAxis 
+                            tick={{ fill: 'var(--text-color)', dx: -4 }} 
+                            axisLine={{ stroke: 'var(--border-color)' }} 
+                        />
                         <Tooltip formatter={(value) => [`${value} animals`, 'Count']} />
-                        <Legend />
+                        <Legend wrapperStyle={{ marginTop: 6 }} />
                         <Bar dataKey="count" name="Animal Count" fill={theme?.primaryColor || "#8884d8"} />
                     </BarChart>
                 </ResponsiveContainer>

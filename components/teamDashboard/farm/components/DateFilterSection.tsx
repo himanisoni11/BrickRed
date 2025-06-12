@@ -20,9 +20,9 @@ const DateFilterSection: React.FC<DateFilterProps> = ({
   return (
     <div className={classNames(
       "transition-all duration-300 overflow-hidden",
-      showFilters ? "max-h-20 opacity-100" : "max-h-0 opacity-0"
+      showFilters ? "max-h-20 opacity-100 bg-surfaceColor border-t border-borderColor px-4 py-3" : "max-h-0 opacity-0 p-0 border-0 bg-transparent"
     )}>
-      <div className="p-3 bg-gray-50 dark:bg-gray-800/40">
+      {showFilters && (
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center space-x-2">
             <DatePicker
@@ -31,10 +31,10 @@ const DateFilterSection: React.FC<DateFilterProps> = ({
               showTimeSelect
               dateFormat="MMM d, yyyy h:mm aa"
               placeholderText={t('start_date')}
-              className="text-sm bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md py-1 px-2 w-44"
+              className="text-sm bg-backgroundColor text-textColor border border-borderColor rounded-md py-1 px-2 w-44 focus:outline-none focus:ring-2 focus:ring-hoverColor"
             />
             
-            <span className="text-gray-400">—</span>
+            <span className="text-textColor">—</span>
             
             <DatePicker
               selected={endDate}
@@ -42,12 +42,12 @@ const DateFilterSection: React.FC<DateFilterProps> = ({
               showTimeSelect
               dateFormat="MMM d, yyyy h:mm aa"
               placeholderText={t('end_date')}
-              className="text-sm bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md py-1 px-2 w-44"
+              className="text-sm bg-backgroundColor text-textColor border border-borderColor rounded-md py-1 px-2 w-44 focus:outline-none focus:ring-2 focus:ring-hoverColor"
             />
             
             <ButtonFromTheme
               onClick={handleSearch}
-              className="text-sm px-3 py-1 rounded-md"
+              className="text-sm px-3 py-1 rounded-md bg-backgroundColor text-textColor border border-borderColor hover:bg-hoverColor hover:text-hoverTextColor transition-colors"
             >
               {t('apply_filter')}
             </ButtonFromTheme>
@@ -56,31 +56,31 @@ const DateFilterSection: React.FC<DateFilterProps> = ({
           <div className="flex items-center space-x-1 ml-auto">
             <button
               onClick={() => handleQuickDateFilter(1)}
-              className="text-xs px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600"
+              className="text-xs px-3 py-2 bg-backgroundColor text-textColor border border-borderColor rounded-md hover:bg-hoverColor hover:text-hoverTextColor transition-colors text-base"
             >
               24h
             </button>
             <button
               onClick={() => handleQuickDateFilter(7)}
-              className="text-xs px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600"
+              className="text-xs px-3 py-2 bg-backgroundColor text-textColor border border-borderColor rounded-md hover:bg-hoverColor hover:text-hoverTextColor transition-colors text-base"
             >
               7d
             </button>
             <button
               onClick={() => handleQuickDateFilter(30)}
-              className="text-xs px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600"
+              className="text-xs px-3 py-2 bg-backgroundColor text-textColor border border-borderColor rounded-md hover:bg-hoverColor hover:text-hoverTextColor transition-colors text-base"
             >
               30d
             </button>
             <button
               onClick={() => handleQuickDateFilter(90)}
-              className="text-xs px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600"
+              className="text-xs px-3 py-2 bg-backgroundColor text-textColor border border-borderColor rounded-md hover:bg-hoverColor hover:text-hoverTextColor transition-colors text-base"
             >
               90d
             </button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

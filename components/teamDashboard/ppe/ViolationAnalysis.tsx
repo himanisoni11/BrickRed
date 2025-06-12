@@ -125,19 +125,52 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
     return null;
   };
 
+  const AxisTick = (props: any) => {
+    const { x, y, payload, axis } = props;
+    // Only shift Y axis ticks, not X axis
+    if (axis === 'yAxis') {
+      return (
+        <text
+          x={x - 10}
+          y={y + 5}
+          textAnchor="end"
+          fontSize={14}
+          style={{ fill: 'var(--text-color)' }}
+        >
+          {payload.value}
+        </text>
+      );
+    }
+    // Default for X axis
+    return (
+      <text
+        x={x}
+        y={y + 15}
+        textAnchor="middle"
+        fontSize={14}
+        style={{ fill: 'var(--text-color)' }}
+      >
+        {payload.value}
+      </text>
+    );
+  };
+
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm">
+    <div
+      className="overflow-hidden rounded-lg border bg-white dark:bg-surfaceColor shadow-sm"
+      style={{ borderColor: 'var(--border-color)', borderWidth: 1, borderStyle: 'solid' }}
+    >
       <div className="p-4 sm:p-6">
         <div className="w-full bg-white dark:bg-surfaceColor rounded-md">
           <div className="mb-6 flex items-center justify-between px-4">
             <div className="text-lg font-medium text-gray-700 dark:text-textColor">
-              No. of incidents
+              No. of incidents  
             </div>
             <div className="flex items-center gap-3 flex-wrap">
               {availablePPEItems.map((item) => {
                 const colorConfig = PPE_COLORS[item] || {
-                  bg: 'bg-gray-100',
-                  text: 'text-gray-600',
+                  bg: 'bg-backgroundColor',
+                  text: 'text-textColor',
                 };
                 const icon = PPE_ICONS[item] || (
                   <FaHelmetSafety className="h-3.5 w-3.5" />
@@ -145,7 +178,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
                 return (
                   <div
                     key={item}
-                    className={`${visibleIndicators[item] ? 'bg-white' : 'bg-gray-100'} border border-gray-300 rounded-full flex gap-2 py-1.5 px-3 items-center shadow-sm cursor-pointer transition-colors`}
+                    className={`${visibleIndicators[item] ? 'bg-surfaceColor' : 'bg-shadowColor'} border border-borderColor rounded-full flex gap-2 py-1.5 px-3 items-center shadow-sm cursor-pointer transition-colors`}
                     onClick={() => toggleIndicator(item)}
                   >
                     <div
@@ -177,7 +210,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
                   <XAxis
                     dataKey="week"
                     stroke="#000"
-                    tick={{ fill: '#000', fontSize: 10 }}
+                    tick={<AxisTick axis="xAxis" />}
                     tickLine={{ stroke: '#9CA3AF' }}
                     axisLine={{ stroke: '#4B5563' }}
                     padding={{ left: 50, right: 50 }}
@@ -187,7 +220,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
                   <YAxis
                     domain={[0, 'auto']}
                     stroke="#000"
-                    tick={{ fill: '#000', fontSize: 10 }}
+                    tick={<AxisTick axis="yAxis" />}
                     tickLine={{ stroke: '#9CA3AF' }}
                     axisLine={{ stroke: '#4B5563' }}
                     padding={{ bottom: 0 }}

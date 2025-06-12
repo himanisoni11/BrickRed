@@ -1,6 +1,6 @@
 const theadClass =
-  'bg-gray-50 text-xs uppercase text-gray-700 dark:bg-backgroundColor dark:text-gray-400';
-const trHeadClass = 'hover:bg-hoverColor dark:hover:bg-hoverColor';
+  'bg-gray-50 text-xs uppercase text-textColor dark:bg-backgroundColor dark:text-gray-400';
+const trHeadClass = 'border border-borderColor';
 const thClass = 'px-6 py-3 font-thin text-[#8A8A8F] text-[13px]';
 
 export const TableHeader = ({ cols }: { cols: string[] }) => {

@@ -2,7 +2,7 @@ import React from 'react';
 
 const Card = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="card w-full border border-rounded dark:bg-backgroundColor dark:border-gray-600">
+    <div className="card w-full border border-rounded dark:bg-backgroundColor dark:border-borderColor">
       {children}
     </div>
   );
@@ -32,7 +32,7 @@ const Body = ({ children }: { children: React.ReactNode }) => {
 
 const Footer = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="card-actions justify-end dark:border-gray-600 p-2 border-t bg-gray-50 dark:bg-backgroundColor">
+    <div className="card-actions justify-end dark:border-borderColor p-2 border-t bg-gray-50 dark:bg-backgroundColor">
       {children}
     </div>
   );

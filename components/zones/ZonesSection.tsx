@@ -43,7 +43,7 @@ const ZonesSection: React.FC<ZonesSectionProps> = ({
 
   return (
     <div className={groupFieldClass}>
-      <div className="flex justify-between border-b pb-3 items-center">
+      <div className="flex justify-between border-b border-borderColor pb-3 items-center">
         <h2 className="font-semibold">Zones</h2>
         <ButtonFromTheme
           outline={true}
@@ -55,7 +55,7 @@ const ZonesSection: React.FC<ZonesSectionProps> = ({
       </div>
 
       {zones.length === 0 ? (
-        <div className="text-center py-4 text-gray-500">
+        <div className="text-center py-4 text-textColor">
           No zones have been added yet. Click "Add Zone" to create your first
           zone.
         </div>

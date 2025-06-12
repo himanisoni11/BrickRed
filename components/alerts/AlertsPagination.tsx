@@ -77,15 +77,15 @@ export const AlertsPagination: React.FC<AlertsPaginationProps> = ({
   const pageRange: PageItem[] = getPageRange();
 
   return (
-    <div className="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6 mt-4">
+    <div className="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 bg-surfaceColor px-4 py-3 sm:px-6 mt-4">
       {/* Desktop pagination controls - Mobile view now uses the same layout */}
       <div className="flex-1 flex items-center justify-between">
         <div>
-          <p className="text-sm text-gray-700 dark:text-gray-300">
+          <p className="text-sm text-textColor dark:text-textColor">
             Showing page{' '}
             <span className="font-medium">{currentPage}</span> of{' '}
             <span className="font-medium">{totalPages}</span> pages
-          </p>
+          </p>  
         </div>
         <div>
           <nav
@@ -96,7 +96,7 @@ export const AlertsPagination: React.FC<AlertsPaginationProps> = ({
             <button
               onClick={() => onPageChange(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className={`relative inline-flex items-center justify-center w-10 h-10 rounded-l-md border border-gray-300 bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 ${
+              className={`relative inline-flex items-center justify-center w-10 h-10 rounded-l-md border border-borderColor bg-surfaceColor text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 ${
                 currentPage === 1
                   ? 'cursor-not-allowed'
                   : 'hover:bg-gray-50 dark:hover:bg-gray-700'
@@ -113,7 +113,7 @@ export const AlertsPagination: React.FC<AlertsPaginationProps> = ({
                 return (
                   <span
                     key={`ellipsis-${index}`}
-                    className="relative inline-flex items-center justify-center w-12 h-10 border border-gray-300 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-300"
+                    className="relative inline-flex items-center justify-center w-12 h-10 border border-borderColor bg-surfaceColor text-sm font-medium text-gray-700 dark:text-gray-300"
                   >
                     ...
                   </span>
@@ -127,8 +127,8 @@ export const AlertsPagination: React.FC<AlertsPaginationProps> = ({
                   onClick={() => onPageChange(page)}
                   className={`relative inline-flex items-center justify-center w-12 h-10 border text-sm font-medium ${
                     currentPage === page
-                      ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
-                      : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                      ? 'z-10 bg-backgroundColor border-blue-500 text-blue-600'
+                      : 'bg-surfaceColor border-borderColor text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
                   aria-current={currentPage === page ? 'page' : undefined}
                 >
@@ -141,7 +141,7 @@ export const AlertsPagination: React.FC<AlertsPaginationProps> = ({
             <button
               onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
-              className={`relative inline-flex items-center justify-center w-10 h-10 rounded-r-md border border-gray-300 bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 ${
+              className={`relative inline-flex items-center justify-center w-10 h-10 rounded-r-md border border-borderColor bg-surfaceColor text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 ${
                 currentPage === totalPages
                   ? 'cursor-not-allowed'
                   : 'hover:bg-gray-50 dark:hover:bg-gray-700'

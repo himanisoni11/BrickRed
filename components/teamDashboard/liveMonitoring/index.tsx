@@ -87,7 +87,7 @@ export const LiveMonitoringPage: React.FC = () => {
       title: 'Total Zones',
       value: allZones?.length || 0,
       icon: FiMapPin,
-      iconBgColor: 'bg-purple-100',
+      iconBgColor: 'bg-[#C91DF0]/10',
       iconColor: 'text-purple-600 dark:text-purple-400',
       showDot: false,
       headingColor: 'text-gray-800 dark:text-textColor',
@@ -245,7 +245,7 @@ export const LiveMonitoringPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
+    <div className="bg-backgroundColor min-h-screen relative">
       {/* Use DashboardHeader with calendar dropdown explicitly disabled */}
       <DashboardHeader
         title="Live Monitoring"
@@ -266,7 +266,7 @@ export const LiveMonitoringPage: React.FC = () => {
               {[1, 2, 3, 4].map((index) => (
                 <div
                   key={index}
-                  className="rounded-xl p-4 bg-white dark:bg-surfaceColor border border-gray-200 dark:border-gray-700 h-[84px] w-full overflow-hidden"
+                  className="rounded-xl p-4 bg-surfaceColor border border-borderColor h-[84px] w-full overflow-hidden"
                 >
                   <div className="flex items-center h-full">
                     <div className="mr-4 flex-shrink-0">

@@ -18,7 +18,7 @@ const Modal = ({ open, close, children }: ModalProps) => {
   return (
     <DModal
       open={open}
-      className="dark:border dark:bg-backgroundColor dark:border-gray-100"
+      className="border bg-backgroundColor border-borderColor"
     >
       <Button
         type="button"

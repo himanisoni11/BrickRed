@@ -73,7 +73,7 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
   return menu.action ? (
     <div
       onClick={menu.action}
-      className={`cursor-pointer group mb-4 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`}
+      className={`cursor-pointer group mb-2 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`}
       style={{
         backgroundColor: menu.active ? primaryColor : 'transparent',
         color: menu.active ? 'white' : '',
@@ -94,7 +94,7 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
   ) : (
     <Link
       href={menu.href}
-      className={`group mb-4 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`}
+      className={`group mb-1 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`}
       style={{
         backgroundColor: menu.active ? primaryColor : 'transparent',
         color: menu.active ? 'white' : '',

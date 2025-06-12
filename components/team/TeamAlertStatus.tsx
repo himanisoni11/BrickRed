@@ -274,22 +274,29 @@ export default function TeamAlertStatus({ team }: TeamAlertStatusProps) {
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="table table-zebra w-full">
+                    <table className="table w-full">
                         <thead>
-                            <tr>
+                            <tr
+                                className="border-b border-borderColor bg-surfaceColor text-base md:text-[1.125rem] font-semibold capitalize text-textColor"
+                            >
                                 <th>{t('status')}</th>
                                 <th>{t('code')}</th>
-                                <th>{t('description')}</th>
+                                <th>{t('description').charAt(0).toUpperCase() + t('description').slice(1)}</th>
                                 <th>{t('default')}</th>
                                 <th className="text-right">{t('actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {statuses.map((status) => (
-                                <tr key={status.id}>
+                            {statuses.map((status, idx) => (
+                                <tr
+                                    key={status.id}
+                                    className={
+                                        (idx % 2 === 0 ? 'bg-backgroundColor' : 'bg-surfaceColor') + ' border-b border-borderColor'
+                                    }
+                                >
                                     <td className="flex items-center gap-2">
                                         <span
-                                            className="badge w-3 h-3 rounded-full"
+                                            className="badge w-3 h-3 rounded-full border border-borderColor"
                                             style={{ backgroundColor: status.color || theme.primaryColor || '#CBD5E1' }}
                                         ></span>
                                         <span className="font-medium">{status.name}</span>
@@ -331,7 +338,7 @@ export default function TeamAlertStatus({ team }: TeamAlertStatusProps) {
                 {/* Add/Edit Status Modal - Using DaisyUI modal with Formik */}
                 {isModalOpen && (
                     <div className="modal modal-open">
-                        <div className="modal-box">
+                        <div className="modal-box bg-surfaceColor text-textColor">
                             <h3 className="font-bold text-lg">
                                 {isEditing ? t('edit-status') : t('add-status')}
                             </h3>
@@ -346,66 +353,66 @@ export default function TeamAlertStatus({ team }: TeamAlertStatusProps) {
                                     <Form className="mt-4 space-y-4">
                                         <div className="form-control w-full">
                                             <label htmlFor="name" className="label">
-                                                <span className="label-text">{t('status-name')}</span>
+                                                <span className="label-text text-textColor">{t('status-name')}</span>
                                             </label>
                                             <Field
                                                 type="text"
                                                 name="name"
                                                 id="name"
-                                                className="input input-bordered w-full"
+                                                className="input input-bordered w-full bg-backgroundColor"
                                             />
                                             <ErrorMessage name="name" component="div" className="text-error text-xs mt-1" />
                                         </div>
 
                                         <div className="form-control w-full">
                                             <label htmlFor="code" className="label">
-                                                <span className="label-text">{t('status-code')}</span>
+                                                <span className="label-text text-textColor">{t('status-code')}</span>
                                             </label>
                                             <Field
                                                 type="text"
                                                 name="code"
                                                 id="code"
-                                                className="input input-bordered w-full uppercase"
+                                                className="input input-bordered w-full uppercase bg-backgroundColor"
                                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                                     const upperValue = e.target.value.toUpperCase();
                                                     setFieldValue('code', upperValue);
                                                 }}
                                             />
                                             <label className="label">
-                                                <span className="label-text-alt">{t('status-code-description')}</span>
+                                                <span className="label-text-alt text-textColor">{t('status-code-description')}</span>
                                             </label>
                                             <ErrorMessage name="code" component="div" className="text-error text-xs mt-1" />
                                         </div>
 
                                         <div className="form-control w-full">
                                             <label htmlFor="description" className="label">
-                                                <span className="label-text">{t('description')}</span>
+                                                <span className="label-text text-textColor">{t('description').charAt(0).toUpperCase() + t('description').slice(1)}</span>
                                             </label>
                                             <Field
                                                 as="textarea"
                                                 name="description"
                                                 id="description"
                                                 rows={2}
-                                                className="textarea textarea-bordered w-full"
+                                                className="textarea textarea-bordered w-full bg-backgroundColor"
                                             />
                                             <ErrorMessage name="description" component="div" className="text-error text-xs mt-1" />
                                         </div>
 
                                         <div className="form-control w-full">
                                             <label htmlFor="color" className="label">
-                                                <span className="label-text">{t('color')}</span>
+                                                <span className="label-text text-textColor">{t('color')}</span>
                                             </label>
                                             <div className="flex space-x-2">
                                                 <Field
                                                     type="color"
                                                     name="color"
                                                     id="color"
-                                                    className="h-10 w-10 rounded-md"
+                                                    className="h-10 w-10 rounded-md bg-backgroundColor"
                                                 />
                                                 <Field
                                                     type="text"
                                                     name="color"
-                                                    className="input input-bordered flex-1"
+                                                    className="input input-bordered flex-1 bg-backgroundColor"
                                                 />
                                             </div>
                                             <ErrorMessage name="color" component="div" className="text-error text-xs mt-1" />
@@ -413,7 +420,7 @@ export default function TeamAlertStatus({ team }: TeamAlertStatusProps) {
 
                                         <div className="form-control w-full">
                                             <label htmlFor="icon" className="label">
-                                                <span className="label-text">{t('icon')}</span>
+                                                <span className="label-text text-textColor">{t('icon')}</span>
                                             </label>
                                             <div className="grid grid-cols-4 gap-3 mt-2">
                                                 {Object.entries(ICON_MAP).map(([iconName, iconComponent]) => (
@@ -438,14 +445,14 @@ export default function TeamAlertStatus({ team }: TeamAlertStatusProps) {
 
                                         <div className="form-control w-full">
                                             <label htmlFor="order" className="label">
-                                                <span className="label-text">{t('display-order')}</span>
+                                                <span className="label-text text-textColor">{t('display-order')}</span>
                                             </label>
                                             <Field
                                                 type="number"
                                                 name="order"
                                                 id="order"
                                                 min="0"
-                                                className="input input-bordered w-full"
+                                                className="input input-bordered w-full bg-backgroundColor"
                                             />
                                             <ErrorMessage name="order" component="div" className="text-error text-xs mt-1" />
                                         </div>
@@ -453,13 +460,13 @@ export default function TeamAlertStatus({ team }: TeamAlertStatusProps) {
                                         <div className="form-control">
                                             <label className="label cursor-pointer">
                                                 <div className="flex flex-col">
-                                                    <span className="label-text font-medium">{t('set-as-default')}</span>
-                                                    <span className="label-text-alt">{t('default-status-description')}</span>
+                                                    <span className="label-text font-medium text-textColor">{t('set-as-default')}</span>
+                                                    <span className="label-text-alt text-textColor">{t('default-status-description')}</span>
                                                 </div>
                                                 <Field
                                                     type="checkbox"
                                                     name="isDefault"
-                                                    className="checkbox"
+                                                    className="checkbox !bg-surfaceColor text-textColor border-borderColor focus:ring-primary focus:ring-offset-0 focus:ring-2 focus:ring-offset-backgroundColor"
                                                 />
                                             </label>
                                             <ErrorMessage name="isDefault" component="div" className="text-error text-xs mt-1" />

@@ -32,7 +32,7 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
             className="object-contain dark:text-white"
           />
         </div>
-        <p className="text-poppins font-semibold text-[#17355D] dark:text-white">
+        <p className="text-poppins font-semibold text-headerColor text-center w-full">
           {name}
         </p>
       </div>
@@ -58,7 +58,7 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
     <div className={groupFieldClass}>
       <div>
         <h2 className="text-poppins font-semibold">Animal Information</h2>
-        <p className="text-[#464A53]">
+        <p className="text-textColor">
           Please Enter the number of active animals
         </p>
       </div>

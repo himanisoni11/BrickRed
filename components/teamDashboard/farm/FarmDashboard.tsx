@@ -760,17 +760,17 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
 
                     {/* Extended Filters - Only show when filters are visible */}
                     {showFilters && (
-                        <div className="bg-white rounded-lg p-4 mb-6 shadow-sm">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-surfaceColor border border-borderColor rounded-lg p-4 mb-6 shadow-sm">
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 {/* Zone Filter - Only show if location is selected */}
                                 {selectedLocationId !== 'all' && locationDetails?.Zone && (
                                     <div>
-                                        <label htmlFor="zone-select" className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label htmlFor="zone-select" className="block text-sm font-medium text-headerColor mb-1">
                                             Zone
                                         </label>
                                         <select
                                             id="zone-select"
-                                            className="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
                                             value={selectedZoneId}
                                             onChange={handleZoneChange}
                                         >
@@ -787,12 +787,12 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                                 {/* Device Filter - Only show if zone is selected */}
                                 {selectedZoneId && locationDetails?.Zone && (
                                     <div>
-                                        <label htmlFor="device-select" className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label htmlFor="device-select" className="block text-sm font-medium text-headerColor mb-1">
                                             Device
                                         </label>
                                         <select
                                             id="device-select"
-                                            className="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
                                             value={selectedDeviceId}
                                             onChange={handleDeviceChange}
                                         >
@@ -809,12 +809,12 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
 
                                 {/* Status Filter */}
                                 <div>
-                                    <label htmlFor="status-select" className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label htmlFor="status-select" className="block text-sm font-medium text-headerColor mb-1">
                                         Status
                                     </label>
                                     <select
                                         id="status-select"
-                                        className="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                        className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
                                         value={selectedStatus}
                                         onChange={handleStatusChange}
                                     >
@@ -829,12 +829,12 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                                 {/* Type Filter - Only show types found in the data */}
                                 {livestockCounts && livestockCounts.length > 0 && (
                                     <div>
-                                        <label htmlFor="type-select" className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label htmlFor="type-select" className="block text-sm font-medium text-headerColor mb-1">
                                             Type
                                         </label>
                                         <select
                                             id="type-select"
-                                            className="w-full rounded-md border border-gray-300 py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
                                             value={selectedType}
                                             onChange={handleTypeChange}
                                         >
@@ -900,16 +900,16 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
 
                         {/* Show message when no data is available in selected date range */}
                         {timeSeriesData && timeSeriesData.length > 0 && !timeSeriesData.some(data => data.count > 0) && (
-                            <div className="bg-white rounded-lg p-8 shadow-sm text-center">
-                                <h2 className="text-xl font-medium text-gray-900 mb-4">
+                            <div className="bg-surfaceColor border border-borderColor text-textColor rounded-lg p-8 shadow-sm text-center">
+                                <h2 className="text-xl font-medium text-headerColor mb-4">
                                     No data for selected period
                                 </h2>
-                                <p className="text-gray-600 mb-6">
+                                <p className="text-textColor mb-6">
                                     Records exist but not in the selected date range
                                 </p>
                                 <button
                                     onClick={() => setShowFilters(true)}
-                                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-4 py-2 border border-borderColor text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                                 >
                                     Adjust Date Range
                                 </button>
@@ -918,16 +918,16 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
 
                         {/* Show alternative content when no data is available */}
                         {(!livestockCounts || livestockCounts.length === 0) && (
-                            <div className="bg-white rounded-lg p-8 shadow-sm text-center">
-                                <h2 className="text-xl font-medium text-gray-900 mb-4">
+                            <div className="bg-surfaceColor border border-borderColor text-textColor rounded-lg p-8 shadow-sm text-center">
+                                <h2 className="text-xl font-medium text-headerColor mb-4">
                                     No data available
                                 </h2>
-                                <p className="text-gray-600 mb-6">
+                                <p className="text-textColor mb-6">
                                     Try different filters to see livestock data
                                 </p>
                                 <button
                                     onClick={() => setShowFilters(true)}
-                                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-4 py-2 border border-borderColor text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                                 >
                                     Adjust Filters
                                 </button>

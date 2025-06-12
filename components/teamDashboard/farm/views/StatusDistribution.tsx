@@ -88,8 +88,8 @@ export const StatusDistribution: React.FC<StatusDistributionProps> = ({
                             margin={{ top: 5, right: 30, left: 100, bottom: 5 }}
                         >
                             <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis type="number" />
-                            <YAxis dataKey="label" type="category" />
+                            <XAxis type="number" tick={{ fill: 'var(--text-color)', dy: 4 }} />
+                            <YAxis dataKey="label" type="category" tick={{ fill: 'var(--text-color)', dx: -4 }} />
                             <Tooltip formatter={(value) => [`${value} detections`, 'Count']} />
                             <Bar dataKey="count" name="Count">
                                 {livestockByStatus.map((entry, index) => (

@@ -23,7 +23,7 @@ const ChartSection: React.FC<ChartSectionProps> = ({
 
   return (
     <DashboardSection title={t('animal_count_trend')} titleColor='text-black dark:text-white'>
-      <div className="bg-white dark:bg-surfaceColor p-4 rounded-lg shadow-sm mb-6">
+      <div className="bg-surfaceColor border border-borderColor p-4 rounded-lg shadow-sm mb-6">
         <div className="h-[500px]">
           {hasData ? (
             viewMode === 'chart' ? (
@@ -32,10 +32,10 @@ const ChartSection: React.FC<ChartSectionProps> = ({
                   data={timeSeriesData}
                   margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" />
-                  <YAxis />
-                  <RechartsTooltip />
+                  <CartesianGrid stroke="var(--text-color)" strokeDasharray="3 3" />
+                  <XAxis dataKey="date" tick={{ fill: 'var(--text-color)', dy: 4 }} axisLine={{ stroke: 'var(--header-color)' }} />
+                  <YAxis tick={{ fill: 'var(--text-color)', dx: -4 }} axisLine={{ stroke: 'var(--header-color)' }} />
+                  <RechartsTooltip contentStyle={{ background: 'var(--background-color)', color: 'var(--text-color)', border: '1px solid var(--border-color)' }} />
                   <Legend />
                   <Area
                     type="monotone"

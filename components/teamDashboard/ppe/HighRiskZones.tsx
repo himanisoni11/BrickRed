@@ -3,6 +3,7 @@ import { FiMapPin, FiFilter, FiChevronDown } from 'react-icons/fi';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
 import useHighRiskZones from 'hooks/useHighRiskZones';
+import { Loading } from '../../shared';
 
 // Interface for zone risk data
 interface ZoneRiskData {
@@ -154,8 +155,13 @@ const HighRiskZones: React.FC = () => {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 pb-10 dark:border-gray-700 bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)]">
-      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+    <div
+      className="overflow-hidden rounded-lg border bg-white dark:bg-surfaceColor shadow-sm h-[calc(100%-1px)] pb-10"
+      style={{ borderColor: 'var(--border-color)', borderWidth: 1, borderStyle: 'solid' }}
+    >
+      <div className="px-6 py-4 border-b bg-white dark:bg-surfaceColor"
+        style={{ borderBottom: '1px solid var(--border-color)' }}
+      >
         <div className="flex justify-between items-center">
           <h2 className="font-medium text-[22px] leading-8 font-['Poppins'] text-gray-900 dark:text-textColor">
             High Risk Zones
@@ -164,7 +170,7 @@ const HighRiskZones: React.FC = () => {
           {/* Location filter dropdown */}
           <div className="relative" ref={locationDropdownRef}>
             <button
-              className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800"
+              className="flex items-center justify-between text-sm text-gray-600 dark:text-textColor border border-gray-200 dark:border-borderColor rounded-xl px-3 py-1.5 bg-[#F9F9F9] dark:bg-surfaceColor hover:bg-hoverColor dark:hover:bg-hoverColor"
               onClick={() => setShowLocationDropdown(!showLocationDropdown)}
             >
               <FiFilter className="h-4 w-4 mr-1.5" />
@@ -173,15 +179,19 @@ const HighRiskZones: React.FC = () => {
             </button>
 
             {showLocationDropdown && (
-              <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-10">
-                {getLocations(zoneData).map((location) => (
+              <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-backgroundColor dark:bg-backgroundColor ring-1 ring-black ring-opacity-5 z-10">
+                {getLocations(zoneData).map((location, idx, arr) => (
                   <button
                     key={location}
                     onClick={() => {
                       setLocationFilter(location);
                       setShowLocationDropdown(false);
                     }}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className={
+                      `block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-hoverColor dark:hover:bg-hoverColor border-t border-borderColor dark:border-borderColor` +
+                      (idx === 0 ? ' border-t-0 rounded-t-md' : '') +
+                      (idx === arr.length - 1 ? ' rounded-b-md' : '')
+                    }
                   >
                     {location}
                   </button>
@@ -198,20 +208,7 @@ const HighRiskZones: React.FC = () => {
       {/* Zone cards - fixed height with scrollbar */}
       <div className="h-[450px] overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 scrollbar-track-transparent">
         {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="animate-pulse flex space-x-4">
-              <div className="flex-1 space-y-6 py-1">
-                <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded col-span-2"></div>
-                    <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded col-span-1"></div>
-                  </div>
-                  <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <Loading/>
         ) : isError ? (
           <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-8 text-center">
             <h3 className="mt-2 text-sm font-medium text-red-800 dark:text-red-200">
@@ -227,13 +224,13 @@ const HighRiskZones: React.FC = () => {
             {sortedZones.map((zone) => (
               <div
                 key={zone.id}
-                className="bg-white dark:bg-gray-800/30 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden w-full"
+                className="bg-backgroundColor dark:bg-backgroundColor border border-borderColor dark:border-borderColor rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden w-full"
               >
                 <div className="p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start space-x-3">
                       {/* Icon */}
-                      <div className="h-10 w-[2.5rem] rounded-full bg-[#1D62F0]/10 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                      <div className="h-10 w-[2.5rem] rounded-full bg-[#1e1e1e] dark:bg-surfaceColor flex items-center justify-center flex-shrink-0">
                         <FiMapPin
                           size={5}
                           className="h-5 w-[1.25rem] text-gray-600 dark:text-gray-300"

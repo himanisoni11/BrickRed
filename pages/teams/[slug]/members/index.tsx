@@ -1,3 +1,5 @@
+const SHOW_TEAM_TAB = true;
+
 import { PendingInvitations } from '@/components/invitation';
 import { Error, Loading } from '@/components/shared';
 import { Members, TeamTab } from '@/components/team';
@@ -27,7 +29,9 @@ const TeamMembers = ({ teamFeatures }) => {
 
   return (
     <div className="py-5 lg:px-8">
-      <TeamTab activeTab="members" team={team} teamFeatures={teamFeatures} />
+      {SHOW_TEAM_TAB && (
+        <TeamTab activeTab="members" team={team} teamFeatures={teamFeatures} />
+      )}
       <div className="space-y-6">
         <Members team={team} currentUserEmail={session?.user?.email || ''} />
         <PendingInvitations team={team} />

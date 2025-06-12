@@ -34,11 +34,11 @@ const Pagination: React.FC<PaginationProps> = ({
         style={
           currentPage === 1 ? { backgroundColor: primaryColor } : undefined
         }
-        className={`relative inline-flex items-center justify-center text-sm font-medium ${
-          currentPage === 1
-            ? 'z-10 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 w-9 h-9 rounded-full'
-            : 'text-gray-900 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2'
-        }`}
+        className={`relative inline-flex items-center justify-center text-sm font-medium w-9 h-9 rounded-full transition-colors duration-150
+          ${currentPage === 1
+            ? 'z-10 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
+            : 'text-gray-900 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}
+        `}
       >
         1
       </button>
@@ -71,11 +71,11 @@ const Pagination: React.FC<PaginationProps> = ({
             style={
               currentPage === i ? { backgroundColor: primaryColor } : undefined
             }
-            className={`relative inline-flex items-center justify-center text-sm font-medium ${
-              currentPage === i
-                ? 'z-10 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 w-9 h-9 rounded-full'
-                : 'text-gray-900 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2'
-            }`}
+            className={`relative inline-flex items-center justify-center text-sm font-medium w-9 h-9 rounded-full transition-colors duration-150
+              ${currentPage === i
+                ? 'z-10 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
+                : 'text-gray-900 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}
+            `}
           >
             {i}
           </button>
@@ -104,11 +104,11 @@ const Pagination: React.FC<PaginationProps> = ({
                 ? { backgroundColor: primaryColor }
                 : undefined
             }
-            className={`relative inline-flex items-center justify-center text-sm font-medium ${
-              currentPage === totalPages
-                ? 'z-10 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 w-9 h-9 rounded-full'
-                : 'text-gray-900 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 px-4 py-2'
-            }`}
+            className={`relative inline-flex items-center justify-center text-sm font-medium w-9 h-9 rounded-full transition-colors duration-150
+              ${currentPage === totalPages
+                ? 'z-10 text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
+                : 'text-gray-900 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}
+            `}
           >
             {totalPages}
           </button>

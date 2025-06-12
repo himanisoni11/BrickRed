@@ -28,9 +28,9 @@ const NumberInput: React.FC<NumberInputProps> = ({ name, formik, title }) => {
   };
 
   return (
-    <div className="text-left text-[#5E6C84] flex flex-col flex-1">
+    <div className="text-left text-textColor flex flex-col flex-1">
       {title}
-      <div className="flex items-center border border-[#707070] rounded overflow-hidden w-full sm:w-[120px]">
+      <div className="flex bg-surfaceColor items-center border border-borderColor rounded overflow-hidden w-full sm:w-[120px]">
         <input
           type="number"
           value={value}
@@ -39,20 +39,20 @@ const NumberInput: React.FC<NumberInputProps> = ({ name, formik, title }) => {
             setValue(newValue);
             formik.setFieldValue(name, newValue);
           }}
-          className="w-full bg-[#218DFA00] font-semibold text-xl placeholder:font-semibold outline-none text-center border-r"
+          className="w-full bg-surfaceColor font-semibold text-l placeholder:font-semibold outline-none border-r border-borderColor text-center"
         />
         <div className="flex flex-col">
           <button
             type="button"
             onClick={handleIncrement}
-            className="px-2 bg-gray-200 hover:bg-gray-300 text-sm flex justify-center items-center border rounded-tr"
+            className="px-2 bg-surfaceColor text-sm flex border-b border-borderColor justify-center items-center rounded-tr"
           >
             <IoIosArrowUp />
           </button>
           <button
             type="button"
             onClick={handleDecrement}
-            className="px-2 bg-gray-200 hover:bg-gray-300 text-sm flex justify-center items-center"
+            className="px-2 bg-surfaceColor text-sm flex justify-center items-center rounded-tr"
           >
             <IoIosArrowDown />
           </button>

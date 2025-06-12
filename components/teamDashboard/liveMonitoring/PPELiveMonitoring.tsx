@@ -1,4 +1,4 @@
-import { WebvisStream } from '@/components/locations/WebvisStream';
+  import { WebvisStream } from '@/components/locations/WebvisStream';
 import React, { useState, useEffect } from 'react';
 import { FaHardHat, FaVest, FaHandPaper } from 'react-icons/fa';
 import LiveStream from './liveStream';

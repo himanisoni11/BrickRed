@@ -68,6 +68,7 @@ const DrawerMenuList = () => {
   const secondaryColor = theme?.secondaryColor;
   
   // Use the tenant access hook to determine feature visibility
+  
   const { tenantType } = useTenantAccess('dashboard');
   
   // Get the location section name based on tenant type
@@ -173,8 +174,6 @@ const DrawerMenuList = () => {
     },
   ];
 
-  const {isTeamUsingVendors} = useVendorSettings({teamSlug})
-
   const vendorItem = {
     name: 'Vendors',
     id: 3,
@@ -259,6 +258,8 @@ const DrawerMenuList = () => {
       });
     }
   }
+  
+  const {isTeamUsingVendors} = useVendorSettings({teamSlug});
 
   if (tenantType === 'Farm' && isTeamUsingVendors) {
     locationItems.push(vendorItem);
@@ -392,7 +393,7 @@ const DrawerMenuList = () => {
                             className={`flex ${isActive
                               ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
                               : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                              } my-1 focus:bg-gray-100 focus:outline-none py-1 px-3 rounded text-sm font-light gap-2 items-center`}
+                              } my-0.5 focus:bg-gray-100 focus:outline-none py-0.5 px-2 rounded text-sm font-light gap-2 items-center`}
                             style={{
                               color: isActive ? secondaryColor : undefined,
                               borderColor: isActive
@@ -422,7 +423,7 @@ const DrawerMenuList = () => {
                 </div>
               </div>
 
-              {name && <li className="mb-2 m-0" key={`${id}-divider`} />}
+              {name && <li className="mb-0 m-0" key={`${id}-divider`} />}
             </React.Fragment>
           );
         })}

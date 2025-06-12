@@ -36,7 +36,7 @@ const NotificationTypeFilter: React.FC<{
   return (
     <div className="flex flex-wrap gap-2 mb-4 items-center justify-between">
       <div className="flex flex-wrap gap-2 items-center">
-        <span className="text-sm text-gray-600 dark:text-gray-400 mr-2 self-center">
+        <span className="text-m text-headerColor mr-2 self-center">
           Filter by type:
         </span>
         {types.map((type) => (
@@ -46,13 +46,13 @@ const NotificationTypeFilter: React.FC<{
             className={`px-3 py-1 text-xs rounded-full capitalize transition-colors ${
               selectedTypes.includes(type)
                 ? type === 'info'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-500 text-white border border-borderColor '
                   : type === 'success'
-                    ? 'bg-green-500 text-white'
+                    ? 'bg-green-500 text-white border border-borderColor '
                     : type === 'warning'
-                      ? 'bg-yellow-500 text-white'
-                      : 'bg-red-500 text-white'
-                : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-300'
+                      ? 'bg-yellow-500 text-white border border-borderColor '
+                      : 'bg-red-500 text-white border border-borderColor '
+                : 'bg-surfaceColor text-textColor border border-borderColor hover:bg-hoverColor'
             }`}
           >
             {type}
@@ -120,14 +120,14 @@ const DebugNotifications: React.FC<{ teamSlug: string }> = ({ teamSlug }) => {
   };
 
   return (
-    <div className="mt-10 bg-gray-50 dark:bg-surfaceColor rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+    <div className="mt-10 bg-surfaceColor rounded-lg p-4 border border-borderColor">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-headerColor">
           Debug Tools
         </h2>
         <button
           onClick={() => setShowDebug(!showDebug)}
-          className="text-sm px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded-md"
+          className="text-sm px-3 py-1 bg-backgroundColor border border-borderColor hover:bg-hoverColor rounded-md"
         >
           {showDebug ? 'Hide Debug' : 'Show Debug'}
         </button>
@@ -333,18 +333,18 @@ const NotificationsPage: React.FC = () => {
           <label className="inline-flex items-center">
             <input
               type="checkbox"
-              className="form-checkbox h-5 w-5 text-blue-600 rounded border-gray-300 dark:border-gray-600 focus:ring-blue-500"
+              className="form-checkbox h-5 w-5 text-blue-600 rounded border-borderColor focus:ring-blue-500"
               checked={showUnreadOnly}
               onChange={() => setShowUnreadOnly(!showUnreadOnly)}
             />
-            <span className="ml-2 text-gray-700 dark:text-gray-300">
+            <span className="ml-2 text-headerColor">
               Show unread only
             </span>
           </label>
 
           <button
             onClick={handleMarkAllAsRead}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="inline-flex items-center px-4 py-2 border border-borderColor rounded-md shadow-sm text-sm font-medium text-textColor bg-surfaceColor hover:bg-hoverColor focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
             Mark all as read
           </button>

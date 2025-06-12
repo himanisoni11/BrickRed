@@ -117,8 +117,8 @@ const BillingForm: React.FC<{
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">
+    <div className="bg-surfaceColor rounded-lg shadow-md p-6">
+      <h2 className="text-xl font-semibold text-headerColor mb-4">
         Add Billing Information
       </h2>
 
@@ -127,7 +127,7 @@ const BillingForm: React.FC<{
           <div className="col-span-2">
             <label
               htmlFor="cardholderName"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               Cardholder Name
             </label>
@@ -137,7 +137,7 @@ const BillingForm: React.FC<{
               name="cardholderName"
               value={formData.cardholderName}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="John Doe"
               required
               maxLength={26}
@@ -147,7 +147,7 @@ const BillingForm: React.FC<{
           <div className="col-span-2 md:col-span-1">
             <label
               htmlFor="cardNumber"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               Card Number
             </label>
@@ -157,7 +157,7 @@ const BillingForm: React.FC<{
               name="cardNumber"
               value={formData.cardNumber}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="1234 5678 9012 3456"
               required
               maxLength={19}
@@ -168,7 +168,7 @@ const BillingForm: React.FC<{
             <div className="flex-1">
               <label
                 htmlFor="expiryDate"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-headerColor mb-1"
               >
                 Expiry Date
               </label>
@@ -178,7 +178,7 @@ const BillingForm: React.FC<{
                 name="expiryDate"
                 value={formData.expiryDate}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="MM/YY"
                 required
                 maxLength={5}
@@ -187,7 +187,7 @@ const BillingForm: React.FC<{
             <div className="flex-1">
               <label
                 htmlFor="cvv"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="block text-sm font-medium text-headerColor mb-1"
               >
                 CVV
               </label>
@@ -197,7 +197,7 @@ const BillingForm: React.FC<{
                 name="cvv"
                 value={formData.cvv}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="123"
                 required
                 maxLength={4}
@@ -205,8 +205,8 @@ const BillingForm: React.FC<{
             </div>
           </div>
 
-          <div className="col-span-2 border-t border-gray-200 pt-4 mt-2">
-            <h3 className="text-lg font-medium text-gray-800 mb-3">
+          <div className="col-span-2 border-t border-borderColor pt-4 mt-2">
+            <h3 className="text-lg font-medium text-headerColor mb-3">
               Billing Address
             </h3>
           </div>
@@ -214,7 +214,7 @@ const BillingForm: React.FC<{
           <div className="col-span-2">
             <label
               htmlFor="billingAddress"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               Street Address
             </label>
@@ -224,7 +224,7 @@ const BillingForm: React.FC<{
               name="billingAddress"
               value={formData.billingAddress}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -232,7 +232,7 @@ const BillingForm: React.FC<{
           <div>
             <label
               htmlFor="city"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               City
             </label>
@@ -242,7 +242,7 @@ const BillingForm: React.FC<{
               name="city"
               value={formData.city}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -250,7 +250,7 @@ const BillingForm: React.FC<{
           <div>
             <label
               htmlFor="state"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               State/Province
             </label>
@@ -260,7 +260,7 @@ const BillingForm: React.FC<{
               name="state"
               value={formData.state}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -268,7 +268,7 @@ const BillingForm: React.FC<{
           <div>
             <label
               htmlFor="zipCode"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               ZIP/Postal Code
             </label>
@@ -278,7 +278,7 @@ const BillingForm: React.FC<{
               name="zipCode"
               value={formData.zipCode}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -286,7 +286,7 @@ const BillingForm: React.FC<{
           <div>
             <label
               htmlFor="country"
-              className="block text-sm font-medium text-gray-700 mb-1"
+              className="block text-sm font-medium text-headerColor mb-1"
             >
               Country
             </label>
@@ -296,7 +296,7 @@ const BillingForm: React.FC<{
               name="country"
               value={formData.country}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
@@ -305,7 +305,7 @@ const BillingForm: React.FC<{
         <div className="mt-6">
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+            className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 dark:hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
           >
             Save Billing Information
           </button>
@@ -320,34 +320,34 @@ const BillingInfo: React.FC<{
   onEdit: () => void;
 }> = ({ billingInfo, onEdit }) => {
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
+    <div className="bg-surfaceColor border border-borderColor rounded-lg shadow-md p-6">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-gray-800">
+        <h2 className="text-xl font-semibold text-headerColor ">
           Billing Information
         </h2>
         <button
           onClick={onEdit}
-          className="text-blue-600 hover:text-blue-800 font-medium focus:outline-none"
+          className="text-blue-600 hover:text-blue-800 dark:hover:text-blue-400 font-medium focus:outline-none"
         >
-          Edit
+          Edit  
         </button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <h3 className="text-sm font-medium text-gray-500">Payment Method</h3>
+          <h3 className="text-sm font-medium text-textColor">Payment Method</h3>
           <div className="mt-1">
-            <p className="text-gray-800 font-medium">
+            <p className="text-headerColor font-medium">
               {billingInfo.cardholderName}
             </p>
-            <p className="text-gray-600">
+            <p className="text-textColor">
               {billingInfo.cardNumber} • Expires {billingInfo.expiryDate}
             </p>
           </div>
         </div>
 
         <div>
-          <h3 className="text-sm font-medium text-gray-500">Billing Address</h3>
-          <address className="mt-1 not-italic text-gray-800">
+          <h3 className="text-sm font-medium text-textColor">Billing Address</h3>
+          <address className="mt-1 not-italic text-headerColor">
             {billingInfo.billingAddress}
             <br />
             {billingInfo.city}, {billingInfo.state} {billingInfo.zipCode}
@@ -364,59 +364,59 @@ const PurchaseHistory: React.FC<{
   purchases: Purchase[];
 }> = ({ purchases }) => {
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">
+    <div className="bg-surfaceColor rounded-lg shadow-md p-6 mt-6">
+      <h2 className="text-xl font-semibold text-headerColor mb-4">
         Purchase History
       </h2>
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+        <table className="min-w-full divide-y divide-borderColor border border-borderColor">
+          <thead className="bg-backgroundColor">
             <tr>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-headerColor uppercase tracking-wider"
               >
                 Invoice
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-headerColor uppercase tracking-wider"
               >
                 Date
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-headerColor uppercase tracking-wider"
               >
                 Description
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-headerColor uppercase tracking-wider"
               >
                 Amount
               </th>
               <th
                 scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-6 py-3 text-left text-xs font-medium text-headerColor uppercase tracking-wider"
               >
                 Status
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-surfaceColor divide-y divide-borderColor border border-borderColor">
             {purchases.map((purchase) => (
               <tr key={purchase.id}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-800">
-                  {purchase.id}
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-800 dark:hover:text-blue-400">
+                  {purchase.id} 
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-textColor">
                   {new Date(purchase.date).toLocaleDateString()}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-textColor">
                   {purchase.description}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-textColor">
                   ${purchase.amount.toFixed(2)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -440,7 +440,7 @@ const PurchaseHistory: React.FC<{
               <tr>
                 <td
                   colSpan={5}
-                  className="px-6 py-4 text-center text-sm text-gray-500"
+                  className="px-6 py-4 text-center text-sm text-textColor"
                 >
                   No purchase history available.
                 </td>
@@ -461,7 +461,7 @@ const BillingPage: NextPage = () => {
     dummyBillingInfo
   );
   const [isEditing, setIsEditing] = useState(false);
-  const [purchases] = useState<Purchase[]>(dummyPurchaseHistory);
+  const [purchases] = useState<Purchase[]>(dummyPurchaseHistory); // Set to [] so no purchase history is shown by default
 
   const handleBillingSubmit = (data: BillingInformation) => {
     setBillingInfo(data);
@@ -480,10 +480,10 @@ const BillingPage: NextPage = () => {
 
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-headerColor">
             Billing & Payments
           </h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-textColor mt-1">
             Manage your billing information and view purchase history
           </p>
         </div>

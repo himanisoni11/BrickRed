@@ -185,7 +185,7 @@ const Devices: React.FC = () => {
     <div className="flex items-center space-x-4">
         <div className="relative" ref={dropdownRef}>
           <button
-            className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 bg-white dark:bg-surfaceColor hover:bg-gray-50 dark:hover:bg-gray-800 shadow-sm"
+            className="flex items-center justify-between text-sm text-textColor border border-borderColor rounded-lg px-4 py-2 bg-backgroundColor hover:bg-hoverColor shadow-sm"
             onClick={() => setShowFilterDropdown(!showFilterDropdown)}
           >
             <div className="flex items-center">
@@ -193,12 +193,12 @@ const Devices: React.FC = () => {
               <span>{getFilterDisplayText()}</span>
             </div>
             <FiChevronDown
-              className={`ml-2 h-4 w-4 text-gray-500 transform transition-transform duration-150 ${showFilterDropdown ? 'rotate-180' : ''}`}
+              className={`ml-2 h-4 w-4 text-textColor transform transition-transform duration-150 ${showFilterDropdown ? 'rotate-180' : ''}`}
             />
           </button>
 
           {showFilterDropdown && (
-            <div className="absolute right-0 mt-2 w-64 rounded-lg shadow-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 z-20">
+            <div className="absolute right-0 mt-2 w-64 rounded-lg shadow-lg bg-backgroundColor border border-borderColor hover:bg-hoverColor z-20">
               <div className="max-h-96 overflow-y-auto py-1">
                 {/* All Devices option */}
                 <button
@@ -305,9 +305,9 @@ const Devices: React.FC = () => {
       </div>
 
       {devices.length === 0 ? (
-        <div className="bg-white dark:bg-surfaceColor p-8 rounded-lg shadow-sm text-center border dark:border-borderColor">
+        <div className="bg-surfaceColor p-8 rounded-lg shadow-sm text-center border border-borderColor">
           <h2 className="text-xl font-medium mb-4">No devices found</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-textColor mb-6">
             Start by adding your first device to monitor your equipment.
           </p>
           <Link href={`/teams/${slug}/devices/new`} passHref>

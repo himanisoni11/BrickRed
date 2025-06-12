@@ -17,9 +17,7 @@ const FarmVendors = ({ team }: { team: Team }) => {
 
 
     useEffect(() => {
-        if (isTeamUsingVendors !== null) {
-            setLocalUseVendors(isTeamUsingVendors);
-        }
+        setLocalUseVendors(!!isTeamUsingVendors);
     }, [isTeamUsingVendors]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -55,7 +53,7 @@ const FarmVendors = ({ team }: { team: Team }) => {
                     </Card.Header>
                     <div className="mt-4 flex items-center justify-between">
                         <div>
-                            <h3 className="text-sm font-medium text-gray-700">
+                            <h3 className="text-sm font-medium text-textColor">
                                 {t('Use Vendors?')}
                             </h3>
                             <p className="text-sm text-gray-500">
