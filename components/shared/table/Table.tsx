@@ -53,7 +53,7 @@ export const Table = ({
       tabIndex={0}
     >
       {heading && (
-        <div className="flex flex-col sm:flex-row justify-between items-center p-4 border bg-surfaceColor border-borderColor">
+        <div className="flex flex-col sm:flex-row justify-between items-center p-4 bg-white dark:bg-backgroundColor">
           <div className="mb-2 sm:mb-0 text-center sm:text-left">
             {typeof heading === 'string' ? (
               <h2 className="text-md text-headerColor font-normal">{heading}</h2>

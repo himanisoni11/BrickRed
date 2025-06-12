@@ -13,7 +13,6 @@ import { Table } from '@/components/shared/table/Table';
 import Link from 'next/link';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import Switch from '@/components/shared/Switch';
 import { InviteMember } from '../invitation';
 
 const Members = ({
@@ -78,23 +77,23 @@ const Members = ({
     return matchesSearch && matchesRole;
   });
 
-  // Add 'Active' column before 'Actions'
+  // Remove 'Active' column and Add New User button
   const cols = [t('name'), t('email'), t('role')];
   if (canAccess('team_member', ['delete'])) {
-    cols.push(t('active'));
     cols.push(t('actions'));
   }
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-3 h-full flex flex-col pt-0 px-0">
       <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
         <div>
           <h2 className="text-2xl font-semibold leading-none tracking-tight font-montserrat">
             {t('members')}
           </h2>
+          <p className="text-sm text-gray-500 mt-1">Users and their roles.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md w-full sm:w-auto">
+          <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md w-full sm:w-auto border border-borderColor">
             <MagnifyingGlassIcon className="h-5 text-center text-textColor ml-3" />
             <input
               type="search"
@@ -104,23 +103,15 @@ const Members = ({
               className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full sm:w-60 dark:bg-surfaceColor dark:text-textColor"
             />
           </div>
-          <Link href={`/teams/${team.slug}/members/new`} passHref legacyBehavior>
-            <a>
-              <ButtonFromTheme>
-                {t('Add New User')}
-              </ButtonFromTheme>
-            </a>
-          </Link>
           <ButtonFromTheme onClick={() => setVisible(!visible)}>
             {t('add-member')}
           </ButtonFromTheme>
         </div>
       </div>
-
       <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-220px)]">
         <div className="min-w-full md:w-auto">
           <Table
-            heading={roleFilter ? `Members with role: ${roleFilter}` : 'All Members'}
+            heading={null}
             cols={cols}
             body={filteredMembers.length > 0 ? filteredMembers.map((member) => {
               return {
@@ -149,15 +140,6 @@ const Members = ({
                       <UpdateMemberRole team={team} member={member} />
                     ) : (
                       <span>{member.role}</span>
-                    ),
-                  },
-                  {
-                    element: (
-                      <Switch
-                        isActive={member.active}
-                        userId={member.user.id}
-                        setCheckedUser={() => {}}
-                      />
                     ),
                   },
                   {
@@ -191,7 +173,6 @@ const Members = ({
           />
         </div>
       </div>
-
       <ConfirmationDialog
         visible={confirmationDialogVisible}
         onCancel={() => setConfirmationDialogVisible(false)}

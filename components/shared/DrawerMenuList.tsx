@@ -259,10 +259,10 @@ const DrawerMenuList = () => {
     }
   }
 
+  const { isTeamUsingVendors } = useVendorSettings({ teamSlug });
 
-  if (tenantType === 'Farm') {
-    if (useVendorSettings({ teamSlug }))
-      locationItems.push(vendorItem);
+  if (tenantType === 'Farm' && isTeamUsingVendors) {
+    locationItems.push(vendorItem);
   }
 
   menus.push({
