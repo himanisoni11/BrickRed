@@ -10,7 +10,7 @@ import useOrgTheme from 'hooks/useOrgTheme';
 export default function AppShell({ children }) {
   const router = useRouter();
   const { status } = useSession();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   useOrgTheme(router.query.slug as string);
 
   if (status === 'loading') {

@@ -3,7 +3,6 @@ import DrawerMenuList from '../DrawerMenuList';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import Navigation from './Navigation';
 import { useTranslation } from 'next-i18next';
-import useCanAccess from 'hooks/useCanAccess';
 
 interface DrawerProps {
   sidebarOpen: boolean;
@@ -12,7 +11,6 @@ interface DrawerProps {
 
 const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
   const { t } = useTranslation('common');
-  const { canAccess } = useCanAccess();
 
   return (
     <>
@@ -26,7 +24,7 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
                 <button
                   type="button"
                   className="-m-2.5 p-2.5"
-                  onClick={() => setSidebarOpen(false)}
+                  onClick={() => setSidebarOpen(true)}
                 >
                   <span className="sr-only">{t('close-sidebar')}</span>
                   <XMarkIcon
