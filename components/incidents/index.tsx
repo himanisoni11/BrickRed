@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { IncidentsList } from './IncidentsList';
-import { IncidentDetails } from './IncidentDetails';
 import { AlertDetailView } from './AlertDetailView';
-import { NewIncidentButton } from './NewIncidentButton';
 import { useRouter } from 'next/router';
-import useSWR from 'swr';
 import { WithLoadingAndError } from '../shared';
+import { useTenantAccess } from 'utils/tenantAccess';
+import { useAllAlerts, useResolveAlert } from 'hooks/useAlerts';
 
-// Mock incident type since there's no real incident endpoint yet
+// We keep this interface to maintain compatibility with existing components
 export interface Incident {
   id: string;
   title: string;
@@ -25,50 +24,95 @@ export const IncidentsComponent: React.FC = () => {
   const alertId = router.query.id as string | undefined;
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   
-  // This should be replaced with a real API endpoint when available
-  // For now we're returning mock data
-  const { data, error, isLoading, mutate } = useSWR<{ data: Incident[] }>(
-    teamSlug && !alertId ? `/api/teams/${teamSlug}/incidents` : null,
-    async (url: string) => {
-      // Mock response for incidents
-      return {
-        data: [
-          {
-            id: '1',
-            title: 'Missing Hard Hat in Zone A',
-            status: 'open' as const,
-            priority: 'high' as const,
-            dateReported: new Date().toISOString(),
-            description: 'Worker detected without hard hat in high risk area',
-            location: 'Warehouse / Zone A',
-          },
-          {
-            id: '2',
-            title: 'Multiple Safety Violations in Processing Area',
-            status: 'investigating' as const,
-            priority: 'medium' as const,
-            dateReported: new Date(Date.now() - 86400000).toISOString(),
-            description: 'Multiple workers found without proper PPE during shift change',
-            location: 'Processing / Zone C',
-            assignedTo: 'John Doe',
-          },
-          {
-            id: '3',
-            title: 'Damaged Safety Equipment',
-            status: 'resolved' as const,
-            priority: 'low' as const,
-            dateReported: new Date(Date.now() - 172800000).toISOString(),
-            description: 'Safety harnesses found to be damaged in storage area',
-            location: 'Equipment Room / Zone B',
-            assignedTo: 'Jane Smith',
-          },
-        ],
-      };
-    }
-  );
+  // Get tenant type information
+  const { tenantType } = useTenantAccess();
   
-  const incidents = data?.data || [];
-  const selectedIncident = incidents.find(inc => inc.id === selectedIncidentId);
+  // Determine terminology based on tenant type
+  const getTerminology = () => {
+    switch (tenantType) {
+      case 'PPE':
+        return {
+          violationType: 'PPE compliance violations',
+          sourceDescription: 'automated PPE detection alerts',
+          violationContext: 'safety incidents'
+        };
+      case 'Farm':
+        return {
+          violationType: 'livestock monitoring violations',
+          sourceDescription: 'automated livestock detection alerts', 
+          violationContext: 'livestock incidents'
+        };
+      default:
+        return {
+          violationType: 'compliance violations',
+          sourceDescription: 'automated detection alerts',
+          violationContext: 'compliance incidents'
+        };
+    }
+  };
+
+  const terminology = getTerminology();
+
+  // Use the existing useAllAlerts hook to fetch data
+  const { 
+    alerts, 
+    isLoading, 
+    error, 
+    mutate 
+  } = useAllAlerts(teamSlug, {
+    limit: 100 // Get a larger list for incidents page
+  });
+  
+  // Convert Alert data to Incident format to maintain compatibility with existing components
+  const incidents = React.useMemo(() => {
+    if (!alerts) return [];
+    
+    return alerts.map(alert => {
+      // Map severity to priority
+      let priority: 'low' | 'medium' | 'high' = 'medium';
+      switch(alert.severity) {
+        case 'LOW':
+          priority = 'low';
+          break;
+        case 'HIGH':
+        case 'CRITICAL':
+          priority = 'high';
+          break;
+        default:
+          priority = 'medium';
+      }
+      
+      // Map status from TeamComplianceStatus to simple string status
+      let status: 'open' | 'investigating' | 'resolved' = 'open';
+      if (alert.status) {
+        if (alert.status.code === 'RESOLVED' || alert.status.code === 'CLOSED') {
+          status = 'resolved';
+        } else if (alert.status.code === 'IN_PROGRESS') {
+          status = 'investigating';
+        }
+      }
+      
+      return {
+        id: alert.id,
+        title: alert.violations.join(', '),
+        status: status,
+        priority: priority,
+        dateReported: new Date(alert.timestamp).toISOString(),
+        description: `Worker detected with violation: ${alert.violations.join(', ')}`,
+        location: `${alert.location} / ${alert.zone}`,
+        assignedTo: alert.comments && alert.comments.length > 0 
+          ? alert.comments[alert.comments.length - 1].user 
+          : undefined
+      } as Incident;
+    });
+  }, [alerts]);
+
+  // When a new incident is selected, update the URL
+  const handleSelectIncident = (id: string) => {
+    setSelectedIncidentId(id);
+    // Update URL with the id
+    router.push(`/teams/${teamSlug}/incidents?id=${id}`, undefined, { shallow: true });
+  };
 
   // Navigate back to incidents list by clearing the alert ID
   const handleBackToIncidents = () => {
@@ -88,7 +132,7 @@ export const IncidentsComponent: React.FC = () => {
     );
   }
 
-  // Otherwise show the regular incidents UI
+  // Otherwise show only the incidents list, without details panel
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
       <div className="px-4 sm:px-6 lg:px-8 py-8">
@@ -98,32 +142,21 @@ export const IncidentsComponent: React.FC = () => {
               Incident Investigation
             </h1>
             <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-              Investigate and track safety incidents across your facilities
+              Investigate {terminology.violationType} and {terminology.violationContext}. All incidents are sourced from {terminology.sourceDescription}.
             </p>
-          </div>
-          <div className="mt-4 sm:mt-0">
-            <NewIncidentButton teamSlug={teamSlug} onIncidentCreated={() => mutate()} />
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left column: Incidents list */}
-          <div className="lg:col-span-1 justify-center items-start bg-transparent shadow-none overflow-visible sm:rounded-none">
+        <div className="mt-6">
+          {/* Full width incidents list */}
+          <div className="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
             <IncidentsList 
               incidents={incidents} 
               selectedIncidentId={selectedIncidentId}
-              onSelectIncident={setSelectedIncidentId}
+              onSelectIncident={handleSelectIncident}
               isLoading={isLoading}
               error={error}
-            />
-          </div>
-
-          {/* Right column: Selected incident details */}
-          <div className="lg:col-span-2 bg-surfaceColor shadow sm:rounded-md">
-            <IncidentDetails 
-              incident={selectedIncident} 
-              teamSlug={teamSlug}
-              onIncidentUpdated={() => mutate()}
+              tenantType={tenantType}
             />
           </div>
         </div>
