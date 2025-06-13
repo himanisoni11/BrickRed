@@ -60,10 +60,7 @@ const CameraGrid: React.FC<CameraGridProps> = ({
     return Array(camerasPerPage)
       .fill(0)
       .map((_, index) => (
-        <ShimmerCard key={`shimmer-${index}`} 
-          backgroundStyle={{ background: 'var(--surface-color)', border: '1.5px solid var(--border-color)' }}
-          footerStyle={{ background: 'var(--background-color)', borderTop: '1.5px solid var(--border-color)' }}
-        />
+        <ShimmerCard key={`shimmer-${index}`} />
       ));
   };
 
