@@ -3,7 +3,7 @@ import { useTranslation } from 'next-i18next';
 import ButtonFromTheme from '../ButtonFromTheme';
 
 const trClass =
-  'bg-white border border-borderColor dark:bg-surfaceColor bg-surfaceColor';
+  'bg-white border-0 dark:border border-borderColor dark:bg-surfaceColor bg-surfaceColor';
 const tdClassBase = 'px-6 py-3 text-sm text-textColor';
 const tdClass = `whitespace-nowrap ${tdClassBase}`;
 const tdClassWrap = `break-all ${tdClassBase}`;

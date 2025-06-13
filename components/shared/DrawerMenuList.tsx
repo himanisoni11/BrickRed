@@ -64,13 +64,13 @@ const DrawerMenuList = () => {
 
   const currentTeam = (teams || []).find((team) => team.slug === teamSlug);
   const { theme } = useOrgTheme(teamSlug);
-  
+
   const secondaryColor = theme?.secondaryColor;
-  
+
   // Use the tenant access hook to determine feature visibility
-  
+
   const { tenantType } = useTenantAccess('dashboard');
-  
+
   // Get the location section name based on tenant type
   const getLocationSectionName = (): string => {
     if (tenantType === 'PPE') return 'Facilities';
@@ -83,7 +83,7 @@ const DrawerMenuList = () => {
     if (tenantType === 'PPE') return 'Warehouse';
     return 'Storage';
   };
-  
+
   // Dashboard group menu items for PPE tenant type
   const dashboardGroupItems = [
     {
@@ -139,7 +139,7 @@ const DrawerMenuList = () => {
       tenantTypes: ['PPE', 'Farm'],
     },
     {
-      name:'Incidents',
+      name: 'Incidents',
       id: 2,
       slug: 'incidents',
       href: currentTeam ? `/teams/${currentTeam.slug}/incidents` : '#',
@@ -258,8 +258,8 @@ const DrawerMenuList = () => {
       });
     }
   }
-  
-  const {isTeamUsingVendors} = useVendorSettings({teamSlug});
+
+  const { isTeamUsingVendors } = useVendorSettings({ teamSlug });
 
   if (tenantType === 'Farm' && isTeamUsingVendors) {
     locationItems.push(vendorItem);

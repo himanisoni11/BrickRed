@@ -24,15 +24,15 @@ const ThemeSwitch: React.FC<ThemeSwitchProps> = ({ showText = false }) => {
     setTheme(themes[nextIndex].id);
   };
 
-  // Calculate position based on selected theme - adjusted for better alignment
+  // Calculate position based on selected theme - fine-tuned for icon/knob alignment
   const getKnobPosition = () => {
     switch (selectedTheme.id) {
       case 'system':
-        return 'calc(50% - 10px)'; // Center position
+        return 'calc(50% - 11px)'; // 1px closer to system
       case 'light':
-        return '3px'; // Left position
+        return '3px'; // 1px closer to system
       case 'dark':
-        return 'calc(100% - 24px)'; // Right position
+        return 'calc(100% - 23px)'; // 1px closer to system
       default:
         return '3px';
     }
@@ -46,7 +46,7 @@ const ThemeSwitch: React.FC<ThemeSwitchProps> = ({ showText = false }) => {
         aria-label={t('change_theme')}
       >
         {/* Track with theme indicators */}
-        <div className="absolute inset-0 flex items-center justify-between px-[6px] pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-between px-[9px] pointer-events-none">
           <SunIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
           <ComputerDesktopIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
           <MoonIcon className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
@@ -54,7 +54,7 @@ const ThemeSwitch: React.FC<ThemeSwitchProps> = ({ showText = false }) => {
 
         {/* Moving knob - improved positioning */}
         <div
-          className="absolute top-1 h-5 w-5 rounded-full bg-white dark:bg-gray-600 flex items-center justify-center shadow-md transition-all duration-200"
+          className="absolute top-[3px] h-5 w-5 rounded-full bg-white dark:bg-gray-600 flex items-center justify-center shadow-md transition-all duration-200"
           style={{ left: getKnobPosition() }}
         >
           <Icon className="h-3 w-3 text-gray-700 dark:text-gray-300" />
