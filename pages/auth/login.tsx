@@ -161,6 +161,7 @@ const Login: NextPageWithLayout<
                 value={formik.values.email}
                 error={formik.touched.email ? formik.errors.email : undefined}
                 onChange={formik.handleChange}
+                id="login-email"
               />
               <div className="relative flex">
                 <InputWithLabel
@@ -188,6 +189,7 @@ const Login: NextPageWithLayout<
                     formik.touched.password ? formik.errors.password : undefined
                   }
                   onChange={formik.handleChange}
+                  id="login-password"
                 />
                 <TogglePasswordVisibility
                   isPasswordVisible={isPasswordVisible}
@@ -207,6 +209,7 @@ const Login: NextPageWithLayout<
                 loading={formik.isSubmitting}
                 active={formik.dirty}
                 size="md"
+                id="sign-in-button"
               >
                 {t('sign-in')}
               </Button>

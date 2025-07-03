@@ -34,7 +34,7 @@ const NewLocation = () => {
 
   const [teamUsers, setTeamUsers] = useState<UserWithUserLocations[]>([]);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
-  const { canAccess } = useCanAccess();
+  const { canAccess, isLoading: isPermissionsLoading } = useCanAccess();
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
@@ -44,6 +44,7 @@ const NewLocation = () => {
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
   const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
+  const locationTypeName = isPPETenant ? 'Facility' : isFarmTenant ? 'Farm' : 'Location';
 
   // Function to get location type name based on tenant
   const getLocationTypeName = () => {
@@ -72,7 +73,7 @@ const NewLocation = () => {
   } = usePurchasedLicense(slug as string);
 
   const groupFieldClass =
-    'bg-surfaceColor border border-borderColor text-headerColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white dark:bg-surfaceColor border border-borderColor text-headerColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'bg-backgroundColor rounded-[5px] border border-borderColor text-hoverTextColor hover:bg-hoverColor placeholder:text-textColor p-2 outline-none';
 
@@ -146,9 +147,9 @@ const NewLocation = () => {
   const { totalAnimals, totalActive, totalInactive } = getTotalAnimals();
 
   const toggleUserStatus = async (userId: string, isActive: boolean) => {
-    // This is a placeholder for new.tsx as there are no users to toggle yet
     console.log(`Toggle user ${userId} to ${isActive ? 'active' : 'inactive'}`);
   };
+
 
   const isAccessible = canAccess('location', ['create']);
 
@@ -158,7 +159,7 @@ const NewLocation = () => {
         <div className="w-16 h-16 mb-4 flex items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-8 w-8 text-red-600 dark:text-red-300"
+            className="h-8 w-8 text-white"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -180,7 +181,8 @@ const NewLocation = () => {
         </p>
         <ButtonFromTheme
           onClick={() => router.back()}
-          className="bg-[#16355D] hover:bg-[#BA2025] text-white py-2 px-6 rounded-md transition-colors w-full md:w-auto"
+          outline
+          className="bg-[#16355D] hover:bg-[#BA2025] text-white dark:text-black py-2 px-6 rounded-md transition-colors w-full md:w-auto"
         >
           Go Back
         </ButtonFromTheme>
@@ -195,25 +197,26 @@ const NewLocation = () => {
 
   return (
     <WithLoadingAndError
-      isLoading={isCreating || isTenantLoading}
+      isLoading={isCreating || isTenantLoading || isPermissionsLoading || isTenantLoading || isPurchasedLicenseLoading}
       error={createError}
     >
       <form
         onSubmit={formik.handleSubmit}
         className="bg-[#f6f6fa] dark:bg-backgroundColor p-4 md:p-6 py-5 lg:px-8"
       >
-        <div className="flex flex-col gap-4 max-w-7xl mx-auto">
+        <div className="flex flex-col gap-4 max-w-full">
           <LocationHeader
-            title={`New ${getLocationTypeName()}`}
-            subtitle={`Fill in the details below to add a ${getLocationTypeName().toLowerCase()}`}
+            title={`New ${locationTypeName}`}
+            subtitle={`Fill in the details below to add a ${locationTypeName.toLowerCase()}`}
             onBack={() => router.back()}
-            actionLabel="Cancel"
+            actionLabel="Cancel"  
           />
 
           <LocationForm
             formik={formik}
             inputClass={inputClass}
             groupFieldClass={groupFieldClass}
+            locationTypeName={locationTypeName}
           />
 
           <ContactInfoForm

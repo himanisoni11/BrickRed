@@ -426,3 +426,105 @@ export function useVendorSettings({ teamSlug }: { teamSlug: string }): {
     updateVendorSettings,
   };
 }
+
+/**
+ * Hook to manage vendor settings for a team
+ * @returns Object with vendor settings and methods to update them
+ */
+export function useHerdManagement({ teamSlug }: { teamSlug: string }): {
+  isTeamUsingHerdManagement: boolean | null;
+  isLoading: boolean;
+  error: string | null;
+  updateHerdManagementSettings: (useHerdManagement: boolean) => Promise<void>;
+} {
+  const [useHerdManagement, setUseHerdManagement] = useState<boolean | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch the current vendor settings
+  useEffect(() => {
+    if (!teamSlug) {
+      setIsLoading(false);
+      return;
+    }
+
+    const fetchHerdManagement = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/teams/${teamSlug}/toggleHerdManagement`,
+          {
+            method: 'GET',
+            headers: defaultHeaders,
+          }
+        );
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(
+            data.error?.message || 'Failed to fetch vendor settings'
+          );
+        }
+
+        const data = await response.json();
+        setUseHerdManagement(data.useHerdManagement);
+        setError(null);
+      } catch (err: any) {
+        setError(
+          err.message || 'An error occurred while fetching vendor settings'
+        );
+        console.error('Error fetching vendor settings:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchHerdManagement();
+  }, [teamSlug]);
+
+  // Function to update vendor settings
+  const updateHerdManagementSettings = async (newUseHerdManagement: boolean) => {
+    if (!teamSlug) {
+      setError('No team selected');
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const response = await fetch(
+        `/api/teams/${teamSlug}/toggleHerdManagement`,
+        {
+          method: 'PUT',
+          headers: defaultHeaders,
+          body: JSON.stringify({ useHerdManagement: newUseHerdManagement }),
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(
+          data.error?.message || 'Failed to update vendor settings'
+        );
+      }
+
+      const data = await response.json();
+      setUseHerdManagement(data.useHerdManagement);
+      setError(null);
+    } catch (err: any) {
+      setError(
+        err.message || 'An error occurred while updating vendor settings'
+      );
+      console.error('Error updating vendor settings:', err);
+      throw err; // Re-throw to let the component handle it
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    isTeamUsingHerdManagement: useHerdManagement,
+    isLoading,
+    error,
+    updateHerdManagementSettings,
+  };
+}

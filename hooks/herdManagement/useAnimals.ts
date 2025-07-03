@@ -1,0 +1,171 @@
+import useSWR from 'swr';
+import { useState, useCallback } from 'react';
+
+// Define types for better type safety
+export interface Animal {
+  id: string;
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: string;
+  status?: 'Active' | 'Sold' | 'Deceased' | 'Cull';
+  breedId: string;
+  herdId?: string;
+  currentPastureId?: string;
+  breed?: { id: string; name: string };
+  herd?: { id: string; name: string };
+  currentPasture?: { id: string; name: string };
+}
+
+export interface AnimalsResponse {
+  data: Animal[];
+  meta: {
+    total: number;
+    limit: number;
+    offset: number;
+    sort: string;
+    order: string;
+  };
+}
+
+export interface AnimalsFilters {
+  status?: string | string[];
+  sex?: string | string[];
+  breedId?: string | string[];
+  herdId?: string | string[];
+  currentPastureId?: string | string[];
+  tagNumber?: string;
+  name?: string;
+  limit?: number;
+  offset?: number;
+  sort?: string;
+  order?: 'asc' | 'desc';
+  includeBreed?: boolean;
+  includeHerd?: boolean;
+  includePasture?: boolean;
+}
+
+export default function useAnimals(teamSlug: string) {
+  // State for managing filters, sort, and pagination
+  const [filters, setFilters] = useState<AnimalsFilters>({
+    limit: 20,
+    offset: 0,
+    sort: 'tagNumber',
+    order: 'asc',
+    includeBreed: true,
+    includeHerd: true,
+  });
+
+  // Build query string from filters
+  const buildQueryString = useCallback((filters: AnimalsFilters) => {
+    const params = new URLSearchParams();
+    
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        if (Array.isArray(value)) {
+          value.forEach(v => params.append(key, v.toString()));
+        } else if (typeof value === 'boolean') {
+          params.append(key, value.toString());
+        } else {
+          params.append(key, value.toString());
+        }
+      }
+    });
+    
+    return params.toString();
+  }, []);
+
+  // Build the fetch URL with query parameters
+  const fetchUrl = teamSlug ? 
+    `/api/teams/${teamSlug}/manage/animals?${buildQueryString(filters)}` : 
+    null;
+
+  // Fetch data using SWR
+  const fetcher = (url: string) =>
+    fetch(url).then(res => {
+      if (!res.ok) throw new Error('Failed to fetch animals');
+      return res.json();
+    });
+
+  const { data, error, mutate, isLoading } = useSWR<AnimalsResponse>(fetchUrl, fetcher);
+
+  // Update filters with partial updates
+  const updateFilters = useCallback((newFilters: Partial<AnimalsFilters>) => {
+    setFilters(prev => {
+      // If changing filters, reset to first page
+      if (Object.keys(newFilters).some(key => key !== 'offset' && key !== 'limit')) {
+        return { ...prev, ...newFilters, offset: 0 };
+      }
+      return { ...prev, ...newFilters };
+    });
+  }, []);
+
+  // Helper for pagination
+  const goToPage = useCallback((page: number) => {
+    const offset = page * filters.limit!;
+    updateFilters({ offset });
+  }, [filters.limit, updateFilters]);
+
+  // CRUD operations
+  const createAnimal = async (animal: Partial<Animal>) => {
+    const res = await fetch(`/api/teams/${teamSlug}/manage/animals`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(animal),
+    });
+    
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.error?.message || 'Failed to create animal');
+    }
+    
+    mutate();
+    return res.json();
+  };
+
+  const updateAnimal = async (animal: Partial<Animal> & { id: string }) => {
+    const res = await fetch(`/api/teams/${teamSlug}/manage/animals`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(animal),
+    });
+    
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.error?.message || 'Failed to update animal');
+    }
+    
+    mutate();
+    return res.json();
+  };
+
+  const deleteAnimal = async (id: string) => {
+    const res = await fetch(`/api/teams/${teamSlug}/manage/animals`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.error?.message || 'Failed to delete animal');
+    }
+    
+    mutate();
+  };
+
+  return {
+    animals: data?.data || [],
+    meta: data?.meta,
+    isLoading,
+    isError: !!error,
+    error,
+    filters,
+    updateFilters,
+    goToPage,
+    createAnimal,
+    updateAnimal,
+    deleteAnimal,
+    mutate
+  };
+}

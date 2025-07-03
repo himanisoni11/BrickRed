@@ -65,7 +65,7 @@ const EditZone = () => {
   });
 
   const groupFieldClass =
-    'bg-surfaceColor border-borderColor border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white border-borderColor border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
 
   const inputClass =
     'bg-backgroundColor border hover:bg-hoverColor  border-borderColor placeholder:text-textColor text-hoverTextColor p-2 rounded-[0px] outline-none';

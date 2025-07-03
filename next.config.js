@@ -66,6 +66,11 @@ const nextConfig = {
       },
     ];
   },
+  api: {
+    bodyParser: {
+      sizeLimit: '1mb', // Increase to 10MB or adjust as needed
+    },
+  },
 };
 
 // Additional config options for the Sentry webpack plugin.

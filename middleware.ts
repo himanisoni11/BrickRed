@@ -8,6 +8,7 @@ import env from './lib/env';
 // Add routes that don't require authentication
 const unAuthenticatedRoutes = [
   '/api/hello',
+  '/api/external/**',
   '/api/health',
   '/api/auth/**',
   '/api/oauth/**',

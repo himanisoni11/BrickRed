@@ -61,12 +61,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phoneNumber,
     email,
-    bullsActive,
-    bullsInactive,
-    cowsActive,
-    cowsInactive,
-    calvesActive,
-    calvesInactive,
+    animals = [],
     zones,
   } = req.body;
 
@@ -85,31 +80,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const isPPETenant = tenantType === 'PPE';
 
   try {
-    // Prepare animal data if it's a FARM tenant
-    const animals = isFarmTenant
-      ? [
-          {
-            name: 'Bulls',
-            activeAnimal: bullsActive || 0,
-            inactiveAnimal: bullsInactive || 0,
-            icon: 'bulls.svg',
-          },
-          {
-            name: 'Cows',
-            activeAnimal: cowsActive || 0,
-            inactiveAnimal: cowsInactive || 0,
-            icon: 'cows.svg',
-          },
-          {
-            name: 'Calves',
-            activeAnimal: calvesActive || 0,
-            inactiveAnimal: calvesInactive || 0,
-            icon: 'calves.svg',
-          },
-        ]
-      : [];
-
-    // Create location with tenant-specific data
+    // Create location
     const newLocation = await createLocation({
       name: locationName,
       addressL1: address1,
@@ -121,9 +92,30 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       email: email || '',
       teamId,
       tenantType,
-      animals,
+      // Remove animals from here, will create below
       zones: isPPETenant && zones ? zones : [],
     });
+
+    // Create each animal as a record for this location
+    if (isFarmTenant && Array.isArray(animals)) {
+      for (const animal of animals) {
+        await prisma.animal.create({
+          data: {
+            name: animal.name || '',
+            icon: `${animal.type?.toLowerCase() || 'animal'}.svg`,
+            locationId: newLocation.id,
+            activeAnimal: animal.status?.toLowerCase() === 'active' ? 1 : 0,
+            inactiveAnimal: animal.status?.toLowerCase() === 'inactive' ? 1 : 0,
+            // Optional fields
+            // You may want to add breed, age, notes to the Animal model if not present
+            // For now, store in notes as JSON if not in schema
+            ...(animal.breed && { breed: animal.breed }),
+            ...(animal.age && { age: Number(animal.age) }),
+            ...(animal.notes && { notes: animal.notes }),
+          },
+        });
+      }
+    }
 
     // Get the location with its relationships
     const locationWithRelations = await prisma.location.findUnique({
