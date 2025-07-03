@@ -11,7 +11,7 @@
     "build": "prisma generate && prisma db push && npm run dynamicSeeding && next build",
     "start": "next start --port 8080",
     "check-types": "tsc --pretty --noEmit",
-    "dynamicSeeding": "cd dynamicSeeding && npx ts-node index.ts && cd ..",
+    "dynamicSeeding": "npx ts-node dynamicSeeding/index.ts",
     "check-format": "prettier --check .",
     "check-lint": "eslint -c eslint.config.cjs ./",
     "check-unused": "npx knip",

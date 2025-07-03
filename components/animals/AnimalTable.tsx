@@ -172,7 +172,7 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
           <select
             value={meta.limit}
             onChange={(e) => onLimitChange(parseInt(e.target.value))}
-            className="ml-4 select select-bordered select-xs bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
+            className="ml-4 select select-xs bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
           >
             <option value="10">10 per page</option>
             <option value="20">20 per page</option>

@@ -1,11 +1,11 @@
 /**
  * Main entry point for dynamic seeding
  */
-import { TENANT_TYPE } from './config';
 import { ensureTenantTypes } from './modules/tenantType';
 import { seedPPETenant } from './modules/ppeTenantSeeder';
 import { seedFarmTenant } from './modules/farmTenantSeeder';
 import { prisma } from './utils/helpers';
+import { TENANT_TYPE } from './config';
 
 /**
  * Main function to run the dynamic seeder
