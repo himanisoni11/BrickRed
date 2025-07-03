@@ -33,10 +33,10 @@ export const DATA_VOLUME = {
 
 // Time Range Configuration
 export const TIME_RANGE = {
-  daysOfData: 15, // Number of days to generate historical data
+  daysOfData: 0, // Number of days to generate historical data
   entriesPerDay: {
-    min: 5, // Minimum entries per day
-    max: 10, // Maximum entries per day
+    min: 0, // Minimum entries per day
+    max: 0, // Maximum entries per day
   },
 };
 

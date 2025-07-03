@@ -1,7 +1,7 @@
 /**
  * PPE Tenant seeding module
  */
-import { TENANT_TYPE } from '../config';
+import { DATABASE_OPTIONS, TENANT_TYPE } from '../config';
 import { cleanDatabase } from '../utils/helpers';
 import { createTeam, createAdminRole } from './team';
 import { createAdminUser } from './users';
@@ -18,8 +18,10 @@ export async function seedPPETenant() {
   console.log('Starting PPE tenant seeding...');
   
   try {
-    // Step 1: Clean database
-    await cleanDatabase();
+    // Step 1: Clean database optionally
+    if(DATABASE_OPTIONS.cleanBeforeSeeding) {
+      await cleanDatabase();
+    }
     
     // Step 2: Create team with PPE tenant type
     const team = await createTeam('PPE');
