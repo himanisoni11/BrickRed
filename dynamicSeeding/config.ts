@@ -49,5 +49,11 @@ export const RANDOMIZATION = {
 
 // Database Configuration
 export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: false, // Set to false to keep existing data
+  cleanBeforeSeeding: true, // Set to false to keep existing data
+};
+
+
+// FILTER_DEVICES Configuration
+export const FILTER_DEVICES = {
+  create: false, //set to create filter devices
 };

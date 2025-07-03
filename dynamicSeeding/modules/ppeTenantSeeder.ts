@@ -39,7 +39,7 @@ export async function seedPPETenant() {
     
     // Step 6: Create zones and devices
     const { zones, devices } = await createZonesAndDevices(locations, 'PPE');
-    
+  
     // Step 7: Create filter devices
     const filterDevices = await createFilterDevices(team.id);
     
