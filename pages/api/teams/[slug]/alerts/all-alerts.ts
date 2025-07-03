@@ -23,6 +23,26 @@ interface ViolationStats {
   [key: string]: number | Record<string, number> | any;
 }
 
+// Helper function for consistent case-insensitive violation checking
+function hasViolation(compliancesLower: Record<string, string>, field: string): boolean {
+  // Ensure we do case-insensitive lookup by converting field name to lowercase
+  const fieldLower = field.toLowerCase();
+  
+  // Check all possible capitalization variations
+  // 1. Direct lowercase match
+  if (compliancesLower[fieldLower] === 'No') return true;
+  
+  // 2. Try camelCase variation (first letter lowercase)
+  const camelCaseField = fieldLower.charAt(0).toLowerCase() + fieldLower.slice(1);
+  if (compliancesLower[camelCaseField] === 'No') return true;
+  
+  // 3. Try PascalCase variation (first letter uppercase)
+  const pascalCaseField = fieldLower.charAt(0).toUpperCase() + fieldLower.slice(1);
+  if (compliancesLower[pascalCaseField] === 'No') return true;
+  
+  return false;
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -234,10 +254,8 @@ export default async function handler(
       where.filterId = { in: zoneFilterIds };
     }
 
-    // Instead of directly counting by status, we need to process each compliance record
-    // and only count those that would actually become alerts
-
-    // Get all compliance records without pagination to calculate accurate status counts
+    // For pagination, we need to get all valid records with violations efficiently
+    // First, get all records that match our filters
     const allComplianceRecords = await prisma.pPECompliance.findMany({
       where: {
         filterId: { in: filterIds },
@@ -245,40 +263,50 @@ export default async function handler(
         ...(severity && typeof severity === 'string' && Object.values(Severity).includes(severity as Severity)
             ? { severity: severity as Severity }
             : {}),
-        ...(zone && { filterId: { in: zoneFilterIds } })
+        ...(zone && { filterId: { in: zoneFilterIds } }),
+        ...(status && typeof status === 'string' && {
+          ...(defaultStatus && status === defaultStatus.id 
+            ? { OR: [{ statusId: status }, { statusId: null }] } 
+            : { statusId: status })
+        })
       },
       include: {
         complianceStatus: true,
       },
+      orderBy: {
+        timestamp: 'desc',
+      },
     });
 
-    // Initialize status counts
+    // Initialize status counts and process all records to identify valid ones with violations
     const statusCounts: Record<string, number> = {};
-    // Initialize validRecordsCount which will replace totalComplianceRecords
     let validRecordsCount = 0;
+    
+    // This array will hold IDs of all valid records with violations in correct order
+    const validRecordIds: string[] = [];
 
-    // Process each compliance record using the same filtering logic as for alerts
+    // Process each record to check for violations
     for (const record of allComplianceRecords) {
       const compliances = record.compliances as Record<string, string>;
       
-      // Create a lowercase lookup map of compliances for case-insensitive matching
+      // Create a lowercase lookup map for case-insensitive matching
       const compliancesLower: Record<string, string> = {};
       Object.entries(compliances).forEach(([key, value]) => {
         compliancesLower[key.toLowerCase()] = value;
       });
       
-      // Check if the record has active violations - using case-insensitive matching
-      const hasViolations = Array.from(activeComplianceFields).some(field => {
-        const fieldLower = field.toLowerCase();
-        return compliancesLower[fieldLower] === 'No';
-      });
+      // Check if the record has active violations - using our consistent helper
+      const hasViolations = Array.from(activeComplianceFields).some(field => 
+        hasViolation(compliancesLower, field)
+      );
       
       // Check if the record has valid filter/location info
       const hasValidFilter = !!filterInfo[record.filterId];
       
-      // Only count records that would actually become alerts
+      // Only count and track records that have actual violations
       if (hasViolations && hasValidFilter) {
         validRecordsCount++;
+        validRecordIds.push(record.id);
         
         // Get status ID - either the record's status or default status
         const statusId = record.statusId || (defaultStatus ? defaultStatus.id : null);
@@ -294,7 +322,7 @@ export default async function handler(
       }
     }
     
-    // Use validRecordsCount instead of totalComplianceRecords
+    // Use validRecordsCount for pagination calculations
     const totalComplianceRecords = validRecordsCount;
 
     // Calculate total alerts across all statuses for the "All" tab
@@ -310,23 +338,51 @@ export default async function handler(
     violationStats._statusCounts = statusCounts;
     violationStats._totalAlerts = totalAllAlerts;
 
-    // Get the compliance records with pagination and filtering - keep existing logic
-    const complianceRecords = await prisma.pPECompliance.findMany({
-      where,
+    // Now get just the current page of records using the validRecordIds
+    const pageRecordIds = validRecordIds.slice(offsetNum, offsetNum + limitNum);
+    
+    // If there are no records for this page, return an empty array
+    if (pageRecordIds.length === 0) {
+      const uniqueZones = Object.values(filterInfo)
+        .map((info) => ({
+          id: info.zoneId,
+          name: info.zoneName,
+          locationId: info.locationId,
+          locationName: info.locationName,
+        }))
+        .filter(
+          (zone, index, self) => self.findIndex((z) => z.id === zone.id) === index
+        );
+        
+      return res.status(200).json({
+        alerts: [],
+        total: totalComplianceRecords,
+        limit: limitNum,
+        offset: offsetNum,
+        stats: violationStats,
+        zones: uniqueZones,
+        statuses: team.complianceStatuses,
+        severities: Object.values(Severity),
+      });
+    }
+    
+    // Fetch just the records for this page
+    const pageComplianceRecords = await prisma.pPECompliance.findMany({
+      where: {
+        id: { in: pageRecordIds }
+      },
       include: {
-        complianceStatus: true, // Include the related status
+        complianceStatus: true,
       },
       orderBy: {
         timestamp: 'desc',
       },
-      skip: offsetNum,
-      take: limitNum,
     });
-
-    // Process compliance records to create alerts - keep existing logic
+    
+    // Process the page records into alerts
     const alerts: Alert[] = [];
-
-    for (const record of complianceRecords) {
+    
+    for (const record of pageComplianceRecords) {
       const compliances = record.compliances as Record<string, string>;
       
       // Create a lowercase lookup map for case-insensitive matching
@@ -335,35 +391,21 @@ export default async function handler(
         compliancesLower[key.toLowerCase()] = value;
       });
 
-      // Find violations (non-compliant items) and filter by active PPE items
-      // using case-insensitive matching
+      // Find violations using our helper function
       const violations = Array.from(activeComplianceFields)
-        .filter(field => compliancesLower[field.toLowerCase()] === 'No')
+        .filter(field => hasViolation(compliancesLower, field))
         .map(field => {
-          // Track violation statistics - cast to number to fix the type issue
-          const itemName = ppeItemMap.get(field) || field.replace('Compliance', '');
-          if (typeof violationStats[itemName] === 'number') {
-            violationStats[itemName] = (violationStats[itemName] as number) + 1;
-          } else {
-            violationStats[itemName] = 1;
-          }
-
-          return itemName;
+          // Get the item name for display
+          return ppeItemMap.get(field) || field.replace('Compliance', '');
         });
 
-      // Skip if no active violations
-      if (violations.length === 0) {
-        continue;
-      }
-
+      // We already know these records have violations, but double-check
+      if (violations.length === 0) continue;
+      
       const filter = filterInfo[record.filterId];
+      if (!filter) continue;
 
-      // Skip if filter info not found
-      if (!filter) {
-        continue;
-      }
-
-      // Determine the status to use - either the record's status or the default status
+      // Determine status
       let alertStatus;
       if (record.complianceStatus) {
         alertStatus = {
@@ -374,7 +416,6 @@ export default async function handler(
           icon: record.complianceStatus.icon || undefined,
         };
       } else if (defaultStatus) {
-        // Use default status if the record doesn't have a status
         alertStatus = {
           id: defaultStatus.id,
           name: defaultStatus.name,

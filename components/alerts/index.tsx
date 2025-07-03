@@ -327,49 +327,7 @@ export const AlertsComponent: React.FC = () => {
     setCurrentPage(1); // Reset to first page when removing filters
   };
 
-  // Strengthen the check for empty statuses
-  if (!isLoading && !isStatusesLoading && !error && !statusesError && Array.isArray(statuses) && statuses.length === 0) {
-    return (
-      <div className="px-4 sm:px-6 lg:px-8 py-8">
-        <Card>
-          <Card.Body>
-            <div className="text-center py-10">
-              <div className="mx-auto w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center mb-4">
-                <ExclamationCircleIcon className="h-12 w-12 text-gray-400" aria-hidden="true" />
-              </div>
-              <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">{t('no-statuses-defined')}</h3>
-              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
-                {t('alerts-require-statuses')}
-              </p>
-              <div className="mt-6 flex flex-col items-center space-y-4">
-                <Link href={`/teams/${teamSlug}/settings`} passHref>
-                  <ButtonFromTheme
-                    className="gap-2"
-                    icon={<PlusIcon className="h-5 w-5" aria-hidden="true" />}
-                  >
-                    {t('go-to-status-settings')}
-                  </ButtonFromTheme>
-                </Link>
-                <div className="flex items-center w-full">
-                  <div className="mx-4 border-t border-gray-300 flex-grow"></div>
-                  <span className="text-sm text-gray-500">{t('or')}</span>
-                  <div className="mx-4 border-t border-gray-300 flex-grow"></div>
-                </div>
-                <ButtonFromTheme
-                  onClick={addDefaultStatuses}
-                  loading={isAddingDefaultStatuses}
-                  className="gap-2"
-                  icon={<CheckCircleIcon className="h-5 w-5" aria-hidden="true" />}
-                >
-                  {t('add-default-statuses')}
-                </ButtonFromTheme>
-              </div>
-            </div>
-          </Card.Body>
-        </Card>
-      </div>
-    );
-  }
+
 
   // Get tenant type information
   const { tenantType } = useTenantAccess();
@@ -423,6 +381,50 @@ export const AlertsComponent: React.FC = () => {
       />
     );
   };
+
+    // Strengthen the check for empty statuses
+  if (!isLoading && !isStatusesLoading && !error && !statusesError && Array.isArray(statuses) && statuses.length === 0) {
+    return (
+      <div className="px-4 sm:px-6 lg:px-8 py-8">
+        <Card>
+          <Card.Body>
+            <div className="text-center py-10">
+              <div className="mx-auto w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                <ExclamationCircleIcon className="h-12 w-12 text-gray-400" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">{t('no-statuses-defined')}</h3>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+                {t('alerts-require-statuses')}
+              </p>
+              <div className="mt-6 flex flex-col items-center space-y-4">
+                <Link href={`/teams/${teamSlug}/settings`} passHref>
+                  <ButtonFromTheme
+                    className="gap-2"
+                    icon={<PlusIcon className="h-5 w-5" aria-hidden="true" />}
+                  >
+                    {t('go-to-status-settings')}
+                  </ButtonFromTheme>
+                </Link>
+                <div className="flex items-center w-full">
+                  <div className="mx-4 border-t border-gray-300 flex-grow"></div>
+                  <span className="text-sm text-gray-500">{t('or')}</span>
+                  <div className="mx-4 border-t border-gray-300 flex-grow"></div>
+                </div>
+                <ButtonFromTheme
+                  onClick={addDefaultStatuses}
+                  loading={isAddingDefaultStatuses}
+                  className="gap-2"
+                  icon={<CheckCircleIcon className="h-5 w-5" aria-hidden="true" />}
+                >
+                  {t('add-default-statuses')}
+                </ButtonFromTheme>
+              </div>
+            </div>
+          </Card.Body>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
