@@ -2,7 +2,7 @@
 export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `Titan America`; // Will be used for team name
+export const COMPANY_NAME = `UNACEM`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
@@ -23,12 +23,12 @@ export const ADMIN_USER = {
 
 // Data Volume Configuration
 export const DATA_VOLUME = {
-  locations: 4, // Number of locations to create
-  zonesPerLocation: 4, // Number of zones per location
-  devicesPerZone: 2, // Number of devices (cameras) per zone
-  workersCount: 10, // Number of workers for PPE compliance data
+  locations: 13, // Number of locations to create
+  zonesPerLocation: 1, // Number of zones per location
+  devicesPerZone: 1, // Number of devices (cameras) per zone
+  workersCount: 0, // Number of workers for PPE compliance data
   livestockCount: 3, // Number of livestock types for Farm tenant
-  ppeItemsCount: 3, // Number of active PPE items for PPE tenant
+  ppeItemsCount: 2, // Number of active PPE items for PPE tenant
 };
 
 // Time Range Configuration
