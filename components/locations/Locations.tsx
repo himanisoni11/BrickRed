@@ -89,7 +89,7 @@ const Locations = () => {
     router.push({ pathname: `/teams/${slug}/live-monitoring` });
   };
 
-  const ROWS_PER_PAGE = 3;
+  const ROWS_PER_PAGE = 10;
   const filteredLocations = locations
     ? locations.filter((location) =>
       location.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -297,7 +297,7 @@ const Locations = () => {
           </div>
         </div>
         {totalPages > 1 && (
-          <div className="flex justify-center w-full mt-4">
+          <div className="flex justify-end w-full mt-4">
             <ZoneGridPagination
               currentPage={page}
               totalPages={totalPages}

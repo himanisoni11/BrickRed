@@ -1,36 +1,24 @@
 import React from 'react';
 import { FormikProps } from 'formik';
-import { useTenantAccess } from 'utils/tenantAccess';
-import { WithLoadingAndError } from '../shared';
 
 interface LocationFormProps {
   formik: FormikProps<any>;
   inputClass: string;
   groupFieldClass: string;
+  locationTypeName: string; // new prop
 }
 
 const LocationForm: React.FC<LocationFormProps> = ({
   formik,
   inputClass,
   groupFieldClass,
+  locationTypeName,
 }) => {
-    // Get tenant type access information
-    const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
-    const isFarmTenant = tenantType === 'Farm';
-    const isPPETenant = tenantType === 'PPE';
-  
-    // Function to get location type name based on tenant
-    const getLocationTypeName = () => {
-      if (isPPETenant) return 'Facility';
-      if (isFarmTenant) return 'Farm';
-      return 'Location';
-    };
   return (
-    <WithLoadingAndError isLoading={isTenantLoading} error={null}>
-      <div className={groupFieldClass}>
-      <h2 className="font-bold">{getLocationTypeName()} Information</h2>
+    <div className={groupFieldClass}>
+      <h2 className="font-bold">{locationTypeName} Information</h2>
       <label className="flex flex-col w-full gap-2">
-        <span className="text-textColor">{getLocationTypeName()} Name</span>
+        <span className="text-textColor">{locationTypeName} Name</span>
         <input
           type="text"
           name="name"
@@ -44,7 +32,7 @@ const LocationForm: React.FC<LocationFormProps> = ({
         )}
       </label>
       <label className="flex flex-col w-full">
-        <span className="text-textColor">Address of the {getLocationTypeName()}</span>
+        <span className="text-textColor">Address of the {locationTypeName}</span>
         <div className="flex flex-col mt-2 gap-4">
           <input
             className={inputClass + " w-full"}
@@ -103,7 +91,6 @@ const LocationForm: React.FC<LocationFormProps> = ({
         </div>
       </label>
     </div>
-    </WithLoadingAndError>
   );
 };
 

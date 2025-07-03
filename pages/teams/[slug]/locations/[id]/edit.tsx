@@ -29,6 +29,7 @@ import { useTenantAccess } from 'utils/tenantAccess';
 import ZonesSection from '@/components/zones/ZonesSection';
 import ZoneForm from '@/components/zones/ZoneForm';
 import { Zone } from 'services/zoneService';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 const EditLocation = () => {
   const router = useRouter();
@@ -40,13 +41,14 @@ const EditLocation = () => {
   const [selectedZone, setSelectedZone] = useState<Partial<Zone>>(
     {} as Partial<Zone>
   );
-  const { canAccess } = useCanAccess();
+  const { canAccess, isLoading: isPermissionsLoading } = useCanAccess();
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
 
   // Get tenant type access information
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
   const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
+  const locationTypeName = isPPETenant ? 'Facility' : isFarmTenant ? 'Farm' : 'Location';
 
   // Function to get location type name based on tenant
   const getLocationTypeName = () => {
@@ -150,7 +152,7 @@ const EditLocation = () => {
   }, [locationUsers, isUsersLoading]);
 
   const groupFieldClass =
-    'bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white dark:bg-surfaceColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
 
@@ -268,38 +270,58 @@ const EditLocation = () => {
 
   const isAccessible = canAccess('location', ['update']);
 
-  if (
-    isLocationLoading ||
-    isLoading ||
-    isUpdating ||
-    isUserUpdateProcessing ||
-    isTenantLoading
-  ) {
-    return <Loading />;
-  }
-
-  if (isLocationError) {
-    return <Error message={isLocationError.message} />;
-  }
 
   if (!isAccessible) {
-    return <p>You do not have access to edit this location.</p>;
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] bg-[#f6f6fa] dark:bg-backgroundColor p-4 md:p-8 rounded-[20px] border dark:border-borderColor">
+        <div className="w-16 h-16 mb-4 flex items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-8 w-8 text-red-600 dark:text-red-300"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+        </div>
+        <h2 className="text-xl md:text-2xl font-bold text-[#17355D] dark:text-white mb-2 text-center">
+          Access Restricted
+        </h2>
+        <p className="text-[#5E6C84] dark:text-gray-300 text-center max-w-md mb-6">
+          You do not have permission to create a new location. Please contact
+          your administrator for access.
+        </p>
+        <ButtonFromTheme
+          onClick={() => router.back()}
+          className="bg-[#16355D] hover:bg-[#BA2025] text-white dark:text-black py-2 px-6 rounded-md transition-colors w-full md:w-auto"
+        >
+          Go Back
+        </ButtonFromTheme>
+      </div>
+    );
   }
 
-  const combinedError = updateError || userManagementError;
+  const combinedError = updateError || userManagementError || isLocationError;
+  const combinedLoading = isUpdating || isUserUpdateProcessing || isTenantLoading || isPermissionsLoading || isLocationLoading || isUsersLoading;
 
   return (
     <WithLoadingAndError
-      isLoading={isUpdating || isUserUpdateProcessing}
+      isLoading={combinedLoading}
       error={combinedError}
     >
       <form
         onSubmit={formik.handleSubmit}
         className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-w-full">
           <LocationHeader
-            title={`Edit ${getLocationTypeName()}`}
+            title={`Edit ${locationTypeName}`}
             subtitle={`Update the details of ${locationDetails?.name}`}
             onBack={() => router.back()}
             actionLabel="Cancel"
@@ -309,6 +331,7 @@ const EditLocation = () => {
             formik={formik}
             inputClass={inputClass}
             groupFieldClass={groupFieldClass}
+            locationTypeName={locationTypeName}
           />
 
           <ContactInfoForm

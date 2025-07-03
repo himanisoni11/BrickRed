@@ -25,7 +25,7 @@ const NewUser = () => {
   const { sendInvitation } = useTeamInvitation();
 
   const groupFieldClass =
-    'bg-surfaceColor text-headerColor border border-borderColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white text-headerColor border border-borderColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
   const inputClass =
     'w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500';
   const router = useRouter();
@@ -161,7 +161,7 @@ const NewUser = () => {
           <h2 className="font-bold">New User Details</h2>
           <div className="flex gap-10 mr-10">
             <label className="flex flex-1 flex-col w-1/2 gap-2">
-              First Name
+              First Name *
               <input
                 type="text"
                 name="firstName"
@@ -172,7 +172,7 @@ const NewUser = () => {
               />
             </label>
             <label className="flex flex-1 flex-col w-1/2 gap-2">
-              Last Name
+              Last Name *
               <input
                 type="text"
                 name="lastName"
@@ -185,7 +185,7 @@ const NewUser = () => {
           </div>
           <div className="flex gap-10 mr-10">
             <label className=" flex-1 flex flex-col w-1/2 gap-2">
-              Display Name
+              Display Name *
               <input
                 type="text"
                 name="dislplayName"
@@ -202,7 +202,7 @@ const NewUser = () => {
           <h2 className="text-poppins font-semibold">Contact Information</h2>
           <div className="flex gap-20">
             <label className="flex flex-col flex-1 gap-2">
-              Phone Number
+              Phone Number *
               <input
                 type="number"
                 className={inputClass}
@@ -242,7 +242,7 @@ const NewUser = () => {
           </div>
           <div className="flex gap-20">
             <label className="flex flex-col flex-1 gap-2">
-              Email
+              Email *
               <input
                 type="email"
                 className={inputClass}
@@ -270,7 +270,7 @@ const NewUser = () => {
           <h2 className="font-bold">Role</h2>
           <div className="flex gap-10 mr-10">
             <label className="flex flex-1 flex-col w-1/2 gap-2">
-              Select Role
+              Select Role *
               <select
                 name="role"
                 className={`${inputClass} bg-backgroundColor text-textColor`}
@@ -365,7 +365,7 @@ const NewUser = () => {
         </div>
         <div className="flex gap-4 px-4">
           <ButtonFromTheme
-            onClick={formik.handleSubmit}
+            type="submit"
             className="hover:cursor-pointer text-white py-2 px-8 rounded-md"
           >
             Create User

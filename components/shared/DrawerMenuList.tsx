@@ -17,12 +17,13 @@ import { BsFileEarmarkBarGraph } from 'react-icons/bs';
 import { GrMultiple } from "react-icons/gr";
 import { IconType } from 'react-icons';
 import { ForwardRefExoticComponent, SVGProps, RefAttributes } from 'react';
-import { useTenantAccess, useVendorSettings } from 'utils/tenantAccess';
+import { useHerdManagement, useTenantAccess, useVendorSettings } from 'utils/tenantAccess';
 import { HiOutlineUserAdd } from "react-icons/hi";
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { TbAlertSquareRounded } from "react-icons/tb";
 import { MdOutlineMap } from "react-icons/md";
 import { TbReportAnalytics } from "react-icons/tb";
+import { PiCow } from "react-icons/pi";
 
 // Define a type that can be either IconType or Heroicon component
 type IconComponent =
@@ -68,8 +69,11 @@ const DrawerMenuList = () => {
   const secondaryColor = theme?.secondaryColor;
 
   // Use the tenant access hook to determine feature visibility
-
   const { tenantType } = useTenantAccess('dashboard');
+
+  // Move these hooks here before they're used in dashboardGroupItems
+  const { isTeamUsingVendors } = useVendorSettings({ teamSlug });
+  const { isTeamUsingHerdManagement } = useHerdManagement({ teamSlug });
 
   // Get the location section name based on tenant type
   const getLocationSectionName = (): string => {
@@ -81,6 +85,7 @@ const DrawerMenuList = () => {
   // Get the warehouse section name based on tenant type
   const getWarehouseName = (): string => {
     if (tenantType === 'PPE') return 'Warehouse';
+    if (tenantType === 'Farm') return 'Storage';
     return 'Storage';
   };
 
@@ -126,6 +131,16 @@ const DrawerMenuList = () => {
       icon: BsClipboard2Data,
       tenantTypes: ['Farm'],
     },
+    {
+      name: 'Herd Management',
+      id: 6,
+      slug: 'herd-management',
+      href: currentTeam ? `/teams/${currentTeam.slug}/manage` : '#',
+      icon: PiCow,
+      tenantTypes: ['Farm'],
+      requiresFeature: 'herdManagement',
+    },
+    
   ];
 
   // Alert management group items
@@ -221,8 +236,10 @@ const DrawerMenuList = () => {
 
   // Add dashboard group for tenant type if at least one item is accessible
   if (tenantType) {
-    const filteredItems = dashboardGroupItems.filter((item) =>
-      item.tenantTypes.includes(tenantType)
+    const filteredItems = dashboardGroupItems.filter((item) => 
+      item.tenantTypes.includes(tenantType) && 
+      (!item.requiresFeature || 
+        (item.requiresFeature === 'herdManagement' && isTeamUsingHerdManagement))
     );
 
     if (filteredItems.length > 0) {
@@ -258,8 +275,6 @@ const DrawerMenuList = () => {
       });
     }
   }
-
-  const { isTeamUsingVendors } = useVendorSettings({ teamSlug });
 
   if (tenantType === 'Farm' && isTeamUsingVendors) {
     locationItems.push(vendorItem);

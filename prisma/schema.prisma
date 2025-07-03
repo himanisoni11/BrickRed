@@ -202,17 +202,18 @@ model Subscription {
 }
 
 model Team {
-  id                 String               @id @default(uuid())
+  id                 String                 @id @default(uuid())
   name               String
-  slug               String               @unique
-  domain             String?              @unique
-  defaultRole        Role                 @default(MEMBER)
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @default(now())
+  slug               String                 @unique
+  domain             String?                @unique
+  defaultRole        Role                   @default(MEMBER)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @default(now())
   billingId          String?
   billingProvider    String?
   tenantTypeId       String?
-  useVendors         Boolean              @default(false)
+  useVendors         Boolean                @default(false)
+  useHerdManagement  Boolean                @default(true)
   apiKeys            ApiKey[]
   invitations        Invitation[]
   availableLicenses  License[]
@@ -220,7 +221,7 @@ model Team {
   Notification       Notification[]
   purchasedLicenses  PurchasedLicense[]
   reports            Report[]
-  TenantType         TenantType?          @relation(fields: [tenantTypeId], references: [id])
+  TenantType         TenantType?            @relation(fields: [tenantTypeId], references: [id])
   members            TeamMember[]
   teamPPEItem        TeamPPEItem[]
   teamRoles          TeamRole[]
@@ -229,6 +230,8 @@ model Team {
   teamLivestockItem  TeamLivestockItem[]
   LivestockDetection LivestockDetection[]
   complianceStatuses TeamComplianceStatus[]
+  herds               Herd[]                 // Add this line for the relation from Team to Herd
+  animals             AnimalHM[]             // Add this line for the relation from Team to AnimalHM
 
   @@index([billingId])
   @@index([tenantTypeId])
@@ -376,7 +379,7 @@ model TeamLivestockItem {
   livestockId String
   active      Boolean   @default(true)
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  updatedAt   DateTime  @default(now()) @updatedAt
   livestock   Livestock @relation(fields: [livestockId], references: [id], onDelete: Cascade)
   team        Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
@@ -431,7 +434,7 @@ model Notification {
   title     String?
   teamId    String
   createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
+  updatedAt DateTime           @default(now())
   expiresAt DateTime?
   isGlobal  Boolean            @default(false)
   metadata  Json?
@@ -521,19 +524,19 @@ model FilterDevice {
 }
 
 model PPECompliance {
-  id                 String           @id @default(uuid())
-  workerId           String
-  filterId           String
-  timestamp          DateTime
-  compliances        Json?
-  imageUrl           String?          // Added optional image URL for the detection
-  severity           Severity         @default(NOT_SET)  
-  statusId           String?          // Changed from enum to string reference
-  comments           Json?            // Add comments field to store comments history as JSON
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime         @updatedAt
-  filterDevice       FilterDevice     @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
-  complianceStatus   TeamComplianceStatus? @relation(fields: [statusId], references: [id], onDelete: SetNull)
+  id               String                @id @default(uuid())
+  workerId         String
+  filterId         String
+  timestamp        DateTime
+  compliances      Json?
+  imageUrl         String? // Added optional image URL for the detection
+  severity         Severity              @default(NOT_SET)
+  statusId         String? // Changed from enum to string reference
+  comments         Json? // Add comments field to store comments history as JSON
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  filterDevice     FilterDevice          @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
+  complianceStatus TeamComplianceStatus? @relation(fields: [statusId], references: [id], onDelete: SetNull)
 
   @@index([workerId])
   @@index([filterId])
@@ -542,19 +545,19 @@ model PPECompliance {
 }
 
 model TeamComplianceStatus {
-  id           String          @id @default(uuid())
-  name         String          // Display name like "Pending", "Resolved", etc.
-  code         String          // System name (uppercase, no spaces)
-  description  String?
-  color        String?         // Color code for UI display
-  icon         String?         // Icon name/path
-  isDefault    Boolean         @default(false) // Is this the default status?
-  order        Int             @default(0)     // For display ordering
-  teamId       String
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  team         Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  compliances  PPECompliance[]
+  id          String          @id @default(uuid())
+  name        String // Display name like "Pending", "Resolved", etc.
+  code        String // System name (uppercase, no spaces)
+  description String?
+  color       String? // Color code for UI display
+  icon        String? // Icon name/path
+  isDefault   Boolean         @default(false) // Is this the default status?
+  order       Int             @default(0) // For display ordering
+  teamId      String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @default(now())
+  team        Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  compliances PPECompliance[]
 
   @@unique([teamId, code]) // Each team can have only one status with a specific code
   @@index([teamId])
@@ -578,7 +581,7 @@ model PPEItem {
   name        String        @unique
   description String?
   createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  updatedAt   DateTime      @default(now()) @updatedAt
   teamPPEItem TeamPPEItem[]
 }
 
@@ -588,7 +591,7 @@ model TeamPPEItem {
   ppeItemId String
   active    Boolean     @default(true)
   createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  updatedAt DateTime    @default(now()) @updatedAt
   devicePPE DevicePPE[]
   ppeItem   PPEItem     @relation(fields: [ppeItemId], references: [id], onDelete: Cascade)
   team      Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -609,7 +612,7 @@ model Report {
   fileSize    Int?
   pages       Int              @default(1)
   createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  updatedAt   DateTime         @default(now())
   generatedOn DateTime         @default(now())
   team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
   downloads   ReportDownload[]
@@ -822,7 +825,7 @@ model LocationVendor {
 }
 
 model LivestockDetection {
-  id                String             @id @default(uuid())
+  id                String          @id @default(uuid())
   vendorId          String
   teamId            String
   filterId          String
@@ -830,11 +833,11 @@ model LivestockDetection {
   filterRunTimeMs   Int
   type              String
   count             Int
-  manualCount       Int?               // Added manual count field as nullable integer
+  manualCount       Int? // Added manual count field as nullable integer
   averageConfidence Float
-  status            DetectionStatus    @default(PENDING) // Added status enum with default value
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  status            DetectionStatus @default(PENDING) // Added status enum with default value
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @default(now()) @updatedAt
 
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
   vendor       Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
@@ -861,4 +864,247 @@ enum Severity {
   MEDIUM
   HIGH
   CRITICAL
+}
+
+// --- Enums ---
+
+// Sex of the animal
+enum Sex {
+  Male
+  Female
+}
+
+// Current status of the animal
+enum AnimalStatus {
+  Active // Currently in the herd
+  Sold // Sold out of the herd
+  Deceased // Deceased
+  Cull // Removed from herd due to culling decision
+}
+
+// Type of health record event
+enum HealthRecordType {
+  Vaccination
+  Treatment
+  Illness
+  Injury
+  Procedure // e.g., dehorning, castration
+}
+
+// Type of breeding (e.g., Natural Service, Artificial Insemination)
+enum BreedingType {
+  Natural
+  AI // Artificial Insemination
+  ET // Embryo Transfer
+}
+
+// Ease of calving
+enum CalvingEase {
+  Easy
+  Moderate
+  Difficult
+  Assisted // Required assistance but not necessarily difficult
+  CSection // C-section performed
+}
+
+// Pregnancy status of a female animal
+enum PregnancyStatus {
+  Pregnant
+  Open // Not pregnant
+  Aborted
+  Unknown // Status not yet determined
+}
+
+// --- Models ---
+
+// Represents an individual animal in the herd
+model AnimalHM {
+  id          String       @id @default(cuid())
+  tagNumber   String       @unique // Unique identifier for the animal (e.g., ear tag)
+  name        String? // Optional user-friendly name
+  sex         Sex
+  dateOfBirth DateTime
+  status      AnimalStatus @default(Active)
+  notes       String?      @db.Text // General notes about the animal
+
+  // Financial and acquisition details
+  acquisitionDate DateTime?
+  acquisitionCost Float?
+  saleDate        DateTime?
+  salePrice       Float?
+  causeOfDeath    String? // If status is Deceased
+
+  // Performance weights (specific key weights often tracked)
+  birthWeight    Float?
+  weaningWeight  Float?
+  yearlingWeight Float?
+  currentWeight  Float? // Could be updated manually or by latest WeightRecord
+
+  // Image URL for the animal's photo
+  imageUrl String?
+
+  // Relationships
+  breedId String?
+  breed   Breed?  @relation(fields: [breedId], references: [id])
+
+  // Parentage (self-referencing)
+  damId            String?
+  dam              AnimalHM?  @relation("OffspringFromDam", fields: [damId], references: [id])
+  offspringFromDam AnimalHM[] @relation("OffspringFromDam")
+
+  sireId            String?
+  sire              AnimalHM?  @relation("OffspringFromSire", fields: [sireId], references: [id])
+  offspringFromSire AnimalHM[] @relation("OffspringFromSire")
+
+  // Current pasture location
+  currentPastureId String?
+  currentPasture   Pasture? @relation(fields: [currentPastureId], references: [id])
+
+  // Related records
+  healthRecords         HealthRecord[]
+  weightRecords         WeightRecord[]
+  breedingRecordsAsCow  BreedingRecord[] @relation("CowBreedingRecords")
+  breedingRecordsAsSire BreedingRecord[] @relation("SireBreedingRecords")
+  calves                BreedingRecord[] @relation("CalfFromBreeding")
+
+  // Direct relation to Team (required)
+  teamId String
+  team   Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  // Optional relation to Herd
+  herdId String?
+  herd   Herd?   @relation(fields: [herdId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teamId])
+  @@index([herdId])
+}
+
+// Represents different breeds of cattle
+model Breed {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+
+  animals AnimalHM[] // Animals of this breed
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+// Represents different pastures or locations where cattle are kept
+model Pasture {
+  id        String  @id @default(cuid())
+  name      String  @unique // e.g., "North Field", "Barn Lot"
+  location  String? // Physical address or description
+  sizeAcres Float? // Size of the pasture in acres
+
+  animals AnimalHM[] // Animals currently in this pasture
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+// Records health-related events for an animal (vaccinations, treatments, illnesses)
+model HealthRecord {
+  id             String           @id @default(cuid())
+  recordDate     DateTime
+  type           HealthRecordType
+  diagnosis      String? // For illness/injury
+  notes          String?          @db.Text // Specific notes for this record
+  cost           Float?
+  administeredBy String? // Who administered the treatment/vaccine
+  withdrawalDate DateTime? // Date until which meat/milk withdrawal is required (if applicable)
+
+  // Relationships
+  animalId String
+  animal   AnimalHM @relation(fields: [animalId], references: [id])
+
+  medicationId String? // Optional: link to a specific medication
+  medication   Medication? @relation(fields: [medicationId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Details about a specific medication or vaccine
+model Medication {
+  id                   String  @id @default(cuid())
+  name                 String  @unique
+  description          String? @db.Text
+  manufacturer         String?
+  dosageInstructions   String? // How to administer
+  withdrawalPeriodDays Int? // Days of withdrawal for meat/milk
+
+  healthRecords HealthRecord[] // Health records using this medication
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+// Records weight measurements for an animal
+model WeightRecord {
+  id         String   @id @default(cuid())
+  recordDate DateTime
+  weightLbs  Float // Weight in pounds
+  notes      String?
+
+  // Relationships
+  animalId String
+  animal   AnimalHM @relation(fields: [animalId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+// Records breeding and calving events for female animals
+model BreedingRecord {
+  id                  String           @id @default(cuid())
+  breedingDate        DateTime
+  breedingType        BreedingType
+  expectedCalvingDate DateTime?
+  pregnancyCheckDate  DateTime?
+  pregnancyStatus     PregnancyStatus?
+
+  calvingDate  DateTime? // Actual calving date
+  calvingEase  CalvingEase?
+  calvingNotes String?      @db.Text
+
+  // Relationships
+  cowId String
+  cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id])
+
+  sireId String // The sire used for this breeding event
+  sire   AnimalHM @relation("SireBreedingRecords", fields: [sireId], references: [id])
+
+  // The calf resulting from this breeding event (if any)
+  calfId String?   @unique // A calf is born from only one breeding record
+  calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Ensures a unique breeding record for a cow and sire on a given date,
+  // although exact uniqueness might depend on system needs (e.g., multiple breedings per day).
+  // @unique([cowId, sireId, breedingDate]) // Uncomment if this combination must be unique
+}
+
+// Represents a group or specific management unit of animals
+model Herd {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String? @db.Text
+
+  // Add teamId and relation to Team
+  teamId      String
+  team        Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  animals     AnimalHM[] // Add this line for the relation from Herd to AnimalHM
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([teamId])
 }
