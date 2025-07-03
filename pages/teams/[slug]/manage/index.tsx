@@ -22,6 +22,7 @@ import {
   UserGroupIcon,
   MapPinIcon
 } from '@heroicons/react/24/outline';
+import { Loading } from '@/components/shared';
 
 export default function ManageIndex() {
   const router = useRouter();
@@ -92,9 +93,7 @@ export default function ManageIndex() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-pulse text-textColor">Loading dashboard data...</div>
-      </div>
+      <Loading />
     );
   }
 

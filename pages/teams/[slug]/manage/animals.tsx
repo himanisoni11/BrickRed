@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import useAnimals, { AnimalsFilters } from 'hooks/herdManagement/useAnimals';
 import { useBreeds } from 'hooks/herdManagement/useBreeds';
 import { useHerds } from 'hooks/herdManagement/useHerds';
@@ -37,6 +37,7 @@ export default function AnimalsPage() {
   // State for form and filters
   const [editId, setEditId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isBreedFormModalOpen, setIsBreedFormModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -44,7 +45,16 @@ export default function AnimalsPage() {
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [herdFilter, setHerdFilter] = useState<string>('');
 
-  // Apply filters when they change
+  // Debounce search term to prevent excessive API calls
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300); // 300ms delay
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Apply filters when they change (using debounced search term)
   useEffect(() => {
     const newFilters: Partial<AnimalsFilters> = {};
     
@@ -52,17 +62,20 @@ export default function AnimalsPage() {
     if (sexFilter) newFilters.sex = sexFilter;
     if (breedFilter) newFilters.breedId = breedFilter;
     if (herdFilter) newFilters.herdId = herdFilter;
-    if (searchTerm) {
-      // Check if search term looks like a tag number or name
-      if (/^\d+$/.test(searchTerm)) {
-        newFilters.tagNumber = searchTerm;
-      } else {
-        newFilters.name = searchTerm;
-      }
+    if (debouncedSearchTerm) {
+      // Use the general search parameter for partial matching across both fields
+      newFilters.search = debouncedSearchTerm;
+    }
+    
+    // Clear search filters if search term is empty
+    if (!debouncedSearchTerm) {
+      newFilters.search = undefined;
+      newFilters.tagNumber = undefined;
+      newFilters.name = undefined;
     }
     
     updateFilters(newFilters);
-  }, [statusFilter, sexFilter, breedFilter, herdFilter, searchTerm, updateFilters]);
+  }, [statusFilter, sexFilter, breedFilter, herdFilter, debouncedSearchTerm, updateFilters]);
 
   // Handle table header click for sorting
   const handleTableHeaderClick = (columnName: string) => {
@@ -245,10 +258,22 @@ export default function AnimalsPage() {
 
   const handleClearFilters = () => {
     setSearchTerm('');
+    setDebouncedSearchTerm('');
     setStatusFilter('');
     setSexFilter('');
     setBreedFilter('');
     setHerdFilter('');
+    
+    // Clear all filters immediately
+    updateFilters({
+      status: undefined,
+      sex: undefined,
+      breedId: undefined,
+      herdId: undefined,
+      tagNumber: undefined,
+      name: undefined,
+      search: undefined,
+    });
   };
 
   // Handler for Add New Breed
