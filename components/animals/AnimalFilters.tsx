@@ -46,7 +46,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
           <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
           <input
             type="search"
-            placeholder="Search by tag or name"
+            placeholder="Search animals by tag number or name..."
             value={searchTerm}
             onChange={e => onSearchChange(e.target.value)}
             className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"

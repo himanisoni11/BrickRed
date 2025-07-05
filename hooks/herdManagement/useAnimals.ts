@@ -36,6 +36,7 @@ export interface AnimalsFilters {
   currentPastureId?: string | string[];
   tagNumber?: string;
   name?: string;
+  search?: string; // General search parameter
   limit?: number;
   offset?: number;
   sort?: string;
@@ -87,16 +88,37 @@ export default function useAnimals(teamSlug: string) {
       return res.json();
     });
 
-  const { data, error, mutate, isLoading } = useSWR<AnimalsResponse>(fetchUrl, fetcher);
+  const { data, error, mutate, isLoading } = useSWR<AnimalsResponse>(
+    fetchUrl, 
+    fetcher,
+    {
+      keepPreviousData: true, // Keep previous data while fetching new data
+      revalidateOnFocus: false, // Don't refetch when window regains focus
+      dedupingInterval: 1000, // Dedupe requests within 1 second
+    }
+  );
 
   // Update filters with partial updates
   const updateFilters = useCallback((newFilters: Partial<AnimalsFilters>) => {
     setFilters(prev => {
-      // If changing filters, reset to first page
+      const updatedFilters = { ...prev };
+      
+      // Apply new filters
+      Object.entries(newFilters).forEach(([key, value]) => {
+        if (value === undefined) {
+          // Remove the filter if value is undefined
+          delete updatedFilters[key as keyof AnimalsFilters];
+        } else {
+          (updatedFilters as any)[key] = value;
+        }
+      });
+      
+      // If changing filters (not just offset/limit), reset to first page
       if (Object.keys(newFilters).some(key => key !== 'offset' && key !== 'limit')) {
-        return { ...prev, ...newFilters, offset: 0 };
+        updatedFilters.offset = 0;
       }
-      return { ...prev, ...newFilters };
+      
+      return updatedFilters;
     });
   }, []);
 

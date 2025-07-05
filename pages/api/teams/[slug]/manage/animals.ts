@@ -71,6 +71,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       herdId,
       tagNumber,
       name,
+      search,
       limit = '20',
       offset = '0',
       sort = 'tagNumber',
@@ -90,9 +91,19 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     if (currentPastureId) where.currentPastureId = Array.isArray(currentPastureId) ? { in: currentPastureId } : currentPastureId;
     if (herdId) where.herdId = Array.isArray(herdId) ? { in: herdId } : herdId;
     
-    // Search filters
-    if (tagNumber) where.tagNumber = { contains: Array.isArray(tagNumber) ? tagNumber[0] : tagNumber };
-    if (name) where.name = { contains: Array.isArray(name) ? name[0] : name };
+    // Search filters - support both individual and combined search
+    if (search) {
+      // General search across both tagNumber and name
+      const searchTerm = Array.isArray(search) ? search[0] : search;
+      where.OR = [
+        { tagNumber: { contains: searchTerm, mode: 'insensitive' } },
+        { name: { contains: searchTerm, mode: 'insensitive' } }
+      ];
+    } else {
+      // Individual field searches (for backward compatibility)
+      if (tagNumber) where.tagNumber = { contains: Array.isArray(tagNumber) ? tagNumber[0] : tagNumber, mode: 'insensitive' };
+      if (name) where.name = { contains: Array.isArray(name) ? name[0] : name, mode: 'insensitive' };
+    }
 
     // Build include options for related data
     const include: any = {};
