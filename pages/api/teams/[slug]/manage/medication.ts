@@ -39,19 +39,12 @@ export default async function handler(
 
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   let { slug } = req.query;
-  const { herdId } = req.query;
   
   if (Array.isArray(slug)) slug = slug[0];
   if (!slug || typeof slug !== 'string') {
     return res
       .status(400)
       .json({ error: { message: 'Team slug is required.' } });
-  }
-  
-  if (!herdId || typeof herdId !== 'string') {
-    return res
-      .status(400)
-      .json({ error: { message: 'Herd ID is required.' } });
   }
   
   const teamMember = await throwIfNoTeamAccess(req, res);
@@ -61,7 +54,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Authentication failed.' } });
   throwIfNotAllowed(teamMember, 'LOCATION', 'read');
   
-  // Get team and verify herd belongs to team
+  // Get team
   const team = await prisma.team.findUnique({
     where: { slug },
     select: { id: true },
@@ -69,20 +62,13 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!team)
     return res.status(404).json({ error: { message: 'Team not found.' } });
 
-  // Verify herd belongs to team
-  const herd = await prisma.herd.findFirst({
-    where: { 
-      id: herdId,
-      teamId: team.id 
-    },
-    select: { id: true },
-  });
-  if (!herd)
-    return res.status(404).json({ error: { message: 'Herd not found or access denied.' } });
-
-  // Get medications for this specific herd
+  // Get medications for this team (through herd relationship)
   const meds = await prisma.medication.findMany({
-    where: { herdId: herdId },
+    where: { 
+      herd: {
+        teamId: team.id
+      }
+    },
     orderBy: { createdAt: 'desc' },
   });
   res.status(200).json({ data: meds });
@@ -104,7 +90,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Authentication failed.' } });
   throwIfNotAllowed(teamMember, 'LOCATION', 'create');
   
-  // Get team to verify herd belongs to team
+  // Get team
   const team = await prisma.team.findUnique({
     where: { slug },
     select: { id: true },
@@ -112,31 +98,38 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!team)
     return res.status(404).json({ error: { message: 'Team not found.' } });
 
-  // Validate required fields including herdId
-  const { name, type, dosageForm, dosageInstructions, herdId } = req.body;
-  if (!name || !type || !dosageForm || !dosageInstructions || !herdId) {
+  // Validate required fields (herdId no longer required)
+  const { name, type, dosageForm, dosageInstructions } = req.body;
+  if (!name || !type || !dosageForm || !dosageInstructions) {
     return res.status(400).json({
       error: {
-        message: 'Missing required fields: name, type, dosageForm, dosageInstructions, and herdId are required.',
+        message: 'Missing required fields: name, type, dosageForm, and dosageInstructions are required.',
       },
     });
   }
 
-  // Verify herd belongs to team
-  const herd = await prisma.herd.findFirst({
+  // Get or create a default herd for medications (to satisfy schema constraint)
+  let defaultHerd = await prisma.herd.findFirst({
     where: { 
-      id: herdId,
-      teamId: team.id 
+      teamId: team.id,
+      name: 'Medications' 
     },
     select: { id: true },
   });
-  if (!herd)
-    return res.status(404).json({ error: { message: 'Herd not found or access denied.' } });
 
-  // Create medication with herd association (remove teamId, add herdId)
-  const { teamId, ...medicationData } = req.body;
-  const data = { ...medicationData, herdId };
-  const med = await prisma.medication.create({ data });
+  if (!defaultHerd) {
+    defaultHerd = await prisma.herd.create({
+      data: {
+        name: 'Medications',
+        teamId: team.id,
+      },
+      select: { id: true },
+    });
+  }
+
+  // Create medication with default herd association
+  const medicationData = { ...req.body, herdId: defaultHerd.id };
+  const med = await prisma.medication.create({ data: medicationData });
   res.status(201).json({ data: med });
 };
 

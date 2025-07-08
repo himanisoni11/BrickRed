@@ -34,7 +34,7 @@ export default function WeightRecordsPage() {
 
   // Filter weight records based on search term and animal filter
   const filteredRecords = weightRecords ? weightRecords.filter(record => {
-    const animal = animals.find(a => a.id === record.animalId);
+    const animal = animals.find(a => a.id === record.animalId) || record.animal;
     const animalName = animal ? `${animal.tagNumber} ${animal.name || ''}`.toLowerCase() : '';
     
     const matchesSearch = !searchTerm || 
@@ -58,9 +58,8 @@ export default function WeightRecordsPage() {
       if (record) {
         return {
           animalId: record.animalId,
-          date: record.date ? new Date(record.date).toISOString().slice(0, 10) : '',
-          weight: record.weight.toString(),
-          recordType: record.recordType || 'Standard',
+          recordDate: record.recordDate ? new Date(record.recordDate).toISOString().slice(0, 10) : '',
+          weightLbs: record.weightLbs.toString(),
           notes: record.notes || '',
         };
       }
@@ -68,9 +67,8 @@ export default function WeightRecordsPage() {
     
     return {
       animalId: '',
-      date: new Date().toISOString().slice(0, 10),
-      weight: '',
-      recordType: 'Standard',
+      recordDate: new Date().toISOString().slice(0, 10),
+      weightLbs: '',
       notes: '',
     };
   };
@@ -80,9 +78,8 @@ export default function WeightRecordsPage() {
     try {
       const payload = {
         animalId: values.animalId,
-        date: new Date(values.date).toISOString(),
-        weight: parseFloat(values.weight),
-        recordType: values.recordType,
+        recordDate: new Date(values.recordDate).toISOString(),
+        weightLbs: parseFloat(values.weightLbs),
         notes: values.notes || undefined,
       };
       
