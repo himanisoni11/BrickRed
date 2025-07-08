@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useWeightRecords } from 'hooks/herdManagement/useWeightRecords';
 import useAnimals from 'hooks/herdManagement/useAnimals';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
@@ -214,4 +216,14 @@ export default function WeightRecordsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

@@ -3,6 +3,7 @@ import { Table } from 'components/shared/table/Table';
 import { Animal } from 'hooks/herdManagement/useAnimals';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyAnimalState from './EmptyAnimalState';
+import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 interface AnimalTableProps {
   animals: Animal[];
@@ -110,12 +111,12 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
         actions: [
           {
             text: 'Edit',
-            icon: <span>✏️</span>,
+            icon: <PencilIcon className="h-4 w-4" />,
             onClick: () => onEditAnimal(animal.id)
           },
           {
             text: 'Delete',
-            icon: <span>🗑️</span>,
+            icon: <TrashIcon className="h-4 w-4" />,
             onClick: () => {
               if (confirm('Are you sure you want to delete this animal?')) {
                 onDeleteAnimal(animal.id);

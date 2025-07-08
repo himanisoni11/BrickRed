@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useHealthRecords } from 'hooks/herdManagement/useHealthRecords';
 import useAnimals from 'hooks/herdManagement/useAnimals';
 import { useMedications } from 'hooks/herdManagement/useMedications';
@@ -260,4 +262,14 @@ export default function HealthRecordsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePastures } from 'hooks/herdManagement/usePastures';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PasturesTable from 'components/pasture/PasturesTable';
@@ -189,6 +191,16 @@ export default function PasturesPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }
       
 
