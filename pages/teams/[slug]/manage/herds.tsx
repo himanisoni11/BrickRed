@@ -3,13 +3,33 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useHerds } from 'hooks/herdManagement/useHerds';
 import { useState } from 'react';
-import { PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { PencilIcon, TrashIcon, PlusIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 
 interface HerdFormData {
   name: string;
   description?: string;
+}
+
+interface AnimalData {
+  id: string;
+  tagNumber: string;
+  name?: string;
+  sex: string;
+  dateOfBirth: string;
+  status: string;
+  currentWeight?: number;
+  imageUrl?: string;
+}
+
+interface HerdData {
+  id: string;
+  name: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+  animals: AnimalData[];
 }
 
 export default function HerdsPage() {
@@ -22,6 +42,14 @@ export default function HerdsPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [expandedHerds, setExpandedHerds] = useState<{[key: string]: boolean}>({});
+
+  const toggleHerdExpansion = (herdId: string) => {
+    setExpandedHerds(prev => ({
+      ...prev,
+      [herdId]: !prev[herdId]
+    }));
+  };
 
   if (!teamSlug) return null;
 
@@ -85,16 +113,33 @@ export default function HerdsPage() {
     }
   };
 
+  const viewAnimalDetails = (animalId: string) => {
+    router.push(`/teams/${teamSlug}/manage/animals/${animalId}`);
+  };
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString();
+  };
+
   return (
     <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Herds" backUrl={`/teams/${teamSlug}/manage`}>
-        <ButtonFromTheme 
-          size="md"
-          onClick={() => setIsFormVisible(true)}
-        >
-          + Add New Herd
-        </ButtonFromTheme>
+        <div className="flex gap-2">
+          <ButtonFromTheme 
+            size="md"
+            onClick={() => router.push(`/teams/${teamSlug}/manage/animals`)}
+            outline
+          >
+            + Add Animals
+          </ButtonFromTheme>
+          <ButtonFromTheme 
+            size="md"
+            onClick={() => setIsFormVisible(true)}
+          >
+            + Add New Herd
+          </ButtonFromTheme>
+        </div>
       </PageHeader>
 
       {/* Form */}
@@ -162,18 +207,32 @@ export default function HerdsPage() {
         
         {herds && herds.length > 0 ? (
           <div className="divide-y divide-borderColor">
-            {herds.map((herd: any) => (
+            {herds.map((herd: HerdData) => (
               <div key={herd.id} className="p-4 hover:bg-backgroundColor dark:hover:bg-surfaceColor/50 transition-colors duration-200">
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <h3 className="font-medium text-textColor">{herd.name}</h3>
+                    <div className="flex items-center">
+                      <h3 className="font-medium text-textColor">{herd.name}</h3>
+                      <button 
+                        className="ml-2 p-1 text-textColor hover:bg-backgroundColor dark:hover:bg-surfaceColor rounded-md"
+                        onClick={() => toggleHerdExpansion(herd.id)}
+                      >
+                        {expandedHerds[herd.id] ? 
+                          <ChevronUpIcon className="h-4 w-4" /> : 
+                          <ChevronDownIcon className="h-4 w-4" />
+                        }
+                      </button>
+                      <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full">
+                        {herd.animals?.length || 0} animals
+                      </span>
+                    </div>
                     {herd.description && (
                       <p className="text-sm text-disabledTextColor mt-1">{herd.description}</p>
                     )}
                     <div className="flex items-center gap-4 mt-2 text-xs text-disabledTextColor">
-                      <span>Created: {new Date(herd.createdAt).toLocaleDateString()}</span>
+                      <span>Created: {formatDate(herd.createdAt)}</span>
                       {herd.updatedAt !== herd.createdAt && (
-                        <span>Updated: {new Date(herd.updatedAt).toLocaleDateString()}</span>
+                        <span>Updated: {formatDate(herd.updatedAt)}</span>
                       )}
                     </div>
                   </div>
@@ -194,6 +253,56 @@ export default function HerdsPage() {
                     </button>
                   </div>
                 </div>
+                
+                {/* Animals Section - Collapsible */}
+                {expandedHerds[herd.id] && (
+                  <div className="mt-4 bg-gray-50 dark:bg-surfaceColor/30 rounded-lg p-3">
+                    <h4 className="text-sm font-medium text-textColor mb-2">Animals in this herd</h4>
+                    
+                    {herd.animals && herd.animals.length > 0 ? (
+                      <div className="max-h-64 overflow-y-auto">
+                        <table className="min-w-full text-sm">
+                          <thead>
+                            <tr className="text-left text-disabledTextColor border-b border-borderColor">
+                              <th className="pb-2 pr-2">Tag #</th>
+                              <th className="pb-2 pr-2">Name</th>
+                              <th className="pb-2 pr-2">Sex</th>
+                              <th className="pb-2 pr-2">DOB</th>
+                              <th className="pb-2 pr-2">Status</th>
+                              <th className="pb-2 pr-2">Weight</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {herd.animals.map((animal) => (
+                              <tr 
+                                key={animal.id} 
+                                className="hover:bg-backgroundColor dark:hover:bg-surfaceColor/80 cursor-pointer"
+                                onClick={() => viewAnimalDetails(animal.id)}
+                              >
+                                <td className="py-2 pr-2">{animal.tagNumber}</td>
+                                <td className="py-2 pr-2">{animal.name || '-'}</td>
+                                <td className="py-2 pr-2">{animal.sex}</td>
+                                <td className="py-2 pr-2">{formatDate(animal.dateOfBirth)}</td>
+                                <td className="py-2 pr-2">
+                                  <span className={`px-2 py-0.5 rounded-full text-xs ${
+                                    animal.status === 'Active' 
+                                      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
+                                      : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400'
+                                  }`}>
+                                    {animal.status}
+                                  </span>
+                                </td>
+                                <td className="py-2 pr-2">{animal.currentWeight ? `${animal.currentWeight} lbs` : '-'}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <p className="text-disabledTextColor text-sm">No animals in this herd yet.</p>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -232,3 +341,4 @@ export async function getServerSideProps({
     },
   };
 }
+
