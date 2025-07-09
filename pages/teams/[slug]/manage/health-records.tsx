@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useHealthRecords } from 'hooks/herdManagement/useHealthRecords';
 import useAnimals from 'hooks/herdManagement/useAnimals';
 import { useMedications } from 'hooks/herdManagement/useMedications';
@@ -164,7 +166,7 @@ export default function HealthRecordsPage() {
   );
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Health Records" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
@@ -215,10 +217,10 @@ export default function HealthRecordsPage() {
             >
               <option value="">All Record Types</option>
               <option value="Vaccination">Vaccination</option>
+              <option value="Treatment">Treatment</option>
               <option value="Illness">Illness</option>
               <option value="Injury">Injury</option>
-              <option value="Routine Check">Routine Check</option>
-              <option value="Other">Other</option>
+              <option value="Procedure">Procedure</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
               <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
@@ -260,4 +262,14 @@ export default function HealthRecordsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

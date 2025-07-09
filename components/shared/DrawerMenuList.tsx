@@ -50,7 +50,13 @@ interface MenuSection {
   items: MenuItem[];
 }
 
-const DrawerMenuList = () => {
+// Add props interface for the component
+interface DrawerMenuListProps {
+  onClose?: () => void;
+  isOpen?: boolean;
+}
+
+const DrawerMenuList: React.FC<DrawerMenuListProps> = ({ onClose, isOpen }) => {
   const router = useRouter();
   const { teams } = useTeams();
   const { t } = useTranslation('common');
@@ -60,6 +66,26 @@ const DrawerMenuList = () => {
     Record<number, boolean>
   >({});
   const [hoveredSection, setHoveredSection] = useState<number | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Add mobile detection
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Close drawer when clicking on menu items in mobile view
+  const handleMenuItemClick = () => {
+    if (isMobile && onClose) {
+      onClose();
+    }
+  };
 
   const teamSlug = router.query.slug as string;
 
@@ -415,6 +441,7 @@ const DrawerMenuList = () => {
                                 ? secondaryColor
                                 : 'transparent',
                             }}
+                            onClick={handleMenuItemClick}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.color = secondaryColor;
                               e.currentTarget.style.borderColor =

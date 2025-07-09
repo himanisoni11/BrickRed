@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useMedications } from 'hooks/herdManagement/useMedications';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import MedicationsTable from 'components/medications/MedicationsTable';
@@ -151,7 +153,7 @@ export default function MedicationsPage() {
   );
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Medications" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
@@ -229,5 +231,15 @@ export default function MedicationsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }
       

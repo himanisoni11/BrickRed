@@ -158,6 +158,17 @@ const FarmRecords: React.FC = () => {
         setSelectedType(e.target.value);
     };
 
+    // Handle clearing all filters
+    const handleClearFilters = () => {
+        setSelectedLocationId('');
+        setSelectedZoneId('');
+        setSelectedDeviceId('');
+        setSelectedTimeframe('6m');
+        setSelectedView('detailed');
+        setSelectedStatus('');
+        setSelectedType('');
+    };
+
     // Render the appropriate view based on selection
     const renderSelectedView = () => {
         // Common props for all views
@@ -202,7 +213,8 @@ const FarmRecords: React.FC = () => {
         handleViewChange,
         handleStatusChange,
         handleTypeChange,
-        handleRefresh
+        handleRefresh,
+        handleClearFilters
     };
 
     // Combine all filter values for easier props passing

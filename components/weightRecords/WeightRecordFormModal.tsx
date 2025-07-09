@@ -7,10 +7,9 @@ import { Animal } from 'hooks/herdManagement/useAnimals';
 
 export interface WeightRecordFormValues {
   animalId: string;
-  date: string;
-  weight: string;
+  recordDate: string;
+  weightLbs: string;
   notes?: string;
-  recordType: string;
 }
 
 interface WeightRecordFormModalProps {
@@ -24,9 +23,8 @@ interface WeightRecordFormModalProps {
 
 const weightRecordValidationSchema = Yup.object().shape({
   animalId: Yup.string().required('Animal is required'),
-  date: Yup.date().required('Date is required'),
-  weight: Yup.number().required('Weight is required').positive('Weight must be positive'),
-  recordType: Yup.string().required('Record type is required'),
+  recordDate: Yup.date().required('Date is required'),
+  weightLbs: Yup.number().required('Weight is required').positive('Weight must be positive'),
   notes: Yup.string(),
 });
 
@@ -83,45 +81,28 @@ const WeightRecordFormModal: React.FC<WeightRecordFormModalProps> = ({
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="recordType" className={labelStyle}>Record Type *</label>
-                <Field
-                  as="select"
-                  id="recordType"
-                  name="recordType"
-                  className={inputStyle}
-                >
-                  <option value="">Select record type</option>
-                  <option value="Birth">Birth Weight</option>
-                  <option value="Weaning">Weaning Weight</option>
-                  <option value="Yearling">Yearling Weight</option>
-                  <option value="Standard">Standard Weight</option>
-                </Field>
-                <ErrorMessage name="recordType" component="div" className={errorStyle} />
-              </div>
-
-              <div className={fieldGroupStyle}>
-                <label htmlFor="date" className={labelStyle}>Date *</label>
+                <label htmlFor="recordDate" className={labelStyle}>Date *</label>
                 <Field
                   type="date"
-                  id="date"
-                  name="date"
+                  id="recordDate"
+                  name="recordDate"
                   className={inputStyle}
                 />
-                <ErrorMessage name="date" component="div" className={errorStyle} />
+                <ErrorMessage name="recordDate" component="div" className={errorStyle} />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="weight" className={labelStyle}>Weight (lbs) *</label>
+                <label htmlFor="weightLbs" className={labelStyle}>Weight (lbs) *</label>
                 <Field
                   type="number"
-                  id="weight"
-                  name="weight"
+                  id="weightLbs"
+                  name="weightLbs"
                   placeholder="0.0"
                   step="0.1"
                   min="0"
                   className={inputStyle}
                 />
-                <ErrorMessage name="weight" component="div" className={errorStyle} />
+                <ErrorMessage name="weightLbs" component="div" className={errorStyle} />
               </div>
 
               <div className={fieldGroupStyle}>

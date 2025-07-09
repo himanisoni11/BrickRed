@@ -63,8 +63,34 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         teamId: team.id,
       },
     },
+    include: {
+      animal: {
+        select: {
+          tagNumber: true,
+          name: true,
+        },
+      },
+    },
   });
-  res.status(200).json({ data: records });
+  
+  // Map database fields to frontend expected fields
+  const mappedRecords = records.map(record => ({
+    id: record.id,
+    animalId: record.animalId,
+    date: record.recordDate.toISOString(),
+    recordType: record.type,
+    description: record.diagnosis || '',
+    treatmentGiven: '', // Not in schema, set as empty
+    medication: record.medicationId || '',
+    dosage: '', // Not in schema, set as empty
+    performedBy: record.administeredBy || '',
+    outcome: '', // Not in schema, set as empty
+    followUpDate: record.withdrawalDate ? record.withdrawalDate.toISOString() : '',
+    notes: record.notes || '',
+    animal: record.animal,
+  }));
+  
+  res.status(200).json({ data: mappedRecords });
 };
 
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -87,15 +113,40 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   });
   if (!team)
     return res.status(404).json({ error: { message: 'Team not found.' } });
-  const { animalId, ...data } = req.body;
+  
+  const { animalId, date, recordType, description, ...otherData } = req.body;
+  
+  // Validate required fields
+  if (!animalId || !date || !recordType || !description) {
+    return res.status(400).json({
+      error: {
+        message: 'Missing required fields: animalId, date, recordType, and description are required.',
+      },
+    });
+  }
+  
   const animal = await prisma.animalHM.findUnique({ where: { id: animalId } });
   if (!animal || animal.teamId !== team.id) {
     return res.status(403).json({
       error: { message: 'Forbidden: Resource does not belong to your team.' },
     });
   }
+  
+  // Map frontend fields to database schema fields
+  const mappedData = {
+    animalId,
+    recordDate: new Date(date),
+    type: recordType as any, // Map recordType to type
+    diagnosis: description, // Map description to diagnosis
+    notes: otherData.notes || null,
+    administeredBy: otherData.performedBy || null,
+    cost: otherData.cost ? parseFloat(otherData.cost) : null,
+    withdrawalDate: otherData.followUpDate ? new Date(otherData.followUpDate) : null,
+    medicationId: otherData.medication || null,
+  };
+  
   const record = await prisma.healthRecord.create({
-    data: { ...data, animalId },
+    data: mappedData,
   });
   res.status(201).json({ data: record });
 };
@@ -103,7 +154,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   let { slug } = req.query;
   if (Array.isArray(slug)) slug = slug[0];
-  const { id, ...data } = req.body;
+  const { id, date, recordType, description, ...otherData } = req.body;
   if (!id)
     return res
       .status(400)
@@ -131,7 +182,20 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       },
     });
   }
-  const updated = await prisma.healthRecord.update({ where: { id }, data });
+  
+  // Map frontend fields to database schema fields for update
+  const mappedData = {
+    ...(date && { recordDate: new Date(date) }),
+    ...(recordType && { type: recordType as any }),
+    ...(description && { diagnosis: description }),
+    ...(otherData.notes !== undefined && { notes: otherData.notes || null }),
+    ...(otherData.performedBy !== undefined && { administeredBy: otherData.performedBy || null }),
+    ...(otherData.cost !== undefined && { cost: otherData.cost ? parseFloat(otherData.cost) : null }),
+    ...(otherData.followUpDate !== undefined && { withdrawalDate: otherData.followUpDate ? new Date(otherData.followUpDate) : null }),
+    ...(otherData.medication !== undefined && { medicationId: otherData.medication || null }),
+  };
+  
+  const updated = await prisma.healthRecord.update({ where: { id }, data: mappedData });
   res.status(200).json({ data: updated });
 };
 

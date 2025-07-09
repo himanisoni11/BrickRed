@@ -10,29 +10,47 @@ export function useWeightRecords(teamSlug: string) {
   );
 
   const createWeightRecord = async (record: any) => {
-    await fetch(`/api/teams/${teamSlug}/manage/weightrecord`, {
+    const response = await fetch(`/api/teams/${teamSlug}/manage/weightrecord`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record),
     });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Failed to create weight record');
+    }
+    
     mutate();
   };
 
   const updateWeightRecord = async (record: any) => {
-    await fetch(`/api/teams/${teamSlug}/manage/weightrecord`, {
+    const response = await fetch(`/api/teams/${teamSlug}/manage/weightrecord`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record),
     });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Failed to update weight record');
+    }
+    
     mutate();
   };
 
   const deleteWeightRecord = async (id: string) => {
-    await fetch(`/api/teams/${teamSlug}/manage/weightrecord`, {
+    const response = await fetch(`/api/teams/${teamSlug}/manage/weightrecord`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Failed to delete weight record');
+    }
+    
     mutate();
   };
 

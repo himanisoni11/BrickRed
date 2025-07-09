@@ -29,18 +29,8 @@ const RecentActivityCard: React.FC<RecentActivityCardProps> = ({
 }) => {
   return (
     <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg p-5">
-      <div className="flex justify-between items-center mb-4">
+      <div className="mb-4">
         <h3 className="text-lg font-medium text-headerColor">{title}</h3>
-        {linkHref && linkText && (
-          <Link 
-            href={linkHref} 
-            className="text-sm hover:underline flex items-center font-medium"
-            style={{ color: primaryColor || '#17355D' }}
-          >
-            {linkText}
-            <ArrowRightIcon className="h-4 w-4 ml-1" />
-          </Link>
-        )}
       </div>
 
       {activities.length > 0 ? (
@@ -65,6 +55,19 @@ const RecentActivityCard: React.FC<RecentActivityCardProps> = ({
       ) : (
         <div className="text-center py-6 text-disabledTextColor">
           <p>{emptyMessage}</p>
+        </div>
+      )}
+
+      {linkHref && linkText && (
+        <div className="mt-4 pt-4 border-t border-borderColor">
+          <Link 
+            href={linkHref} 
+            className="text-sm hover:underline flex items-center font-medium"
+            style={{ color: primaryColor || '#17355D' }}
+          >
+            {linkText}
+            <ArrowRightIcon className="h-4 w-4 ml-1" />
+          </Link>
         </div>
       )}
     </div>

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePastures } from 'hooks/herdManagement/usePastures';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PasturesTable from 'components/pasture/PasturesTable';
@@ -132,7 +134,7 @@ export default function PasturesPage() {
   );
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Pastures" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
@@ -189,6 +191,16 @@ export default function PasturesPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }
       
 

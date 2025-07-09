@@ -9,6 +9,8 @@ import BreedingRecordFormModal, { BreedingRecordFormValues } from 'components/br
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 export default function BreedingRecordsPage() {
   const { query } = useRouter();
@@ -172,7 +174,7 @@ export default function BreedingRecordsPage() {
   const maleAnimals = animals.filter(animal => animal.sex === 'Male');
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Breeding Records" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
@@ -284,4 +286,14 @@ export default function BreedingRecordsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }
