@@ -5,10 +5,9 @@ import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 interface WeightRecord {
   id: string;
   animalId: string;
-  date: string;
-  weight: number;
+  recordDate: string;
+  weightLbs: number;
   notes?: string;
-  recordType: string;
   animal?: {
     tagNumber: string;
     name?: string;
@@ -36,7 +35,7 @@ const WeightRecordsTable: React.FC<WeightRecordsTableProps> = ({
   recordsPerPage,
   onPageChange,
 }) => {
-  const cols = ['Animal', 'Date', 'Weight (lbs)', 'Record Type', 'Notes', 'Actions'];
+  const cols = ['Animal', 'Date', 'Weight (lbs)', 'Notes', 'Actions'];
 
   const totalPages = Math.ceil(totalRecords / recordsPerPage);
 
@@ -44,9 +43,8 @@ const WeightRecordsTable: React.FC<WeightRecordsTableProps> = ({
     id: record.id,
     cells: [
       { text: record.animal ? `${record.animal.tagNumber} ${record.animal.name ? `(${record.animal.name})` : ''}` : record.animalId },
-      { text: formatDate(record.date) },
-      { text: record.weight.toString() },
-      { text: record.recordType || 'Standard' },
+      { text: formatDate(record.recordDate) },
+      { text: record.weightLbs.toString() },
       { text: record.notes || '-' },
       {
         actions: [

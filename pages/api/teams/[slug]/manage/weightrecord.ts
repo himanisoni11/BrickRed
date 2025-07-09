@@ -67,6 +67,17 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         teamId: team.id,
       },
     },
+    include: {
+      animal: {
+        select: {
+          tagNumber: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      recordDate: 'desc',
+    },
   });
   res.status(200).json({ data: weights });
 };
@@ -95,16 +106,36 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(404).json({ error: { message: 'Team not found.' } });
 
   // Ensure the animal belongs to this team
-  const { animalId, ...data } = req.body;
+  const { animalId, recordDate, weightLbs, notes } = req.body;
+  
+  if (!animalId || !recordDate || weightLbs === undefined) {
+    return res
+      .status(400)
+      .json({ error: { message: 'animalId, recordDate, and weightLbs are required.' } });
+  }
+  
   const animal = await prisma.animalHM.findUnique({ where: { id: animalId } });
   if (!animal || animal.teamId !== team.id) {
     return res
       .status(403)
-      .json({ error: { message: 'Forbidden: Resource does not belong to your team.' } });
+      .json({ error: { message: 'Forbidden: Animal does not belong to your team.' } });
   }
 
   const weight = await prisma.weightRecord.create({
-    data: { ...data, animalId },
+    data: {
+      animalId,
+      recordDate: new Date(recordDate),
+      weightLbs: parseFloat(weightLbs),
+      notes: notes || null,
+    },
+    include: {
+      animal: {
+        select: {
+          tagNumber: true,
+          name: true,
+        },
+      },
+    },
   });
   res.status(201).json({ data: weight });
 };
@@ -112,7 +143,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   let { slug } = req.query;
   if (Array.isArray(slug)) slug = slug[0];
-  const { id, ...data } = req.body;
+  const { id, animalId, recordDate, weightLbs, notes } = req.body;
   if (!id)
     return res
       .status(400)
@@ -144,7 +175,40 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Forbidden: Resource does not belong to your team.' } });
   }
 
-  const updated = await prisma.weightRecord.update({ where: { id }, data });
+  // Prepare update data
+  const updateData: any = {};
+  if (animalId !== undefined) {
+    // Verify the new animal belongs to this team
+    const animal = await prisma.animalHM.findUnique({ where: { id: animalId } });
+    if (!animal || animal.teamId !== team.id) {
+      return res
+        .status(403)
+        .json({ error: { message: 'Forbidden: Animal does not belong to your team.' } });
+    }
+    updateData.animalId = animalId;
+  }
+  if (recordDate !== undefined) {
+    updateData.recordDate = new Date(recordDate);
+  }
+  if (weightLbs !== undefined) {
+    updateData.weightLbs = parseFloat(weightLbs);
+  }
+  if (notes !== undefined) {
+    updateData.notes = notes || null;
+  }
+
+  const updated = await prisma.weightRecord.update({ 
+    where: { id }, 
+    data: updateData,
+    include: {
+      animal: {
+        select: {
+          tagNumber: true,
+          name: true,
+        },
+      },
+    },
+  });
   res.status(200).json({ data: updated });
 };
 

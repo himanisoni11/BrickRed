@@ -11,6 +11,8 @@ import AnimalFilters from '../../../../components/animals/AnimalFilters';
 import AnimalTable from '../../../../components/animals/AnimalTable';
 import AnimalsPageHeader from '../../../../components/animals/AnimalsPageHeader';
 import BreedFormModal, { BreedFormValues } from '../../../../components/animals/BreedFormModal';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 export default function AnimalsPage() {
   const { query } = useRouter();
@@ -58,17 +60,17 @@ export default function AnimalsPage() {
   useEffect(() => {
     const newFilters: Partial<AnimalsFilters> = {};
     
-    if (statusFilter) newFilters.status = statusFilter;
-    if (sexFilter) newFilters.sex = sexFilter;
-    if (breedFilter) newFilters.breedId = breedFilter;
-    if (herdFilter) newFilters.herdId = herdFilter;
+    // Set filter values or undefined to clear them
+    newFilters.status = statusFilter || undefined;
+    newFilters.sex = sexFilter || undefined;
+    newFilters.breedId = breedFilter || undefined;
+    newFilters.herdId = herdFilter || undefined;
+    
     if (debouncedSearchTerm) {
       // Use the general search parameter for partial matching across both fields
       newFilters.search = debouncedSearchTerm;
-    }
-    
-    // Clear search filters if search term is empty
-    if (!debouncedSearchTerm) {
+    } else {
+      // Clear search filters if search term is empty
       newFilters.search = undefined;
       newFilters.tagNumber = undefined;
       newFilters.name = undefined;
@@ -301,7 +303,7 @@ export default function AnimalsPage() {
   };
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <AnimalsPageHeader 
         teamSlug={slug}
@@ -366,4 +368,14 @@ export default function AnimalsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

@@ -120,10 +120,10 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                   >
                     <option value="">Select record type</option>
                     <option value="Vaccination">Vaccination</option>
+                    <option value="Treatment">Treatment</option>
                     <option value="Illness">Illness</option>
                     <option value="Injury">Injury</option>
-                    <option value="Routine Check">Routine Check</option>
-                    <option value="Other">Other</option>
+                    <option value="Procedure">Procedure</option>
                   </Field>
                   <ErrorMessage name="recordType" component="div" className={errorStyle} />
                 </div>

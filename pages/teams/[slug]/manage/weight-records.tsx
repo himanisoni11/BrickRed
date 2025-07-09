@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useWeightRecords } from 'hooks/herdManagement/useWeightRecords';
 import useAnimals from 'hooks/herdManagement/useAnimals';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
@@ -34,7 +36,7 @@ export default function WeightRecordsPage() {
 
   // Filter weight records based on search term and animal filter
   const filteredRecords = weightRecords ? weightRecords.filter(record => {
-    const animal = animals.find(a => a.id === record.animalId);
+    const animal = animals.find(a => a.id === record.animalId) || record.animal;
     const animalName = animal ? `${animal.tagNumber} ${animal.name || ''}`.toLowerCase() : '';
     
     const matchesSearch = !searchTerm || 
@@ -58,9 +60,8 @@ export default function WeightRecordsPage() {
       if (record) {
         return {
           animalId: record.animalId,
-          date: record.date ? new Date(record.date).toISOString().slice(0, 10) : '',
-          weight: record.weight.toString(),
-          recordType: record.recordType || 'Standard',
+          recordDate: record.recordDate ? new Date(record.recordDate).toISOString().slice(0, 10) : '',
+          weightLbs: record.weightLbs.toString(),
           notes: record.notes || '',
         };
       }
@@ -68,9 +69,8 @@ export default function WeightRecordsPage() {
     
     return {
       animalId: '',
-      date: new Date().toISOString().slice(0, 10),
-      weight: '',
-      recordType: 'Standard',
+      recordDate: new Date().toISOString().slice(0, 10),
+      weightLbs: '',
       notes: '',
     };
   };
@@ -80,9 +80,8 @@ export default function WeightRecordsPage() {
     try {
       const payload = {
         animalId: values.animalId,
-        date: new Date(values.date).toISOString(),
-        weight: parseFloat(values.weight),
-        recordType: values.recordType,
+        recordDate: new Date(values.recordDate).toISOString(),
+        weightLbs: parseFloat(values.weightLbs),
         notes: values.notes || undefined,
       };
       
@@ -140,7 +139,7 @@ export default function WeightRecordsPage() {
   );
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Weight Records" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
@@ -217,4 +216,14 @@ export default function WeightRecordsPage() {
       />
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

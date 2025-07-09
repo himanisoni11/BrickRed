@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
 import { useRouter } from 'next/router';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import useAnimals from 'hooks/herdManagement/useAnimals';
 import { useBreedingRecords } from 'hooks/herdManagement/useBreedingRecords';
 import { useBreeds } from 'hooks/herdManagement/useBreeds';
@@ -157,12 +159,12 @@ export default function ManageIndex() {
         <div className="lg:col-span-2 space-y-8">
           {/* Animals Summary */}
           <SummaryCard 
-            title="Animals Overview" 
+            title="Herds Overview" 
             icon={<TagIcon className="h-5 w-5 text-gray-600" />}
             primaryActionLabel="Add Animal"
             primaryActionHref={`/teams/${slug}/manage/animals`}
             secondaryActionLabel="View All"
-            secondaryActionHref={`/teams/${slug}/manage/animals`}
+            secondaryActionHref={`/teams/${slug}/manage/herds`}
           >
             <div className="space-y-3">
               <div className="flex justify-between pb-2 border-b border-borderColor">
@@ -358,4 +360,14 @@ export default function ManageIndex() {
       </div>
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

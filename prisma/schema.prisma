@@ -232,6 +232,7 @@ model Team {
   complianceStatuses TeamComplianceStatus[]
   herds               Herd[]                 // Add this line for the relation from Team to Herd
   animals             AnimalHM[]             // Add this line for the relation from Team to AnimalHM
+  medications         Medication[]           // Medications belong to teams
 
   @@index([billingId])
   @@index([tenantTypeId])
@@ -1043,16 +1044,16 @@ model Medication {
   expirationDate       DateTime?
   notes                String? @db.Text
 
-  // Herd association (instead of direct team association)
-  herdId               String
-  herd                 Herd    @relation(fields: [herdId], references: [id], onDelete: Cascade)
+  // Team association (medications belong to teams, not herds)
+  teamId               String  @default("Team")
+  team                 Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   healthRecords HealthRecord[] // Health records using this medication
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
-  @@index([herdId])
+  @@index([teamId])
 }
 
 // Records weight measurements for an animal
@@ -1113,7 +1114,6 @@ model Herd {
   team        Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   animals     AnimalHM[]   // Add this line for the relation from Herd to AnimalHM
-  medications Medication[] // Medications associated with this herd
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())

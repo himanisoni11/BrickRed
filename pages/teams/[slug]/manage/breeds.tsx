@@ -1,6 +1,8 @@
 import { useRouter } from 'next/router';
 import { useBreeds } from 'hooks/herdManagement/useBreeds';
 import { useState } from 'react';
+import { GetServerSidePropsContext } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 export default function BreedsPage() {
   const router = useRouter();
@@ -49,4 +51,14 @@ export default function BreedsPage() {
       </ul>
     </div>
   );
+}
+
+export async function getServerSideProps({
+  locale,
+}: GetServerSidePropsContext) {
+  return {
+    props: {
+      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    },
+  };
 }

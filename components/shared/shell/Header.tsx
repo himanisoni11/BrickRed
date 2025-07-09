@@ -52,8 +52,8 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
       <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
         <div className="relative flex flex-1"></div>
         <div className="flex items-center gap-x-4 lg:gap-x-3">
-          {/* Only show ThemeSwitch on md screens and up */}
-          <div className="hidden md:block">
+          {/* Always show ThemeSwitch */}
+          <div>
             <ThemeSwitch />
           </div>
           <NotificationBell teamSlug={slug} />

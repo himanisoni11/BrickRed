@@ -35,7 +35,7 @@ const randomDateLastMonth = (): Date => {
 
 // Helper function to generate a random MAC address
 function generateMacAddress(): string {
-  const macSegments: string[] = [];
+const macSegments: string[] s= [];
   for (let j = 0; j < 6; j++) {
     const segment = Math.floor(Math.random() * 255)
       .toString(16)
