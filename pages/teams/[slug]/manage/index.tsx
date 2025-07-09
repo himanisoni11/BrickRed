@@ -161,10 +161,8 @@ export default function ManageIndex() {
           <SummaryCard 
             title="Herds Overview" 
             icon={<TagIcon className="h-5 w-5 text-gray-600" />}
-            primaryActionLabel="Add Animal"
-            primaryActionHref={`/teams/${slug}/manage/animals`}
-            secondaryActionLabel="View All"
-            secondaryActionHref={`/teams/${slug}/manage/herds`}
+            primaryActionLabel="View All"
+            primaryActionHref={`/teams/${slug}/manage/herds`}
           >
             <div className="space-y-3">
               <div className="flex justify-between pb-2 border-b border-borderColor">

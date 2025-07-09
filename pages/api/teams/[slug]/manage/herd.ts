@@ -57,7 +57,25 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   });
   if (!team)
     return res.status(404).json({ error: { message: 'Team not found.' } });
-  const herds = await prisma.herd.findMany({ where: { teamId: team.id } });
+  
+  const herds = await prisma.herd.findMany({ 
+    where: { teamId: team.id },
+    include: {
+      animals: {
+        select: {
+          id: true,
+          tagNumber: true,
+          name: true,
+          sex: true,
+          dateOfBirth: true,
+          status: true,
+          currentWeight: true,
+          imageUrl: true
+        }
+      }
+    }
+  });
+  
   res.status(200).json({ data: herds });
 };
 
