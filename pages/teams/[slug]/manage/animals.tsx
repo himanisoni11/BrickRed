@@ -303,7 +303,7 @@ export default function AnimalsPage() {
   };
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <AnimalsPageHeader 
         teamSlug={slug}

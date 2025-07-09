@@ -4,6 +4,8 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useHerds } from 'hooks/herdManagement/useHerds';
 import { useState } from 'react';
 import { PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
+import PageHeader from 'components/shared/PageHeader';
+import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 
 interface HerdFormData {
   name: string;
@@ -84,27 +86,20 @@ export default function HerdsPage() {
   };
 
   return (
-    <div className="space-y-6 h-full flex flex-col py-5 lg:px-8">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-textColor">Herds</h1>
-          <p className="text-sm text-disabledTextColor mt-1">
-            Manage your livestock herds and groupings
-          </p>
-        </div>
-        <button
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
+      {/* Header section */}
+      <PageHeader title="Herds" backUrl={`/teams/${teamSlug}/manage`}>
+        <ButtonFromTheme 
+          size="md"
           onClick={() => setIsFormVisible(true)}
-          className="flex items-center gap-2 bg-primaryColor hover:bg-primaryColorHover text-white px-4 py-2 rounded-md transition-colors duration-200"
         >
-          <PlusIcon className="h-5 w-5" />
-          Add Herd
-        </button>
-      </div>
+          + Add New Herd
+        </ButtonFromTheme>
+      </PageHeader>
 
       {/* Form */}
       {isFormVisible && (
-        <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg p-6">
+        <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-6">
           <h2 className="text-lg font-semibold text-textColor mb-4">
             {editId ? 'Edit Herd' : 'Add New Herd'}
           </h2>
@@ -137,27 +132,28 @@ export default function HerdsPage() {
               />
             </div>
             <div className="flex gap-2">
-              <button
+              <ButtonFromTheme
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-2 bg-primaryColor hover:bg-primaryColorHover disabled:bg-disabledTextColor text-white px-4 py-2 rounded-md transition-colors duration-200"
+                size="md"
               >
                 {isSubmitting ? 'Saving...' : editId ? 'Update Herd' : 'Add Herd'}
-              </button>
-              <button
+              </ButtonFromTheme>
+              <ButtonFromTheme
                 type="button"
                 onClick={handleCancel}
-                className="px-4 py-2 border border-borderColor text-textColor hover:bg-backgroundColor dark:hover:bg-surfaceColor rounded-md transition-colors duration-200"
+                outline
+                size="md"
               >
                 Cancel
-              </button>
+              </ButtonFromTheme>
             </div>
           </form>
         </div>
       )}
 
       {/* Herds List */}
-      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg overflow-hidden">
+      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
         <div className="p-4 border-b border-borderColor">
           <h2 className="text-lg font-semibold text-textColor">
             All Herds ({herds?.length || 0})
@@ -212,13 +208,14 @@ export default function HerdsPage() {
             <p className="text-disabledTextColor mb-4">
               Create your first herd to start organizing your livestock
             </p>
-            <button
+            <ButtonFromTheme
               onClick={() => setIsFormVisible(true)}
-              className="flex items-center gap-2 bg-primaryColor hover:bg-primaryColorHover text-white px-4 py-2 rounded-md transition-colors duration-200 mx-auto"
+              size="md"
+              className="mx-auto"
             >
-              <PlusIcon className="h-5 w-5" />
+              <PlusIcon className="h-5 w-5 mr-2" />
               Add Your First Herd
-            </button>
+            </ButtonFromTheme>
           </div>
         )}
       </div>

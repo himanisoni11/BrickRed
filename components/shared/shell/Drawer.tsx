@@ -17,14 +17,14 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
       {sidebarOpen && (
         <div className="relative z-50 lg:hidden">
           {/* Dark mode overlay */}
-          <div className="fixed inset-0 bg-gray-600/80 dark:bg-backgroundColor" />
-          <div className="fixed inset-0 flex">
+          <div className="fixed inset-0 top-20 bg-gray-600/80 dark:bg-backgroundColor" />
+          <div className="fixed inset-0 top-20 bottom-0 flex">
             <div className="relative mr-16 flex w-full max-w-xs flex-1">
               <div className="absolute left-full top-0 flex w-16 justify-center pt-5">
                 <button
                   type="button"
                   className="-m-2.5 p-2.5"
-                  onClick={() => setSidebarOpen(true)}
+                  onClick={() => setSidebarOpen(false)}
                 >
                   <span className="sr-only">{t('close-sidebar')}</span>
                   <XMarkIcon
@@ -34,10 +34,13 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
                 </button>
               </div>
               {/* Dark mode drawer background */}
-              <div className="flex grow flex-col gap-y-4 overflow-hidden bg-backgroundColor px-6 pb-4">
-                <DrawerMenuList />
-                <div className="flex-grow" />
-                <Navigation />
+              <div className="flex grow flex-col h-full bg-backgroundColor">
+                <div className="flex-1 overflow-y-auto px-6 pt-4">
+                  <DrawerMenuList onClose={() => setSidebarOpen(false)} isOpen={sidebarOpen} />
+                </div>
+                <div className="flex-shrink-0 px-6 pb-4">
+                  <Navigation />
+                </div>
               </div>
             </div>
           </div>
@@ -47,10 +50,13 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
       {/* Sidebar (collapsible on all screen sizes) */}
       {sidebarOpen && (
         <div className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 fixed inset-y-0 flex w-64 flex-col">
-          <div className="flex grow flex-col justify-between h-full overflow-hidden border-r border-borderColor dark:border-borderColor px-6">
-            <DrawerMenuList />
-            <div className="flex-grow" />
-            <Navigation />
+          <div className="flex grow flex-col h-full border-r border-borderColor dark:border-borderColor">
+            <div className="flex-1 overflow-y-auto px-6">
+              <DrawerMenuList onClose={() => setSidebarOpen(false)} isOpen={sidebarOpen} />
+            </div>
+            <div className="flex-shrink-0 px-6 pb-4">
+              <Navigation />
+            </div>
           </div>
         </div>
       )}

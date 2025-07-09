@@ -166,7 +166,7 @@ export default function HealthRecordsPage() {
   );
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 lg:px-8">
+    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Health Records" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 

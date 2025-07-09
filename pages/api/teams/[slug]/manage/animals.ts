@@ -120,7 +120,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     const sortOrder = Array.isArray(order) ? order[0] : order;
     
     // Validate sort field is valid
-    const validSortFields = ['id', 'tagNumber', 'name', 'dateOfBirth', 'status', 'createdAt', 'updatedAt'];
+    const validSortFields = ['id', 'tagNumber', 'name', 'sex', 'dateOfBirth', 'status', 'createdAt', 'updatedAt'];
     if (!validSortFields.includes(sortField)) {
       return res.status(400).json({ 
         error: { message: `Invalid sort field. Valid options are: ${validSortFields.join(', ')}` }
