@@ -26,7 +26,15 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       <div className="flex justify-between items-center p-5 border-b border-borderColor">
         <div className="flex items-center">
           {icon && <div className="mr-3">{icon}</div>}
-          <h3 className="text-lg font-medium text-headerColor">{title}</h3>
+          {primaryActionHref ? (
+            <Link href={primaryActionHref} passHref>
+              <h3 className="text-lg font-medium text-headerColor cursor-pointer hover:underline">
+                {title}
+              </h3>
+            </Link>
+          ) : (
+            <h3 className="text-lg font-medium text-headerColor">{title}</h3>
+          )}
         </div>
       </div>
       

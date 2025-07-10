@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import useAnimals, { AnimalsFilters } from 'hooks/herdManagement/useAnimals';
 import { useBreeds } from 'hooks/herdManagement/useBreeds';
 import { useHerds } from 'hooks/herdManagement/useHerds';
@@ -13,6 +13,182 @@ import AnimalsPageHeader from '../../../../components/animals/AnimalsPageHeader'
 import BreedFormModal, { BreedFormValues } from '../../../../components/animals/BreedFormModal';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { useAnimalTimeline, TimelineEvent } from '../../../../hooks/herdManagement/useAnimalTimeline';
+
+// Timeline Modal Component with DaisyUI
+interface AnimalTimelineModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  animal: ExtendedAnimal | null;
+  timeline: TimelineEvent[];
+  isLoading: boolean;
+}
+
+const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({ 
+  isOpen, 
+  onClose, 
+  animal, 
+  timeline,
+  isLoading 
+}) => {
+  // DaisyUI uses HTML checkbox to control the modal state
+  const modalId = "animal-timeline-modal";
+  
+  // Effect to update modal state when isOpen prop changes
+  useEffect(() => {
+    const modalCheckbox = document.getElementById(modalId) as HTMLInputElement | null;
+    if (modalCheckbox) {
+      modalCheckbox.checked = isOpen;
+    }
+  }, [isOpen, modalId]);
+
+  // Helper function to determine event badge color and icon based on event type
+  const getEventBadgeClass = (eventType: string) => {
+    switch(eventType) {
+      case 'HealthRecord': 
+        return 'badge-info';
+      case 'MedicationAdministered': 
+        return 'badge-info';
+      case 'WeightRecord': 
+        return 'badge-success';
+      case 'BreedingRecord': 
+        return 'badge-secondary';
+      case 'Created': 
+        return 'badge-warning';
+      case 'Updated': 
+        return 'badge-warning';
+      case 'StatusChange': 
+        return 'badge-error';
+      case 'PastureChange': 
+        return 'badge-accent';
+      case 'HerdChange': 
+        return 'badge-primary';
+      case 'Offspring': 
+        return 'badge-success';
+      case 'ParentageUpdate': 
+        return 'badge-neutral';
+      case 'HerdAssignment': 
+        return 'badge-accent';
+      default: 
+        return 'badge-ghost';
+    }
+  };
+
+  // Group timeline events by date for better visualization
+  const groupedTimeline = timeline.reduce((groups: Record<string, TimelineEvent[]>, event) => {
+    const date = new Date(event.date).toLocaleDateString();
+    if (!groups[date]) {
+      groups[date] = [];
+    }
+    groups[date].push(event);
+    return groups;
+  }, {});
+  
+  // Sort dates newest first
+  const sortedDates = Object.keys(groupedTimeline).sort(
+    (a, b) => new Date(b).getTime() - new Date(a).getTime()
+  );
+
+  // For each date, ensure events are also sorted newest first
+  Object.keys(groupedTimeline).forEach(date => {
+    groupedTimeline[date].sort((a, b) => 
+      new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+  });
+
+  return (
+    <>
+      {/* Modal checkbox control (hidden) */}
+      <input type="checkbox" id={modalId} className="modal-toggle" />
+      
+      {/* DaisyUI Modal */}
+      <div className="modal">
+        <div className="modal-box w-11/12 max-w-4xl">
+          <h3 className="font-bold text-lg mb-4">
+            {animal ? `${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} Timeline` : 'Animal Timeline'}
+          </h3>
+          
+          <div className="max-h-[70vh] overflow-y-auto">
+            {isLoading ? (
+              <div className="flex justify-center items-center p-8">
+                <div className="animate-pulse">Loading timeline...</div>
+              </div>
+            ) : timeline.length === 0 ? (
+              <div className="text-center text-gray-500 dark:text-gray-400 py-8">
+                No timeline events found for this animal
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {sortedDates.map(date => (
+                  <div key={date} className="mb-6">
+                    <div className="sticky top-0 z-10 bg-white dark:bg-gray-800 py-2 border-b border-gray-200 dark:border-gray-700">
+                      <h3 className="text-lg font-semibold">{date}</h3>
+                    </div>
+                    
+                    <div className="relative pl-8 border-l-2 border-gray-200 dark:border-gray-700 space-y-8 py-2 mt-2">
+                      {groupedTimeline[date].map((event) => (
+                        <div key={event.id} className="relative">
+                          {/* Timeline dot */}
+                          <div className="absolute -left-10 mt-1.5 h-4 w-4 rounded-full border border-white ring-2 ring-primary bg-primary/20"></div>
+                          
+                          {/* Event content */}
+                          <div className="mb-2 flex flex-col sm:flex-row sm:justify-between">
+                            <h3 className="text-lg font-semibold">{event.title}</h3>
+                            <time className="text-sm text-gray-500 dark:text-gray-400">
+                              {new Date(event.date).toLocaleTimeString()}
+                            </time>
+                          </div>
+                          
+                          <p className="text-gray-700 dark:text-gray-300">{event.description}</p>
+                          
+                          {/* Event type badge */}
+                          <span className={`badge mt-2 ${getEventBadgeClass(event.eventType)}`}>
+                            {event.eventType}
+                          </span>
+                          
+                          {/* Additional metadata for specific event types */}
+                          {event.eventType === 'MedicationAdministered' && 
+                            event.metadata?.withdrawalDate && (
+                              <div className="mt-2 text-sm text-amber-600 dark:text-amber-400">
+                                Withdrawal until: {new Date(event.metadata.withdrawalDate).toLocaleDateString()}
+                              </div>
+                          )}
+                          
+                          {event.eventType === 'BreedingRecord' && 
+                            event.metadata?.calvingNotes && (
+                              <div className="mt-2 text-sm">
+                                Notes: {event.metadata.calvingNotes}
+                              </div>
+                          )}
+                          
+                          {/* Special display for herd assignment */}
+                          {event.eventType === 'HerdAssignment' && event.metadata?.herdName && (
+                            <div className="mt-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+                              Herd: {event.metadata.herdName}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          
+          <div className="modal-action">
+            <button 
+              className="btn btn-primary" 
+              onClick={onClose}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
 
 export default function AnimalsPage() {
   const { query } = useRouter();
@@ -46,6 +222,21 @@ export default function AnimalsPage() {
   const [sexFilter, setSexFilter] = useState<string>('');
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [herdFilter, setHerdFilter] = useState<string>('');
+  
+  // Timeline state
+  const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
+  const { 
+    timeline,
+    isLoading: timelineLoading,
+    isModalOpen: isTimelineModalOpen,
+    openTimelineModal,
+    closeTimelineModal
+  } = useAnimalTimeline(slug, selectedAnimalId || '');
+
+  // Get selected animal for timeline
+  const selectedAnimal = selectedAnimalId 
+    ? animals?.find(animal => animal.id === selectedAnimalId) || null 
+    : null;
 
   // Debounce search term to prevent excessive API calls
   useEffect(() => {
@@ -302,6 +493,18 @@ export default function AnimalsPage() {
     }
   };
 
+  // Handle viewing animal timeline
+  const handleViewTimeline = (id: string) => {
+    setSelectedAnimalId(id);
+    openTimelineModal();
+  };
+
+  // Handle closing timeline modal
+  const handleCloseTimelineModal = () => {
+    closeTimelineModal();
+    setSelectedAnimalId(null);
+  };
+
   return (
     <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
@@ -330,16 +533,14 @@ export default function AnimalsPage() {
         herdsLoading={herdsLoading}
       />
 
-      {/* Table Section */}
+      {/* Table Section - Simplified implementation */}
       <AnimalTable
         animals={animals}
         meta={meta}
         onEditAnimal={handleEditAnimal}
         onDeleteAnimal={deleteAnimal}
+        onViewTimeline={handleViewTimeline}
         onPageChange={(page) => goToPage(page - 1)}
-        onSortChange={handleTableHeaderClick}
-        currentSort={filters.sort || ''}
-        currentOrder={filters.order || 'asc'}
         formatDate={formatDate}
         onLimitChange={(limit) => updateFilters({ limit })}
       />
@@ -365,6 +566,15 @@ export default function AnimalsPage() {
         isOpen={isBreedFormModalOpen}
         onClose={() => setIsBreedFormModalOpen(false)}
         onSubmit={handleBreedFormSubmit}
+      />
+      
+      {/* Timeline Modal - DaisyUI Version */}
+      <AnimalTimelineModal
+        isOpen={isTimelineModalOpen}
+        onClose={handleCloseTimelineModal}
+        animal={selectedAnimal}
+        timeline={timeline}
+        isLoading={timelineLoading}
       />
     </div>
   );

@@ -3,7 +3,8 @@ import { Table } from 'components/shared/table/Table';
 import { Animal } from 'hooks/herdManagement/useAnimals';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyAnimalState from './EmptyAnimalState';
-import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { PencilIcon, TrashIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { InformationCircleIcon } from '@heroicons/react/24/outline';
 
 interface AnimalTableProps {
   animals: Animal[];
@@ -16,10 +17,8 @@ interface AnimalTableProps {
   };
   onEditAnimal: (id: string) => void;
   onDeleteAnimal: (id: string) => void;
+  onViewTimeline: (id: string) => void;
   onPageChange: (page: number) => void;
-  onSortChange: (columnName: string) => void;
-  currentSort: string;
-  currentOrder: 'asc' | 'desc';
   formatDate: (dateString: string) => string;
   onLimitChange: (limit: number) => void;
 }
@@ -29,10 +28,8 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
   meta,
   onEditAnimal,
   onDeleteAnimal,
+  onViewTimeline,
   onPageChange,
-  onSortChange,
-  currentSort,
-  currentOrder,
   formatDate,
   onLimitChange,
 }) => {
@@ -47,87 +44,73 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
     'Actions'
   ];
 
-  // Column fields for sorting
-  const columnFields = {
-    'Tag Number': 'tagNumber',
-    'Name': 'name',
-    'Sex': 'sex',
-    'Date of Birth': 'dateOfBirth',
-    'Status': 'status',
-    'Breed': '', // These don't have direct sort fields
-    'Herd': '',
-    'Actions': ''
-  };
-
   const totalPages = meta ? Math.ceil(meta.total / meta.limit) : 0;
   const currentPage = meta ? Math.floor(meta.offset / meta.limit) + 1 : 1;
 
-  // Custom table header with sort indicators
+  // Simple table heading without sort indicators
   const tableHeading = (
     <div className="w-full">
       <h2 className="text-md font-semibold leading-none tracking-tight font-montserrat mb-2">Animals</h2>
-      <div className="flex flex-wrap items-center text-xs">
-        {cols.map((col, index) => {
-          // Skip Actions column for sorting
-          if (col === 'Actions' || !columnFields[col as keyof typeof columnFields]) return null;
-          
-          const field = columnFields[col as keyof typeof columnFields];
-          const isCurrentSort = currentSort === field;
-          
-          return (
-            <div 
-              key={index}
-              onClick={() => onSortChange(col)}
-              className="mr-4 mb-2 cursor-pointer flex items-center hover:text-hoverTextColor transition-colors duration-200"
-            >
-              <span className={isCurrentSort ? 'font-semibold' : ''}>{col}</span>
-              {isCurrentSort && (
-                <span className="ml-1">
-                  {currentOrder === 'desc' ? '▼' : '▲'}
-                </span>
-              )}
-            </div>
-          );
-        })}
-        <div className="text-xs text-disabledTextColor ml-auto">
-          Click on column names to sort
-        </div>
+      
+      {/* Timeline info message - subtle yet visible indicator */}
+      <div className="flex items-center text-sm text-primary-600 dark:text-primary-400 mb-3 bg-primary-50 dark:bg-primary-900/20 p-2 rounded">
+        <InformationCircleIcon className="h-5 w-5 mr-2 flex-shrink-0" />
+        <span>Click on the animal name to view timeline</span>
       </div>
     </div>
   );
 
-  // Table body with enhanced display
-  const body = animals.map((animal: Animal) => ({
-    id: animal.id,
-    cells: [
-      { text: animal.tagNumber },
-      { text: animal.name || '-' },
-      { text: animal.sex || '-' },
-      { text: formatDate(animal.dateOfBirth) },
-      { text: animal.status || 'Active' },
-      { text: animal.breed?.name || animal.breedId || '-' },
-      { text: animal.herd?.name || animal.herdId || '-' },
-      {
-        actions: [
-          {
-            text: 'Edit',
-            icon: <PencilIcon className="h-4 w-4" />,
-            onClick: () => onEditAnimal(animal.id)
-          },
-          {
-            text: 'Delete',
-            icon: <TrashIcon className="h-4 w-4" />,
-            onClick: () => {
-              if (confirm('Are you sure you want to delete this animal?')) {
-                onDeleteAnimal(animal.id);
-              }
-            },
-            destructive: true
-          }
-        ]
-      }
-    ]
-  }));
+  const renderRow = (animal: Animal) => {
+    return (
+      <tr key={animal.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
+          {animal.tagNumber}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm font-medium cursor-pointer text-primary hover:text-primary-700 hover:underline transition-colors duration-200" 
+            onClick={() => onViewTimeline(animal.id)}>
+          {animal.name || '-'}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
+          {animal.sex || '-'}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
+          {formatDate(animal.dateOfBirth)}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
+          {animal.status || 'Active'}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
+          {animal.breed?.name || animal.breedId || '-'}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
+          {animal.herd?.name || animal.herdId || '-'}
+        </td>
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-right space-x-2">
+          <button
+            onClick={() => onViewTimeline(animal.id)}
+            className="btn btn-ghost btn-xs text-indigo-600"
+            title="View Timeline"
+          >
+            <ClockIcon className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => onEditAnimal(animal.id)}
+            className="btn btn-ghost btn-xs text-blue-600"
+            title="Edit"
+          >
+            <PencilIcon className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => onDeleteAnimal(animal.id)}
+            className="btn btn-ghost btn-xs text-red-600"
+            title="Delete"
+          >
+            <TrashIcon className="h-4 w-4" />
+          </button>
+        </td>
+      </tr>
+    );
+  };
 
   return (
     <div>
@@ -135,15 +118,29 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
         <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
           <div className="p-4">
             {animals.length > 0 ? (
-              <Table 
-                heading={tableHeading} 
-                cols={cols} 
-                body={body} 
-                onPageChange={onPageChange}
-                totalPages={totalPages}
-                currentPage={currentPage}
-                showDropdown={false}
-              />
+              <div>
+                {tableHeading}
+                <div className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-800">
+                      <tr>
+                        {cols.map((col) => (
+                          <th
+                            key={col}
+                            scope="col"
+                            className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                          >
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+                      {animals.map(renderRow)}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             ) : (
               <>
                 {tableHeading}
