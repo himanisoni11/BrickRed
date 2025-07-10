@@ -47,7 +47,7 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
         </div>
       )}
 
-      {/* Sidebar (collapsible on all screen sizes) */}
+      {/* Full Sidebar (expanded) */}
       {sidebarOpen && (
         <div className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 fixed inset-y-0 flex w-64 flex-col">
           <div className="flex grow flex-col h-full border-r border-borderColor dark:border-borderColor">
@@ -56,6 +56,20 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
             </div>
             <div className="flex-shrink-0 px-6 pb-4">
               <Navigation />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsed Sidebar (icons only) */}
+      {!sidebarOpen && (
+        <div className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] opacity-100 fixed inset-y-0 flex w-16 flex-col">
+          <div className="flex grow flex-col h-full border-r border-borderColor dark:border-borderColor">
+            <div className="flex-1 overflow-y-auto px-2">
+              <DrawerMenuList onClose={() => setSidebarOpen(false)} isOpen={sidebarOpen} isCollapsed={true} />
+            </div>
+            <div className="flex-shrink-0 px-2 pb-4">
+              <Navigation isCollapsed={true} />
             </div>
           </div>
         </div>

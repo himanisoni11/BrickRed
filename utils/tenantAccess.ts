@@ -481,7 +481,7 @@ export function useHerdManagement({ teamSlug }: { teamSlug: string }): {
 
     fetchHerdManagement();
   }, [teamSlug]);
-
+  
   // Function to update vendor settings
   const updateHerdManagementSettings = async (newUseHerdManagement: boolean) => {
     if (!teamSlug) {

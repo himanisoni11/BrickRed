@@ -9,9 +9,10 @@ import { useTenantType } from 'utils/tenantAccess';
 
 interface NavigationItemsProps extends NavigationProps {
   slug: string;
+  isCollapsed?: boolean;
 }
 
-const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
+const MainNavigation = ({ slug, activePathname, isCollapsed = false }: NavigationItemsProps) => {
   const { t } = useTranslation('common');
   const { hasAccess: isPPETenant } = useTenantType('PPE');
   const { hasAccess: isFarmTenant } = useTenantType('Farm');
@@ -45,7 +46,7 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       active: activePathname === `/teams/${slug}/settings`,
     },
     {
-      name: 'Logout',
+      name: 'Sign out',
       href: `/teams/${slug}/settings`,
       icon: ArrowRightStartOnRectangleIcon,
       action: () => {
@@ -54,7 +55,7 @@ const MainNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
     }
   );
 
-  return <NavigationItems menus={menus} />;
+  return <NavigationItems menus={menus} isCollapsed={isCollapsed} />;
 };
 
 export default MainNavigation;

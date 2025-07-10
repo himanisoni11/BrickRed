@@ -19,14 +19,28 @@ export interface NavigationProps {
 
 interface NavigationItemsProps {
   menus: MenuItem[];
+  isCollapsed?: boolean;
 }
 
 interface NavigationItemProps {
   menu: MenuItem;
   className?: string;
+  isCollapsed?: boolean;
 }
 
-const NavigationItems = ({ menus }: NavigationItemsProps) => {
+const NavigationItems = ({ menus, isCollapsed = false }: NavigationItemsProps) => {
+  if (isCollapsed) {
+    return (
+      <ul role="list" className="flex flex-1 flex-col space-y-1 px-1">
+        {menus.map((menu) => (
+          <li key={menu.name}>
+            <NavigationItem menu={menu} isCollapsed={isCollapsed} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <ul role="list" className="flex flex-1 flex-col">
       {menus.map((menu) => (
@@ -47,14 +61,27 @@ const NavigationItems = ({ menus }: NavigationItemsProps) => {
   );
 };
 
-const NavigationItem = ({ menu, className }: NavigationItemProps) => {
+const NavigationItem = ({ menu, className, isCollapsed = false }: NavigationItemProps) => {
   const router = useRouter();
   const { slug } = router.query;
   const {
     theme: { primaryColor, secondaryColor },
   } = useOrgTheme(slug as string);
 
-  const content = (
+  const content = isCollapsed ? (
+    <>
+      {menu.icon && (
+        <menu.icon
+          className={classNames({
+            'h-5 w-5 shrink-0 group-hover:text-white dark:group-hover:text-gray-100':
+              true,
+            'text-white': menu.active,
+          })}
+          aria-hidden="true"
+        />
+      )}
+    </>
+  ) : (
     <>
       {menu.icon && (
         <menu.icon
@@ -70,10 +97,14 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
     </>
   );
 
+  const baseClasses = isCollapsed 
+    ? `group mb-2 flex items-center justify-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 p-2 h-10 w-full`
+    : `group mb-2 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`;
+
   return menu.action ? (
     <div
       onClick={menu.action}
-      className={`cursor-pointer group mb-2 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`}
+      className={`cursor-pointer ${baseClasses}`}
       style={{
         backgroundColor: menu.active ? primaryColor : 'transparent',
         color: menu.active ? 'white' : '',
@@ -88,13 +119,14 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
           : 'transparent';
         e.currentTarget.style.color = menu.active ? 'white' : '';
       }}
+      title={isCollapsed ? menu.name : undefined}
     >
       {content}
     </div>
   ) : (
     <Link
       href={menu.href}
-      className={`group mb-1 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`}
+      className={baseClasses}
       style={{
         backgroundColor: menu.active ? primaryColor : 'transparent',
         color: menu.active ? 'white' : '',
@@ -109,6 +141,7 @@ const NavigationItem = ({ menu, className }: NavigationItemProps) => {
           : 'transparent';
         e.currentTarget.style.color = menu.active ? 'white' : '';
       }}
+      title={isCollapsed ? menu.name : undefined}
     >
       {content}
     </Link>

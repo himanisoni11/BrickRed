@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import EmptyMedicationState from './EmptyMedicationState';
 
 interface Medication {
   id: string;
@@ -25,6 +26,7 @@ interface MedicationsTableProps {
   currentPage: number;
   recordsPerPage: number;
   onPageChange: (page: number) => void;
+  onAddMedication?: () => void;
 }
 
 const MedicationsTable: React.FC<MedicationsTableProps> = ({
@@ -36,6 +38,7 @@ const MedicationsTable: React.FC<MedicationsTableProps> = ({
   currentPage,
   recordsPerPage,
   onPageChange,
+  onAddMedication,
 }) => {
   const cols = ['Name', 'Type', 'Dosage Form', 'Inventory', 'Expires', 'Actions'];
 
@@ -84,9 +87,7 @@ const MedicationsTable: React.FC<MedicationsTableProps> = ({
                 showDropdown={false}
               />
             ) : (
-              <div className="text-center py-12 text-disabledTextColor">
-                <p className="text-md">No medications found.</p>
-              </div>
+              <EmptyMedicationState onAddMedication={onAddMedication} />
             )}
           </div>
         </div>

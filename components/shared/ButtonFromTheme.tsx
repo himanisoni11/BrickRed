@@ -18,6 +18,7 @@ interface ButtonFromThemeProps {
   primaryColor?: string;
   secondaryColor?: string;
   outline?: boolean;
+  outlineColor?: string;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
   loading?: boolean;
@@ -33,6 +34,7 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
   primaryColor: propPrimaryColor,
   secondaryColor: propSecondaryColor,
   outline = false,
+  outlineColor,
   disabled = false,
   type = 'button',
   loading = false,
@@ -69,16 +71,33 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
   // Button styles based on outline and color props
   const baseStyles = {
     backgroundColor: outline ? 'transparent' : primaryColor,
-    borderColor: primaryColor,
-    color: outline ? primaryColor : 'white',
+    borderColor: outline && outlineColor ? outlineColor : primaryColor,
+    color: outline ? (outlineColor || primaryColor) : 'white',
+  };
+
+  // Helper function to darken a color
+  const darkenColor = (color: string, factor: number = 0.8) => {
+    if (!color) return color;
+    const hex = color.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    
+    const darkerR = Math.round(r * factor);
+    const darkerG = Math.round(g * factor);
+    const darkerB = Math.round(b * factor);
+    
+    return `rgb(${darkerR}, ${darkerG}, ${darkerB})`;
   };
 
   // Hover styles for onMouseEnter
-  const hoverStyles = {
-    backgroundColor: secondaryColor,
-    borderColor: secondaryColor,
-    color: 'white',
-  };
+  const hoverStyles = outline && outlineColor 
+    ? baseStyles // Keep same style for textColor outline buttons
+    : {
+        backgroundColor: outline ? 'transparent' : darkenColor(primaryColor),
+        borderColor: outline ? (outlineColor || primaryColor) : darkenColor(primaryColor),
+        color: outline ? (outlineColor || primaryColor) : 'white',
+      };
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!disabled && !loading) {

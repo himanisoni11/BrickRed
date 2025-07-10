@@ -54,9 +54,10 @@ interface MenuSection {
 interface DrawerMenuListProps {
   onClose?: () => void;
   isOpen?: boolean;
+  isCollapsed?: boolean;
 }
 
-const DrawerMenuList: React.FC<DrawerMenuListProps> = ({ onClose, isOpen }) => {
+const DrawerMenuList: React.FC<DrawerMenuListProps> = ({ onClose, isOpen, isCollapsed = false }) => {
   const router = useRouter();
   const { teams } = useTeams();
   const { t } = useTranslation('common');
@@ -383,6 +384,49 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({ onClose, isOpen }) => {
       [sectionId]: !prev[sectionId],
     }));
   };
+
+  // If collapsed, render icon-only view
+  if (isCollapsed) {
+    // Flatten all menu items for collapsed view
+    const allItems = menus.flatMap(menu => menu.items);
+    
+    return (
+      <div className="w-full overflow-hidden flex flex-col">
+        <ul className="w-full rounded flex-grow space-y-2">
+          {allItems.map((item, index) => {
+            const isActive = isItemActive(item);
+            
+            return (
+              <li key={`collapsed-${index}`} className="w-full">
+                <Link href={item.href || '#'} title={item.name}>
+                  <div
+                    className={`flex justify-center items-center w-full h-10 rounded ${
+                      isActive
+                        ? 'text-black bg-gray-100 dark:bg-hoverColor'
+                        : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor'
+                    } transition-colors duration-200`}
+                    style={{
+                      color: isActive ? secondaryColor : undefined,
+                    }}
+                    onClick={handleMenuItemClick}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = secondaryColor;
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = isActive ? secondaryColor : '';
+                    }}
+                  >
+                    <item.icon className="w-5 h-5" />
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-auto"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full overflow-hidden flex flex-col">

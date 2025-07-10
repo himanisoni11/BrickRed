@@ -21,6 +21,9 @@ interface AnimalTableProps {
   onPageChange: (page: number) => void;
   formatDate: (dateString: string) => string;
   onLimitChange: (limit: number) => void;
+  onAddAnimal?: () => void;
+  primaryColor?: string;
+  hasActiveFilters?: boolean;
 }
 
 const AnimalTable: React.FC<AnimalTableProps> = ({
@@ -32,6 +35,9 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
   onPageChange,
   formatDate,
   onLimitChange,
+  onAddAnimal,
+  primaryColor,
+  hasActiveFilters = false,
 }) => {
   const cols = [
     'Tag Number', 
@@ -85,7 +91,7 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
         <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
           {animal.herd?.name || animal.herdId || '-'}
         </td>
-        <td className="whitespace-nowrap px-4 py-2 text-sm text-right space-x-2">
+        <td className="whitespace-nowrap px-4 py-2 text-sm text-left space-x-2">
           <button
             onClick={() => onViewTimeline(animal.id)}
             className="btn btn-ghost btn-xs text-indigo-600"
@@ -144,7 +150,7 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
             ) : (
               <>
                 {tableHeading}
-                <EmptyAnimalState />
+                <EmptyAnimalState onAddAnimal={onAddAnimal} primaryColor={primaryColor} hasFilters={hasActiveFilters} />
               </>
             )}
           </div>
