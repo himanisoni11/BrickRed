@@ -30,6 +30,8 @@ import {
 import { Loading } from '@/components/shared';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PageHeader from 'components/shared/PageHeader';
+import { TbHorse } from "react-icons/tb";
+import { PiBarn } from "react-icons/pi";
 
 export default function ManageIndex() {
   const router = useRouter();
@@ -148,7 +150,7 @@ export default function ManageIndex() {
         <StatCard 
           title="Total Animals"
           value={animals?.length || 0}
-          icon={<HomeModernIcon className="h-5 w-5" />}
+          icon={<TbHorse  className="h-5 w-5" />}
           description={`${stats?.activeCount || 0} active animals`}
           linkText="View all animals"
           linkHref={`/teams/${slug}/manage/animals`}
@@ -201,7 +203,7 @@ export default function ManageIndex() {
           {/* Animals Summary */}
           <SummaryCard 
             title="Herds Overview" 
-            icon={<TagIcon className="h-5 w-5 text-gray-600" />}
+            icon={<PiBarn className="h-5 w-5 text-gray-600" />}
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/herds`}
             primaryColor={primaryColor || undefined}
