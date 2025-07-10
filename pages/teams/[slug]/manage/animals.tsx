@@ -15,6 +15,7 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useAnimalTimeline, TimelineEvent } from '../../../../hooks/herdManagement/useAnimalTimeline';
 import useColors from 'hooks/useColors';
+import { Loading } from 'components/shared';
 
 // Timeline Modal Component with DaisyUI
 interface AnimalTimelineModalProps {
@@ -298,11 +299,7 @@ export default function AnimalsPage() {
   };
 
   // Loading states
-  if (isLoading) return (
-    <div className="flex justify-center items-center p-8 text-textColor h-screen">
-      <div className="animate-pulse">Loading animals...</div>
-    </div>
-  );
+  if (isLoading) return <Loading />;
   
   if (isError) return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import EmptyHealthRecordState from './EmptyHealthRecordState';
 
 interface HealthRecord {
   id: string;
@@ -30,6 +31,8 @@ interface HealthRecordsTableProps {
   currentPage: number;
   recordsPerPage: number;
   onPageChange: (page: number) => void;
+  onAddHealthRecord?: () => void;
+  hasFilters?: boolean;
 }
 
 const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
@@ -41,6 +44,8 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
   currentPage,
   recordsPerPage,
   onPageChange,
+  onAddHealthRecord,
+  hasFilters = false,
 }) => {
   const cols = ['Animal', 'Date', 'Type', 'Description', 'Treatment', 'Outcome', 'Follow-up', 'Actions'];
 
@@ -91,9 +96,10 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
                 showDropdown={false}
               />
             ) : (
-              <div className="text-center py-12 text-disabledTextColor">
-                <p className="text-md">No health records found.</p>
-              </div>
+              <EmptyHealthRecordState 
+                onAddHealthRecord={onAddHealthRecord}
+                hasFilters={hasFilters}
+              />
             )}
           </div>
         </div>

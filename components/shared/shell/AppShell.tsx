@@ -26,7 +26,7 @@ export default function AppShell({ children }) {
     <div>
       <Header setSidebarOpen={setSidebarOpen} />
       <Drawer sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <div className={`${sidebarOpen ? 'lg:pl-64' : 'lg:pl-16'}`}>
+      <div className={`${sidebarOpen ? 'lg:pl-64' : 'lg:pl-24'}`}>
         <main className="py-0 bg-backgroundColor dark:bg-backgroundColor mx-0 px-0 h-full w-full">
           {children}
         </main>

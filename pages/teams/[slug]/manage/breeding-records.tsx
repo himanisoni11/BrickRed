@@ -11,6 +11,8 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import EmptyBreedingRecordState from 'components/breeding/EmptyBreedingRecordState';
+import { Loading } from 'components/shared';
 
 export default function BreedingRecordsPage() {
   const { query } = useRouter();
@@ -157,11 +159,7 @@ export default function BreedingRecordsPage() {
   };
 
   // Loading states
-  if (isLoading || animalsLoading) return (
-    <div className="flex justify-center items-center p-8 text-textColor h-screen">
-      <div className="animate-pulse">Loading breeding records...</div>
-    </div>
-  );
+  if (isLoading || animalsLoading) return <Loading />;
   
   if (isError) return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">
@@ -172,6 +170,9 @@ export default function BreedingRecordsPage() {
   // Filter for female and male animals
   const femaleAnimals = animals.filter(animal => animal.sex === 'Female');
   const maleAnimals = animals.filter(animal => animal.sex === 'Male');
+
+  // Check if any filters are active (non-default values)
+  const hasActiveFilters = !!searchTerm || !!damFilter || !!sireFilter || !!statusFilter;
 
   return (
     <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
@@ -257,6 +258,7 @@ export default function BreedingRecordsPage() {
             outline
             onClick={handleClearFilters}
             className="h-10"
+            disabled={!hasActiveFilters}
           >
             Clear Filters
           </ButtonFromTheme>
@@ -273,6 +275,8 @@ export default function BreedingRecordsPage() {
         currentPage={currentPage}
         recordsPerPage={recordsPerPage}
         onPageChange={setCurrentPage}
+        onAddBreedingRecord={handleAddBreedingRecord}
+        hasFilters={hasActiveFilters}
       />
       
       {/* Form Modal */}

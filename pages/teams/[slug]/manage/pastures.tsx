@@ -10,6 +10,8 @@ import PastureFormModal, { PastureFormValues } from 'components/pasture/PastureF
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
+import EmptyPastureState from 'components/pasture/EmptyPastureState';
+import { Loading } from 'components/shared';
 
 export default function PasturesPage() {
   const { query } = useRouter();
@@ -121,17 +123,16 @@ export default function PasturesPage() {
   };
 
   // Loading states
-  if (isLoading) return (
-    <div className="flex justify-center items-center p-8 text-textColor h-screen">
-      <div className="animate-pulse">Loading pastures...</div>
-    </div>
-  );
+  if (isLoading) return <Loading />;
   
   if (isError) return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">
       Error loading pastures
     </div>
   );
+
+  // Check if any filters are active (non-default values)
+  const hasActiveFilters = !!searchTerm;
 
   return (
     <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
@@ -158,15 +159,6 @@ export default function PasturesPage() {
               className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
             />
           </div>
-          
-          <ButtonFromTheme
-            size="md"
-            outline
-            onClick={handleClearFilters}
-            className="h-10"
-          >
-            Clear Filters
-          </ButtonFromTheme>
         </div>
       </div>
 
@@ -179,6 +171,8 @@ export default function PasturesPage() {
         currentPage={currentPage}
         recordsPerPage={recordsPerPage}
         onPageChange={setCurrentPage}
+        onAddPasture={handleAddPasture}
+        hasFilters={hasActiveFilters}
       />
       
       {/* Form Modal */}
@@ -202,5 +196,5 @@ export async function getServerSideProps({
     },
   };
 }
-      
+
 

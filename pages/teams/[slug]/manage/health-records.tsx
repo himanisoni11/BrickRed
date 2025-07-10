@@ -12,6 +12,8 @@ import HealthRecordFormModal, { HealthRecordFormValues } from 'components/health
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
+import EmptyHealthRecordState from 'components/health/EmptyHealthRecordState';
+import { Loading } from 'components/shared';
 
 export default function HealthRecordsPage() {
   const { query } = useRouter();
@@ -153,17 +155,16 @@ export default function HealthRecordsPage() {
   };
 
   // Loading states
-  if (isLoading || animalsLoading || medsLoading) return (
-    <div className="flex justify-center items-center p-8 text-textColor h-screen">
-      <div className="animate-pulse">Loading health records...</div>
-    </div>
-  );
+  if (isLoading || animalsLoading || medsLoading) return <Loading />;
   
   if (isError) return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">
       Error loading health records
     </div>
   );
+
+  // Check if any filters are active (non-default values)
+  const hasActiveFilters = !!searchTerm || !!animalFilter || !!typeFilter;
 
   return (
     <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
@@ -232,6 +233,7 @@ export default function HealthRecordsPage() {
             outline
             onClick={handleClearFilters}
             className="h-10"
+            disabled={!hasActiveFilters}
           >
             Clear Filters
           </ButtonFromTheme>
@@ -248,6 +250,8 @@ export default function HealthRecordsPage() {
         currentPage={currentPage}
         recordsPerPage={recordsPerPage}
         onPageChange={setCurrentPage}
+        onAddHealthRecord={handleAddHealthRecord}
+        hasFilters={hasActiveFilters}
       />
       
       {/* Form Modal */}

@@ -1,5 +1,6 @@
 import React from 'react';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import { TbHorse } from "react-icons/tb";
 
 interface EmptyAnimalStateProps {
   onAddAnimal?: () => void;
@@ -10,9 +11,8 @@ interface EmptyAnimalStateProps {
 const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({ onAddAnimal, primaryColor, hasFilters = false }) => (
   <div className="p-8 text-center">
     <div className="text-disabledTextColor mb-4">
-      <svg className="h-12 w-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
+      {/* Replace SVG paths with the imported TbHorse icon */}
+      <TbHorse className="h-12 w-12 mx-auto mb-4" />
     </div>
     {hasFilters ? (
       <>
