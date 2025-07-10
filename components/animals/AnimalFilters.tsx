@@ -14,6 +14,7 @@ interface AnimalFiltersProps {
   herdFilter: string;
   onHerdFilterChange: (value: string) => void;
   onClearFilters: () => void;
+  clearFiltersDisabled?: boolean;
   breeds: any[];
   herds: any[];
   breedsLoading: boolean;
@@ -32,6 +33,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
   herdFilter,
   onHerdFilterChange,
   onClearFilters,
+  clearFiltersDisabled = false,
   breeds,
   herds,
   breedsLoading,
@@ -121,6 +123,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
           size="md"
           outline
           onClick={onClearFilters}
+          disabled={clearFiltersDisabled}
           className="h-10"
         >
           Clear Filters

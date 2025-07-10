@@ -22,9 +22,16 @@ import {
   ScaleIcon, 
   TagIcon, 
   UserGroupIcon,
-  MapPinIcon
+  MapPinIcon,
+  ChartBarIcon,
+  ExclamationTriangleIcon,
+  HomeModernIcon
 } from '@heroicons/react/24/outline';
 import { Loading } from '@/components/shared';
+import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import PageHeader from 'components/shared/PageHeader';
+import { TbHorse } from "react-icons/tb";
+import { PiBarn } from "react-icons/pi";
 
 export default function ManageIndex() {
   const router = useRouter();
@@ -108,49 +115,85 @@ export default function ManageIndex() {
     description: record.description
   })) || [];
 
+  // Handler for adding new animal
+  const handleAddAnimal = () => {
+    router.push(`/teams/${slug}/manage/animals?add=true`);
+  };
+
+  // Handlers for stat card clicks
+  const handleAnimalsClick = () => {
+    router.push(`/teams/${slug}/manage/animals`);
+  };
+
+  const handleBreedingClick = () => {
+    router.push(`/teams/${slug}/manage/breeding-records`);
+  };
+
+  const handleMedicationsClick = () => {
+    router.push(`/teams/${slug}/manage/medications`);
+  };
+
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-semibold mb-6 text-headerColor">Herd Management</h1>
+    <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
+      {/* Header section */}
+      <PageHeader title="Herd Management">
+        <ButtonFromTheme 
+          size="md"
+          onClick={handleAddAnimal}
+        >
+          + Add New Animal
+        </ButtonFromTheme>
+      </PageHeader>
       
       {/* Stats Overview - Using minimal colors and professional icons */}
       <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatCard 
           title="Total Animals"
           value={animals?.length || 0}
-          icon={<TagIcon className="h-5 w-5" />}
+          icon={<TbHorse  className="h-5 w-5" />}
           description={`${stats?.activeCount || 0} active animals`}
           linkText="View all animals"
           linkHref={`/teams/${slug}/manage/animals`}
           primaryColor={primaryColor || undefined}
+          clickable
+          onClick={handleAnimalsClick}
+          backgroundColor="#FBE3D6"
         />
         
         <StatCard 
           title="Male/Female"
           value={`${stats?.maleCount || 0} / ${stats?.femaleCount || 0}`}
-          icon={<UserGroupIcon className="h-5 w-5" />}
+          icon={<ChartBarIcon className="h-5 w-5" />}
           description="Male / Female ratio"
           linkHref={`/teams/${slug}/manage/animals`}
           primaryColor={primaryColor || undefined}
+          backgroundColor="#DFE6F8"
         />
         
         <StatCard 
           title="Upcoming Births"
           value={stats?.upcomingBirths.length || 0}
-          icon={<CalendarIcon className="h-5 w-5" />}
+          icon={<HeartIcon className="h-5 w-5" />}
           description="Expected in next 30 days"
           linkText="View breeding records"
           linkHref={`/teams/${slug}/manage/breeding-records`}
           primaryColor={primaryColor || undefined}
+          clickable
+          onClick={handleBreedingClick}
+          backgroundColor="#DFF2F0"
         />
         
         <StatCard 
           title="Low Medication Stock"
           value={stats?.lowMedications.length || 0}
-          icon={<BeakerIcon className="h-5 w-5" />}
+          icon={<ExclamationTriangleIcon className="h-5 w-5" />}
           description="Items need restocking"
           linkText="View medications"
           linkHref={`/teams/${slug}/manage/medications`}
           primaryColor={primaryColor || undefined}
+          clickable
+          onClick={handleMedicationsClick}
+          backgroundColor="#FADADF"
         />
       </div>
       
@@ -160,34 +203,35 @@ export default function ManageIndex() {
           {/* Animals Summary */}
           <SummaryCard 
             title="Herds Overview" 
-            icon={<TagIcon className="h-5 w-5 text-gray-600" />}
+            icon={<PiBarn className="h-5 w-5 text-gray-600" />}
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/herds`}
+            primaryColor={primaryColor || undefined}
           >
-            <div className="space-y-3">
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Total animals</span>
-                <span className="font-medium">{animals?.length || 0}</span>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="flex flex-col">
+                <span className="text-xs text-disabledTextColor">Total animals</span>
+                <span className="font-medium text-lg">{animals?.length || 0}</span>
               </div>
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Active animals</span>
-                <span className="font-medium">{stats?.activeCount || 0}</span>
+              <div className="flex flex-col">
+                <span className="text-xs text-disabledTextColor">Active animals</span>
+                <span className="font-medium text-lg">{stats?.activeCount || 0}</span>
               </div>
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Male animals</span>
-                <span className="font-medium">{stats?.maleCount || 0}</span>
+              <div className="flex flex-col">
+                <span className="text-xs text-disabledTextColor">Female animals</span>
+                <span className="font-medium text-lg">{stats?.femaleCount || 0}</span>
               </div>
-              <div className="flex justify-between pb-2">
-                <span className="text-sm text-textColor">Female animals</span>
-                <span className="font-medium">{stats?.femaleCount || 0}</span>
+              <div className="flex flex-col">
+                <span className="text-xs text-disabledTextColor">Male animals</span>
+                <span className="font-medium text-lg">{stats?.maleCount || 0}</span>
               </div>
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Total breeds</span>
-                <span className="font-medium">{breeds?.length || 0}</span>
+              <div className="flex flex-col">
+                <span className="text-xs text-disabledTextColor">Male Breeds</span>
+                <span className="font-medium text-lg">{breeds?.length || 0}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-sm text-textColor">Total herds</span>
-                <span className="font-medium">{herds?.length || 0}</span>
+              <div className="flex flex-col">
+                <span className="text-xs text-disabledTextColor">Total herd</span>
+                <span className="font-medium text-lg">{herds?.length || 0}</span>
               </div>
             </div>
           </SummaryCard>
@@ -199,6 +243,7 @@ export default function ManageIndex() {
               icon={<DocumentTextIcon className="h-5 w-5 text-gray-600" />}
               primaryActionLabel="View All"
               primaryActionHref={`/teams/${slug}/manage/breeding-records`}
+              primaryColor={primaryColor || undefined}
             >
               <div className="space-y-3">
                 <div className="flex justify-between pb-2 border-b border-borderColor">
@@ -223,6 +268,7 @@ export default function ManageIndex() {
               icon={<HeartIcon className="h-5 w-5 text-gray-600" />}
               primaryActionLabel="View All"
               primaryActionHref={`/teams/${slug}/manage/health-records`}
+              primaryColor={primaryColor || undefined}
             >
               <div className="space-y-3">
                 <div className="flex justify-between pb-2 border-b border-borderColor">
@@ -253,6 +299,7 @@ export default function ManageIndex() {
             icon={<ScaleIcon className="h-5 w-5 text-gray-600" />}
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/weight-records`}
+            primaryColor={primaryColor || undefined}
           >
             <div className="space-y-3">
               <div className="flex justify-between pb-2 border-b border-borderColor">
@@ -307,6 +354,7 @@ export default function ManageIndex() {
             icon={<MapPinIcon className="h-5 w-5 text-gray-600" />}
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/pastures`}
+            primaryColor={primaryColor || undefined}
           >
             <div className="space-y-3">
               <div className="flex justify-between pb-2 border-b border-borderColor">
@@ -333,6 +381,7 @@ export default function ManageIndex() {
             icon={<BeakerIcon className="h-5 w-5 text-gray-600" />}
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/medications`}
+            primaryColor={primaryColor || undefined}
           >
             <div className="space-y-3">
               <div className="flex justify-between pb-2 border-b border-borderColor">

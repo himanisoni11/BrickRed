@@ -14,6 +14,7 @@ import BreedFormModal, { BreedFormValues } from '../../../../components/animals/
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useAnimalTimeline, TimelineEvent } from '../../../../hooks/herdManagement/useAnimalTimeline';
+import useColors from 'hooks/useColors';
 
 // Timeline Modal Component with DaisyUI
 interface AnimalTimelineModalProps {
@@ -193,6 +194,7 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
 export default function AnimalsPage() {
   const { query } = useRouter();
   const slug = query.slug as string;
+  const { primaryColor } = useColors();
   
   // Use our improved hooks
   const { 
@@ -505,6 +507,20 @@ export default function AnimalsPage() {
     setSelectedAnimalId(null);
   };
 
+  // Check if all filters are at their default values
+  const areFiltersAtDefaults = () => {
+    return (
+      searchTerm === '' &&
+      statusFilter === '' &&
+      sexFilter === '' &&
+      breedFilter === '' &&
+      herdFilter === ''
+    );
+  };
+
+  // Check if any filters are active (opposite of areFiltersAtDefaults)
+  const hasActiveFilters = !areFiltersAtDefaults();
+
   return (
     <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
@@ -527,6 +543,7 @@ export default function AnimalsPage() {
         herdFilter={herdFilter}
         onHerdFilterChange={setHerdFilter}
         onClearFilters={handleClearFilters}
+        clearFiltersDisabled={areFiltersAtDefaults()}
         breeds={breeds || []}
         herds={herds || []}
         breedsLoading={breedsLoading}
@@ -543,6 +560,9 @@ export default function AnimalsPage() {
         onPageChange={(page) => goToPage(page - 1)}
         formatDate={formatDate}
         onLimitChange={(limit) => updateFilters({ limit })}
+        onAddAnimal={handleAddAnimal}
+        primaryColor={primaryColor || undefined}
+        hasActiveFilters={hasActiveFilters}
       />
       
       {/* Animal Form Modal */}

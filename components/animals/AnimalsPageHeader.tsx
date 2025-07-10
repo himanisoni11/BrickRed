@@ -1,5 +1,6 @@
 import React from 'react';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import SecondaryButtonFromTheme from 'components/shared/SecondaryButtonFromTheme';
 import PageHeader from 'components/shared/PageHeader';
 
 interface AnimalsPageHeaderProps {
@@ -18,13 +19,12 @@ const AnimalsPageHeader: React.FC<AnimalsPageHeaderProps> = ({
       title="Animals" 
       backUrl={`/teams/${teamSlug}/manage`}
     >
-      <ButtonFromTheme 
+      <SecondaryButtonFromTheme 
         size="md"
         onClick={onAddBreed}
-        outline
       >
         + Add New Breed
-      </ButtonFromTheme>
+      </SecondaryButtonFromTheme>
       <ButtonFromTheme 
         size="md"
         onClick={onAddAnimal}

@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import MainNavigation from './MainNavigation';
 
-const Navigation = () => {
+interface NavigationProps {
+  isCollapsed?: boolean;
+}
+
+const Navigation = ({ isCollapsed = false }: NavigationProps) => {
   const { asPath, isReady, query } = useRouter();
   const [activePathname, setActivePathname] = useState<null | string>(null);
 
@@ -17,7 +21,7 @@ const Navigation = () => {
 
   return (
     <nav className="flex flex-1 flex-col">
-      <MainNavigation activePathname={activePathname} slug={slug} />
+      <MainNavigation activePathname={activePathname} slug={slug} isCollapsed={isCollapsed} />
     </nav>
   );
 };
