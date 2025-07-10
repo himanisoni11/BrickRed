@@ -139,6 +139,14 @@ export default function MedicationsPage() {
     setCurrentPage(1);
   };
 
+  // Check if all filters are at their default values
+  const areFiltersAtDefaults = () => {
+    return (
+      searchTerm === '' &&
+      typeFilter === ''
+    );
+  };
+
   // Loading states
   if (isLoading) return (
     <div className="flex justify-center items-center p-8 text-textColor h-screen">
@@ -202,6 +210,7 @@ export default function MedicationsPage() {
             size="md"
             outline
             onClick={handleClearFilters}
+            disabled={areFiltersAtDefaults()}
             className="h-10"
           >
             Clear Filters
@@ -219,6 +228,7 @@ export default function MedicationsPage() {
         currentPage={currentPage}
         recordsPerPage={recordsPerPage}
         onPageChange={setCurrentPage}
+        onAddMedication={handleAddMedication}
       />
       
       {/* Form Modal */}

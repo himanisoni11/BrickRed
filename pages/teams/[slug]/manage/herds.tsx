@@ -322,8 +322,7 @@ export default function HerdsPage() {
               size="md"
               className="mx-auto"
             >
-              <PlusIcon className="h-5 w-5 mr-2" />
-              Add Your First Herd
+              + Add Your First Herd
             </ButtonFromTheme>
           </div>
         )}
