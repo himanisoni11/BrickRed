@@ -7,8 +7,8 @@
   },
   "scripts": {
     "release": "git checkout release && git merge origin/main && release-it && git checkout main && git merge origin/release && git push origin main",
-    "dev": "next dev --port 8080",
-    "build": "prisma generate && prisma db push && next build --max-old-space-size=4096",
+    "dev": "next dev --port 3000",
+    "build": "prisma generate && prisma db push && next build",
     "start": "next start --port 8080",
     "check-types": "tsc --pretty --noEmit",
     "dynamicSeeding": "npx ts-node dynamicSeeding/index.ts",

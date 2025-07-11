@@ -38,7 +38,7 @@ const StatCard: React.FC<StatCardProps> = ({
           )}
         </div>
       </div>
-      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-50 dark:bg-gray-800/30 text-headerColor">
+      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-headerColor">
         {icon}
       </div>
     </div>
