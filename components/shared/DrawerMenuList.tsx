@@ -205,16 +205,18 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
             const IconComponent = item.icon;
             
             return (
-              <li key={`collapsed-${index}`} className="w-full">
-                <Link href={item.href || '#'} title={item.name}>
+              <li key={`collapsed-${index}`} className="w-full flex justify-center">
+                <Link href={item.href || '#'} title={item.name} className="w-full flex justify-center">
                   <div
-                    className={`flex justify-center items-center w-full h-10 rounded ${
+                    className={`flex justify-center items-center rounded-full transition-colors duration-200 ${
                       isActive
-                        ? 'text-black bg-gray-100 dark:bg-hoverColor'
-                        : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor'
-                    } transition-colors duration-200`}
+                        ? 'bg-gray-100 dark:bg-hoverColor'
+                        : 'text-textColor dark:text-textColor hover:bg-hoverColor dark:hover:bg-hoverColor'
+                    }`}
                     style={{
                       color: isActive ? menuDataValues.secondaryColor : undefined,
+                      width: '36px',
+                      height: '36px'
                     }}
                     onClick={handleMenuItemClick}
                     onMouseEnter={(e) => {
@@ -289,7 +291,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
                             className={`flex ${isActive
                               ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
                               : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                              } my-0.5 focus:bg-gray-100 focus:outline-none py-0.5 px-2 rounded text-sm font-light gap-2 items-center`}
+                              } my-0.5 focus:bg-gray-100 focus:outline-none py-0.5 px-2 rounded text-sm font-light gap-2 items-center whitespace-nowrap overflow-hidden`}
                             style={{
                               color: isActive ? menuDataValues.secondaryColor : undefined,
                               borderColor: isActive
@@ -305,7 +307,8 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
                               e.currentTarget.style.borderColor = isActive ? menuDataValues.secondaryColor : 'transparent';
                             }}
                           >
-                            <IconComponent className="w-5 h-5" /> {item.name}
+                            <IconComponent className="w-5 h-5 flex-shrink-0" /> 
+                            <span className="truncate">{item.name}</span>
                           </div>
                         </Link>
                       </li>

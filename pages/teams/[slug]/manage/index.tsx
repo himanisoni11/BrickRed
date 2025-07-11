@@ -186,7 +186,7 @@ export default function ManageIndex() {
         <StatCard 
           title="Low Medication Stock"
           value={stats?.lowMedications.length || 0}
-          icon={<ExclamationTriangleIcon className="h-5 w-5" />}
+          icon={<BeakerIcon className="h-5 w-5" />}
           description="Items need restocking"
           linkText="View medications"
           linkHref={`/teams/${slug}/manage/medications`}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import EmptyBreedingRecordState from './EmptyBreedingRecordState';
 
 interface BreedingRecord {
   id: string;
@@ -37,6 +38,8 @@ interface BreedingRecordsTableProps {
   currentPage: number;
   recordsPerPage: number;
   onPageChange: (page: number) => void;
+  onAddBreedingRecord?: () => void;
+  hasFilters?: boolean;
 }
 
 const BreedingRecordsTable: React.FC<BreedingRecordsTableProps> = ({
@@ -48,6 +51,8 @@ const BreedingRecordsTable: React.FC<BreedingRecordsTableProps> = ({
   currentPage,
   recordsPerPage,
   onPageChange,
+  onAddBreedingRecord,
+  hasFilters = false,
 }) => {
   const cols = ['Dam', 'Sire', 'Breeding Date', 'Type', 'Pregnancy Status', 'Expected Calving', 'Calf', 'Actions'];
 
@@ -98,9 +103,10 @@ const BreedingRecordsTable: React.FC<BreedingRecordsTableProps> = ({
                 showDropdown={false}
               />
             ) : (
-              <div className="text-center py-12 text-disabledTextColor">
-                <p className="text-md">No breeding records found.</p>
-              </div>
+              <EmptyBreedingRecordState 
+                onAddBreedingRecord={onAddBreedingRecord}
+                hasFilters={hasFilters}
+              />
             )}
           </div>
         </div>

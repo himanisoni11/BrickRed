@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import EmptyPastureState from './EmptyPastureState';
 
 interface Pasture {
   id: string;
@@ -21,6 +22,8 @@ interface PasturesTableProps {
   currentPage: number;
   recordsPerPage: number;
   onPageChange: (page: number) => void;
+  onAddPasture?: () => void;
+  hasFilters?: boolean;
 }
 
 const PasturesTable: React.FC<PasturesTableProps> = ({
@@ -31,6 +34,8 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
   currentPage,
   recordsPerPage,
   onPageChange,
+  onAddPasture,
+  hasFilters = false,
 }) => {
   const cols = ['Name', 'Location', 'Acreage', 'Capacity', 'Description', 'Actions'];
 
@@ -79,9 +84,10 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
                 showDropdown={false}
               />
             ) : (
-              <div className="text-center py-12 text-disabledTextColor">
-                <p className="text-md">No pastures found.</p>
-              </div>
+              <EmptyPastureState 
+                onAddPasture={onAddPasture}
+                hasFilters={hasFilters}
+              />
             )}
           </div>
         </div>

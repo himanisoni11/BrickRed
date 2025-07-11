@@ -57,12 +57,6 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
   const tableHeading = (
     <div className="w-full">
       <h2 className="text-md font-semibold leading-none tracking-tight font-montserrat mb-2">Animals</h2>
-      
-      {/* Timeline info message - subtle yet visible indicator */}
-      <div className="flex items-center text-sm text-primary-600 dark:text-primary-400 mb-3 bg-primary-50 dark:bg-primary-900/20 p-2 rounded">
-        <InformationCircleIcon className="h-5 w-5 mr-2 flex-shrink-0" />
-        <span>Click on the animal name to view timeline</span>
-      </div>
     </div>
   );
 

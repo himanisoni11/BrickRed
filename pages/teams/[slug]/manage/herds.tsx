@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { PencilIcon, TrashIcon, PlusIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import EmptyHerdState from 'components/herds/EmptyHerdState';
+import { Loading } from 'components/shared';
 
 interface HerdFormData {
   name: string;
@@ -53,11 +55,7 @@ export default function HerdsPage() {
 
   if (!teamSlug) return null;
 
-  if (isLoading) return (
-    <div className="flex justify-center items-center p-8 text-textColor h-screen">
-      <div className="animate-pulse">Loading herds...</div>
-    </div>
-  );
+  if (isLoading) return <Loading />;
 
   if (isError) return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">
@@ -307,24 +305,10 @@ export default function HerdsPage() {
             ))}
           </div>
         ) : (
-          <div className="p-8 text-center">
-            <div className="text-disabledTextColor mb-4">
-              <svg className="h-12 w-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-medium text-textColor mb-2">No herds yet</h3>
-            <p className="text-disabledTextColor mb-4">
-              Create your first herd to start organizing your livestock
-            </p>
-            <ButtonFromTheme
-              onClick={() => setIsFormVisible(true)}
-              size="md"
-              className="mx-auto"
-            >
-              + Add Your First Herd
-            </ButtonFromTheme>
-          </div>
+          <EmptyHerdState 
+            onAddHerd={() => setIsFormVisible(true)} 
+            hasFilters={false}
+          />
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import EmptyWeightRecordState from './EmptyWeightRecordState';
 
 interface WeightRecord {
   id: string;
@@ -23,6 +24,8 @@ interface WeightRecordsTableProps {
   currentPage: number;
   recordsPerPage: number;
   onPageChange: (page: number) => void;
+  onAddWeightRecord?: () => void;
+  hasFilters?: boolean;
 }
 
 const WeightRecordsTable: React.FC<WeightRecordsTableProps> = ({
@@ -34,6 +37,8 @@ const WeightRecordsTable: React.FC<WeightRecordsTableProps> = ({
   currentPage,
   recordsPerPage,
   onPageChange,
+  onAddWeightRecord,
+  hasFilters = false,
 }) => {
   const cols = ['Animal', 'Date', 'Weight (lbs)', 'Notes', 'Actions'];
 
@@ -81,9 +86,10 @@ const WeightRecordsTable: React.FC<WeightRecordsTableProps> = ({
                 showDropdown={false}
               />
             ) : (
-              <div className="text-center py-12 text-disabledTextColor">
-                <p className="text-md">No weight records found.</p>
-              </div>
+              <EmptyWeightRecordState 
+                onAddWeightRecord={onAddWeightRecord}
+                hasFilters={hasFilters}
+              />
             )}
           </div>
         </div>
