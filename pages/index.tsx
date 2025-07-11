@@ -1,4 +1,4 @@
-import { type ReactElement, useEffect } from 'react';
+import React, { type ReactElement, useEffect, useState } from 'react';
 import type { NextPageWithLayout } from 'types';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -11,7 +11,16 @@ import Image from 'next/image';
 
 const Home1: NextPageWithLayout = () => {
   const { toggleTheme, selectedTheme } = useTheme();
-  
+
+  // Use the same isMobile detection as DrawerMenuList (mobile: width < 1024)
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   // Add animation on scroll effect
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -92,9 +101,13 @@ const Home1: NextPageWithLayout = () => {
         {/* Navigation */}
         <header className="border-b border-base-200 sticky top-0 z-50 bg-base-100/95 backdrop-blur-sm">
           <div className="container mx-auto">
-            <div className="navbar px-0 sm:px-1">
-              <div className="flex-1">
-                <Link href="/" className="btn btn-ghost text-xl normal-case flex items-center gap-2">
+            <div className="navbar px-0 sm:px-1 flex flex-col sm:flex-row items-stretch sm:items-center min-h-[80px] sm:min-h-0">
+              <div className="flex-1 flex flex-row items-center">
+                <Link
+                  href="/"
+                  className="btn btn-ghost text-xl normal-case flex items-center gap-2 whitespace-nowrap leading-tight"
+                  style={{ wordBreak: 'keep-all', whiteSpace: 'nowrap' }}
+                >
                   <Image
                     src={app.logoUrl}
                     className="h-10 w-auto"
@@ -102,34 +115,34 @@ const Home1: NextPageWithLayout = () => {
                     width={40}
                     height={40}
                   />
-                  <span className="font-bold">BrickRed Systems</span>
+                  <span className="font-bold text-left">
+                    BrickRed Systems
+                  </span>
                 </Link>
+                {env.darkModeEnabled && (
+                  <button
+                    className="ml-3 bg-none p-0 rounded-lg flex items-center justify-center transition-transform hover:rotate-12"
+                    onClick={toggleTheme}
+                    aria-label="Toggle theme"
+                  >
+                    <selectedTheme.icon className="w-5 h-5" />
+                  </button>
+                )}                
               </div>
-              <div className="flex-none">
-                <ul className="menu menu-horizontal flex items-center gap-2 sm:gap-4">
-                  {env.darkModeEnabled && (
-                    <li>
-                      <button
-                        className="bg-none p-0 rounded-lg flex items-center justify-center transition-transform hover:rotate-12"
-                        onClick={toggleTheme}
-                        aria-label="Toggle theme"
-                      >
-                        <selectedTheme.icon className="w-5 h-5" />
-                      </button>
-                    </li>
-                  )}
-                  <li>
+              <div className="flex-none w-full sm:w-auto">
+                <ul className={`menu menu-horizontal flex flex-row items-stretch gap-2 sm:gap-4 w-full sm:w-auto`}>
+                  <li className={isMobile ? 'flex-1' : ''}>
                     <Link
                       href="/auth/join"
-                      className="btn btn-primary btn-md py-3 px-2 sm:px-4 text-white transition-all hover:shadow-lg hover:scale-105"
+                      className={`btn btn-primary btn-md py-3 px-2 sm:px-4 text-white transition-all hover:shadow-lg hover:scale-105 ${isMobile ? 'w-full' : 'sm:w-auto'}`}
                     >
                       Sign up
                     </Link>
                   </li>
-                  <li>
+                  <li className={isMobile ? 'flex-1' : ''}>
                     <Link
                       href="/auth/login"
-                      className="btn btn-primary dark:border-zinc-600 dark:border-2 dark:text-zinc-200 btn-outline py-3 px-2 sm:px-4 btn-md transition-all hover:shadow-md"
+                      className={`btn btn-primary dark:border-zinc-600 dark:border-2 dark:text-zinc-200 btn-outline py-3 px-2 sm:px-4 btn-md transition-all hover:shadow-md ${isMobile ? 'w-full' : 'sm:w-auto'}`}
                     >
                       Sign in
                     </Link>

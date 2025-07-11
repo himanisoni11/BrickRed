@@ -179,7 +179,8 @@ const Zones = () => {
       isLoading={isLocationsLoading || isZonesLoading ||isTenantLoading}
       error={zonesError || isLocationsError}
     >
-      <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
+      <div className="space-y-3 h-full flex flex-col py-5 lg:px-8 px-4 gap-4">
+        {/* Added px-4 and gap-4 for consistent spacing from walls */}
         <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
           <div className="space-y-3">
             <h2 className="text-2xl font-semibold leading-none tracking-tight font-montserrat">
