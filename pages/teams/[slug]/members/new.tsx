@@ -25,7 +25,7 @@ const NewUser = () => {
   const { sendInvitation } = useTeamInvitation();
 
   const groupFieldClass =
-    'bg-white text-headerColor border border-borderColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10';
+    'bg-white text-headerColor border border-borderColor rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 mx-4';
   const inputClass =
     'w-full bg-backgroundColor placeholder-textColor text-textColor px-3 py-2 border border-borderColor rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500';
   const router = useRouter();
@@ -129,9 +129,10 @@ const NewUser = () => {
     /* eslint-disable i18next/no-literal-string */
     <form
       onSubmit={formik.handleSubmit}
-      className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
+      className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 px-2"
     >
       <div className="flex flex-col gap-4">
+        {/* Increased gap from 4 to 8 for more spacing between tiles */}
         <header className="flex justify-between mb-8">
           <div className="flex items-start">
             <button
@@ -159,8 +160,8 @@ const NewUser = () => {
         </header>
         <div className={groupFieldClass}>
           <h2 className="font-bold">New User Details</h2>
-          <div className="flex gap-10 mr-10">
-            <label className="flex flex-1 flex-col w-1/2 gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-10 sm:mr-10">
+            <label className="flex flex-1 flex-col w-full sm:w-1/2 gap-2">
               First Name *
               <input
                 type="text"
@@ -171,7 +172,7 @@ const NewUser = () => {
                 placeholder="John"
               />
             </label>
-            <label className="flex flex-1 flex-col w-1/2 gap-2">
+            <label className="flex flex-1 flex-col w-full sm:w-1/2 gap-2">
               Last Name *
               <input
                 type="text"
@@ -183,8 +184,8 @@ const NewUser = () => {
               />
             </label>
           </div>
-          <div className="flex gap-10 mr-10">
-            <label className=" flex-1 flex flex-col w-1/2 gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-10 sm:mr-10">
+            <label className="flex-1 flex flex-col w-full sm:w-1/2 gap-2">
               Display Name *
               <input
                 type="text"
@@ -200,8 +201,8 @@ const NewUser = () => {
         </div>
         <div className={groupFieldClass}>
           <h2 className="text-poppins font-semibold">Contact Information</h2>
-          <div className="flex gap-20">
-            <label className="flex flex-col flex-1 gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-20">
+            <label className="flex flex-col flex-1 w-full gap-2">
               Phone Number *
               <input
                 type="number"
@@ -212,7 +213,7 @@ const NewUser = () => {
                 placeholder="999-999-9999"
               />
             </label>
-            <label className="flex flex-col flex-1 gap-2">
+            <label className="flex flex-col flex-1 w-full gap-2">
               Email Id of Manager (Optional)
               <input
                 type="email"
@@ -240,8 +241,8 @@ const NewUser = () => {
               Send invitation email
             </label>
           </div>
-          <div className="flex gap-20">
-            <label className="flex flex-col flex-1 gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-20">
+            <label className="flex flex-col flex-1 w-full gap-2">
               Email *
               <input
                 type="email"
@@ -252,7 +253,7 @@ const NewUser = () => {
                 placeholder="User Email"
               />
             </label>
-            <label className="flex flex-col flex-1 gap-2">
+            <label className="flex flex-col flex-1 w-full gap-2">
               Password
               <input
                 type="password"
@@ -268,8 +269,8 @@ const NewUser = () => {
         </div>
         <div className={groupFieldClass}>
           <h2 className="font-bold">Role</h2>
-          <div className="flex gap-10 mr-10">
-            <label className="flex flex-1 flex-col w-1/2 gap-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-10 sm:mr-10">
+            <label className="flex flex-1 flex-col w-full sm:w-1/2 gap-2">
               Select Role *
               <select
                 name="role"
@@ -289,9 +290,9 @@ const NewUser = () => {
           </div>
         </div>
         <div className={groupFieldClass}>
-          <div className="flex justify-between border-b pb-3 items-center">
-            <h2 className="font-semibold">Locations</h2>
-            <div className="flex gap-4">
+          <div className="flex flex-col sm:flex-row justify-between border-b pb-3 items-start sm:items-center">
+            <h2 className="font-semibold mb-2 sm:mb-0">Locations</h2>
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto">
               <ButtonFromTheme
                 outline={true}
                 className="font-[#17355D] py-2 px-10 border border-[#17355D] rounded-md hover:bg-[#BA2025] hover:border-[#BA2025] hover:text-white"

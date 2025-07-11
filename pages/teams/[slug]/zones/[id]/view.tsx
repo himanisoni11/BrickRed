@@ -127,7 +127,7 @@ const ZoneView = () => {
 
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
-      <div className="py-5 lg:px-8">
+      <div className="py-5 lg:px-8 px-4">
         <div className="flex flex-col gap-4">
           <header className="flex justify-between mb-2">
             <div className="flex items-start">
@@ -144,16 +144,16 @@ const ZoneView = () => {
                 <p className="text-[#5E6C84]">Zone Details</p>
               </div>
             </div>
-            <div className="flex space-x-3">
+            <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-3">
               <ButtonFromTheme
                 outline={true}
-                className="border border-solid rounded-md my-2.5 px-6 hover:text-white"
+                className="border border-solid rounded-md my-2.5 md:my-0 px-6 hover:text-white"
                 onClick={handleDeleteClick}
               >
                 Delete
               </ButtonFromTheme>
               <ButtonFromTheme
-                className="border border-solid text-white rounded-md my-2.5 px-6 hover:text-white"
+                className="border border-solid text-white rounded-md my-2.5 md:my-0 px-6 hover:text-white"
                 onClick={() =>
                   router.push(`/teams/${slug}/zones/${zoneId}/edit`)
                 }
@@ -195,7 +195,7 @@ const ZoneView = () => {
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <h2 className="font-semibold text-xl">Zone Information</h2>
-            <div className="flex flex-1 gap-2">
+            <div className="flex flex-col md:flex-row flex-1 gap-2">
               <div className="flex flex-col flex-1">
                 <p>Zone Name</p>
                 <p className="text-[#464A53] text-xl font-[600] dark:text-textColor">
@@ -213,7 +213,7 @@ const ZoneView = () => {
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <h2 className="font-semibold text-xl">Location Information</h2>
-            <div className="flex flex-1 gap-2">
+            <div className="flex flex-col md:flex-row flex-1 gap-2">
               <div className="flex flex-col flex-1">
                 <p>Location Name</p>
                 <p className="text-[#464A53] text-xl font-[600] dark:text-textColor">

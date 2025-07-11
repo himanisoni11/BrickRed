@@ -119,7 +119,8 @@ const Home1: NextPageWithLayout = () => {
                     BrickRed Systems
                   </span>
                 </Link>
-                {env.darkModeEnabled && (
+                {/* Mobile: theme switch next to title */}
+                {isMobile && env.darkModeEnabled && (
                   <button
                     className="ml-3 bg-none p-0 rounded-lg flex items-center justify-center transition-transform hover:rotate-12"
                     onClick={toggleTheme}
@@ -127,10 +128,23 @@ const Home1: NextPageWithLayout = () => {
                   >
                     <selectedTheme.icon className="w-5 h-5" />
                   </button>
-                )}                
+                )}
               </div>
               <div className="flex-none w-full sm:w-auto">
                 <ul className={`menu menu-horizontal flex flex-row items-stretch gap-2 sm:gap-4 w-full sm:w-auto`}>
+                  {/* Desktop: theme switch to the left of buttons, vertically centered */}
+                  {!isMobile && env.darkModeEnabled && (
+                    <li className="flex items-center justify-center h-full">
+                      <button
+                        className="mr-2 bg-none p-0 rounded-lg flex items-center justify-center transition-transform hover:rotate-12"
+                        style={{ alignSelf: 'center', marginTop: '8px' }}
+                        onClick={toggleTheme}
+                        aria-label="Toggle theme"
+                      >
+                        <selectedTheme.icon className="w-5 h-5" />
+                      </button>
+                    </li>
+                  )}
                   <li className={isMobile ? 'flex-1' : ''}>
                     <Link
                       href="/auth/join"
