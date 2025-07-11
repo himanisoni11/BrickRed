@@ -2,7 +2,12 @@ import useSWR from 'swr';
 
 export function usePastures(teamSlug: string) {
   const fetcher = (url: string) =>
-    fetch(url).then(res => res.json()).then(res => res.data);
+    fetch(url).then(res => {
+      if (!res.ok) {
+        throw new Error(`API error: ${res.status}`);
+      }
+      return res.json();
+    }).then(res => res.data);
 
   const { data, error, mutate, isLoading } = useSWR(
     teamSlug ? `/api/teams/${teamSlug}/manage/pasture` : null,
@@ -10,29 +15,53 @@ export function usePastures(teamSlug: string) {
   );
 
   const createPasture = async (pasture: any) => {
-    await fetch(`/api/teams/${teamSlug}/manage/pasture`, {
+    const response = await fetch(`/api/teams/${teamSlug}/manage/pasture`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(pasture),
     });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Failed to create pasture');
+    }
+    
     mutate();
+    return response.json();
   };
 
   const updatePasture = async (pasture: any) => {
-    await fetch(`/api/teams/${teamSlug}/manage/pasture`, {
+    if (!pasture.id) {
+      throw new Error('Pasture ID is required for updates');
+    }
+    
+    const response = await fetch(`/api/teams/${teamSlug}/manage/pasture`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(pasture),
     });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Failed to update pasture');
+    }
+    
     mutate();
+    return response.json();
   };
 
   const deletePasture = async (id: string) => {
-    await fetch(`/api/teams/${teamSlug}/manage/pasture`, {
+    const response = await fetch(`/api/teams/${teamSlug}/manage/pasture`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Failed to delete pasture');
+    }
+    
     mutate();
   };
 
@@ -40,6 +69,7 @@ export function usePastures(teamSlug: string) {
     pastures: data,
     isLoading,
     isError: !!error,
+    error,
     createPasture,
     updatePasture,
     deletePasture,

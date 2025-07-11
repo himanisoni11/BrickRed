@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
-import Link from 'next/link';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePastures } from 'hooks/herdManagement/usePastures';
@@ -11,14 +10,14 @@ import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
 import EmptyPastureState from 'components/pasture/EmptyPastureState';
-import { Loading } from 'components/shared';
+import WithLoadingAndError from 'components/shared/WithLoadingAndError';
 
 export default function PasturesPage() {
   const { query } = useRouter();
   const slug = query.slug as string;
 
   // Use hooks
-  const { pastures = [], isLoading, isError, createPasture, updatePasture, deletePasture, mutate } = usePastures(slug);
+  const { pastures = [], isLoading, isError, error, createPasture, updatePasture, deletePasture, mutate } = usePastures(slug);
 
   // State management
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -122,15 +121,6 @@ export default function PasturesPage() {
     setCurrentPage(1);
   };
 
-  // Loading states
-  if (isLoading) return <Loading />;
-  
-  if (isError) return (
-    <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">
-      Error loading pastures
-    </div>
-  );
-
   // Check if any filters are active (non-default values)
   const hasActiveFilters = !!searchTerm;
 
@@ -146,34 +136,45 @@ export default function PasturesPage() {
         </ButtonFromTheme>
       </PageHeader>
 
-      {/* Search bar */}
-      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
-        <div className="flex flex-wrap gap-3">
-          <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
-            <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
-            <input
-              type="search"
-              placeholder="Search pastures"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
-            />
-          </div>
-        </div>
-      </div>
+      <WithLoadingAndError isLoading={isLoading} error={error}>
+        <>
+          {/* Search bar - only show if we have pastures */}
+          {pastures && pastures.length > 0 && (
+            <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
+              <div className="flex flex-wrap gap-3">
+                <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
+                  <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
+                  <input
+                    type="search"
+                    placeholder="Search pastures"
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
-      {/* Table */}
-      <PasturesTable
-        pastures={currentRecords}
-        onEditPasture={handleEditPasture}
-        onDeletePasture={deletePasture}
-        totalRecords={filteredPastures.length}
-        currentPage={currentPage}
-        recordsPerPage={recordsPerPage}
-        onPageChange={setCurrentPage}
-        onAddPasture={handleAddPasture}
-        hasFilters={hasActiveFilters}
-      />
+          {/* Empty state */}
+          {(!pastures || pastures.length === 0) ? (
+            <EmptyPastureState onAddPasture={handleAddPasture} />
+          ) : (
+            /* Table */
+            <PasturesTable
+              pastures={currentRecords}
+              onEditPasture={handleEditPasture}
+              onDeletePasture={deletePasture}
+              totalRecords={filteredPastures.length}
+              currentPage={currentPage}
+              recordsPerPage={recordsPerPage}
+              onPageChange={setCurrentPage}
+              onAddPasture={handleAddPasture}
+              hasFilters={hasActiveFilters}
+            />
+          )}
+        </>
+      </WithLoadingAndError>
       
       {/* Form Modal */}
       <PastureFormModal
