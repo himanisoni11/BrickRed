@@ -10,6 +10,7 @@ import { createZonesAndDevices } from './devices';
 import { createPPEItems, associatePPEItemsWithTeam } from './ppeItems';
 import { createFilterDevices } from './filters';
 import { generateComplianceData } from './complianceData';
+import { seedLicenseData } from './licenses'; // Import the license module
 
 /**
  * Seed a PPE tenant with all related data
@@ -46,6 +47,9 @@ export async function seedPPETenant() {
     // Step 8: Generate compliance data
     await generateComplianceData(team.id);
     
+    // Step 9: Seed license data
+    const licenseData = await seedLicenseData(team.id, 'PPE');
+    
     console.log('PPE tenant seeded successfully!');
     return {
       team,
@@ -55,6 +59,7 @@ export async function seedPPETenant() {
       devices,
       filterDevices,
       activeItems,
+      licenseData,
     };
   } catch (error) {
     console.error('Error seeding PPE tenant:', error);

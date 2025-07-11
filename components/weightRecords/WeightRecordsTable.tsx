@@ -2,6 +2,7 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyWeightRecordState from './EmptyWeightRecordState';
+import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
 
 interface WeightRecord {
   id: string;
@@ -55,12 +56,12 @@ const WeightRecordsTable: React.FC<WeightRecordsTableProps> = ({
         actions: [
           {
             text: 'Edit',
-            icon: <span>✏️</span>,
+            icon: <MdOutlineModeEdit />,
             onClick: () => onEditWeightRecord(record.id)
           },
           {
             text: 'Delete',
-            icon: <span>🗑️</span>,
+            icon: <MdOutlineDelete />,
             onClick: () => {
               if (confirm('Are you sure you want to delete this weight record?')) {
                 onDeleteWeightRecord(record.id);

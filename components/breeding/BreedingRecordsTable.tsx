@@ -2,6 +2,7 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyBreedingRecordState from './EmptyBreedingRecordState';
+import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
 
 interface BreedingRecord {
   id: string;
@@ -72,12 +73,12 @@ const BreedingRecordsTable: React.FC<BreedingRecordsTableProps> = ({
         actions: [
           {
             text: 'Edit',
-            icon: <span>✏️</span>,
+            icon: <MdOutlineModeEdit />,
             onClick: () => onEditBreedingRecord(record.id)
           },
           {
             text: 'Delete',
-            icon: <span>🗑️</span>,
+            icon: <MdOutlineDelete />,
             onClick: () => {
               if (confirm('Are you sure you want to delete this breeding record?')) {
                 onDeleteBreedingRecord(record.id);

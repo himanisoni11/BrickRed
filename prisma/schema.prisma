@@ -369,7 +369,7 @@ model Livestock {
   icon        String? // Icon path
   description String?
   createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
+  updatedAt   DateTime            @default(now()) @updatedAt
   teamItems   TeamLivestockItem[]
   vendorItems VendorLivestock[] // Vendors associated with this livestock
 }
@@ -1021,7 +1021,7 @@ model HealthRecord {
 
   // Relationships
   animalId String
-  animal   AnimalHM @relation(fields: [animalId], references: [id])
+  animal   AnimalHM @relation(fields: [animalId], references: [id], onDelete: Cascade) // Added cascade delete
 
   medicationId String? // Optional: link to a specific medication
   medication   Medication? @relation(fields: [medicationId], references: [id])
@@ -1065,7 +1065,7 @@ model WeightRecord {
 
   // Relationships
   animalId String
-  animal   AnimalHM @relation(fields: [animalId], references: [id])
+  animal   AnimalHM @relation(fields: [animalId], references: [id], onDelete: Cascade) // Added cascade delete
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -1086,17 +1086,17 @@ model BreedingRecord {
 
   // Relationships
   cowId String
-  cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id])
+  cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade) // Added cascade delete
 
   sireId String // The sire used for this breeding event
-  sire   AnimalHM @relation("SireBreedingRecords", fields: [sireId], references: [id])
+  sire   AnimalHM @relation("SireBreedingRecords", fields: [sireId], references: [id], onDelete: Cascade) // Added cascade delete
 
   // The calf resulting from this breeding event (if any)
   calfId String?   @unique // A calf is born from only one breeding record
-  calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id])
+  calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id], onDelete: SetNull) // Changed to SetNull to prevent circular cascade
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now())
 
   // Ensures a unique breeding record for a cow and sire on a given date,
   // although exact uniqueness might depend on system needs (e.g., multiple breedings per day).

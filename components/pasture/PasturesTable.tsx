@@ -2,6 +2,7 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyPastureState from './EmptyPastureState';
+import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
 
 interface Pasture {
   id: string;
@@ -53,12 +54,12 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
         actions: [
           {
             text: 'Edit',
-            icon: <span>✏️</span>,
+            icon: <MdOutlineModeEdit />,
             onClick: () => onEditPasture(pasture.id)
           },
           {
             text: 'Delete',
-            icon: <span>🗑️</span>,
+            icon: <MdOutlineDelete />,
             onClick: () => {
               if (confirm('Are you sure you want to delete this pasture?')) {
                 onDeletePasture(pasture.id);

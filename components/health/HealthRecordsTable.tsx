@@ -2,6 +2,7 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyHealthRecordState from './EmptyHealthRecordState';
+import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
 
 interface HealthRecord {
   id: string;
@@ -65,12 +66,12 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
         actions: [
           {
             text: 'Edit',
-            icon: <span>✏️</span>,
+            icon: <MdOutlineModeEdit />,
             onClick: () => onEditHealthRecord(record.id)
           },
           {
             text: 'Delete',
-            icon: <span>🗑️</span>,
+            icon: <MdOutlineDelete />,
             onClick: () => {
               if (confirm('Are you sure you want to delete this health record?')) {
                 onDeleteHealthRecord(record.id);
@@ -86,11 +87,10 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
   return (
     <div>
       <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-350px)]">
-        <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
-          <div className="p-4">
+        <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
+          <div className="p-0">
             {healthRecords.length > 0 ? (
               <Table 
-                heading={<h2 className="text-md font-semibold leading-none tracking-tight font-montserrat mb-2">Health Records</h2>}
                 cols={cols} 
                 body={body}
                 showDropdown={false}

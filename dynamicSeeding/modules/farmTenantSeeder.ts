@@ -14,6 +14,8 @@ import {
 } from './livestock';
 import { createFilterDevices } from './filters';
 import { generateLivestockDetectionData } from './livestockDetections';
+import { seedHerdManagementData } from './herdManagement';
+import { seedLicenseData } from './licenses'; // Import the license module
 
 /**
  * Seed a Farm tenant with all related data
@@ -56,6 +58,12 @@ export async function seedFarmTenant() {
     // Step 9: Generate livestock detection data
     await generateLivestockDetectionData(team.id);
 
+    // Step 10: Seed herd management data
+    const herdManagementData = await seedHerdManagementData(team.id);
+    
+    // Step 11: Seed license data
+    const licenseData = await seedLicenseData(team.id, 'Farm');
+
     console.log('Farm tenant seeded successfully!');
     return {
       team,
@@ -66,6 +74,8 @@ export async function seedFarmTenant() {
       filterDevices,
       activeItems,
       animals,
+      herdManagementData,
+      licenseData,
     };
   } catch (error) {
     console.error('Error seeding Farm tenant:', error);
