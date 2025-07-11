@@ -94,11 +94,10 @@ const BreedingRecordsTable: React.FC<BreedingRecordsTableProps> = ({
   return (
     <div>
       <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-350px)]">
-        <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
-          <div className="p-4">
+        <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
+          <div className="p-0">
             {breedingRecords.length > 0 ? (
               <Table 
-                heading={<h2 className="text-md font-semibold leading-none tracking-tight font-montserrat mb-2">Breeding Records</h2>}
                 cols={cols} 
                 body={body}
                 showDropdown={false}

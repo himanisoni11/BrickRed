@@ -8,8 +8,8 @@ export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
 // Theme Configuration
 export const THEME = {
-  primaryColor: '#FFA500', 
-  secondaryColor: '#FFA500', 
+  primaryColor: '#bb1f26', 
+  secondaryColor: '#17365e', 
   logo: '', // URL to logo image
 };
 
@@ -33,10 +33,10 @@ export const DATA_VOLUME = {
 
 // Time Range Configuration
 export const TIME_RANGE = {
-  daysOfData: 10, // Number of days to generate historical data
+  daysOfData: 90, // Number of days to generate historical data
   entriesPerDay: {
     min: 2, // Minimum entries per day
-    max: 10, // Maximum entries per day
+    max: 5, // Maximum entries per day
   },
 };
 
@@ -49,7 +49,7 @@ export const RANDOMIZATION = {
 
 // Database Configuration
 export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: true, // Set to false to keep existing data
+  cleanBeforeSeeding: false, // Set to false to keep existing data
 };
 
 

@@ -181,7 +181,7 @@ const handleGET = async (
         tenantTypes: ['PPE', 'Farm'],
       },
       {
-        name: 'Incidents',
+        name: 'Alert Details',
         id: 2,
         slug: 'incidents',
         href: `/teams/${team.slug}/incidents`,

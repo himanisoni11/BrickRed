@@ -193,7 +193,7 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
 };
 
 export default function AnimalsPage() {
-  const { query } = useRouter();
+  const { query, replace } = useRouter();
   const slug = query.slug as string;
   const { primaryColor } = useColors();
   
@@ -225,6 +225,18 @@ export default function AnimalsPage() {
   const [sexFilter, setSexFilter] = useState<string>('');
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [herdFilter, setHerdFilter] = useState<string>('');
+  
+  // Check for add=true query parameter to open modal automatically
+  useEffect(() => {
+    if (query.add === 'true' && !isLoading) {
+      setEditId(null);
+      setIsFormModalOpen(true);
+      
+      // Remove the query parameter to prevent modal reopening on page refresh
+      // Use shallow: true to avoid full page reload
+      replace(`/teams/${slug}/manage/animals`, undefined, { shallow: true });
+    }
+  }, [query, isLoading, slug, replace]);
   
   // Timeline state
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);

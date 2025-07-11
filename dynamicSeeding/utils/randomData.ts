@@ -22,18 +22,18 @@ export const PPE_LOCATION_NAMES = [
 ];
 
 export const FARM_LOCATION_NAMES = [
-  'Big Sky Ranch',
-  'Texas Longhorn Farm',
+  '4S Livestock Auction',
   'Iowa Plains Dairy',
   'Montana Cattle Co.',
   'Prairie View Farm',
   'Oakwood Pastures',
-  'Rocky Mountain Ranch',
+  'Dillon Livestock Auction',
   'Golden Valley Farm',
   'Sunset Dairy',
   'Green Acres Ranch',
   'Riverview Livestock',
   'Lone Star Feedlot',
+  'Aberdeen Livestock',
 ];
 
 // Zone names for different tenant types

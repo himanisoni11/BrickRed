@@ -108,38 +108,9 @@ const PPE_LICENSES = [
 // License definitions for Farm tenant
 const FARM_LICENSES = [
   {
-    name: 'Farm Basic',
-    description: 'Basic livestock monitoring for small farms',
-    price: 1499.99,
-    type: 'subscription',
-    features: ['Basic Livestock Counting', 'Daily Reports', 'Email Alerts'],
-    maxLocations: 2,
-    maxUsers: 3,
-    renewalPeriod: RenewalPeriod.MONTHLY,
-    metadata: {
-      supportLevel: 'basic',
-    },
-    licenseTypeId: 'standard',
-  },
-  {
-    name: 'Farm Pro',
-    description: 'Advanced livestock monitoring for medium farms',
-    price: 3999.99,
-    type: 'subscription',
-    features: ['Advanced Livestock Monitoring', 'Real-time Alerts', 'Analytics Dashboard', 'Species Recognition'],
-    maxLocations: 5,
-    maxUsers: 10,
-    renewalPeriod: RenewalPeriod.QUARTERLY,
-    metadata: {
-      supportLevel: 'premium',
-      additionalServices: ['Training', 'Phone Support'],
-    },
-    licenseTypeId: 'professional',
-  },
-  {
-    name: 'Farm Enterprise',
+    name: 'Herd Management',
     description: 'Enterprise-grade livestock management for large operations',
-    price: 14999.99,
+    price: 299,
     type: 'subscription',
     features: ['Enterprise Farm Management', 'Custom Integrations', 'Dedicated Support', 'Advanced Analytics', 'Herd Management'],
     maxLocations: 20,

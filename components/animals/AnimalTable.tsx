@@ -85,7 +85,7 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
         <td className="whitespace-nowrap px-4 py-2 text-sm text-textColor">
           {animal.herd?.name || animal.herdId || '-'}
         </td>
-        <td className="whitespace-nowrap px-4 py-2 text-sm text-left space-x-2">
+        <td className="whitespace-nowrap px-4 py-2 text-sm space-x-2">
           <button
             onClick={() => onViewTimeline(animal.id)}
             className="btn btn-ghost btn-xs text-indigo-600"
@@ -116,10 +116,9 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
     <div>
       <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-350px)]">
         <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
-          <div className="p-4">
+          <div className="p-0">
             {animals.length > 0 ? (
               <div>
-                {tableHeading}
                 <div className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                   <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                     <thead className="bg-gray-50 dark:bg-gray-800">
