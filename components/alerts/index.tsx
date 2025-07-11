@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import { useAllAlerts, useResolveAlert, useTeamComplianceStatuses, Alert, ViolationStats, ComplianceStatusInfo } from 'hooks/useAlerts';
+import { useAllAlerts, useResolveAlert } from 'hooks/useAlerts';
 import { useTeamStatus } from 'hooks/useTeamStatus';
 import useColors from 'hooks/useColors';
 import { AlertsList } from './AlertsList';

@@ -7,12 +7,12 @@ import Head from 'next/head';
 import { getSession } from '@/lib/session';
 import { getUserBySession } from 'models/user';
 import { useTenantType, withTenantAccess } from 'utils/tenantAccess';
-import { prisma } from 'lib/prisma';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import useOrgTheme from 'hooks/useOrgTheme';
 import Switch from 'components/shared/Switch';
 import { toast } from 'react-hot-toast';
 import { defaultHeaders } from '@/lib/common';
+import { Loading } from '@/components/shared';
 
 // Define types for Livestock items
 interface LivestockItem {
@@ -207,7 +207,7 @@ export function ConfigureLivestockPage() {
 
           {isLoading ? (
             <div className="mt-8 flex justify-center">
-              <div className="loader">Loading livestock items...</div>
+              <Loading />
             </div>
           ) : (
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -219,13 +219,6 @@ export function ConfigureLivestockPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center">
-                        {item.icon && (
-                          <img 
-                            src={item.icon} 
-                            alt={item.name} 
-                            className="w-8 h-8 mr-2"
-                          />
-                        )}
                         <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                           {item.name}
                         </h3>

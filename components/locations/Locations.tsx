@@ -108,7 +108,7 @@ const Locations = () => {
       isFarm ? 'Farm Name' : 'Location Name',
       t('City'),
       t('Address'),
-      ...(isFarm ? [t('bulls'), t('cows'), t('calves'), t('total')] : []),
+      ...(isFarm ? [t('Total Animals')] : []),
       t('actions'),
     ];
 
@@ -210,27 +210,6 @@ const Locations = () => {
                 // Animal cells that are conditionally displayed
                 const animalCells = isFarm
                   ? [
-                    {
-                      wrap: false,
-                      text: String(
-                        location.Animal.filter((a) => a.name === 'Bulls')[0]
-                          ?.activeAnimal || '0'
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      text: String(
-                        location.Animal.filter((a) => a.name === 'Cows')[0]
-                          ?.activeAnimal || '0'
-                      ),
-                    },
-                    {
-                      wrap: false,
-                      text: String(
-                        location.Animal.filter((a) => a.name === 'Calves')[0]
-                          ?.activeAnimal || '0'
-                      ),
-                    },
                     { wrap: false, text: String(totalAnimals) },
                   ]
                   : [];

@@ -63,7 +63,7 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
       {/* Desktop sidebar with transition */}
       <div 
         className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] fixed inset-y-0 flex flex-col transition-all duration-300 ease-in-out overflow-hidden"
-        style={{ width: sidebarOpen ? '256px' : '100px' }}
+        style={{ width: sidebarOpen ? '256px' : '75px' }}
       >
         <div className="flex grow flex-col h-full border-r border-borderColor dark:border-borderColor overflow-hidden">
           <div className={`flex-1 overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarOpen ? 'px-6' : 'px-2'}`}>
