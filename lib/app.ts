@@ -7,7 +7,7 @@ const app = {
   groupLogoUrl:
     'https://brickredsys.com/wp-content/uploads/2024/01/BR-Group-Logo.png',
   logoUrl:
-    'https://brickredsys.com/wp-content/uploads/2025/02/visionailogo.png',
+    'https://brickredsys.com/wp-content/uploads/2025/02/Logo_BrickredAI.png',
   url: env.appUrl,
 };
 
