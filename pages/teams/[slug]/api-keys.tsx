@@ -4,7 +4,11 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import env from '@/lib/env';
 
 const APIKeys = ({ teamFeatures }) => {
-  return <APIKeysContainer teamFeatures={teamFeatures} />;
+  return (
+    <div className="py-5 px-4 lg:px-8">
+      <APIKeysContainer teamFeatures={teamFeatures} />
+    </div>
+  );
 };
 
 export async function getServerSideProps({

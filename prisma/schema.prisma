@@ -997,10 +997,14 @@ model Breed {
 
 // Represents different pastures or locations where cattle are kept
 model Pasture {
-  id        String  @id @default(cuid())
-  name      String  @unique // e.g., "North Field", "Barn Lot"
-  location  String? // Physical address or description
-  sizeAcres Float? // Size of the pasture in acres
+  id              String  @id @default(cuid())
+  name            String  @unique // e.g., "North Field", "Barn Lot"
+  description     String? // Add description field
+  location        String? // Physical address or description
+  sizeAcres       Float?  // Size of the pasture in acres
+  currentCapacity Int?    // Current number of animals
+  maxCapacity     Int?    // Maximum capacity of animals
+  notes           String? // Additional notes
 
   animals AnimalHM[] // Animals currently in this pasture
 

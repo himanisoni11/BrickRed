@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fa';
 import { ImPencil } from 'react-icons/im';
 import { TbArrowsExchange } from "react-icons/tb";
+import Pagination from '@/components/teamDashboard/liveMonitoring/Pagination';
 
 interface LivestockDetection {
     id: string;
@@ -129,23 +130,6 @@ export const DetailedRecords: React.FC<DetailedRecordsProps> = ({
     const toggleStatusOptions = (id: string) => {
         setShowStatusOptions(showStatusOptions === id ? null : id);
     };
-
-    // Custom pagination dropdown component
-    const customPaginationDropdown = (
-        <div className="flex items-center">
-            <span className="text-sm text-gray-600 dark:text-textColor mr-2">Rows per page:</span>
-            <select
-                value={rowsPerPage}
-                onChange={(e) => handleRowsPerPageChange(Number(e.target.value))}
-                className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-md px-2 py-1 text-sm"
-            >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-            </select>
-        </div>
-    );
 
     // If no data is available, show empty state
     if (!livestockCounts || livestockCounts.length === 0) {
@@ -312,37 +296,53 @@ export const DetailedRecords: React.FC<DetailedRecordsProps> = ({
         };
     });
 
-    // Create pagination summary for easy visibility
-    const renderPaginationSummary = () => {
-        if (!pagination) return null;
-        
-        const startRecord = ((pagination.page - 1) * pagination.limit) + 1;
-        const endRecord = Math.min(pagination.page * pagination.limit, pagination.total);
-        
-        return (
-            <div className="text-sm text-gray-500 dark:text-textColor mb-3">
-                Showing {startRecord} to {endRecord} of {pagination.total} records
-            </div>
-        );
-    };
-
     return (
         <div className="bg-white dark:bg-surfaceColor p-6 rounded-lg shadow-sm mb-6 overflow-x-auto">
             <h2 className="text-xl font-semibold mb-4 dark:text-white">Detailed Livestock Detection Records</h2>
-            
-            {/* Pagination summary */}
-            {renderPaginationSummary()}
             
             <Table
                 heading="Livestock Count Records"
                 cols={tableColumns}
                 body={tableData}
-                onPageChange={handlePageChange}
-                totalPages={pagination?.pages || 1}
-                currentPage={currentPage}
                 showDropdown={false}
-                customDropdown={customPaginationDropdown}
             />
+            <Pagination
+                currentPage={currentPage}
+                totalPages={pagination?.pages || 1}
+                onPageChange={(page) => {
+                    setCurrentPage(page);
+                    fetchData({
+                        ...filters,
+                        page,
+                        limit: rowsPerPage
+                    });
+                }}
+                primaryColor="#16355D"
+                totalItems={pagination?.total || 0}
+                itemsPerPage={rowsPerPage}
+            />
+            <div className="flex items-center mt-4">
+                <span className="text-sm text-gray-600 dark:text-textColor mr-2">Rows per page:</span>
+                <select
+                    value={rowsPerPage}
+                    onChange={(e) => {
+                        const newRowsPerPage = Number(e.target.value);
+                        setRowsPerPage(newRowsPerPage);
+                        setCurrentPage(1);
+                        fetchData({
+                            ...filters,
+                            page: 1,
+                            limit: newRowsPerPage
+                        });
+                    }}
+                    className="bg-[#F9F9F9] dark:bg-surfaceColor border border-[#EFEFF4] dark:border-borderColor rounded-md px-2 py-1 text-sm"
+                >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                </select>
+            </div>
         </div>
     );
 };

@@ -2,7 +2,7 @@
 export const TENANT_TYPE: 'PPE' | 'Farm'  = 'Farm'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `Cattle USA`; // Will be used for team name
+export const COMPANY_NAME = `farmco`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
@@ -49,7 +49,7 @@ export const RANDOMIZATION = {
 
 // Database Configuration
 export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: false, // Set to false to keep existing data
+  cleanBeforeSeeding: true, // Set to false to keep existing data
 };
 
 
