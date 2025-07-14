@@ -55,31 +55,31 @@ const LINE_COLORS: Record<string, string> = {
 
 interface ViolationAnalysisProps {
   teamSlug?: string;
+  selectedDate?: Date;
 }
 
-const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
+const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug, selectedDate }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month'>(
-    'week'
-  );
+  // Remove selectedPeriod, always show 4 weeks before selectedDate
   // Initialize with empty object for visible indicators
   const [visibleIndicators, setVisibleIndicators] = useState<
     Record<string, boolean>
   >({});
 
-  // Get data from API
-  const { data: trendData, isLoading } = useTrends(teamSlug, selectedPeriod);
+  // Accept selectedDate prop or default to today
+  const today = new Date();
+  const effectiveSelectedDate: Date = selectedDate ?? today;
+  // Get data from API (fetch month for coverage)
+  const { data: rawTrendData, isLoading } = useTrends(teamSlug, 'month');
 
   // Extract available PPE items from trend data
   const availablePPEItems = useMemo(() => {
-    if (!trendData || trendData.length === 0) return [];
-
-    // Get all keys from the first data point, excluding 'week' and 'date'
-    const firstDataPoint = trendData[0];
+    if (!rawTrendData || rawTrendData.length === 0) return [];
+    const firstDataPoint = rawTrendData[0];
     return Object.keys(firstDataPoint).filter(
       (key) => key !== 'week' && key !== 'date'
     );
-  }, [trendData]);
+  }, [rawTrendData]);
 
   // Initialize visible indicators when PPE items are determined
   useEffect(() => {
@@ -107,9 +107,20 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
   // Custom tooltip component for multiple data points
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
+      // Show week range for each data point
+      const dataPoint = payload[0]?.payload;
+      let dateRange = '';
+      if (dataPoint && dataPoint.startDate && dataPoint.endDate) {
+        const start = new Date(dataPoint.startDate);
+        const end = new Date(dataPoint.endDate);
+        dateRange = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      }
       return (
         <div className="bg-white dark:bg-gray-800 p-2 border border-gray-200 dark:border-gray-700 shadow-md rounded-md">
           <p className="font-medium mb-1">{label}</p>
+          {dateRange && (
+            <p className="text-xs text-gray-500 mb-1">{dateRange}</p>
+          )}
           {payload.map((entry: any, index: number) => (
             <p
               key={`incident-${index}`}
@@ -154,6 +165,50 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug }) => {
       </text>
     );
   };
+
+  // Show only the 4 weeks from the previous month of the selectedDate
+  const trendData = useMemo(() => {
+    if (!rawTrendData || rawTrendData.length === 0) return [];
+    // Get previous month and year
+    const month = effectiveSelectedDate.getMonth() === 0 ? 11 : effectiveSelectedDate.getMonth() - 1;
+    const year = effectiveSelectedDate.getMonth() === 0 ? effectiveSelectedDate.getFullYear() - 1 : effectiveSelectedDate.getFullYear();
+    // Get first and last day of previous month
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    // Build week ranges for previous month
+    const weeks: Array<{ week: string; startDate: Date; endDate: Date; [key: string]: any }> = [];
+    let currentStart = new Date(firstDay);
+    for (let i = 0; i < 4; i++) {
+      const currentEnd = new Date(currentStart);
+      currentEnd.setDate(currentStart.getDate() + 6);
+      // Clamp to last day of month
+      if (currentEnd > lastDay) currentEnd.setTime(lastDay.getTime());
+      // Filter data points in this week
+      const weekPoints = rawTrendData.filter((d: any) => {
+        const date = d.date ? new Date(d.date) : null;
+        return date && date >= currentStart && date <= currentEnd && date.getMonth() === month && date.getFullYear() === year;
+      });
+      const weekData: { week: string; startDate: Date; endDate: Date; [key: string]: any } = {
+        week: `${currentStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${currentEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+        startDate: new Date(currentStart),
+        endDate: new Date(currentEnd),
+      };
+      if (weekPoints.length > 0) {
+        Object.keys(weekPoints[0]).forEach((key) => {
+          if (key !== 'week' && key !== 'date') {
+            weekData[key] = weekPoints.reduce((sum: number, d: any) => {
+              const val = d[key];
+              return sum + (typeof val === 'number' ? val : Number(val) || 0);
+            }, 0);
+          }
+        });
+      }
+      weeks.push(weekData);
+      currentStart.setDate(currentStart.getDate() + 7);
+      if (currentStart > lastDay) break;
+    }
+    return weeks;
+  }, [rawTrendData, effectiveSelectedDate]);
 
   return (
     <div
