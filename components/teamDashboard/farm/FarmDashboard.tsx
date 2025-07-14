@@ -62,6 +62,9 @@ const getEmptyTimeSeriesData = (startDate: Date, endDate: Date, locationDetails?
 const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
     const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+    // Always use current date for initial filter values
+    const today = toZonedTime(new Date(), TZ);
+
     // States for UI control
     const [selectedLocationId, setSelectedLocationId] = useState<string>('all');
     const [selectedZoneId, setSelectedZoneId] = useState<string>('');
@@ -88,11 +91,11 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
 
     // Date filter states - Changed from 7 days to 90 days by default
     const [filters, setFilters] = useState({
-        start: toZonedTime(subDays(new Date(), 90), TZ),
-        end: toZonedTime(new Date(), TZ),
+        start: toZonedTime(subDays(today, 90), TZ),
+        end: today,
     });
-    const [startDate, setStartDate] = useState(filters.start);
-    const [endDate, setEndDate] = useState(filters.end);
+    const [startDate, setStartDate] = useState(toZonedTime(subDays(today, 90), TZ));
+    const [endDate, setEndDate] = useState(today);
 
     // Fetch needed data from hooks
     const { theme, loading: themeLoading } = useOrgTheme(teamSlug);
@@ -716,9 +719,9 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                 title="Farm Dashboard"
                 primaryColor={theme?.primaryColor || '#16355D'}
                 currentTime={currentTime}
-                formattedDate={format(filters.start, 'EEEE, dd MMMM yyyy')}
+                formattedDate={format(endDate, 'EEEE, dd MMMM yyyy')} // <-- Use endDate here
                 showDatePicker={true}
-                selectedDate={filters.start}
+                selectedDate={endDate} // <-- Use endDate for date picker
                 onDateChange={handleDateChange}
             />
 
