@@ -211,6 +211,7 @@ const EditLocation = () => {
       const updateData = {
         ...values,
         ...(isPPETenant ? { zones } : {}),
+        locationName: values.name || locationDetails?.name || '',
       };
 
       const result = await updateLocation(updateData);
