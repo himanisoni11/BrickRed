@@ -228,7 +228,7 @@ export const MapView: React.FC<MapViewProps> = ({
       </div>
 
       {/* Zone grid - updated to 2 columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 p-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 p-2" style={{ rowGap: '16px' }}>
         {paginatedZones.map((zone) => {
           const stats = getZoneStats(zone.devices);
           const devicePage = devicePages[zone.id] || 1;

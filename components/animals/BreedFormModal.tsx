@@ -13,6 +13,7 @@ interface BreedFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (values: BreedFormValues, helpers: FormikHelpers<BreedFormValues>) => Promise<void>;
+  breeds?: { name: string; description?: string }[]; // Add breeds prop
 }
 
 const breedValidationSchema = Yup.object().shape({
@@ -24,6 +25,7 @@ const BreedFormModal: React.FC<BreedFormModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
+  breeds = [], // Default to empty array
 }) => {
   const initialValues: BreedFormValues = {
     name: '',
@@ -75,6 +77,27 @@ const BreedFormModal: React.FC<BreedFormModalProps> = ({
                   className={`${inputStyle} h-24`}
                 />
                 <ErrorMessage name="description" component="div" className={errorStyle} />
+              </div>
+
+              {/* Existing Breeds List - styled like input fields */}
+              <div className="relative">
+                <label className={labelStyle}>Existing Breeds</label>
+                <div className={inputStyle + " max-h-40 overflow-y-auto h-auto p-2"}>
+                  {breeds.length === 0 ? (
+                    <div className="text-gray-500 text-sm">No breeds found.</div>
+                  ) : (
+                    <ul className="space-y-2">
+                      {breeds.map((breed, idx) => (
+                        <li key={breed.name + idx} className="flex flex-col">
+                          <span className="font-medium text-textColor">{breed.name}</span>
+                          {breed.description && (
+                            <span className="text-xs text-gray-500">{breed.description}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
               
               <ModalRightScreen.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-0 right-0 bg-white dark:bg-surfaceColor w-full md:w-1/3 px-4">
