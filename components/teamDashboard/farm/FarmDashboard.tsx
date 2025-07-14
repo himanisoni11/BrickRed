@@ -622,8 +622,10 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         });
     };
 
+    // Use current endDate as reference for quick filters
     const handleQuickDateFilter = (days: number) => {
-        const end = new Date();
+        // Use the currently selected endDate as the reference point
+        const end = endDate || today;
         const start = subDays(end, days);
 
         const newStartDate = toZonedTime(start, TZ);
