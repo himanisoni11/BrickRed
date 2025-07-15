@@ -73,6 +73,7 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
     backgroundColor: outline ? 'transparent' : primaryColor,
     borderColor: outline && outlineColor ? outlineColor : primaryColor,
     color: outline ? (outlineColor || primaryColor) : 'white',
+    fontWeight: 400,
   };
 
   // Helper function to darken a color
@@ -90,14 +91,13 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
     return `rgb(${darkerR}, ${darkerG}, ${darkerB})`;
   };
 
-  // Hover styles for onMouseEnter
-  const hoverStyles = outline && outlineColor 
-    ? baseStyles // Keep same style for textColor outline buttons
-    : {
-        backgroundColor: outline ? 'transparent' : darkenColor(primaryColor),
-        borderColor: outline ? (outlineColor || primaryColor) : darkenColor(primaryColor),
-        color: outline ? (outlineColor || primaryColor) : 'white',
-      };
+  // Hover styles for onMouseEnter (same for both primary and secondary)
+  const hoverStyles = {
+    backgroundColor: outline ? darkenColor(primaryColor, 0.08) : darkenColor(primaryColor),
+    borderColor: darkenColor(primaryColor),
+    color: outline ? (outlineColor || primaryColor) : 'white',
+    fontWeight: 400,
+  };
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!disabled && !loading) {
@@ -120,6 +120,7 @@ const ButtonFromTheme: React.FC<ButtonFromThemeProps> = ({
       disabled={disabled || loading}
       className={classNames(
         'btn dark:text-textColor text-textColor border',
+        'font-normal',
         {
           'opacity-60 cursor-not-allowed': disabled || loading,
           'btn-sm text-xs px-2 py-1': size === 'sm',

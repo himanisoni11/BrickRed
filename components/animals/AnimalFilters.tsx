@@ -42,8 +42,8 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
   const selectClassName = "px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none";
   
   return (
-    <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
-      <div className="flex flex-wrap gap-3">
+    <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-3">
+      <div className="flex flex-wrap gap-2">
         <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
           <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
           <input

@@ -43,7 +43,7 @@ const RecentActivityCard: React.FC<RecentActivityCardProps> = ({
               <div className="ml-3 flex-1">
                 <div className="flex justify-between items-start">
                   <p className="text-sm font-medium text-headerColor">{activity.title}</p>
-                  <p className="text-xs text-disabledTextColor">{activity.date}</p>
+                  <p className="text-xs text-textColor">{activity.date}</p>
                 </div>
                 {activity.description && (
                   <p className="text-sm text-textColor mt-1">{activity.description}</p>
@@ -53,7 +53,7 @@ const RecentActivityCard: React.FC<RecentActivityCardProps> = ({
           ))}
         </div>
       ) : (
-        <div className="text-center py-6 text-disabledTextColor">
+        <div className="text-center py-6 text-textColor">
           <p>{emptyMessage}</p>
         </div>
       )}
