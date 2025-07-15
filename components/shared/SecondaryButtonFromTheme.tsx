@@ -80,7 +80,7 @@ const SecondaryButtonFromTheme: React.FC<SecondaryButtonFromThemeProps> = ({
     backgroundColor: 'transparent',
     borderColor: baseBtnColor,
     color: baseBtnColor,
-  };
+};
 
   // Hover: background is lighter than border/text color
   const hoverBgColor = isDark
