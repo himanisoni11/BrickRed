@@ -148,19 +148,20 @@ const Devices: React.FC = () => {
             text: device.status.toUpperCase(),
             color: device.status === DeviceStatus.ONLINE ? 'success' : 'error'
           }
-        },
-        {
-          buttons: [
-            {
-              text: 'View',
-              onClick: () => router.push(`/teams/${slug}/devices/${device.id}`)
-            },
-            {
-              text: 'Edit',
-              onClick: () => router.push(`/teams/${slug}/devices/${device.id}/edit`)
-            }
-          ]
         }
+        // Actions column commented out
+        // {
+        //   buttons: [
+        //     {
+        //       text: 'View',
+        //       onClick: () => router.push(`/teams/${slug}/devices/${device.id}`)
+        //     },
+        //     {
+        //       text: 'Edit',
+        //       onClick: () => router.push(`/teams/${slug}/devices/${device.id}/edit`)
+        //     }
+        //   ]
+        // }
       ]
     }));
   };
@@ -173,7 +174,8 @@ const Devices: React.FC = () => {
   const safeLocationsWithZones = Array.isArray(locationsWithZones) ? locationsWithZones : [];
 
   // Include location in the table columns
-  const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status', 'Actions'];
+  // const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status', 'Actions'];
+  const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status']; // Actions column commented out
   
   const tableHeading = (
     <div className="flex w-full items-center justify-between">

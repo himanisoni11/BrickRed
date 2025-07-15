@@ -113,21 +113,20 @@ export const SpeciesDistribution: React.FC<SpeciesDistributionProps> = ({
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                             data={livestockBySpecies}
-                            layout="vertical"
-                            margin={{ top: 5, right: 30, left: 60, bottom: 5 }}
+                            margin={{ top: 30, right: 30, left: 5, bottom: 5 }}
                         >
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis
-                                type="number"
-                                tick={{ fill: 'var(--text-color)' }}
-                            />
-                            <YAxis
                                 dataKey="name"
                                 type="category"
                                 tick={{ fill: 'var(--text-color)' }}
                             />
+                            <YAxis
+                                type="number"
+                                tick={{ fill: 'var(--text-color)' }}
+                            />
                             <Tooltip formatter={(value) => [`${value} animals`, 'Count']} />
-                            <Bar dataKey="count" name="Count">
+                            <Bar dataKey="count" name="Count" label={{ position: 'top', fill: 'var(--text-color)', fontSize: 12 }}>
                                 {livestockBySpecies.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                 ))}

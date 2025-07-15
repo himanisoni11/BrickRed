@@ -595,6 +595,7 @@ export default function AnimalsPage() {
         isOpen={isBreedFormModalOpen}
         onClose={() => setIsBreedFormModalOpen(false)}
         onSubmit={handleBreedFormSubmit}
+        breeds={breeds || []} // Pass breeds to modal
       />
       
       {/* Timeline Modal - DaisyUI Version */}
