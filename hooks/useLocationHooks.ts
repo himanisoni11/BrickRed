@@ -15,6 +15,24 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Zone } from '../services/zoneService';
 
+export interface LocationData {
+  locationName: string;
+  address1: string;
+  address2?: string;
+  zip: string;
+  state: string;
+  city: string;
+  phoneNumber: string;
+  email?: string;
+  bullsActive: number;
+  bullsInactive: number;
+  cowsActive: number;
+  cowsInactive: number;
+  calvesActive: number;
+  calvesInactive: number;
+  zones?: Zone[];
+}
+
 export type UserLocationWithDetails = UserLocation & { User: User };
 
 export type UserWithUserLocations = User & { UserLocation: UserLocation[] } & {
@@ -52,33 +70,10 @@ const useLocations = (teamSlug: string) => {
 };
 
 // **NOT IN USE**
-export const useUserLocations = (teamSlug: string, locationId: string) => {
-  const url = `/api/teams/${teamSlug}/locations/${locationId}/users`;
-
-  const { data, error } = useSWR<ApiResponse<UserLocationWithDetails[]>>(
-    url,
-    fetcher
-  );
-
-  const mutateUserLocations = async () => {
-    mutate(url);
-  };
-
-  return {
-    userLocations: data?.data,
-    isLoading: !error && !data,
-    isError: error,
-    mutateUserLocations,
-  };
-};
-
+// ...existing code...
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
-
-  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(
-    url,
-    fetcher
-  );
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
 
   const mutateLocationDetails = async () => {
     mutate(url);
@@ -91,7 +86,6 @@ export const useLocationDetails = (teamSlug: string, locationId: string) => {
     mutateLocationDetails,
   };
 };
-
 export const useLocationUsers = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}/users`;
 
@@ -111,38 +105,16 @@ export const useLocationUsers = (teamSlug: string, locationId: string) => {
     mutateLocationUsers,
   };
 };
-
-// Interface for location data
-interface LocationData {
-  name: string;
-  address1: string;
-  address2?: string;
-  zip: string;
-  state: string;
-  city: string;
-  phoneNumber: string;
-  email?: string;
-  bullsActive: number;
-  bullsInactive: number;
-  cowsActive: number;
-  cowsInactive: number;
-  calvesActive: number;
-  calvesInactive: number;
-  zones?: Zone[];
-}
-
-// Hook for creating a new location
 export const useCreateLocation = (teamSlug: string) => {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  const createLocation = async (data: LocationData) => {
+  const createLocation = async (data: LocationData): Promise<any | null> => {
     setIsCreating(true);
     setError(null);
-
     try {
       const {
-        name,
+        locationName,
         address1,
         address2,
         zip,
@@ -166,62 +138,30 @@ export const useCreateLocation = (teamSlug: string) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name,
-          addressL1: address1,
-          addressL2: address2,
+          locationName,
+          address1,
+          address2,
           zip,
           state,
           city,
-          phone: phoneNumber,
+          phoneNumber,
           email,
-          animals: [
-            {
-              name: 'Bulls',
-              icon: 'bull',
-              activeAnimal: bullsActive || 0,
-              inactiveAnimal: bullsInactive || 0,
-            },
-            {
-              name: 'Cows',
-              icon: 'cow',
-              activeAnimal: cowsActive || 0,
-              inactiveAnimal: cowsInactive || 0,
-            },
-            {
-              name: 'Calves',
-              icon: 'calf',
-              activeAnimal: calvesActive || 0,
-              inactiveAnimal: calvesInactive || 0,
-            },
-          ],
+          bullsActive,
+          bullsInactive,
+          cowsActive,
+          cowsInactive,
+          calvesActive,
+          calvesInactive,
+          zones,
         }),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create location');
+        const errorText = await response.text();
+        throw new Error(`Failed to create location: ${errorText}`);
       }
 
       const newLocation = await response.json();
-
-      if (zones.length > 0) {
-        for (const zone of zones) {
-          await fetch(
-            `/api/teams/${teamSlug}/locations/${newLocation.id}/zones`,
-            {
-              method: 'POST',
-              headers: {
-                ...defaultHeaders,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                name: zone.name,
-                description: zone.description || '',
-              }),
-            }
-          );
-        }
-      }
 
       toast.success('Location created successfully');
       return newLocation;
@@ -248,7 +188,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
 
     try {
       const {
-        name,
+        locationName,
         address1,
         address2,
         zip,
@@ -274,34 +214,21 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            name,
-            addressL1: address1,
-            addressL2: address2,
+            locationName,
+            address1,
+            address2,
             zip,
             state,
             city,
-            phone: phoneNumber,
+            phoneNumber,
             email,
-            animals: [
-              {
-                name: 'Bulls',
-                icon: 'bull',
-                activeAnimal: bullsActive || 0,
-                inactiveAnimal: bullsInactive || 0,
-              },
-              {
-                name: 'Cows',
-                icon: 'cow',
-                activeAnimal: cowsActive || 0,
-                inactiveAnimal: cowsInactive || 0,
-              },
-              {
-                name: 'Calves',
-                icon: 'calf',
-                activeAnimal: calvesActive || 0,
-                inactiveAnimal: calvesInactive || 0,
-              },
-            ],
+            bullsActive,
+            bullsInactive,
+            cowsActive,
+            cowsInactive,
+            calvesActive,
+            calvesInactive,
+            zones,
           }),
         }
       );

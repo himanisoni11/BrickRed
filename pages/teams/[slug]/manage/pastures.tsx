@@ -49,7 +49,7 @@ export default function PasturesPage() {
         return {
           name: pasture.name,
           description: pasture.description || '',
-          acreage: pasture.acreage?.toString() || '',
+          acreage: pasture.sizeAcres?.toString() || '', 
           location: pasture.location || '',
           currentCapacity: pasture.currentCapacity?.toString() || '',
           maxCapacity: pasture.maxCapacity?.toString() || '',
@@ -75,7 +75,7 @@ export default function PasturesPage() {
       const payload = {
         name: values.name,
         description: values.description || undefined,
-        acreage: values.acreage ? parseFloat(values.acreage) : undefined,
+        sizeAcres: values.acreage ? parseFloat(values.acreage) : undefined, // <-- use sizeAcres instead of acreage
         location: values.location || undefined,
         currentCapacity: values.currentCapacity ? parseInt(values.currentCapacity) : undefined,
         maxCapacity: values.maxCapacity ? parseInt(values.maxCapacity) : undefined,

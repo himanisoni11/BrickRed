@@ -68,7 +68,7 @@ const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
           name="damId"
           className={inputStyle}
         >
-          <option value="">No Dam</option>
+          <option value="">Unknown Dam</option>
           {potentialParents
             .filter(animal => animal.sex === 'Female')
             .map(animal => (
@@ -88,7 +88,7 @@ const RelationshipsSection: React.FC<RelationshipsSectionProps> = ({
           name="sireId"
           className={inputStyle}
         >
-          <option value="">No Sire</option>
+          <option value="">Unknown Sire</option>
           {potentialParents
             .filter(animal => animal.sex === 'Male')
             .map(animal => (

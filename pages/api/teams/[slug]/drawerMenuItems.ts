@@ -201,7 +201,7 @@ const handleGET = async (
     // Location items
     const locationItems: MenuItemAPI[] = [
       {
-        name: `All ${getLocationSectionName()}`,
+        name: tenantType === 'Farm' ? 'All Farms' : `All ${getLocationSectionName()}`,
         id: 1,
         slug: 'all-locations',
         href: `/teams/${team.slug}/locations`,

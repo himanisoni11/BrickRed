@@ -24,9 +24,9 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
   return (
     <div className="bg-surfaceColor rounded-lg shadow-sm mb-6 overflow-hidden">
       {/* Top controls bar - Always visible, minimal design */}
-      <div className="flex flex-wrap items-center justify-between p-3 border-b border-gray-100 dark:border-gray-800">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-3 border-b border-gray-100 dark:border-gray-800">
         {/* Left side - View toggle */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-row flex-wrap items-center gap-2">
           <div className="inline-flex bg-shadowColor rounded-md p-0.5 text-sm">
             <button
               className={classNames(
@@ -74,7 +74,7 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
         </div>
 
         {/* Right side - Location and actions */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-row flex-wrap items-center gap-2 mt-2 md:mt-0">
           <select
             value={selectedLocationId}
             onChange={handleLocationChange}
@@ -103,7 +103,7 @@ const DashboardFilters: React.FC<DashboardFiltersProps> = ({
       </div>
 
       {/* Date Filter Section */}
-      <div className="bg-surfaceColor border-t border-borderColor px-4 py-3">
+      <div className="bg-surfaceColor px-4 py-3">
         <DateFilterSection
           {...dateFilterProps}
         />

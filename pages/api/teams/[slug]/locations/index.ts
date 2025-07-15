@@ -61,7 +61,12 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phoneNumber,
     email,
-    animals = [],
+    bullsActive,
+    bullsInactive,
+    cowsActive,
+    cowsInactive,
+    calvesActive,
+    calvesInactive,
     zones,
   } = req.body;
 
@@ -92,26 +97,24 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       email: email || '',
       teamId,
       tenantType,
-      // Remove animals from here, will create below
       zones: isPPETenant && zones ? zones : [],
     });
 
     // Create each animal as a record for this location
-    if (isFarmTenant && Array.isArray(animals)) {
+    if (isFarmTenant) {
+      const animals = [
+        { name: 'Bulls', icon: 'bull.svg', activeAnimal: bullsActive, inactiveAnimal: bullsInactive },
+        { name: 'Cows', icon: 'cow.svg', activeAnimal: cowsActive, inactiveAnimal: cowsInactive },
+        { name: 'Calves', icon: 'calf.svg', activeAnimal: calvesActive, inactiveAnimal: calvesInactive },
+      ];
       for (const animal of animals) {
         await prisma.animal.create({
           data: {
-            name: animal.name || '',
-            icon: `${animal.type?.toLowerCase() || 'animal'}.svg`,
+            name: animal.name,
+            icon: animal.icon,
             locationId: newLocation.id,
-            activeAnimal: animal.status?.toLowerCase() === 'active' ? 1 : 0,
-            inactiveAnimal: animal.status?.toLowerCase() === 'inactive' ? 1 : 0,
-            // Optional fields
-            // You may want to add breed, age, notes to the Animal model if not present
-            // For now, store in notes as JSON if not in schema
-            ...(animal.breed && { breed: animal.breed }),
-            ...(animal.age && { age: Number(animal.age) }),
-            ...(animal.notes && { notes: animal.notes }),
+            activeAnimal: animal.activeAnimal,
+            inactiveAnimal: animal.inactiveAnimal,
           },
         });
       }

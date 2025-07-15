@@ -21,14 +21,14 @@ const LocationForm: React.FC<LocationFormProps> = ({
         <span className="text-textColor">{locationTypeName} Name</span>
         <input
           type="text"
-          name="name"
+          name="locationName"
           className={inputClass + " w-full"}
           onChange={formik.handleChange}
-          value={formik.values.name}
+          value={formik.values.locationName}
           placeholder="Please enter name of the location"
         />
-        {formik.touched.name && formik.errors.name && (
-          <div className="text-red-500">{formik.errors.name}</div>
+        {formik.touched.locationName && formik.errors.locationName && (
+          <div className="text-red-500">{formik.errors.locationName}</div>
         )}
       </label>
       <label className="flex flex-col w-full">

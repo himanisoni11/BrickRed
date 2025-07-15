@@ -28,7 +28,7 @@ const TeamMembers = ({ teamFeatures }) => {
   }
 
   return (
-    <div className="py-5 lg:px-8">
+    <div className="py-5 px-4 lg:px-8">
       {SHOW_TEAM_TAB && (
         <TeamTab activeTab="members" team={team} teamFeatures={teamFeatures} />
       )}

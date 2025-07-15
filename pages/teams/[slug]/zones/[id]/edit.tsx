@@ -77,7 +77,7 @@ const EditZone = () => {
     >
       <form
         onSubmit={formik.handleSubmit}
-        className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 lg:px-8"
+        className="bg-[#f6f6fa] dark:bg-backgroundColor py-5 px-4 lg:px-8"
       >
         <div className="flex flex-col gap-4">
           {/* Header */}

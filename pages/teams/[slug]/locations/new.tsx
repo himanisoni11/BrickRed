@@ -105,12 +105,23 @@ const NewLocation = () => {
     }),
     onSubmit: async (values) => {
       const result = await createLocation({
-        name: values.locationName,
-        ...values,
+        locationName: values.locationName,
+        address1: values.address1,
+        address2: values.address2,
+        zip: values.zip,
+        state: values.state,
+        city: values.city,
+        phoneNumber: values.phoneNumber,
+        email: values.email,
+        bullsActive: values.bullsActive,
+        bullsInactive: values.bullsInactive,
+        cowsActive: values.cowsActive,
+        cowsInactive: values.cowsInactive,
+        calvesActive: values.calvesActive,
+        calvesInactive: values.calvesInactive,
       });
 
       if (result && result.id && teamUsers.length > 0) {
-        // After creating the location, we need to assign users
         const locationUserManagement = useLocationUserManagement(
           slug as string,
           result.id
