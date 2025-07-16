@@ -78,7 +78,9 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
           style={{ width: sidebarOpen ? '256px' : '75px' }}
         >
           <div className="flex grow flex-col h-full border-r border-borderColor dark:border-borderColor overflow-hidden">
-            <div className={`flex-1 overflow-y-auto overflow-x-hidden transition-all duration-300 ${sidebarOpen ? 'px-6' : 'px-2'}`}>
+            <div
+              className={`flex-1 transition-all duration-300 ${sidebarOpen ? 'overflow-y-auto px-6' : 'overflow-y-auto no-scrollbar px-2'}`}
+            >
               <DrawerMenuList 
                 onClose={() => setSidebarOpen(false)} 
                 isOpen={sidebarOpen} 

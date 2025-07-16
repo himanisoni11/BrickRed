@@ -322,6 +322,45 @@ const handleGET = async (
       });
     }
 
+
+    // Application Settings section
+    const applicationSettingsItems: MenuItemAPI[] = [];
+    // Add Configure Livestock for Farm tenants
+    if (tenantType === 'Farm') {
+      applicationSettingsItems.push({
+        name: 'Configure Livestock',
+        id: 1,
+        slug: 'configure-livestock',
+        href: `/teams/${team.slug}/configure-livestock`,
+        icon: 'ShieldCheckIcon',
+      });
+    }
+    // Add Configure PPE for PPE tenants
+    if (tenantType === 'PPE') {
+      applicationSettingsItems.push({
+        name: 'Configure PPE',
+        id: 2,
+        slug: 'configure-ppe',
+        href: `/teams/${team.slug}/configure-ppe`,
+        icon: 'ShieldCheckIcon',
+      });
+    }
+    // Always add Team Settings
+    applicationSettingsItems.push({
+      name: 'Team Settings',
+      id: 3,
+      slug: 'team-settings',
+      href: `/teams/${team.slug}/settings`,
+      icon: 'Cog6ToothIcon',
+    });
+    if (applicationSettingsItems.length > 0) {
+      menus.push({
+        id: 99, // Use a high id to avoid conflicts
+        name: 'Application Settings',
+        items: applicationSettingsItems,
+      });
+    }
+
     // Ensure every item has all required properties
     const safeMenus = menus.map(section => ({
       ...section,
