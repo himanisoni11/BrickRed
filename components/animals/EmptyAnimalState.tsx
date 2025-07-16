@@ -10,9 +10,9 @@ interface EmptyAnimalStateProps {
 
 const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({ onAddAnimal, primaryColor, hasFilters = false }) => (
   <div className="p-8 text-center">
-    <div className="text-disabledTextColor mb-4">
+    <div className="text-headerColor mb-4">
       {/* Replace SVG paths with the imported TbHorse icon */}
-      <TbHorse className="h-12 w-12 mx-auto mb-4" />
+      <TbHorse className="h-12 w-12 mx-auto mb-4" strokeWidth={1.5} />
     </div>
     {hasFilters ? (
       <>
@@ -54,8 +54,8 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({ onAddAnimal, primar
       </>
     ) : (
       <>
-        <h3 className="text-lg font-medium text-textColor mb-2">No animals yet</h3>
-        <p className="text-disabledTextColor mb-4">
+        <h3 className="text-lg font-medium text-headerColor mb-2">No animals yet</h3>
+        <p className="text-textColor mb-4">
           Create your first animal to start managing your livestock
         </p>
         {onAddAnimal && (

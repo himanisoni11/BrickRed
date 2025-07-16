@@ -285,7 +285,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         return (
           <>
             <div className="col-span-2">
-              <label className="block text-sm font-medium mb-1">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 RTSP URL*
               </label>
               <input
@@ -295,10 +295,10 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                 value={formik.values.config?.rtspUrl || ''}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
+                className="w-full p-2 border border-borderColor bg-backgroundColor rounded-md"
                 placeholder="rtsp://username:password@ip:port/stream"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-textColor mt-1">
                 Format: rtsp://username:password@ip:port/stream
               </p>
             </div>
@@ -325,7 +325,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {formik.values.config?.authenticated && (
               <div className="grid grid-cols-2 gap-4 col-span-2">
                 <div>
-                  <label className="block text-sm font-medium mb-1">
+                  <label className="block text-sm font-medium mb-1 text-headerColor">
                     Username*
                   </label>
                   <input
@@ -335,12 +335,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     value={formik.values.config?.username || ''}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
+                    className="w-full p-2 border border-borderColor bg-backgroundColor rounded-md"
                     placeholder="admin"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">
+                  <label className="block text-sm font-medium mb-1 text-headerColor">
                     Password*
                   </label>
                   <input
@@ -350,7 +350,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                     value={formik.values.config?.password || ''}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className="w-full p-2 border border-gray-300 dark:border-borderColor dark:bg-surfaceColor rounded-md"
+                    className="w-full p-2 border border-borderColor bg-backgroundColor rounded-md"
                     placeholder="••••••••"
                   />
                 </div>
@@ -416,10 +416,10 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
   // Updated styling based on zones/new.tsx
   const groupFieldClass =
-    'bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 mb-6';
+    'bg-surfaceColor border-borderColor border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 mb-6';
 
   const inputClass =
-    'bg-[#6A707E00] border border-[#949494] dark:border-borderColor dark:bg-surfaceColor placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
+    'bg-backgroundColor border border-borderColor placeholder:text-textColor p-2';
 
   // Add this before the final return statement
   const renderFilterIdField = () => {
@@ -430,12 +430,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
     return (
       <div className={groupFieldClass}>
-        <h2 className="font-semibold text-xl dark:text-gray-300">
+        <h2 className="font-semibold text-xl text-headerColor">
           Filter Integration
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col">
-            <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+            <label className="block text-sm font-medium mb-1 text-headerColor">
               Filter ID {hasExistingFilter && isEdit ? '(Connected)' : ''}
             </label>
             <input
@@ -448,7 +448,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               className={`${inputClass} ${hasExistingFilter && isEdit ? 'border-green-500' : ''}`}
               placeholder="Enter filter ID for this device"
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-textColor mt-1">
               {hasExistingFilter && isEdit 
                 ? 'This device is connected to a filter'
                 : 'Associate this device with a filter for detection processing'}
@@ -460,16 +460,16 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
   };
 
   return (
-    <div className="bg-[#f6f6fa] dark:bg-backgroundColor py-5">
+    <div className="py-5">
       <div className="flex flex-col gap-4">
         {/* Basic Information Section */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">
+          <h2 className="font-semibold text-xl text-headerColor">
             Basic Information
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Device Name*
               </label>
               <input
@@ -490,7 +490,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             </div>
 
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Type
               </label>
               <select
@@ -510,7 +510,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             </div>
 
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Serial Number*
               </label>
               <input
@@ -531,7 +531,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             </div>
 
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Status
               </label>
               <select
@@ -554,12 +554,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
         {/* Additional Details Section */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">
+          <h2 className="font-semibold text-xl text-headerColor">
             Additional Details
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Model
               </label>
               <input
@@ -575,7 +575,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             </div>
 
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Manufacturer
               </label>
               <input
@@ -591,7 +591,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             </div>
 
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 IP Address
               </label>
               <input
@@ -607,7 +607,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             </div>
 
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 MAC Address
               </label>
               <input
@@ -626,12 +626,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
 
         {/* Connection Settings Section */}
         <div className={groupFieldClass}>
-          <h2 className="font-semibold text-xl dark:text-gray-300">
+          <h2 className="font-semibold text-xl text-headerColor">
             Connection Settings
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium mb-1 text-headerColor">
                 Connection Type
               </label>
               <select
@@ -653,7 +653,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {formik.values.deviceType === 'CAMERA' && (
               <>
                 <div className="flex flex-col">
-                  <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+                  <label className="block text-sm font-medium mb-1 text-headerColor">
                     Resolution
                   </label>
                   <select
@@ -672,7 +672,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                   </select>
                 </div>
                 <div className="flex flex-col">
-                  <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
+                  <label className="block text-sm font-medium mb-1 text-headerColor">
                     FPS
                   </label>
                   <input
@@ -703,7 +703,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         {/* PPE Section - Only show for PPE tenants */}
         {isPPETenant && teamPPEItems.length > 0 && (
           <div className={groupFieldClass}>
-            <h2 className="font-semibold text-xl dark:text-gray-300">
+            <h2 className="font-semibold text-xl text-headerColor">
               Required PPE Equipment
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -724,7 +724,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
                   />
                   <label
                     htmlFor={`ppe-${item.id}`}
-                    className="ml-3 block text-sm font-medium leading-6 text-gray-700 dark:text-gray-300"
+                    className="ml-3 block text-sm font-medium leading-6 text-headerColor"
                   >
                     {item.ppeItem?.name || 'Unknown Item'}
                   </label>

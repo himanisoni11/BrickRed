@@ -239,23 +239,38 @@ const handlePUT = async (
     let updatedDevice;
     try {
       updatedDevice = await prisma.$transaction(async (prisma) => {
-        // First, update the device record with strong typing
+        // Build update data with type safety
+        const updateData: {
+          name: string;
+          deviceType: DeviceType;
+          status: DeviceStatus;
+          serialNumber?: string;
+          model?: string;
+          manufacturer?: string;
+          ipAddress?: string;
+          macAddress?: string;
+          firmwareVersion?: string;
+          config: DeviceConfig;
+          zoneId?: string;
+        } = {
+          name,
+          deviceType,
+          status,
+          serialNumber,
+          model,
+          manufacturer,
+          ipAddress,
+          macAddress,
+          firmwareVersion,
+          config: config ? JSON.parse(JSON.stringify(config)) : {},
+        };
+        // Only update zoneId if present in request body
+        if (typeof req.body.zoneId === 'string' && req.body.zoneId.length > 0) {
+          updateData.zoneId = req.body.zoneId;
+        }
         const device = await prisma.device.update({
           where: { id: deviceId },
-          data: {
-            name, 
-            deviceType,
-            status,
-            serialNumber,
-            model,
-            manufacturer,
-            ipAddress,
-            macAddress,
-            firmwareVersion,
-            // Ensure config is a plain object compatible with Prisma JSON
-            config: config ? JSON.parse(JSON.stringify(config)) : {},
-            ...otherFields,
-          },
+          data: updateData,
           include: {
             zone: {
               select: {

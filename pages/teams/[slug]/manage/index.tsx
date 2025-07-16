@@ -47,7 +47,7 @@ export default function ManageIndex() {
     id: record.id,
     title: record.recordType || 'Health Record',
     date: formatDate(record.date),
-    icon: <HeartIcon className="w-5 h-5 text-gray-600" />,
+    icon: <HeartIcon className="w-5 h-5 text-headerColor relative top-2" />,
     description: record.description
   }));
 
@@ -146,27 +146,27 @@ export default function ManageIndex() {
           >
             <div className="grid grid-cols-3 gap-4">
               <div className="flex flex-col">
-                <span className="text-xs text-disabledTextColor">Total animals</span>
+                <span className="text-xs text-headerColor">Total animals</span>
                 <span className="font-medium text-lg">{stats.animals.total}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-disabledTextColor">Active animals</span>
+                <span className="text-xs text-headerColor">Active animals</span>
                 <span className="font-medium text-lg">{stats.animals.activeCount}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-disabledTextColor">Female animals</span>
+                <span className="text-xs text-headerColor">Female animals</span>
                 <span className="font-medium text-lg">{stats.animals.femaleCount}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-disabledTextColor">Male animals</span>
+                <span className="text-xs text-headerColor">Male animals</span>
                 <span className="font-medium text-lg">{stats.animals.maleCount}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-disabledTextColor">Male Breeds</span>
+                <span className="text-xs text-headerColor">Male Breeds</span>
                 <span className="font-medium text-lg">{stats.breeds.total}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-xs text-disabledTextColor">Total herd</span>
+                <span className="text-xs text-headerColor">Total herd</span>
                 <span className="font-medium text-lg">{stats.herds.total}</span>
               </div>
             </div>
@@ -236,19 +236,19 @@ export default function ManageIndex() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col">
-                  <span className="text-xs text-disabledTextColor">Birth weights</span>
+                  <span className="text-xs text-headerColor">Birth weights</span>
                   <span className="font-medium">{stats.weights.byType.Birth}</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs text-disabledTextColor">Weaning weights</span>
+                  <span className="text-xs text-headerColor">Weaning weights</span>
                   <span className="font-medium">{stats.weights.byType.Weaning}</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs text-disabledTextColor">Yearling weights</span>
+                  <span className="text-xs text-headerColor">Yearling weights</span>
                   <span className="font-medium">{stats.weights.byType.Yearling}</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs text-disabledTextColor">Standard weights</span>
+                  <span className="text-xs text-headerColor">Standard weights</span>
                   <span className="font-medium">{stats.weights.byType.Standard}</span>
                 </div>
               </div>
@@ -319,7 +319,7 @@ export default function ManageIndex() {
                   ))}
                 </>
               ) : (
-                <p className="text-sm text-disabledTextColor">All medications adequately stocked</p>
+                <p className="text-sm text-textColor">All medications adequately stocked</p>
               )}
             </div>
           </SummaryCard>

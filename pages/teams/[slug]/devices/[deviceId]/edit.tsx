@@ -25,68 +25,40 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
   // Get team information to access tenant type
   const { team } = useTeam();
 
-  // First, we need to get the zone and location IDs from the device info
-  // since getDevice requires them as parameters
-  useEffect(() => {
-    const getDeviceBasicInfo = async () => {
-      try {
-        setIsLoading(true);
-        const response = await fetch(`/api/teams/${slug}/locations/`);
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch device info');
-        }
-        
-        const data = await response.json();
-        if (!data.data?.zone) {
-          throw new Error('Invalid device data returned');
-        }
-        
-        setZoneId(data.data.zone.id);
-        setLocationId(data.data.zone.location.id);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch device info');
-        toast.error('Error loading device information');
-      }
-    };
-
-    if (slug && deviceId) {
-      getDeviceBasicInfo();
-    }
-  }, [slug, deviceId]);
-
-  // Get device hook with the retrieved zoneId and locationId
-  const { updateDevice, getDevice, isLoading: isSubmitting } = useZoneDevice({
-    teamSlug: slug,
-    locationId,
-  });
-
-  // Now that we have zoneId and locationId, use getDevice
+  // Fetch device details directly and extract zoneId/locationId
   useEffect(() => {
     const fetchDeviceDetails = async () => {
-      if (!zoneId || !locationId) return;
-      
       try {
-        // Use the hook's getDevice function to get full device details
-        const deviceData = await getDevice(zoneId, deviceId);
-        
-        if (deviceData) {
-          setDevice(deviceData);
-        } else {
+        setIsLoading(true);
+        setError(null);
+        const response = await fetch(`/api/teams/${slug}/devices/${deviceId}`);
+        if (!response.ok) {
           throw new Error('Failed to fetch device details');
         }
+        const data = await response.json();
+        if (!data.device) {
+          throw new Error('Device not found');
+        }
+        setDevice(data.device);
+        setZoneId(data.device.zone?.id || '');
+        setLocationId(data.device.zone?.location?.id || '');
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch device details');
-        toast.error('Error loading device data');
+        toast.error('Error loading device information');
       } finally {
         setIsLoading(false);
       }
     };
-
-    if (zoneId && locationId) {
+    if (slug && deviceId) {
       fetchDeviceDetails();
     }
-  }, [zoneId, locationId, deviceId, getDevice]);
+  }, [slug, deviceId]);
+
+  // Get device hook for updating device
+  const { updateDevice, getDevice, isLoading: isSubmitting } = useZoneDevice({
+    teamSlug: slug,
+    locationId,
+  });
 
   // Handle form submission
   const handleSubmitDevice = async (formData: DeviceData) => {
@@ -130,7 +102,6 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
       const updatedDevice = await updateDevice(zoneId, deviceId, deviceData);
       
       if (updatedDevice) {
-        toast.success('Device updated successfully');
         // Navigate back or to device list
         router.push(`/teams/${slug}/devices`);
       }
@@ -205,15 +176,15 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
             <div className="flex items-start">
               <button
                 onClick={() => router.back()}
-                className="text-3xl mt-1 text-[#5E6C84]"
+                className="text-3xl mt-1 text-headerColor"
               >
                 <IoIosArrowBack />
               </button>
               <div className="ml-2">
-                <h1 className="text-4xl font-semibold font-montserrat">
+                <h1 className="text-4xl text-headerColor font-semibold font-montserrat">
                   Edit Device
                 </h1>
-                <p className="text-[#5E6C84]">
+                <p className="text-textColor">
                   {device?.name}
                 </p>
               </div>
@@ -221,16 +192,14 @@ const DeviceEditPage: React.FC<DeviceEditPageProps> = ({ slug, deviceId }) => {
           </header>
 
           {device && formInitialData && (
-            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col p-8">
-              <DeviceForm
-                onSubmit={handleSubmitDevice}
-                onCancel={handleCancel}
-                initialData={formInitialData}
-                isEdit={true}
-                isSubmitting={isSubmitting}
-                tenantType={team?.tenantTypeId!} // Pass the tenant type
-              />
-            </div>
+            <DeviceForm
+              onSubmit={handleSubmitDevice}
+              onCancel={handleCancel}
+              initialData={formInitialData}
+              isEdit={true}
+              isSubmitting={isSubmitting}
+              tenantType={team?.tenantTypeId!} // Pass the tenant type
+            />
           )}
         </div>
       </div>

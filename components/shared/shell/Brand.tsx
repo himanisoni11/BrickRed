@@ -22,17 +22,28 @@ const Brand = () => {
     return <ShimmerEffect />;
   }
 
-  return (
-    <div className="flex shrink-0 justify-center items-center text-[28px] font-semibold gap-2 dark:text-gray-100 max-w-[200px] sm:max-w-[250px] md:max-w-[300px]">
-      <Image
-        src={theme.logo ?? app.logoUrl}
-        alt={app.name}
-        width={30}
-        height={30}
-      />
-      <span className="truncate">{team?.name}</span>
-    </div>
-  );
+  if (theme.logo) {
+    return (
+      <div className="flex flex-col shrink-0 justify-center items-center text-[28px] font-semibold gap-1 dark:text-gray-100 max-w-[200px] sm:max-w-[250px] md:max-w-[300px]">
+        <div className="flex items-center gap-2">
+          <Image
+            src={theme.logo}
+            alt={app.name}
+            width={30}
+            height={30}
+          />
+          <span className="truncate">{team?.name}</span>
+        </div>
+      </div>
+    );
+  } else {
+    return (
+      <div className="flex flex-col shrink-0 justify-center items-start text-[28px] font-semibold gap-0 dark:text-gray-100 max-w-[200px] sm:max-w-[250px] md:max-w-[300px]">
+        <span className="truncate leading-none">{team?.name}</span>
+        <span className="text-[10px] font-normal text-gray-500 dark:text-gray-400 leading-none">A VisionAI Product</span>
+      </div>
+    );
+  }
 };
 
 export default Brand;

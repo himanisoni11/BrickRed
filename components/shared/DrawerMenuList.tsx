@@ -208,7 +208,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
               <li key={`collapsed-${index}`} className="w-full flex justify-center">
                 <Link href={item.href || '#'} title={item.name} className="w-full flex justify-center">
                   <div
-                    className={`flex justify-center items-center rounded-full transition-colors duration-200 ${
+                    className={`flex justify-center items-center rounded-full transition-colors duration-200 font-normal ${
                       isActive
                         ? 'bg-gray-100 dark:bg-hoverColor'
                         : 'text-textColor dark:text-textColor hover:bg-hoverColor dark:hover:bg-hoverColor'
@@ -288,10 +288,10 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
                           onClick={handleMenuItemClick}
                         >
                           <div
-                            className={`flex ${isActive
+                            className={`flex font-normal ${isActive
                               ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
                               : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                              } my-0.5 focus:bg-gray-100 focus:outline-none py-0.5 px-2 rounded text-sm font-light gap-2 items-center whitespace-nowrap overflow-hidden`}
+                              } my-0.5 focus:bg-gray-100 focus:outline-none py-0.5 px-2 rounded text-sm gap-2 items-center whitespace-nowrap overflow-hidden`}
                             style={{
                               color: isActive ? menuDataValues.secondaryColor : undefined,
                               borderColor: isActive

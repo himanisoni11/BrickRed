@@ -255,7 +255,7 @@ const EditLocation = () => {
       );
     } else {
       // Add new zone
-      const newZone: Zone = {
+    const newZone: Zone = {
         ...zoneData,
         id: `temp-${Date.now()}`, // Temporary ID until saved to the server
         createdAt: new Date().toISOString(),

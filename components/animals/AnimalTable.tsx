@@ -102,12 +102,7 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
                 showDropdown={false}
               />
             ) : (
-              <>
-                <div className="w-full">
-                  <h2 className="text-md font-semibold leading-none tracking-tight font-montserrat mb-2">Animals</h2>
-                </div>
-                <EmptyAnimalState onAddAnimal={onAddAnimal} primaryColor={primaryColor} hasFilters={hasActiveFilters} />
-              </>
+              <EmptyAnimalState onAddAnimal={onAddAnimal} primaryColor={primaryColor} hasFilters={hasActiveFilters} />
             )}
           </div>
         </div>
