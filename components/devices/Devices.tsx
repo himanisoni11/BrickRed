@@ -148,20 +148,26 @@ const Devices: React.FC = () => {
             text: device.status.toUpperCase(),
             color: device.status === DeviceStatus.ONLINE ? 'success' : 'error'
           }
+        },
+
+        {
+          buttons: [
+            {
+              text: 'View',
+              onClick: () => router.push({
+                pathname: `/teams/${slug}/live-monitoring`,
+                query: { device: device.id }
+              })
+            },
+            {
+              text: 'Edit',
+              onClick: () => router.push({
+                pathname: `/teams/[slug]/devices/[id]/edit`,
+                query: { slug, id: device.id }
+              })
+            }
+          ]
         }
-        // Actions column commented out
-        // {
-        //   buttons: [
-        //     {
-        //       text: 'View',
-        //       onClick: () => router.push(`/teams/${slug}/devices/${device.id}`)
-        //     },
-        //     {
-        //       text: 'Edit',
-        //       onClick: () => router.push(`/teams/${slug}/devices/${device.id}/edit`)
-        //     }
-        //   ]
-        // }
       ]
     }));
   };

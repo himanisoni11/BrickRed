@@ -49,27 +49,46 @@ const SecondaryButtonFromTheme: React.FC<SecondaryButtonFromThemeProps> = ({
     secondaryColor: selectedSecondaryColor,
   } = useColors();
 
-  // Get textColor from CSS variable
-  const textColor = typeof window !== 'undefined' 
-    ? getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim()
-    : '#000000';
+  // Helper to darken a hex color
+  function darken(hex: string, amount: number) {
+    if (!hex) return hex;
+    hex = hex.replace('#', '');
+    if (hex.length === 3) hex = hex.split('').map(x => x + x).join('');
+    let r = parseInt(hex.substr(0, 2), 16);
+    let g = parseInt(hex.substr(2, 2), 16);
+    let b = parseInt(hex.substr(4, 2), 16);
+    r = Math.max(0, Math.min(255, Math.round(r * (1 - amount))));
+    g = Math.max(0, Math.min(255, Math.round(g * (1 - amount))));
+    b = Math.max(0, Math.min(255, Math.round(b * (1 - amount))));
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+  }
 
-  // Get backgroundColor from CSS variable for hover inverse effect
-  const backgroundColor = typeof window !== 'undefined'
-    ? getComputedStyle(document.documentElement).getPropertyValue('--background-color').trim()
-    : '#ffffff';
+  // Get textColor and backgroundColor from CSS variables
+  let textColor = '#000000';
+  let backgroundColor = '#ffffff';
+  let isDark = false;
+  if (typeof window !== 'undefined') {
+    textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#000000';
+    backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--background-color').trim() || '#ffffff';
+    // crude check for dark mode
+    isDark = document.documentElement.classList.contains('dark');
+  }
 
-  // Button styles with textColor border and text
+  // Make button much darker on light, a little darker on dark
+  const baseBtnColor = isDark ? darken(textColor, 0.2) : darken(textColor, 0.7);
   const baseStyles = {
     backgroundColor: 'transparent',
-    borderColor: textColor,
-    color: textColor,
-  };
+    borderColor: baseBtnColor,
+    color: baseBtnColor,
+};
 
-  // Hover styles - inverse colors
+  // Hover: background is lighter than border/text color
+  const hoverBgColor = isDark
+    ? darken(textColor, 0.12) // slightly lighter dark for dark mode
+    : darken(textColor, 0.35); // not as dark for light mode
   const hoverStyles = {
-    backgroundColor: textColor,
-    borderColor: textColor,
+    backgroundColor: hoverBgColor,
+    borderColor: baseBtnColor,
     color: backgroundColor,
   };
 
