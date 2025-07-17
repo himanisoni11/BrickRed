@@ -85,7 +85,7 @@ const SecondaryButtonFromTheme: React.FC<SecondaryButtonFromThemeProps> = ({
   // Hover: background is lighter than border/text color
   const hoverBgColor = isDark
     ? darken(textColor, 0.12) // slightly lighter dark for dark mode
-    : darken(textColor, 0.35); // not as dark for light mode
+    : darken(textColor, 0.45); // not as dark for light mode
   const hoverStyles = {
     backgroundColor: hoverBgColor,
     borderColor: baseBtnColor,
@@ -112,7 +112,7 @@ const SecondaryButtonFromTheme: React.FC<SecondaryButtonFromThemeProps> = ({
     <button
       disabled={disabled || loading}
       className={classNames(
-        'btn border transition-colors duration-200',
+        'btn border transition-colors duration-200 font-normal',
         {
           'opacity-60 cursor-not-allowed': disabled || loading,
           'btn-sm text-xs px-2 py-1': size === 'sm',
@@ -122,7 +122,7 @@ const SecondaryButtonFromTheme: React.FC<SecondaryButtonFromThemeProps> = ({
         },
         className
       )}
-      style={baseStyles}
+      style={{ ...baseStyles, fontWeight: 400 }}
       type={type}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}

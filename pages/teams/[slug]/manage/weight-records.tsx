@@ -8,6 +8,7 @@ import useAnimals from 'hooks/herdManagement/useAnimals';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import WeightRecordsTable from 'components/weightRecords/WeightRecordsTable';
 import WeightRecordFormModal, { WeightRecordFormValues } from 'components/weightRecords/WeightRecordFormModal';
+import WeightRecordFilters from 'components/weightRecords/WeightRecordFilters';
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
@@ -139,6 +140,9 @@ export default function WeightRecordsPage() {
   // Check if any filters are active (non-default values)
   const hasActiveFilters = !!searchTerm || !!animalFilter;
 
+  // Filters disabled if no weight records or no animals
+  const filtersDisabled = weightRecords.length === 0 || animals.length === 0;
+
   return (
     <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
@@ -152,48 +156,16 @@ export default function WeightRecordsPage() {
       </PageHeader>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
-        <div className="flex flex-wrap gap-3">
-          <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
-            <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
-            <input
-              type="search"
-              placeholder="Search by animal or notes"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
-            />
-          </div>
-          
-          <div className="relative min-w-[200px]">
-            <select
-              value={animalFilter}
-              onChange={e => setAnimalFilter(e.target.value)}
-              className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
-            >
-              <option value="">All Animals</option>
-              {animals.map(animal => (
-                <option key={animal.id} value={animal.id}>
-                  {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-            </div>
-          </div>
-          
-          <ButtonFromTheme
-            size="md"
-            outline
-            onClick={handleClearFilters}
-            className="h-10"
-            disabled={!hasActiveFilters}
-          >
-            Clear Filters
-          </ButtonFromTheme>
-        </div>
-      </div>
+      <WeightRecordFilters
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        animalFilter={animalFilter}
+        onAnimalFilterChange={setAnimalFilter}
+        animals={animals}
+        onClearFilters={handleClearFilters}
+        clearFiltersDisabled={!hasActiveFilters}
+        filtersDisabled={filtersDisabled}
+      />
 
       {/* Table */}
       <WeightRecordsTable

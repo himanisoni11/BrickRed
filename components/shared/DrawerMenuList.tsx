@@ -1,4 +1,5 @@
 import { HiOutlineUsers } from "react-icons/hi2";
+import { ShieldCheckIcon, Cog6ToothIcon } from '@heroicons/react/24/solid';
 import { IoLocationOutline } from 'react-icons/io5';
 import { IoBusinessOutline } from "react-icons/io5";
 import { useTranslation } from 'next-i18next';
@@ -102,6 +103,8 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
     HiOutlineUserAdd,
     IoNewspaperOutline,
     GrDocumentText,
+    ShieldCheckIcon,
+    Cog6ToothIcon,
   }), []);
 
   // Helper function to get icon component from string - memoize the function
@@ -199,7 +202,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
     
     return (
       <div className="w-full overflow-hidden flex flex-col">
-        <ul className="w-full rounded flex-grow space-y-2">
+        <ul className="w-full rounded flex-grow space-y-1">
           {allItems.map((item, index) => {
             const isActive = isItemActive(item);
             const IconComponent = item.icon;

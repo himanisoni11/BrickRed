@@ -6,12 +6,14 @@ import useAnimals from 'hooks/herdManagement/useAnimals';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import BreedingRecordsTable from 'components/breeding/BreedingRecordsTable';
 import BreedingRecordFormModal, { BreedingRecordFormValues } from 'components/breeding/BreedingRecordFormModal';
+import BreedingRecordFilters from 'components/breeding/BreedingRecordFilters';
+import EmptyBreedingRecordState from 'components/breeding/EmptyBreedingRecordState';
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import EmptyBreedingRecordState from 'components/breeding/EmptyBreedingRecordState';
+
 import { Loading } from 'components/shared';
 
 export default function BreedingRecordsPage() {
@@ -187,83 +189,21 @@ export default function BreedingRecordsPage() {
       </PageHeader>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
-        <div className="flex flex-wrap gap-3">
-          <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
-            <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
-            <input
-              type="search"
-              placeholder="Search breeding records"
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
-            />
-          </div>
-          
-          <div className="relative min-w-[200px]">
-            <select
-              value={damFilter}
-              onChange={e => setDamFilter(e.target.value)}
-              className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
-            >
-              <option value="">All Dams</option>
-              {femaleAnimals.map(animal => (
-                <option key={animal.id} value={animal.id}>
-                  {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-            </div>
-          </div>
-          
-          <div className="relative min-w-[200px]">
-            <select
-              value={sireFilter}
-              onChange={e => setSireFilter(e.target.value)}
-              className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
-            >
-              <option value="">All Sires</option>
-              {maleAnimals.map(animal => (
-                <option key={animal.id} value={animal.id}>
-                  {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-            </div>
-          </div>
-          
-          <div className="relative min-w-[150px]">
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
-            >
-              <option value="">All Statuses</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Open">Open (Not Pregnant)</option>
-              <option value="Suspected">Suspected</option>
-              <option value="Recheck">Needs Recheck</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-            </div>
-          </div>
-          
-          <ButtonFromTheme
-            size="md"
-            outline
-            onClick={handleClearFilters}
-            className="h-10"
-            disabled={!hasActiveFilters}
-          >
-            Clear Filters
-          </ButtonFromTheme>
-        </div>
-      </div>
+      <BreedingRecordFilters
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        damFilter={damFilter}
+        onDamFilterChange={setDamFilter}
+        sireFilter={sireFilter}
+        onSireFilterChange={setSireFilter}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        femaleAnimals={femaleAnimals}
+        maleAnimals={maleAnimals}
+        onClearFilters={handleClearFilters}
+        clearFiltersDisabled={!hasActiveFilters}
+        filtersDisabled={filteredRecords.length === 0}
+      />
 
       {/* Table */}
       <BreedingRecordsTable

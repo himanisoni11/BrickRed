@@ -15,6 +15,7 @@ interface AnimalFiltersProps {
   onHerdFilterChange: (value: string) => void;
   onClearFilters: () => void;
   clearFiltersDisabled?: boolean;
+  filtersDisabled?: boolean;
   breeds: any[];
   herds: any[];
   breedsLoading: boolean;
@@ -34,6 +35,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
   onHerdFilterChange,
   onClearFilters,
   clearFiltersDisabled = false,
+  filtersDisabled = false,
   breeds,
   herds,
   breedsLoading,
@@ -44,14 +46,25 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
   return (
     <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-3">
       <div className="flex flex-wrap gap-2">
-        <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
-          <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
+        <div
+          className={
+            `flex justify-center items-center h-10 rounded-md border border-borderColor flex-grow min-w-[200px] ` +
+            (filtersDisabled
+              ? 'bg-gray-100 dark:bg-gray-800'
+              : 'bg-white dark:bg-surfaceColor')
+          }
+        >
+          <MagnifyingGlassIcon className={
+            `h-5 text-center ml-3 ` +
+            (filtersDisabled ? 'text-gray-300 dark:text-gray-600' : 'text-gray-400 dark:text-textColor')
+          } />
           <input
             type="search"
             placeholder="Search animals by tag number or name..."
             value={searchTerm}
             onChange={e => onSearchChange(e.target.value)}
             className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
+            disabled={filtersDisabled}
           />
         </div>
         
@@ -60,6 +73,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
             value={statusFilter}
             onChange={e => onStatusFilterChange(e.target.value)}
             className={selectClassName}
+            disabled={filtersDisabled}
           >
             <option value="">All Statuses</option>
             <option value="Active">Active</option>
@@ -77,6 +91,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
             value={sexFilter}
             onChange={e => onSexFilterChange(e.target.value)}
             className={selectClassName}
+            disabled={filtersDisabled}
           >
             <option value="">All Sexes</option>
             <option value="Male">Male</option>
@@ -92,6 +107,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
             value={breedFilter}
             onChange={e => onBreedFilterChange(e.target.value)}
             className={selectClassName}
+            disabled={filtersDisabled}
           >
             <option value="">All Breeds</option>
             {!breedsLoading && breeds?.map(breed => (
@@ -108,6 +124,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
             value={herdFilter}
             onChange={e => onHerdFilterChange(e.target.value)}
             className={selectClassName}
+            disabled={filtersDisabled}
           >
             <option value="">All Herds</option>
             {!herdsLoading && herds?.map(herd => (
@@ -123,7 +140,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
           size="md"
           outline
           onClick={onClearFilters}
-          disabled={clearFiltersDisabled}
+          disabled={clearFiltersDisabled || filtersDisabled}
           className="h-10"
         >
           Clear Filters

@@ -25,7 +25,7 @@ interface AnimalTableProps {
   hasActiveFilters?: boolean;
 }
 
-const AnimalTable: React.FC<AnimalTableProps> = ({
+const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = ({
   animals,
   meta,
   onEditAnimal,
@@ -37,6 +37,7 @@ const AnimalTable: React.FC<AnimalTableProps> = ({
   onAddAnimal,
   primaryColor,
   hasActiveFilters = false,
+  filtersDisabled = false,
 }) => {
   const cols = [
     'Tag Number', 
