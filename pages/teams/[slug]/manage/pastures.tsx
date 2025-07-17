@@ -6,6 +6,7 @@ import { usePastures } from 'hooks/herdManagement/usePastures';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PasturesTable from 'components/pasture/PasturesTable';
 import PastureFormModal, { PastureFormValues } from 'components/pasture/PastureFormModal';
+import PastureFilters from 'components/pasture/PastureFilters';
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
@@ -124,6 +125,9 @@ export default function PasturesPage() {
   // Check if any filters are active (non-default values)
   const hasActiveFilters = !!searchTerm;
 
+  // Filters disabled if no pastures
+  const filtersDisabled = pastures.length === 0;
+
   return (
     <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header section */}
@@ -136,45 +140,27 @@ export default function PasturesPage() {
         </ButtonFromTheme>
       </PageHeader>
 
-      <WithLoadingAndError isLoading={isLoading} error={error}>
-        <>
-          {/* Search bar - only show if we have pastures */}
-          {pastures && pastures.length > 0 && (
-            <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
-              <div className="flex flex-wrap gap-3">
-                <div className="flex justify-center items-center h-10 bg-white dark:bg-surfaceColor rounded-md border border-borderColor flex-grow min-w-[200px]">
-                  <MagnifyingGlassIcon className="h-5 text-center text-gray-400 dark:text-textColor ml-3" />
-                  <input
-                    type="search"
-                    placeholder="Search pastures"
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                    className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+      {/* Filters */}
+      <PastureFilters
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        onClearFilters={handleClearFilters}
+        clearFiltersDisabled={!hasActiveFilters}
+        filtersDisabled={filtersDisabled}
+      />
 
-          {/* Empty state */}
-          {(!pastures || pastures.length === 0) ? (
-            <EmptyPastureState onAddPasture={handleAddPasture} />
-          ) : (
-            /* Table */
-            <PasturesTable
-              pastures={currentRecords}
-              onEditPasture={handleEditPasture}
-              onDeletePasture={deletePasture}
-              totalRecords={filteredPastures.length}
-              currentPage={currentPage}
-              recordsPerPage={recordsPerPage}
-              onPageChange={setCurrentPage}
-              onAddPasture={handleAddPasture}
-              hasFilters={hasActiveFilters}
-            />
-          )}
-        </>
-      </WithLoadingAndError>
+      {/* Table Section*/}
+      <PasturesTable
+        pastures={currentRecords}
+        onEditPasture={handleEditPasture}
+        onDeletePasture={deletePasture}
+        totalRecords={filteredPastures.length}
+        currentPage={currentPage}
+        recordsPerPage={recordsPerPage}
+        onPageChange={setCurrentPage}
+        onAddPasture={handleAddPasture}
+        hasFilters={hasActiveFilters}
+      />
       
       {/* Form Modal */}
       <PastureFormModal

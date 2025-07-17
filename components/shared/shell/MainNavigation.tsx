@@ -20,40 +20,40 @@ const MainNavigation = ({ slug, activePathname, isCollapsed = false }: Navigatio
   const menus: MenuItem[] = [];
 
   // Only add Validate PPE menu item if the tenant type is PPE
-  if (isFarmTenant) {
-    menus.push({
-      name: 'Configure Livestock',
-      href: `/teams/${slug}/configure-livestock`,
-      icon: ShieldCheckIcon,
-      active: activePathname === `/teams/${slug}/configure-licestock`,
-    });
-  }
-  if (isPPETenant) {
-    menus.push({
-      name: 'Configure PPE',
-      href: `/teams/${slug}/configure-ppe`,
-      icon: ShieldCheckIcon,
-      active: activePathname === `/teams/${slug}/configure-ppe`,
-    });
-  }
+  // if (isFarmTenant) {
+  //   menus.push({
+  //     name: 'Configure Livestock',
+  //     href: `/teams/${slug}/configure-livestock`,
+  //     icon: ShieldCheckIcon,
+  //     active: activePathname === `/teams/${slug}/configure-livestock`,
+  //   });
+  // }
+  // if (isPPETenant) {
+  //   menus.push({
+  //     name: 'Configure PPE',
+  //     href: `/teams/${slug}/configure-ppe`,
+  //     icon: ShieldCheckIcon,
+  //     active: activePathname === `/teams/${slug}/configure-ppe`,
+  //   });  
+  // }
 
   // Always add these menu items
-  menus.push(
-    {
-      name: t('team-settings'),
-      href: `/teams/${slug}/settings`,
-      icon: Cog6ToothIcon,
-      active: activePathname === `/teams/${slug}/settings`,
-    },
-    {
-      name: 'Sign out',
-      href: `/teams/${slug}/settings`,
-      icon: ArrowRightStartOnRectangleIcon,
-      action: () => {
-        signOut({ redirect: false });
-      },
-    }
-  );
+  // menus.push(
+  //   {
+  //     name: t('team-settings'),
+  //     href: `/teams/${slug}/settings`,
+  //     icon: Cog6ToothIcon,
+  //     active: activePathname === `/teams/${slug}/settings`,
+  //   },
+  //   // {
+  //   //   name: 'Sign out',
+  //   //   href: `/teams/${slug}/settings`,
+  //   //   icon: ArrowRightStartOnRectangleIcon,
+  //   //   action: () => {
+  //   //     signOut({ redirect: false });
+  //   //   },
+  //   // }
+  // );
 
   return <NavigationItems menus={menus} isCollapsed={isCollapsed} />;
 };
