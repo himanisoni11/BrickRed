@@ -1,9 +1,84 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, AnimalEventType } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 
 const prisma = new PrismaClient();
+
+// Define proper type for dashboard stats
+interface DashboardStats {
+  animals: {
+    total: number;
+    activeCount: number;
+    maleCount: number;
+    femaleCount: number;
+  };
+  breeds: {
+    total: number;
+  };
+  herds: {
+    total: number;
+    items: Array<{
+      id: string;
+      name: string;
+    }>;
+  };
+  breeding: {
+    total: number;
+    confirmedPregnancies: number;
+    upcomingBirths: Array<{
+      id: string;
+      pregnancyStatus: string | null;
+      expectedCalvingDate: Date | null;
+      calvingDate: Date | null;
+    }>;
+  };
+  health: {
+    total: number;
+    vaccinations: number;
+    recentTreatments: number;
+    recentHealthEvents: Array<{
+      id: string;
+      recordType: string;
+      date: Date | string;
+      description: string;
+    }>;
+  };
+  weights: {
+    total: number;
+    byType: {
+      Birth: number;
+      Weaning: number;
+      Yearling: number;
+      Standard: number;
+    };
+  };
+  medications: {
+    total: number;
+    lowMedications: Array<{
+      id: string;
+      name: string;
+      inventory: number;
+      type: string | null;
+    }>;
+  };
+  pastures: {
+    total: number;
+    items: Array<{
+      id: string;
+      name: string;
+      currentCapacity: number;
+      maxCapacity: number;
+    }>;
+  };
+  events: {
+    total: number;
+    recent: number;
+    byType: {
+      [key in AnimalEventType]?: number;
+    };
+  };
+}
 
 export default async function handler(
   req: NextApiRequest,
@@ -62,7 +137,8 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       healthRecords,
       medications,
       weightRecords,
-      breedingRecords
+      breedingRecords,
+      animalEvents // Add animal events query
     ] = await Promise.all([
       // Get all animals (no pagination)
       prisma.animalHM.findMany({
@@ -150,6 +226,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           expectedCalvingDate: true,
           calvingDate: true  // Add calvingDate field to filter delivered calves
         }
+      }),
+      
+      // Get animal events for the team
+      prisma.animalEvent.findMany({
+        where: { teamId: team.id },
+        select: {
+          id: true,
+          eventType: true,
+          eventDate: true
+        }
       })
     ]);
 
@@ -199,7 +285,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         id: event.id,
         recordType: event.type, // map from type to recordType for frontend compatibility
         date: event.recordDate, // map from recordDate to date for frontend compatibility
-        description: event.diagnosis || event.notes // use diagnosis or notes as description
+        description: (event.diagnosis || event.notes || '') // ensure description is always a string
       }));
     
     // Weight records by type - need to adapt as weightRecord doesn't have a recordType field
@@ -225,8 +311,43 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       return recordDate >= thirtyDaysAgo;
     }).length;
 
+    // Process events data
+    const sevenDaysAgo = new Date(today);
+    sevenDaysAgo.setDate(today.getDate() - 7);
+    
+    // Count recent events (last 7 days) with proper null check
+    const recentEvents = animalEvents?.filter(event => {
+      if (!event.eventDate) return false;
+      const eventDate = new Date(event.eventDate);
+      return eventDate >= sevenDaysAgo;
+    }).length || 0;
+    
+    // Count events by type with improved error handling
+    const eventsByType: { [key in AnimalEventType]?: number } = {};
+    
+    // Initialize all event types with 0 to ensure they exist in the result
+    Object.values(AnimalEventType).forEach(type => {
+      eventsByType[type] = 0;
+    });
+    
+    // Then count actual events
+    if (Array.isArray(animalEvents)) {
+      animalEvents.forEach(event => {
+        if (event && event.eventType) {
+          try {
+            const eventType = event.eventType as AnimalEventType;
+            if (Object.values(AnimalEventType).includes(eventType)) {
+              eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
+            }
+          } catch (err) {
+            console.error('Error processing event type:', event.eventType);
+          }
+        }
+      });
+    }
+
     // Build the dashboard stats response
-    const dashboardStats = {
+    const dashboardStats: DashboardStats = {
       animals: {
         total: animals.length,
         activeCount,
@@ -247,7 +368,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       },
       health: {
         total: healthRecords.length,
-        vaccinations: healthRecords.filter(r => r.type === 'Vaccination').length, // use type instead of recordType
+        vaccinations: healthRecords.filter(r => r.type === 'Vaccination').length,
         recentTreatments,
         recentHealthEvents
       },
@@ -263,9 +384,14 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         total: pastures.length,
         items: pastures.slice(0, 3).map(pasture => ({
           ...pasture,
-          currentCapacity: 0, // Default values since these don't exist in schema
-          maxCapacity: 0      // Default values since these don't exist in schema
+          currentCapacity: 0,
+          maxCapacity: 0
         }))
+      },
+      events: {
+        total: Array.isArray(animalEvents) ? animalEvents.length : 0,
+        recent: recentEvents,
+        byType: eventsByType
       }
     };
     

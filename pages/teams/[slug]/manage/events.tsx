@@ -1,4 +1,3 @@
-
 import { useRouter } from 'next/router';
 import { useState, useEffect, useMemo } from 'react';
 import { GetServerSidePropsContext } from 'next';
@@ -40,7 +39,12 @@ export default function EventsPage() {
     createBatchEvent,
     updateEvent,
     deleteEvent,
-    updateFilters
+    updateFilters,
+    pagination, // Make sure this is exposed from useAnimalEvents
+    resetPagination,
+    nextPage,
+    previousPage,
+    goToPage
   } = useAnimalEvents(slug, {
     includeAnimal: true,
     includePasture: true,
@@ -183,10 +187,15 @@ export default function EventsPage() {
     </div>
   );
 
-  // Format date for display
+  // Format date for display - convert UTC to local timezone
   const formatDate = (dateString: string) => {
     if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString();
+    
+    // Parse the date from UTC
+    const date = new Date(dateString);
+    
+    // Format with local timezone consideration
+    return format(date, 'MMM dd, yyyy');
   };
 
   // Check if all filters are at their default values
@@ -199,6 +208,18 @@ export default function EventsPage() {
     );
   };
   const hasActiveFilters = !areFiltersAtDefaults();
+
+  // Add handlers for pagination with proper typing
+  const handlePageChange = (page: number) => {
+    if (pagination) {
+      const offset = (page - 1) * (pagination.limit || 10);
+      updateFilters({ offset });
+    }
+  };
+
+  const handleLimitChange = (limit: number) => {
+    updateFilters({ limit, offset: 0 });
+  };
 
   return (
     <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
@@ -293,6 +314,10 @@ export default function EventsPage() {
         hasActiveFilters={hasActiveFilters}
         filtersDisabled={events.length === 0}
         formatDate={formatDate}
+        // Add pagination props with proper typing
+        meta={pagination || undefined}
+        onPageChange={handlePageChange}
+        onLimitChange={handleLimitChange}
       />
     </div>
   );
@@ -307,4 +332,3 @@ export async function getServerSideProps({
     },
   };
 }
-                  
