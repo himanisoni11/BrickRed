@@ -1,4 +1,4 @@
-np-- CreateTable
+-- CreateTable
 CREATE TABLE IF NOT EXISTS "jackson_store" (
     "key" VARCHAR(1500) NOT NULL,
     "value" TEXT NOT NULL,

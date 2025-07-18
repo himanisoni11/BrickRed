@@ -113,7 +113,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Get total count for pagination
   const total = await prisma.animalEvent.count({ where });
-  
+
   // Fetch events with filters and pagination
   const events = await prisma.animalEvent.findMany({
     where,

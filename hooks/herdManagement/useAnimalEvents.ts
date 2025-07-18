@@ -1,5 +1,5 @@
 import useSWR from 'swr';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { AnimalEventType } from '@prisma/client';
 
 // Define filter parameter types
@@ -175,9 +175,9 @@ export function useAnimalEvents(teamSlug: string, initialFilters: AnimalEventFil
   };
 
   // Update filters to fetch different events
-  const updateFilters = (newFilters: AnimalEventFilters) => {
+  const updateFilters = useCallback((newFilters: AnimalEventFilters) => {
     setFilters(prev => ({ ...prev, ...newFilters }));
-  };
+  }, []);
 
   // Reset filters to initial state
   const resetFilters = () => {
