@@ -186,7 +186,7 @@ const EditLocation = () => {
 
   const formik = useFormik({
     initialValues: {
-      name: locationDetails?.name || '',
+      locationName: locationDetails?.name || '',
       address1: locationDetails?.addressL1 || '',
       address2: locationDetails?.addressL2 || '',
       zip: locationDetails?.zip || '',
@@ -194,11 +194,17 @@ const EditLocation = () => {
       city: locationDetails?.city || '',
       phoneNumber: locationDetails?.phone || '',
       email: locationDetails?.email || '',
-      ...initializeAnimalCounts(locationDetails?.Animal || []),
+      // Initialize with zeros, we'll update when data is available
+      bullsActive: 0,
+      bullsInactive: 0,
+      cowsActive: 0,
+      cowsInactive: 0,
+      calvesActive: 0,
+      calvesInactive: 0,
     },
     enableReinitialize: true,
     validationSchema: Yup.object().shape({
-      name: Yup.string().required(`${getLocationTypeName()} name is required`),
+      locationName: Yup.string().required(`${getLocationTypeName()} name is required`),
       address1: Yup.string().required('Address Line 1 is required'),
       zip: Yup.string().required('Zip code is required'),
       state: Yup.string().required('State is required'),
@@ -210,8 +216,7 @@ const EditLocation = () => {
       // Include zones in the update data if we're a PPE tenant
       const updateData = {
         ...values,
-        ...(isPPETenant ? { zones } : {}),
-        locationName: values.name || locationDetails?.name || '',
+        ...(isPPETenant ? { zones } : {})
       };
 
       const result = await updateLocation(updateData);
@@ -220,6 +225,18 @@ const EditLocation = () => {
       }
     },
   });
+
+  // Add a separate effect to update animal counts when locationDetails loads
+  useEffect(() => {
+    if (locationDetails?.Animal && locationDetails.Animal.length > 0) {
+      const animalCounts = initializeAnimalCounts(locationDetails.Animal);
+      
+      // Update form values for each animal count field
+      Object.keys(animalCounts).forEach(key => {
+        formik.setFieldValue(key, animalCounts[key]);
+      });
+    }
+  }, [locationDetails]); // This effect runs whenever locationDetails changes
 
   const getTotalAnimals = () => {
     const totalBulls = formik.values.bullsActive + formik.values.bullsInactive;
@@ -436,3 +453,4 @@ export async function getServerSideProps({
 }
 
 export default EditLocation;
+
