@@ -38,7 +38,7 @@ const EventFilters: React.FC<EventFiltersProps> = ({
           className={
             `flex justify-center items-center h-10 rounded-md border border-borderColor flex-grow min-w-[200px] ` +
             (filtersDisabled
-              ? 'bg-gray-100 dark:bg-gray-800'
+              ? 'bg-gray-100 dark:bg-surfaceColor'
               : 'bg-white dark:bg-surfaceColor')
           }
         >
