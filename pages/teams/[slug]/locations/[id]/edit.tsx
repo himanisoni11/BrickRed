@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
+import toast from 'react-hot-toast';
 import { Error, Loading, WithLoadingAndError } from '@/components/shared';
 import useCanAccess from 'hooks/useCanAccess';
 import { GetServerSidePropsContext } from 'next';
@@ -22,6 +23,11 @@ import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
 import AnimalCountForm from '@/components/locations/AnimalCountForm';
+import bulls from 'assets/icons/bulls.svg';
+import cows from 'assets/icons/cows.svg';
+import calves from 'assets/icons/calves.svg';
+import Image from 'next/image';
+import NumberInput from '@/components/locations/NumberInput';
 import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
@@ -156,31 +162,29 @@ const EditLocation = () => {
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
 
-  const initializeAnimalCounts = (animals) => {
-    const counts = {
-      bullsActive: 0,
-      bullsInactive: 0,
-      cowsActive: 0,
-      cowsInactive: 0,
-      calvesActive: 0,
-      calvesInactive: 0,
-    };
+  // Define Animal type
+  type Animal = {
+    id: string;
+    name: string;
+    activeAnimal: number;
+    inactiveAnimal: number;
+  };
 
+  // Use same logic as view.tsx - show all animals without filtering
+  const enabledAnimals: Animal[] = Array.isArray(locationDetails?.Animal)
+    ? locationDetails.Animal
+    : [];
+
+  const initializeAnimalCounts = (animals: Animal[]) => {
+    const counts: Record<string, number> = {};
     if (animals && animals.length > 0) {
       animals.forEach((animal) => {
-        if (animal.name === 'Bulls') {
-          counts.bullsActive = animal.activeAnimal;
-          counts.bullsInactive = animal.inactiveAnimal;
-        } else if (animal.name === 'Cows') {
-          counts.cowsActive = animal.activeAnimal;
-          counts.cowsInactive = animal.inactiveAnimal;
-        } else if (animal.name === 'Calves') {
-          counts.calvesActive = animal.activeAnimal;
-          counts.calvesInactive = animal.inactiveAnimal;
-        }
+        const keyActive = `${animal.name.toLowerCase()}Active`;
+        const keyInactive = `${animal.name.toLowerCase()}Inactive`;
+        counts[keyActive] = animal.activeAnimal;
+        counts[keyInactive] = animal.inactiveAnimal;
       });
     }
-
     return counts;
   };
 
@@ -194,13 +198,8 @@ const EditLocation = () => {
       city: locationDetails?.city || '',
       phoneNumber: locationDetails?.phone || '',
       email: locationDetails?.email || '',
-      // Initialize with zeros, we'll update when data is available
-      bullsActive: 0,
-      bullsInactive: 0,
-      cowsActive: 0,
-      cowsInactive: 0,
-      calvesActive: 0,
-      calvesInactive: 0,
+      // Initialize with actual animal counts from locationDetails
+      ...initializeAnimalCounts(locationDetails?.Animal || []),
     },
     enableReinitialize: true,
     validationSchema: Yup.object().shape({
@@ -213,20 +212,54 @@ const EditLocation = () => {
       email: Yup.string().email('Invalid email format'),
     }),
     onSubmit: async (values) => {
-      // Include zones in the update data if we're a PPE tenant
-      const updateData = {
-        ...values,
-        ...(isPPETenant ? { zones } : {})
-      };
+      try {
+        // Collect dynamic animal data from form values
+        const animalData: Record<string, number> = {};
+        
+        // Extract all animal-related fields from form values
+        Object.keys(values).forEach(key => {
+          if (key.endsWith('Active') || key.endsWith('Inactive')) {
+            animalData[key] = Number(values[key] || 0);
+          }
+        });
+        
+        // Prepare update data with proper field mapping
+        const updateData = {
+          locationName: values.locationName,
+          address1: values.address1,
+          address2: values.address2 || '',
+          zip: values.zip,
+          state: values.state,
+          city: values.city,
+          phoneNumber: values.phoneNumber,
+          email: values.email || '',
+          // Add all dynamic animal fields
+          ...animalData,
+          // Ensure required animal properties exist (for backward compatibility)
+          bullsActive: animalData.bullsActive || 0,
+          bullsInactive: animalData.bullsInactive || 0,
+          cowsActive: animalData.cowsActive || 0,
+          cowsInactive: animalData.cowsInactive || 0,
+          calvesActive: animalData.calvesActive || 0,
+          calvesInactive: animalData.calvesInactive || 0,
+          ...(isPPETenant ? { zones } : {})
+        };
 
-      const result = await updateLocation(updateData);
-      if (result) {
-        router.push(`/teams/${slug}/locations/${locationId}/view`);
+        const result = await updateLocation(updateData);
+        
+        if (result) {
+          router.push(`/teams/${slug}/locations/${locationId}/view`);
+        } else {
+          toast.error('Failed to update location. Please try again.');
+        }
+      } catch (error: any) {
+        console.error('Update location error:', error);
+        toast.error(`Failed to update location: ${error?.message || 'Unknown error'}`);
       }
     },
   });
 
-  // Add a separate effect to update animal counts when locationDetails loads
+  // Update animal counts when locationDetails loads
   useEffect(() => {
     if (locationDetails?.Animal && locationDetails.Animal.length > 0) {
       const animalCounts = initializeAnimalCounts(locationDetails.Animal);
@@ -236,23 +269,21 @@ const EditLocation = () => {
         formik.setFieldValue(key, animalCounts[key]);
       });
     }
-  }, [locationDetails]); // This effect runs whenever locationDetails changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationDetails?.Animal]); // This effect runs whenever locationDetails.Animal changes
 
   const getTotalAnimals = () => {
-    const totalBulls = formik.values.bullsActive + formik.values.bullsInactive;
-    const totalCows = formik.values.cowsActive + formik.values.cowsInactive;
-    const totalCalves =
-      formik.values.calvesActive + formik.values.calvesInactive;
-    const totalActive =
-      formik.values.bullsActive +
-      formik.values.cowsActive +
-      formik.values.calvesActive;
-    const totalInactive =
-      formik.values.bullsInactive +
-      formik.values.cowsInactive +
-      formik.values.calvesInactive;
-    const totalAnimals = totalBulls + totalCows + totalCalves;
-
+    let totalActive = 0;
+    let totalInactive = 0;
+    Object.keys(formik.values).forEach((key) => {
+      if (key.endsWith('Active')) {
+        totalActive += Number(formik.values[key] ?? 0);
+      }
+      if (key.endsWith('Inactive')) {
+        totalInactive += Number(formik.values[key] ?? 0);
+      }
+    });
+    const totalAnimals = totalActive + totalInactive;
     return { totalAnimals, totalActive, totalInactive };
   };
 
@@ -360,13 +391,73 @@ const EditLocation = () => {
 
           {/* Show animal count form only for FARM tenant type */}
           {isFarmTenant && (
-            <AnimalCountForm
-              formik={formik}
-              groupFieldClass={groupFieldClass}
-              totalAnimals={totalAnimals}
-              totalActive={totalActive}
-              totalInactive={totalInactive}
-            />
+            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
+              <div>
+                <h2 className="text-poppins font-semibold text-xl">
+                  Animal Information
+                </h2>
+                <p className="text-poppins font-normal">
+                  Please Enter number of Active Animals
+                </p>
+              </div>
+              <div className="flex gap-6">
+                {enabledAnimals.map((animal) => {
+                  const icon = animal.name === 'Bulls' ? bulls.src : animal.name === 'Cows' ? cows.src : animal.name === 'Calves' ? calves.src : bulls.src;
+                  const activeKey = `${animal.name.toLowerCase()}Active`;
+                  const inactiveKey = `${animal.name.toLowerCase()}Inactive`;
+                  const activeValue = typeof formik.values[activeKey] === 'number' ? formik.values[activeKey] : 0;
+                  const inactiveValue = typeof formik.values[inactiveKey] === 'number' ? formik.values[inactiveKey] : 0;
+                  return (
+                    <div
+                      key={animal.id}
+                      className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6 dark:bg-surfaceColor"
+                    >
+                      <div className="flex gap-6 items-center justify-start">
+                        <Image
+                          src={icon}
+                          width={15}
+                          height={15}
+                          alt={animal.name}
+                          className="w-20 h-20"
+                        />
+                        <p className="text-poppins font-semibold text-[#17355D] dark:text-textColor text-2xl">
+                          {animal.name}
+                        </p>
+                      </div>
+                      <div className="flex">
+                        <div className="flex-1">
+                          <p>Active</p>
+                          <NumberInput
+                            name={activeKey}
+                            formik={formik}
+                            title={''}
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <p>Inactive</p>
+                          <NumberInput
+                            name={inactiveKey}
+                            formik={formik}
+                            title={''}
+                          />
+                        </div>
+                      </div>
+                      <div className="mt-6 font-medium text-left">
+                        {`Total ${animal.name}: ${activeValue + inactiveValue}`}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col dark:bg-backgroundColor">
+                <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
+                <div className="flex gap-2">
+                  <p>{`Total Active Animals: ${totalActive}`}</p>
+                  <p> | </p>
+                  <p>{`Total Inactive Animals: ${totalInactive}`}</p>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Show zones section only for PPE tenant type */}
@@ -442,15 +533,4 @@ const EditLocation = () => {
   );
 };
 
-export async function getServerSideProps({
-  locale,
-}: GetServerSidePropsContext) {
-  return {
-    props: {
-      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
-    },
-  };
-}
-
 export default EditLocation;
-
