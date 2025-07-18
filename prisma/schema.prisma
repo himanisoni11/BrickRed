@@ -236,6 +236,8 @@ model Team {
 
   @@index([billingId])
   @@index([tenantTypeId])
+  AnimalEvent AnimalEvent[]
+  BatchEvent BatchEvent[]
 }
 
 model TeamMember {
@@ -981,9 +983,11 @@ model AnimalHM {
 
   @@index([teamId])
   @@index([herdId])
+
+  // Add relation to AnimalEvent
+  events      AnimalEvent[]
 }
 
-// Represents different breeds of cattle
 model Breed {
   id          String  @id @default(cuid())
   name        String  @unique
@@ -1010,6 +1014,10 @@ model Pasture {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
+
+  // Add relations to events
+  animalEvents AnimalEvent[]
+  batchEvents  BatchEvent[]
 }
 
 // Records health-related events for an animal (vaccinations, treatments, illnesses)
@@ -1123,4 +1131,99 @@ model Herd {
   updatedAt DateTime @default(now())
 
   @@index([teamId])
+}
+
+// Standard event types enum
+enum AnimalEventType {
+  PURCHASE
+  SALE
+  BIRTH
+  DEATH
+  WEANING
+  CASTRATE
+  BRAND
+  VACCINATION
+  TREATMENT
+  WEIGHT
+  MOVEMENT
+  TRANSFER
+  PROCESSING
+  PREGNANCY_CHECK
+  CALVING
+  OTHER
+}
+
+// Main event model for animal events
+model AnimalEvent {
+  id          String         @id @default(cuid())
+  eventDate   DateTime
+  eventType   AnimalEventType
+  notes       String?        @db.Text
+  cost        Float?
+  revenue     Float?
+  
+  // Relationships
+  animalId    String
+  animal      AnimalHM       @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  
+  // Support for batch events
+  batchEventId String?
+  batchEvent   BatchEvent?   @relation(fields: [batchEventId], references: [id])
+  
+  // Location information (optional)
+  pastureId    String?
+  pasture      Pasture?      @relation(fields: [pastureId], references: [id])
+  
+  // For storing event-specific data
+  metadata     Json?
+  
+  // User who recorded this event
+  recordedBy   String?
+  
+  // Team ownership (for permissions and filtering)
+  teamId       String
+  team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([animalId])
+  @@index([teamId])
+  @@index([eventType])
+  @@index([eventDate])
+  @@index([pastureId])
+}
+
+// Support for batch operations
+model BatchEvent {
+  id          String        @id @default(cuid())
+  eventDate   DateTime
+  eventType   AnimalEventType
+  description String?
+  notes       String?       @db.Text
+  
+  // Events in this batch
+  animalEvents AnimalEvent[]
+  
+  // Location information (optional)
+  pastureId    String?
+  pasture      Pasture?     @relation(fields: [pastureId], references: [id])
+  
+  // User who recorded this batch
+  recordedBy   String?
+  
+  // For storing batch-specific data
+  metadata     Json?
+  
+  // Team ownership
+  teamId       String
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
+  
+  @@index([teamId])
+  @@index([eventType])
+  @@index([eventDate])
+  @@index([pastureId])
 }
