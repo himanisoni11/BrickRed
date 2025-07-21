@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
@@ -18,7 +18,6 @@ import {
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
-import AnimalCountForm from '@/components/locations/AnimalCountForm';
 import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
@@ -27,6 +26,11 @@ import { useTenantAccess } from 'utils/tenantAccess';
 import ZoneForm from '@/components/zones/ZoneForm';
 import AssignUserModal from '@/components/locations/AssignUserModal';
 import ZonesSection from '@/components/zones/ZonesSection';
+import bulls from 'assets/icons/bulls.svg';
+import cows from 'assets/icons/cows.svg';
+import calves from 'assets/icons/calves.svg';
+import Image from 'next/image';
+import NumberInput from '@/components/locations/NumberInput';
 
 const NewLocation = () => {
   const router = useRouter();
@@ -39,6 +43,17 @@ const NewLocation = () => {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
   const [zones, setZones] = useState<any[]>([]);
+
+  // State for active livestock filtering
+  const [activeLivestockIds, setActiveLivestockIds] = useState<string[]>([]);
+
+  // Define Animal type for consistency
+  type Animal = {
+    id: string;
+    name: string;
+    activeAnimal: number;
+    inactiveAnimal: number;
+  };
 
   // Get tenant type access information
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
@@ -60,6 +75,25 @@ const NewLocation = () => {
   const handleOpenZoneModal = () => setIsZoneModalOpen(true);
   const handleCloseZoneModal = () => setIsZoneModalOpen(false);
 
+  // Fetch active livestock
+  useEffect(() => {
+    async function fetchActiveLivestock() {
+      if (!slug) return;
+      try {
+        const response = await fetch(`/api/teams/${slug}/livestock-items`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success && Array.isArray(result.data)) {
+            setActiveLivestockIds(result.data.filter((item: { id: string; active: boolean }) => item.active).map((item: { id: string }) => item.id));
+          }
+        }
+      } catch (e) {
+        setActiveLivestockIds([]);
+      }
+    }
+    fetchActiveLivestock();
+  }, [slug]);
+
   const {
     createLocation,
     isCreating,
@@ -77,6 +111,29 @@ const NewLocation = () => {
   const inputClass =
     'bg-backgroundColor rounded-[5px] border border-borderColor text-hoverTextColor hover:bg-hoverColor placeholder:text-textColor p-2 outline-none';
 
+  // Create placeholder animals based on active livestock configuration
+  // For new locations, we create default entries with 0 counts
+  const placeholderAnimals: Animal[] = [
+    { id: 'bulls', name: 'Bulls', activeAnimal: 0, inactiveAnimal: 0 },
+    { id: 'cows', name: 'Cows', activeAnimal: 0, inactiveAnimal: 0 },
+    { id: 'calves', name: 'Calves', activeAnimal: 0, inactiveAnimal: 0 },
+  ];
+
+  // Filter placeholder animals based on active livestock configuration
+  const enabledAnimals = placeholderAnimals.filter(animal => 
+    activeLivestockIds.length === 0 || activeLivestockIds.includes(animal.id)
+  );
+
+  // Generate dynamic initial values for animals
+  const generateAnimalInitialValues = () => {
+    const animalValues: Record<string, number> = {};
+    enabledAnimals.forEach(animal => {
+      animalValues[`${animal.name.toLowerCase()}Active`] = 0;
+      animalValues[`${animal.name.toLowerCase()}Inactive`] = 0;
+    });
+    return animalValues;
+  };
+
   const formik = useFormik({
     initialValues: {
       locationName: '',
@@ -87,6 +144,9 @@ const NewLocation = () => {
       city: '',
       phoneNumber: '',
       email: '',
+      // Dynamic animal initial values
+      ...generateAnimalInitialValues(),
+      // Keep backward compatibility
       bullsActive: 0,
       bullsInactive: 0,
       cowsActive: 0,
@@ -104,6 +164,14 @@ const NewLocation = () => {
       email: Yup.string().email('Invalid email format'),
     }),
     onSubmit: async (values) => {
+      // Collect dynamic animal data from form values
+      const animalData: Record<string, number> = {};
+      Object.keys(values).forEach(key => {
+        if (key.endsWith('Active') || key.endsWith('Inactive')) {
+          animalData[key] = Number(values[key] || 0);
+        }
+      });
+
       const result = await createLocation({
         locationName: values.locationName,
         address1: values.address1,
@@ -113,12 +181,15 @@ const NewLocation = () => {
         city: values.city,
         phoneNumber: values.phoneNumber,
         email: values.email,
-        bullsActive: values.bullsActive,
-        bullsInactive: values.bullsInactive,
-        cowsActive: values.cowsActive,
-        cowsInactive: values.cowsInactive,
-        calvesActive: values.calvesActive,
-        calvesInactive: values.calvesInactive,
+        // Add all dynamic animal fields
+        ...animalData,
+        // Ensure backward compatibility
+        bullsActive: animalData.bullsActive || 0,
+        bullsInactive: animalData.bullsInactive || 0,
+        cowsActive: animalData.cowsActive || 0,
+        cowsInactive: animalData.cowsInactive || 0,
+        calvesActive: animalData.calvesActive || 0,
+        calvesInactive: animalData.calvesInactive || 0,
       });
 
       if (result && result.id && teamUsers.length > 0) {
@@ -138,20 +209,17 @@ const NewLocation = () => {
   });
 
   const getTotalAnimals = () => {
-    const totalBulls = formik.values.bullsActive + formik.values.bullsInactive;
-    const totalCows = formik.values.cowsActive + formik.values.cowsInactive;
-    const totalCalves =
-      formik.values.calvesActive + formik.values.calvesInactive;
-    const totalActive =
-      formik.values.bullsActive +
-      formik.values.cowsActive +
-      formik.values.calvesActive;
-    const totalInactive =
-      formik.values.bullsInactive +
-      formik.values.cowsInactive +
-      formik.values.calvesInactive;
-    const totalAnimals = totalBulls + totalCows + totalCalves;
-
+    let totalActive = 0;
+    let totalInactive = 0;
+    Object.keys(formik.values).forEach((key) => {
+      if (key.endsWith('Active')) {
+        totalActive += Number(formik.values[key] ?? 0);
+      }
+      if (key.endsWith('Inactive')) {
+        totalInactive += Number(formik.values[key] ?? 0);
+      }
+    });
+    const totalAnimals = totalActive + totalInactive;
     return { totalAnimals, totalActive, totalInactive };
   };
 
@@ -238,13 +306,81 @@ const NewLocation = () => {
 
           {/* Show animal count form only for FARM tenant type */}
           {isFarmTenant && (
-            <AnimalCountForm
-              formik={formik}
-              groupFieldClass={groupFieldClass}
-              totalAnimals={totalAnimals}
-              totalActive={totalActive}
-              totalInactive={totalInactive}
-            />
+            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
+              <div>
+                <h2 className="text-poppins font-semibold text-xl">
+                  Animal Information
+                </h2>
+                <p className="text-poppins font-normal">
+                  Please Enter number of Active Animals
+                </p>
+              </div>
+              <div className="flex gap-6">
+                {enabledAnimals.length === 0 ? (
+                  <p className="text-gray-500 text-center w-full py-8">
+                    No animals configured. Please check Configure Livestock settings.
+                  </p>
+                ) : (
+                  enabledAnimals.map((animal) => {
+                    const icon = animal.name === 'Bulls' ? bulls.src : animal.name === 'Cows' ? cows.src : animal.name === 'Calves' ? calves.src : bulls.src;
+                    const activeKey = `${animal.name.toLowerCase()}Active`;
+                    const inactiveKey = `${animal.name.toLowerCase()}Inactive`;
+                    const activeValue = typeof formik.values[activeKey] === 'number' ? formik.values[activeKey] : 0;
+                    const inactiveValue = typeof formik.values[inactiveKey] === 'number' ? formik.values[inactiveKey] : 0;
+                    return (
+                      <div
+                        key={animal.id}
+                        className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6 dark:bg-surfaceColor"
+                      >
+                        <div className="flex gap-6 items-center justify-start">
+                          <Image
+                            src={icon}
+                            width={15}
+                            height={15}
+                            alt={animal.name}
+                            className="w-20 h-20"
+                          />
+                          <p className="text-poppins font-semibold text-[#17355D] dark:text-textColor text-2xl">
+                            {animal.name}
+                          </p>
+                        </div>
+                        <div className="flex">
+                          <div className="flex-1">
+                            <p>Active</p>
+                            <NumberInput
+                              name={activeKey}
+                              formik={formik}
+                              title={''}
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <p>Inactive</p>
+                            <NumberInput
+                              name={inactiveKey}
+                              formik={formik}
+                              title={''}
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-6 font-medium text-left">
+                          {`Total ${animal.name}: ${activeValue + inactiveValue}`}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+              {enabledAnimals.length > 0 && (
+                <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col dark:bg-backgroundColor">
+                  <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
+                  <div className="flex gap-2">
+                    <p>{`Total Active Animals: ${totalActive}`}</p>
+                    <p> | </p>
+                    <p>{`Total Inactive Animals: ${totalInactive}`}</p>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Show zones section only for PPE tenant type */}
