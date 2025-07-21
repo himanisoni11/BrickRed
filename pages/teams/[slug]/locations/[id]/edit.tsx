@@ -349,6 +349,7 @@ const EditLocation = () => {
               totalAnimals={totalAnimals}
               totalActive={totalActive}
               totalInactive={totalInactive}
+              animals={locationDetails?.Animal || []}
             />
           )}
 
