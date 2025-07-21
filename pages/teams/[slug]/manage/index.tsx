@@ -14,6 +14,7 @@ import {
   ScaleIcon, 
   MapPinIcon,
   ChartBarIcon,
+  CalendarIcon, // Add calendar icon for events
 } from '@heroicons/react/24/outline';
 import { Loading } from '@/components/shared';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
@@ -134,9 +135,9 @@ export default function ManageIndex() {
       </div>
       
       <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
-        {/* Left Column */}
+        {/* Left Column: 2/3 width */}
         <div className="lg:col-span-2 space-y-8">
-          {/* Animals Summary */}
+          {/* Herds Overview */}
           <SummaryCard 
             title="Herds Overview" 
             icon={<PiBarn className="h-5 w-5 text-gray-600" />}
@@ -171,9 +172,53 @@ export default function ManageIndex() {
               </div>
             </div>
           </SummaryCard>
-          
-          {/* Breeding & Health */}
-          <div className="grid gap-8 grid-cols-1 sm:grid-cols-2">
+
+          {/* Events Summary Card */}
+          <SummaryCard 
+            title="Events" 
+            icon={<CalendarIcon className="h-5 w-5 text-gray-600" />}
+            primaryActionLabel="View All"
+            primaryActionHref={`/teams/${slug}/manage/events`}
+            primaryColor={primaryColor || undefined}
+          >
+            <div className="grid grid-cols-3 gap-4">
+              <div className="flex flex-col">
+                <span className="text-xs text-headerColor">Total events</span>
+                <span className="font-medium text-lg">{stats.events?.total || 0}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-headerColor">Health events</span>
+                <span className="font-medium text-lg">{stats.events?.byType?.HEALTH || 0}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-headerColor">Breeding events</span>
+                <span className="font-medium text-lg">{stats.events?.byType?.BREEDING || 0}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-headerColor">Movement events</span>
+                <span className="font-medium text-lg">{stats.events?.byType?.MOVEMENT || 0}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-headerColor">Other events</span>
+                <span className="font-medium text-lg">
+                  {
+                    (stats.events?.total || 0)
+                    - (stats.events?.byType?.HEALTH || 0)
+                    - (stats.events?.byType?.BREEDING || 0)
+                    - (stats.events?.byType?.MOVEMENT || 0)
+                  }
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-headerColor">Recent events (7d)</span>
+                <span className="font-medium text-lg">{stats.events?.recent || 0}</span>
+              </div>
+            </div>
+          </SummaryCard>
+
+          {/* 3 records summary cards in a row, each 1/3 width */}
+          <div className="grid gap-8 grid-cols-1 sm:grid-cols-3">
+            {/* Breeding Records */}
             <SummaryCard 
               title="Breeding Records" 
               icon={<DocumentTextIcon className="h-5 w-5 text-gray-600" />}
@@ -190,13 +235,10 @@ export default function ManageIndex() {
                   <span className="text-sm text-textColor">Confirmed pregnancies</span>
                   <span className="font-medium">{stats.breeding.confirmedPregnancies}</span>
                 </div>
-                {/* <div className="flex justify-between">
-                  <span className="text-sm text-textColor">Expected births (30d)</span>
-                  <span className="font-medium">{stats.breeding.upcomingBirths.length}</span>
-                </div> */}
               </div>
             </SummaryCard>
             
+            {/* Health Records */}
             <SummaryCard 
               title="Health Records" 
               icon={<HeartIcon className="h-5 w-5 text-gray-600" />}
@@ -219,44 +261,44 @@ export default function ManageIndex() {
                 </div>
               </div>
             </SummaryCard>
+            
+            {/* Weight Records */}
+            <SummaryCard 
+              title="Weight Records" 
+              icon={<ScaleIcon className="h-5 w-5 text-gray-600" />}
+              primaryActionLabel="View All"
+              primaryActionHref={`/teams/${slug}/manage/weight-records`}
+              primaryColor={primaryColor || undefined}
+            >
+              <div className="space-y-3">
+                <div className="flex justify-between pb-2 border-b border-borderColor">
+                  <span className="text-sm text-textColor">Total weight records</span>
+                  <span className="font-medium">{stats.weights.total}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Birth weights</span>
+                    <span className="font-medium">{stats.weights.byType.Birth}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Weaning weights</span>
+                    <span className="font-medium">{stats.weights.byType.Weaning}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Yearling weights</span>
+                    <span className="font-medium">{stats.weights.byType.Yearling}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Standard weights</span>
+                    <span className="font-medium">{stats.weights.byType.Standard}</span>
+                  </div>
+                </div>
+              </div>
+            </SummaryCard>
           </div>
-          
-          {/* Weight Records */}
-          <SummaryCard 
-            title="Weight Records" 
-            icon={<ScaleIcon className="h-5 w-5 text-gray-600" />}
-            primaryActionLabel="View All"
-            primaryActionHref={`/teams/${slug}/manage/weight-records`}
-            primaryColor={primaryColor || undefined}
-          >
-            <div className="space-y-3">
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Total weight records</span>
-                <span className="font-medium">{stats.weights.total}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col">
-                  <span className="text-xs text-headerColor">Birth weights</span>
-                  <span className="font-medium">{stats.weights.byType.Birth}</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs text-headerColor">Weaning weights</span>
-                  <span className="font-medium">{stats.weights.byType.Weaning}</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs text-headerColor">Yearling weights</span>
-                  <span className="font-medium">{stats.weights.byType.Yearling}</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs text-headerColor">Standard weights</span>
-                  <span className="font-medium">{stats.weights.byType.Standard}</span>
-                </div>
-              </div>
-            </div>
-          </SummaryCard>
         </div>
         
-        {/* Right Column */}
+        {/* Right Column: 1/3 width */}
         <div className="space-y-8">
           {/* Recent Activities */}
           <RecentActivityCard
@@ -338,4 +380,3 @@ export async function getServerSideProps({
     },
   };
 }
-            

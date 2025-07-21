@@ -37,6 +37,13 @@ export default async function handler(
   }
 }
 
+// Create a proper UTC date from the input date string
+const createUTCDate = (dateString: string) => {
+  // Parse the date and ensure it's in UTC
+  const [year, month, day] = dateString.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+};
+
 // Get animal events with filtering options
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   let { slug } = req.query;
@@ -113,7 +120,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Get total count for pagination
   const total = await prisma.animalEvent.count({ where });
-  
+
   // Fetch events with filters and pagination
   const events = await prisma.animalEvent.findMany({
     where,
@@ -183,7 +190,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
         // 1. Create the batch event
         const batchEvent = await tx.batchEvent.create({
           data: {
-            eventDate: new Date(eventDate),
+            eventDate: createUTCDate(eventDate), // Ensure UTC storage
             eventType,
             description: batchDetails?.description,
             notes: batchDetails?.notes,
@@ -202,7 +209,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
           
           return tx.animalEvent.create({
             data: {
-              eventDate: new Date(eventDate),
+              eventDate: createUTCDate(eventDate), // Ensure UTC storage
               eventType,
               animalId: animal.animalId,
               notes: animal.notes,
@@ -235,7 +242,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       
       const animalEvent = await prisma.animalEvent.create({
         data: {
-          eventDate: new Date(eventDate),
+          eventDate: createUTCDate(eventDate), // Ensure UTC storage
           eventType,
           animalId,
           notes,
@@ -314,7 +321,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     const updatedEvent = await prisma.animalEvent.update({
       where: { id },
       data: {
-        eventDate: eventDate ? new Date(eventDate) : undefined,
+        eventDate: eventDate ? createUTCDate(eventDate) : undefined, // Ensure UTC storage
         eventType,
         animalId,
         notes,

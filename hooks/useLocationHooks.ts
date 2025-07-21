@@ -214,7 +214,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            name: locationName, // Map locationName to name for the API
+            locationName,
             address1,
             address2,
             zip,
