@@ -64,40 +64,30 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(404).json({ error: { message: 'Team not found' } });
     }
 
-    // Get all livestock with team-specific active status
-    const teamLivestockItems = await prisma.livestock.findMany({
-      select: {
-        id: true,
-        name: true,
-        icon: true,
-        description: true,
-        teamItems: {
-          where: {
-            teamId: team.id,
-          },
-          select: {
-            active: true,
-          },
-        },
+    // Get only enabled livestock items for this team
+    const enabledLivestockItems = await prisma.teamLivestockItem.findMany({
+      where: {
+        teamId: team.id,
+        active: true,
+      },
+      include: {
+        livestock: true,
       },
       orderBy: {
-        name: 'asc',
+        createdAt: 'asc',
       },
     });
 
-    // Transform to format expected by UI
-    const formattedItems = teamLivestockItems.map(item => ({
-      id: item.id,
-      name: item.name,
-      icon: item.icon || '',
-      description: item.description,
-      active: item.teamItems.length > 0 ? item.teamItems[0].active : false,
+    // Transform to format expected by UI (array of enabled livestock)
+    const formattedItems = enabledLivestockItems.map(item => ({
+      id: item.livestock.id,
+      name: item.livestock.name,
+      icon: item.livestock.icon || '',
+      description: item.livestock.description,
+      active: true,
     }));
 
-    return res.status(200).json({
-      success: true,
-      data: formattedItems,
-    });
+    return res.status(200).json(formattedItems);
   } catch (error) {
     console.error('Error fetching team livestock items:', error);
     return res.status(500).json({

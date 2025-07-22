@@ -12,8 +12,6 @@ import { Error, Loading, WithLoadingAndError } from '@/components/shared';
 import { Table } from '@/components/shared/table/Table';
 import { defaultHeaders } from '@/lib/common';
 import bulls from 'assets/icons/bulls.svg';
-import calves from 'assets/icons/calves.svg';
-import cows from 'assets/icons/cows.svg';
 import { IoIosArrowBack } from 'react-icons/io';
 import AssignUserModal from '@/components/locations/AssignUserModal';
 import { ImPencil } from 'react-icons/im';
@@ -185,19 +183,6 @@ const LocationSettings = () => {
 
   const totalAnimals = activeAnimal + inactiveAnimal;
 
-  const animalIcon = (name) => {
-    switch (name) {
-      case 'Bulls':
-        return bulls.src;
-      case 'Cows':
-        return cows.src;
-      case 'Calves':
-        return calves.src;
-      default:
-        return bulls.src;
-    }
-  };
-
   return (
     /* eslint-disable i18next/no-literal-string */
     <WithLoadingAndError isLoading={isLoading} error={isError}>
@@ -291,7 +276,7 @@ const LocationSettings = () => {
                   >
                     <div className="flex gap-6 items-center justify-start">
                       <Image
-                        src={animalIcon(animal.name)}
+                        src={bulls.src}
                         width={15}
                         height={15}
                         alt={animal.name}

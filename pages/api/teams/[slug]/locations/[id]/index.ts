@@ -66,12 +66,6 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phoneNumber,
     email,
-    bullsActive,
-    bullsInactive,
-    cowsActive,
-    cowsInactive,
-    calvesActive,
-    calvesInactive,
     zones,
   } = req.body;
 
@@ -91,25 +85,6 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     phone: phoneNumber,
     email,
     tenantType,
-    animals: isFarmTenant
-      ? [
-          {
-            name: 'Bulls',
-            activeAnimal: bullsActive,
-            inactiveAnimal: bullsInactive,
-          },
-          {
-            name: 'Cows',
-            activeAnimal: cowsActive,
-            inactiveAnimal: cowsInactive,
-          },
-          {
-            name: 'Calves',
-            activeAnimal: calvesActive,
-            inactiveAnimal: calvesInactive,
-          },
-        ]
-      : [],
 
     zones: isPPETenant && zones ? zones : [],
   });

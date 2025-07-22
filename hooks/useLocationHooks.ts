@@ -16,21 +16,17 @@ import toast from 'react-hot-toast';
 import { Zone } from '../services/zoneService';
 
 export interface LocationData {
-  locationName: string;
-  address1: string;
-  address2?: string;
-  zip: string;
-  state: string;
-  city: string;
-  phoneNumber: string;
-  email?: string;
-  bullsActive: number;
-  bullsInactive: number;
-  cowsActive: number;
-  cowsInactive: number;
-  calvesActive: number;
-  calvesInactive: number;
-  zones?: Zone[];
+locationName: string;
+address1: string;
+address2?: string;
+zip: string;
+state: string;
+city: string;
+phoneNumber: string;
+email?: string;
+zones?: Zone[];
+// Dynamic animal fields
+[key: string]: any;
 }
 
 export type UserLocationWithDetails = UserLocation & { User: User };
@@ -113,6 +109,7 @@ export const useCreateLocation = (teamSlug: string) => {
     setIsCreating(true);
     setError(null);
     try {
+      // Destructure standard fields, keep dynamic animal fields
       const {
         locationName,
         address1,
@@ -122,13 +119,8 @@ export const useCreateLocation = (teamSlug: string) => {
         city,
         phoneNumber,
         email,
-        bullsActive,
-        bullsInactive,
-        cowsActive,
-        cowsInactive,
-        calvesActive,
-        calvesInactive,
         zones = [],
+        ...animalCounts
       } = data;
 
       const response = await fetch(`/api/teams/${teamSlug}/locations`, {
@@ -146,13 +138,8 @@ export const useCreateLocation = (teamSlug: string) => {
           city,
           phoneNumber,
           email,
-          bullsActive,
-          bullsInactive,
-          cowsActive,
-          cowsInactive,
-          calvesActive,
-          calvesInactive,
           zones,
+          ...animalCounts,
         }),
       });
 
@@ -196,12 +183,6 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
         city,
         phoneNumber,
         email,
-        bullsActive,
-        bullsInactive,
-        cowsActive,
-        cowsInactive,
-        calvesActive,
-        calvesInactive,
         zones = [],
       } = data;
 
@@ -222,12 +203,6 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             city,
             phoneNumber,
             email,
-            bullsActive,
-            bullsInactive,
-            cowsActive,
-            cowsInactive,
-            calvesActive,
-            calvesInactive,
             zones,
           }),
         }
