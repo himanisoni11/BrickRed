@@ -271,12 +271,7 @@ const EditLocation = () => {
           // Add all dynamic animal fields
           ...animalData,
           // Ensure required animal properties exist (for backward compatibility)
-          bullsActive: animalData.bullsActive || 0,
-          bullsInactive: animalData.bullsInactive || 0,
-          cowsActive: animalData.cowsActive || 0,
-          cowsInactive: animalData.cowsInactive || 0,
-          calvesActive: animalData.calvesActive || 0,
-          calvesInactive: animalData.calvesInactive || 0,
+
           ...(isPPETenant ? { zones } : {})
         };
 

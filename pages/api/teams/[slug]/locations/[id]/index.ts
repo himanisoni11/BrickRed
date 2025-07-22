@@ -66,7 +66,6 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phoneNumber,
     email,
-    animalCounts,
     zones,
   } = req.body;
 
@@ -74,16 +73,6 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const tenantType = await getTeamTenantType(teamMember.teamId);
   const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
-
-  // Prepare dynamic animals array
-  let animals: any[] = [];
-  if (isFarmTenant && animalCounts) {
-    animals = Object.keys(animalCounts).map((animalType) => ({
-      name: animalType,
-      activeAnimal: animalCounts[animalType].active,
-      inactiveAnimal: animalCounts[animalType].inactive,
-    }));
-  }
 
   // Update the location
   const updatedLocation = await updateLocation(locationId, {
@@ -96,7 +85,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     phone: phoneNumber,
     email,
     tenantType,
-    animals,
+
     zones: isPPETenant && zones ? zones : [],
   });
 

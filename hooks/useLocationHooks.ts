@@ -24,8 +24,9 @@ state: string;
 city: string;
 phoneNumber: string;
 email?: string;
-animalCounts: { [animalType: string]: { active: number; inactive: number } };
 zones?: Zone[];
+// Dynamic animal fields
+[key: string]: any;
 }
 
 export type UserLocationWithDetails = UserLocation & { User: User };
@@ -66,7 +67,6 @@ const useLocations = (teamSlug: string) => {
 
 // **NOT IN USE**
 // ...existing code...
-// ...existing code...
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
   const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
@@ -106,10 +106,10 @@ export const useCreateLocation = (teamSlug: string) => {
   const [error, setError] = useState<Error | null>(null);
 
   const createLocation = async (data: LocationData): Promise<any | null> => {
-  const createLocation = async (data: LocationData): Promise<any | null> => {
     setIsCreating(true);
     setError(null);
     try {
+      // Destructure standard fields, keep dynamic animal fields
       const {
         locationName,
         address1,
@@ -119,8 +119,8 @@ export const useCreateLocation = (teamSlug: string) => {
         city,
         phoneNumber,
         email,
-        animalCounts,
         zones = [],
+        ...animalCounts
       } = data;
 
       const response = await fetch(`/api/teams/${teamSlug}/locations`, {
@@ -133,17 +133,13 @@ export const useCreateLocation = (teamSlug: string) => {
           locationName,
           address1,
           address2,
-          locationName,
-          address1,
-          address2,
           zip,
           state,
           city,
           phoneNumber,
-          phoneNumber,
           email,
-          animalCounts,
           zones,
+          ...animalCounts,
         }),
       });
 
@@ -187,7 +183,6 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
         city,
         phoneNumber,
         email,
-        animalCounts,
         zones = [],
       } = data;
 
@@ -203,16 +198,11 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             locationName,
             address1,
             address2,
-            locationName,
-            address1,
-            address2,
             zip,
             state,
             city,
             phoneNumber,
-            phoneNumber,
             email,
-            animalCounts,
             zones,
           }),
         }
