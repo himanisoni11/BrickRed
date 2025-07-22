@@ -10,7 +10,7 @@ import {
   FaGlasses,
 } from 'react-icons/fa6';
 import { ViolationStats } from 'hooks/useAlerts';
-import { ZoneGridPagination } from '../../warehouseMap/MapView';
+import { ZoneGridPagination } from '../../shared/ZoneGridPagination';
 
 interface Alert {
   id: number;

@@ -7,15 +7,16 @@ import { AlertsList } from './AlertsList';
 import { AlertsPagination } from './AlertsPagination';
 import { Loading, WithLoadingAndError } from '../shared';
 import Card from '@/components/shared/Card';
-import { PlusIcon, ExclamationCircleIcon, CheckCircleIcon, FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, ExclamationCircleIcon, CheckCircleIcon, FunnelIcon } from '@heroicons/react/24/outline';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { toast } from '@/lib/toast';
-import Calendar from '@/components/shared/calendar';
 import { format } from 'date-fns';
-import classNames from 'classnames';
 import { useTenantAccess } from 'utils/tenantAccess';
+import AlertsFilters from './AlertsFilters';
+import AlertsActiveFilters from './AlertsActiveFilters';
+import AlertsStatusTabs from './AlertsStatusTabs';
 
 // Update the interface for zones to include locationName and locationId properties
 interface Zone {
@@ -451,331 +452,61 @@ export const AlertsComponent: React.FC = () => {
         
         {/* Filters Panel */}
         {showFilters && (
-          <Card >
+          <Card>
             <Card.Body>
-              <h3 className="text-lg font-medium mb-5 text-headerColor">Filter Alerts</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* Date Range Section */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-textColor border-b border-borderColor pb-1">Date Range</h4>
-                  {/* Start Date */}
-                  <div>
-                    <label className="block text-sm font-medium text-textColor mb-1">
-                      Start Date
-                    </label>
-                    <div className="relative">
-                      <Calendar
-                        selectedDate={startDate || new Date()}  
-                        onDateChange={setStartDate}
-                        formatDateForDisplay={formatDateForDisplay}
-                        backgroundColor={primaryColor || 'blue-600'}
-                        textColor="white" // Explicitly set text color to white for better contrast
-                      />
-                    </div>
-                  </div>
-                  {/* End Date */}
-                  <div>
-                    <label className="block text-sm font-medium text-textColor mb-1">
-                      End Date
-                    </label>
-                    <div className="relative">
-                      <Calendar
-                        selectedDate={endDate || new Date()}
-                        onDateChange={setEndDate}
-                        formatDateForDisplay={formatDateForDisplay}
-                        backgroundColor={primaryColor || 'blue-600'}
-                        textColor="white" // Explicitly set text color to white for better contrast
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Location and Zone Section */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-textColor border-b border-borderColor pb-1">Location</h4>
-                  {/* Location Filter */}
-                  <div>
-                    <label className="block text-sm font-medium text-textColor mb-1">
-                      Facility
-                    </label>
-                    <select
-                      value={selectedLocation}
-                      onChange={(e) => setSelectedLocation(e.target.value)}
-                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm transition-colors duration-150 hover:bg-hoverColor"
-                    >
-                      <option value="">All Facilities</option>
-                      {locations.map((location) => (
-                        <option key={location.id} value={location.id}>
-                          {location.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  
-                  {/* Zone Filter - Filtered by selected location */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Zone
-                    </label>
-                    <select
-                      value={selectedZone}
-                      onChange={(e) => setSelectedZone(e.target.value)}
-                      disabled={!selectedLocation}
-                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 hover:bg-hoverColor"
-                    >
-                      <option value="">All Zones</option>
-                      {selectedLocation && locations.find(loc => loc.id === selectedLocation)?.zones.map((zone) => (
-                        <option key={zone.id} value={zone.id}>
-                          {zone.name}
-                        </option>
-                      ))}
-                    </select>
-                    {!selectedLocation && (
-                      <p className="mt-1 text-xs text-textColor">Select a facility first</p>
-                    )}
-                  </div>
-                </div>
-                
-                {/* Status and Severity Section */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-1">Classification</h4>
-                  {/* Status Filter */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Status
-                    </label>
-                    <select
-                      value={selectedStatus}
-                      onChange={(e) => setSelectedStatus(e.target.value)}
-                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm transition-colors duration-150 hover:bg-hoverColor"
-                      disabled={activeTab !== 'all'}
-                    >
-                      <option value="">All Statuses</option>
-                      {sortedStatuses.map((status) => (
-                        <option key={status.id} value={status.id}>
-                          {status.name}
-                        </option>
-                      ))}
-                    </select>
-                    {activeTab !== 'all' && (
-                      <p className="mt-1 text-xs text-textColor">Status filter is applied from tabs</p>
-                    )}
-                  </div>
-                  
-                  {/* Severity Filter */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Severity
-                    </label>
-                    <select
-                      value={selectedSeverity}
-                      onChange={(e) => setSelectedSeverity(e.target.value)}
-                      className="block w-full rounded-md border-borderColor shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-surfaceColor text-textColor sm:text-sm transition-colors duration-150 hover:bg-hoverColor"
-                    >
-                      <option value="">All Severities</option>
-                      {severities && severities.map((severity) => (
-                        <option key={severity} value={severity}>
-                          {severity}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-6 flex justify-end space-x-3 border-t border-gray-200 dark:border-gray-700 pt-4">
-                <button
-                  onClick={resetFilters}
-                  type="button"
-                  className="inline-flex items-center px-4 py-2 border border-borderColor shadow-sm text-sm font-medium rounded-md text-textColor bg-surfaceColor hover:bg-hoverColor focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
-                >
-                  Reset Filters
-                </button>
-                <ButtonFromTheme 
-                  onClick={applyFilters}
-                >
-                  Apply Filters
-                </ButtonFromTheme>
-              </div>
+              <AlertsFilters
+                startDate={startDate}
+                endDate={endDate}
+                selectedLocation={selectedLocation}
+                selectedZone={selectedZone}
+                selectedStatus={selectedStatus}
+                selectedSeverity={selectedSeverity}
+                activeTab={activeTab}
+                locations={locations}
+                sortedStatuses={sortedStatuses}
+                severities={severities}
+                primaryColor={primaryColor}
+                onStartDateChange={setStartDate}
+                onEndDateChange={setEndDate}
+                onLocationChange={e => setSelectedLocation(e.target.value)}
+                onZoneChange={e => setSelectedZone(e.target.value)}
+                onStatusChange={e => setSelectedStatus(e.target.value)}
+                onSeverityChange={e => setSelectedSeverity(e.target.value)}
+                onResetFilters={resetFilters}
+                onApplyFilters={applyFilters}
+                formatDateForDisplay={formatDateForDisplay}
+              />
             </Card.Body>
           </Card>
         )}
         
         {/* Active Filters Display */}
-        {(startDate || endDate || selectedLocation || selectedZone || (selectedStatus && activeTab === 'all') || selectedSeverity) && (
-          <div className="bg-gray-50 dark:bg-gray-800 p-4 mb-6 rounded-md border border-gray-200 dark:border-gray-700">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-gray-800 dark:text-gray-200">Filters:</span>
-              
-              {/* Date filters */}
-              {startDate && (
-                <span className="inline-flex items-center rounded-md py-1 px-2 text-sm font-medium bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800">
-                  From: {formatDateForDisplay(startDate)}
-                  <button
-                    type="button"
-                    onClick={() => removeFilter('startDate')}
-                    className="ml-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-blue-600 hover:bg-blue-200 hover:text-blue-800 dark:text-blue-300 dark:hover:bg-blue-800 dark:hover:text-blue-100"
-                  >
-                    <span className="sr-only">Remove start date filter</span>
-                    <XMarkIcon className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              
-              {endDate && (
-                <span className="inline-flex items-center rounded-md py-1 px-2 text-sm font-medium bg-blue-50 text-blue-700 dark:bg-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800">
-                  To: {formatDateForDisplay(endDate)}
-                  <button
-                    type="button"
-                    onClick={() => removeFilter('endDate')}
-                    className="ml-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-blue-600 hover:bg-blue-200 hover:text-blue-800 dark:text-blue-300 dark:hover:bg-blue-800 dark:hover:text-blue-100"
-                  >
-                    <span className="sr-only">Remove end date filter</span>
-                    <XMarkIcon className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              
-              {/* Location filter */}
-              {selectedLocation && (
-                <span className="inline-flex items-center rounded-md py-1 px-2 text-sm font-medium bg-green-50 text-green-700 dark:bg-green-900 dark:text-green-200 border border-green-200 dark:border-green-800">
-                  Facility: {locations.find(loc => loc.id === selectedLocation)?.name || selectedLocation}
-                  <button
-                    type="button"
-                    onClick={() => removeFilter('location')}
-                    className="ml-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-green-600 hover:bg-green-200 hover:text-green-800 dark:text-green-300 dark:hover:bg-green-800 dark:hover:text-green-100"
-                  >
-                    <span className="sr-only">Remove location filter</span>
-                    <XMarkIcon className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              
-              {/* Zone filter */}
-              {selectedZone && (
-                <span className="inline-flex items-center rounded-md py-1 px-2 text-sm font-medium bg-green-50 text-green-700 dark:bg-green-900 dark:text-green-200 border border-green-200 dark:border-green-800">
-                  Zone: {locations.find(loc => loc.id === selectedLocation)?.zones.find(z => z.id === selectedZone)?.name || selectedZone}
-                  <button
-                    type="button"
-                    onClick={() => removeFilter('zone')}
-                    className="ml-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-green-600 hover:bg-green-200 hover:text-green-800 dark:text-green-300 dark:hover:bg-green-800 dark:hover:text-green-100"
-                  >
-                    <span className="sr-only">Remove zone filter</span>
-                    <XMarkIcon className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              
-              {/* Status filter */}
-              {selectedStatus && activeTab === 'all' && (
-                <span className="inline-flex items-center rounded-md py-1 px-2 text-sm font-medium bg-purple-50 text-purple-700 dark:bg-purple-900 dark:text-purple-200 border border-purple-200 dark:border-purple-800">
-                  Status: {statuses?.find(s => s.id === selectedStatus)?.name || selectedStatus}
-                  <button
-                    type="button"
-                    onClick={() => removeFilter('status')}
-                    className="ml-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-purple-600 hover:bg-purple-200 hover:text-purple-800 dark:text-purple-300 dark:hover:bg-purple-800 dark:hover:text-purple-100"
-                  >
-                    <span className="sr-only">Remove status filter</span>
-                    <XMarkIcon className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              
-              {/* Severity filter */}
-              {selectedSeverity && (
-                <span className="inline-flex items-center rounded-md py-1 px-2 text-sm font-medium"
-                  style={{ 
-                    backgroundColor: `${getSeverityColor(selectedSeverity)}15`,  // 15% opacity
-                    color: getSeverityColor(selectedSeverity), 
-                    borderColor: `${getSeverityColor(selectedSeverity)}30`  // 30% opacity
-                  }}
-                >
-                  Severity: {selectedSeverity}
-                  <button
-                    type="button"
-                    onClick={() => removeFilter('severity')}
-                    className="ml-1.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full hover:bg-opacity-20"
-                    style={{ 
-                      color: getSeverityColor(selectedSeverity),
-                    }}
-                  >
-                    <span className="sr-only">Remove severity filter</span>
-                    <XMarkIcon className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              
-              {/* Clear all button */}
-              <button
-                onClick={resetFilters}
-                className="ml-auto text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200 underline"
-              >
-                Clear all filters
-              </button>
-            </div>
-          </div>
-        )}
+        <AlertsActiveFilters
+          startDate={startDate}
+          endDate={endDate}
+          selectedLocation={selectedLocation}
+          selectedZone={selectedZone}
+          selectedStatus={selectedStatus}
+          selectedSeverity={selectedSeverity}
+          activeTab={activeTab}
+          locations={locations}
+          statuses={statuses}
+          formatDateForDisplay={formatDateForDisplay}
+          getSeverityColor={getSeverityColor}
+          removeFilter={removeFilter}
+          resetFilters={resetFilters}
+        />
         
         {/* Status Tabs */}
         <div className="mt-6">
-          <div className="border-b border-gray-200 dark:border-gray-700">
-            <nav className="-mb-px flex space-x-8 overflow-x-auto scrollbar-hide">
-              <button
-                className={classNames(
-                  activeTab === 'all'
-                    ? 'border-b-2 text-gray-900 dark:text-white font-medium'
-                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300',
-                  'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
-                )}
-                onClick={() => handleTabChange('all')}
-                style={activeTab === 'all' ? { borderColor: primaryColor || '#3B82F6' } : {}}
-              >
-                All Alerts
-                {/* Show the total count from stats or fall back to the total state */}
-                <span
-                  className="ml-2 text-xs font-medium align-middle"
-                  style={{ color: primaryColor || '#3B82F6' }}
-                >
-                  ({(stats._totalAlerts !== undefined) ? stats._totalAlerts : total})
-                </span>
-              </button>
-              
-              {sortedStatuses.map((status) => {
-                // Get the count for this status from _statusCounts safely
-                let count = 0;
-                if (stats._statusCounts && typeof stats._statusCounts === 'object') {
-                  count = stats._statusCounts[status.id] || 0;
-                }
-                
-                return (
-                  <button
-                    key={status.id}
-                    className={classNames(
-                      activeTab === status.id
-                        ? 'border-b-2 font-medium'
-                        : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300',
-                      'whitespace-nowrap py-4 px-1 border-b-2 text-sm'
-                    )}
-                    onClick={() => handleTabChange(status.id)}
-                    style={{
-                      borderColor: activeTab === status.id ? (status.color || '#3B82F6') : 'transparent',
-                      color: activeTab === status.id 
-                        ? status.color || (primaryColor || '#3B82F6') 
-                        : undefined
-                    }}
-                  >
-                    {status.name}
-                    <span
-                      className="ml-2 text-xs font-medium align-middle"
-                      style={{ color: status.color || '#3B82F6' }}
-                    >
-                      ({count})
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
+          <AlertsStatusTabs
+            activeTab={activeTab}
+            sortedStatuses={sortedStatuses}
+            stats={stats}
+            total={total}
+            primaryColor={primaryColor}
+            handleTabChange={handleTabChange}
+          />
         </div>
         
         {/* Alerts List */}

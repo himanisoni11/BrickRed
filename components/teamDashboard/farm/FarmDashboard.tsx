@@ -8,8 +8,8 @@ import { toast } from 'react-hot-toast';
 import DashboardHeader from '@/components/shared/DashboardHeader';
 import DashboardFilters from './components/DashboardFilters';
 import AnimalCardsSection from './components/AnimalCardsSection';
-import ChartSection from './components/ChartSection';
-import ZoneChartSection from './components/ZoneChartSection';
+import DataDisplaySection from './components/DataDisplaySection';
+import EmptyStateSection from './components/EmptyStateSection';
 import { useLivestockCount } from 'hooks/useLivestockCount';
 import { useLivestockSummary } from 'hooks/useLivestockSummary';
 import { DetectionStatus } from '@prisma/client';
@@ -668,6 +668,14 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
         setSelectedType(e.target.value);
     };
 
+    const handleClearFilters = () => {
+        setSelectedLocationId('all');
+        setSelectedZoneId('');
+        setSelectedDeviceId('');
+        setSelectedStatus('');
+        setSelectedType('');
+    };
+
     const handleRefresh = async () => {
         toast.success('Refreshing dashboard data...');
 
@@ -689,31 +697,6 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
     // Check if loading or error state
     const isLoading = themeLoading || locationsLoading;
     const isError = locationsError;
-
-    // Create a wrapper component for handling loading and error states for individual sections
-    const WithSectionLoadingAndError = ({
-        isLoading,
-        error,
-        children
-    }: {
-        isLoading: boolean,
-        error: Error | null,
-        children: React.ReactNode
-    }) => {
-        if (isLoading) {
-            return (
-                <Loading />
-            );
-        }
-
-        if (error) {
-            return (
-                <ErrorComponent />
-            );
-        }
-
-        return <>{children}</>;
-    };
 
     return (
         <WithLoadingAndError isLoading={isLoading} error={isError}>
@@ -763,182 +746,32 @@ const FarmDashboard = ({ teamSlug }: { teamSlug: string }) => {
                         theme={theme}
                     />
 
-                    {/* Extended Filters - Only show when filters are visible */}
-                    {showFilters && (
-                        <div className="bg-surfaceColor border border-borderColor rounded-lg p-4 mb-6 shadow-sm">
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                {/* Zone Filter - Only show if location is selected */}
-                                {selectedLocationId !== 'all' && locationDetails?.Zone && (
-                                    <div>
-                                        <label htmlFor="zone-select" className="block text-sm font-medium text-headerColor mb-1">
-                                            Zone
-                                        </label>
-                                        <select
-                                            id="zone-select"
-                                            className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                            value={selectedZoneId}
-                                            onChange={handleZoneChange}
-                                        >
-                                            <option value="">All Zones</option>
-                                            {locationDetails.Zone.map((zone) => (
-                                                <option key={zone.id} value={zone.id}>
-                                                    {zone.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                )}
-
-                                {/* Device Filter - Only show if zone is selected */}
-                                {selectedZoneId && locationDetails?.Zone && (
-                                    <div>
-                                        <label htmlFor="device-select" className="block text-sm font-medium text-headerColor mb-1">
-                                            Device
-                                        </label>
-                                        <select
-                                            id="device-select"
-                                            className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                            value={selectedDeviceId}
-                                            onChange={handleDeviceChange}
-                                        >
-                                            <option value="">All Devices</option>
-                                            {locationDetails.Zone
-                                                .find(z => z.id === selectedZoneId)?.devices?.map((device) => (
-                                                    <option key={device.id} value={device.id}>
-                                                        {device.name}
-                                                    </option>
-                                                ))}
-                                        </select>
-                                    </div>
-                                )}
-
-                                {/* Status Filter */}
-                                <div>
-                                    <label htmlFor="status-select" className="block text-sm font-medium text-headerColor mb-1">
-                                        Status
-                                    </label>
-                                    <select
-                                        id="status-select"
-                                        className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                        value={selectedStatus}
-                                        onChange={handleStatusChange}
-                                    >
-                                        <option value="">All Statuses</option>
-                                        <option value="PENDING">Pending</option>
-                                        <option value="APPROVED">Approved</option>
-                                        <option value="REJECTED">Rejected</option>
-                                        <option value="MODIFIED">Modified</option>
-                                    </select>
-                                </div>
-
-                                {/* Type Filter - Only show types found in the data */}
-                                {livestockCounts && livestockCounts.length > 0 && (
-                                    <div>
-                                        <label htmlFor="type-select" className="block text-sm font-medium text-headerColor mb-1">
-                                            Type
-                                        </label>
-                                        <select
-                                            id="type-select"
-                                            className="w-full rounded-md border bg-backgroundColor border-borderColor text-textColor hover:text-hoverTextColor hover:bg-hoverColor py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                                            value={selectedType}
-                                            onChange={handleTypeChange}
-                                        >
-                                            <option value="">All Types</option>
-                                            {Array.from(new Set(livestockCounts.map(item => item.type))).map(type => (
-                                                <option key={type} value={type}>
-                                                    {type}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
                     {/* Charts Section */}
-                    <div className="grid grid-cols-1 gap-6">
-                        {/* Animal Count Trend Chart */}
-                        <WithSectionLoadingAndError 
-                            isLoading={timeSeriesLoading || livestockCountLoading} 
-                            error={timeSeriesError || (livestockCountError ? new Error(livestockCountError) : null)}
-                        >
-                            {viewMode === 'chart' ? (
-                                <ChartSection
-                                    timeSeriesData={timeSeriesData}
-                                    viewMode={viewMode}
-                                    selectedLocationId={selectedLocationId}
-                                    theme={theme}
-                                />
-                            ) : (
-                                <Table 
-                                    heading="Livestock Count Table"
-                                    cols={timeSeriesColumns}
-                                    body={prepareTimeSeriesTableData()}
-                                    noMoreResults={timeSeriesData.length === 0 || !timeSeriesData.some(data => data.count > 0)}
-                                />
-                            )}
-                        </WithSectionLoadingAndError>
+                    <DataDisplaySection
+                        viewMode={viewMode}
+                        timeSeriesData={timeSeriesData}
+                        zoneData={zoneData}
+                        timeSeriesColumns={timeSeriesColumns}
+                        zoneColumns={zoneColumns}
+                        prepareTimeSeriesTableData={prepareTimeSeriesTableData}
+                        prepareZoneTableData={prepareZoneTableData}
+                        selectedLocationId={selectedLocationId}
+                        theme={theme}
+                        timeSeriesLoading={timeSeriesLoading}
+                        timeSeriesError={timeSeriesError}
+                        zoneLoading={zoneLoading}
+                        zoneError={zoneError}
+                        livestockCountLoading={livestockCountLoading}
+                        livestockCountError={livestockCountError}
+                        livestockCounts={livestockCounts}
+                    />
 
-                        {/* Zone-wise Count Section - Show even when no zoneData but we have livestockCounts */}
-                        {(selectedLocationId !== 'all' || (livestockCounts && livestockCounts.length > 0)) && (
-                            <WithSectionLoadingAndError 
-                                isLoading={zoneLoading} 
-                                error={zoneError}
-                            >
-                                {viewMode === 'chart' ? (
-                                    <ZoneChartSection
-                                        zoneData={zoneData}
-                                        viewMode={viewMode}
-                                        theme={theme}
-                                    />
-                                ) : (
-                                    <Table 
-                                        heading="Zone Count Table"
-                                        cols={zoneColumns}
-                                        body={prepareZoneTableData()}
-                                        noMoreResults={zoneData.length === 0}
-                                    />
-                                )}
-                            </WithSectionLoadingAndError>
-                        )}
-
-                        {/* Show message when no data is available in selected date range */}
-                        {timeSeriesData && timeSeriesData.length > 0 && !timeSeriesData.some(data => data.count > 0) && (
-                            <div className="bg-surfaceColor border border-borderColor text-textColor rounded-lg p-8 shadow-sm text-center">
-                                <h2 className="text-xl font-medium text-headerColor mb-4">
-                                    No data for selected period
-                                </h2>
-                                <p className="text-textColor mb-6">
-                                    Records exist but not in the selected date range
-                                </p>
-                                <button
-                                    onClick={() => setShowFilters(true)}
-                                    className="inline-flex items-center px-4 py-2 border border-borderColor text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                                >
-                                    Adjust Date Range
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Show alternative content when no data is available */}
-                        {(!livestockCounts || livestockCounts.length === 0) && (
-                            <div className="bg-surfaceColor border border-borderColor text-textColor rounded-lg p-8 shadow-sm text-center">
-                                <h2 className="text-xl font-medium text-headerColor mb-4">
-                                    No data available
-                                </h2>
-                                <p className="text-textColor mb-6">
-                                    Try different filters to see livestock data
-                                </p>
-                                <button
-                                    onClick={() => setShowFilters(true)}
-                                    className="inline-flex items-center px-4 py-2 border border-borderColor text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                                >
-                                    Adjust Filters
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                    {/* Empty State Section */}
+                    <EmptyStateSection
+                        timeSeriesData={timeSeriesData}
+                        livestockCounts={livestockCounts}
+                        onShowFilters={() => setShowFilters(true)}
+                    />
                 </div>
             </div>
         </WithLoadingAndError>

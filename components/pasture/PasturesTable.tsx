@@ -1,6 +1,6 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
-import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
 import EmptyPastureState from './EmptyPastureState';
 import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
 

@@ -61,12 +61,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phoneNumber,
     email,
-    bullsActive,
-    bullsInactive,
-    cowsActive,
-    cowsInactive,
-    calvesActive,
-    calvesInactive,
+    animalCounts,
     zones,
   } = req.body;
 
@@ -101,20 +96,16 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     });
 
     // Create each animal as a record for this location
-    if (isFarmTenant) {
-      const animals = [
-        { name: 'Bulls', icon: 'bull.svg', activeAnimal: bullsActive, inactiveAnimal: bullsInactive },
-        { name: 'Cows', icon: 'cow.svg', activeAnimal: cowsActive, inactiveAnimal: cowsInactive },
-        { name: 'Calves', icon: 'calf.svg', activeAnimal: calvesActive, inactiveAnimal: calvesInactive },
-      ];
-      for (const animal of animals) {
+    if (isFarmTenant && animalCounts) {
+      for (const animalType in animalCounts) {
+        const animal = animalCounts[animalType];
         await prisma.animal.create({
           data: {
-            name: animal.name,
-            icon: animal.icon,
+            name: animalType,
+            icon: '', // Optionally set icon based on animalType
             locationId: newLocation.id,
-            activeAnimal: animal.activeAnimal,
-            inactiveAnimal: animal.inactiveAnimal,
+            activeAnimal: animal.active,
+            inactiveAnimal: animal.inactive,
           },
         });
       }

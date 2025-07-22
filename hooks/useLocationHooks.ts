@@ -16,21 +16,16 @@ import toast from 'react-hot-toast';
 import { Zone } from '../services/zoneService';
 
 export interface LocationData {
-  locationName: string;
-  address1: string;
-  address2?: string;
-  zip: string;
-  state: string;
-  city: string;
-  phoneNumber: string;
-  email?: string;
-  bullsActive: number;
-  bullsInactive: number;
-  cowsActive: number;
-  cowsInactive: number;
-  calvesActive: number;
-  calvesInactive: number;
-  zones?: Zone[];
+locationName: string;
+address1: string;
+address2?: string;
+zip: string;
+state: string;
+city: string;
+phoneNumber: string;
+email?: string;
+animalCounts: { [animalType: string]: { active: number; inactive: number } };
+zones?: Zone[];
 }
 
 export type UserLocationWithDetails = UserLocation & { User: User };
@@ -71,6 +66,7 @@ const useLocations = (teamSlug: string) => {
 
 // **NOT IN USE**
 // ...existing code...
+// ...existing code...
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
   const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
@@ -110,6 +106,7 @@ export const useCreateLocation = (teamSlug: string) => {
   const [error, setError] = useState<Error | null>(null);
 
   const createLocation = async (data: LocationData): Promise<any | null> => {
+  const createLocation = async (data: LocationData): Promise<any | null> => {
     setIsCreating(true);
     setError(null);
     try {
@@ -122,12 +119,7 @@ export const useCreateLocation = (teamSlug: string) => {
         city,
         phoneNumber,
         email,
-        bullsActive,
-        bullsInactive,
-        cowsActive,
-        cowsInactive,
-        calvesActive,
-        calvesInactive,
+        animalCounts,
         zones = [],
       } = data;
 
@@ -141,17 +133,16 @@ export const useCreateLocation = (teamSlug: string) => {
           locationName,
           address1,
           address2,
+          locationName,
+          address1,
+          address2,
           zip,
           state,
           city,
           phoneNumber,
+          phoneNumber,
           email,
-          bullsActive,
-          bullsInactive,
-          cowsActive,
-          cowsInactive,
-          calvesActive,
-          calvesInactive,
+          animalCounts,
           zones,
         }),
       });
@@ -196,12 +187,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
         city,
         phoneNumber,
         email,
-        bullsActive,
-        bullsInactive,
-        cowsActive,
-        cowsInactive,
-        calvesActive,
-        calvesInactive,
+        animalCounts,
         zones = [],
       } = data;
 
@@ -217,17 +203,16 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             locationName,
             address1,
             address2,
+            locationName,
+            address1,
+            address2,
             zip,
             state,
             city,
             phoneNumber,
+            phoneNumber,
             email,
-            bullsActive,
-            bullsInactive,
-            cowsActive,
-            cowsInactive,
-            calvesActive,
-            calvesInactive,
+            animalCounts,
             zones,
           }),
         }
