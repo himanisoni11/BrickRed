@@ -70,7 +70,6 @@ const useLocations = (teamSlug: string) => {
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
   const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
-  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
 
   const mutateLocationDetails = async () => {
     mutate(url);
@@ -113,7 +112,6 @@ export const useCreateLocation = (teamSlug: string) => {
     try {
       const {
         locationName,
-        locationName,
         address1,
         address2,
         zip,
@@ -152,8 +150,6 @@ export const useCreateLocation = (teamSlug: string) => {
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`Failed to create location: ${errorText}`);
-        const errorText = await response.text();
-        throw new Error(`Failed to create location: ${errorText}`);
       }
 
       const newLocation = await response.json();
@@ -183,7 +179,6 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
 
     try {
       const {
-        locationName,
         locationName,
         address1,
         address2,
