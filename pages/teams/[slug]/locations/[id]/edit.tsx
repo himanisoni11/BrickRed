@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
+import toast from 'react-hot-toast';
 import { Error, Loading, WithLoadingAndError } from '@/components/shared';
 import useCanAccess from 'hooks/useCanAccess';
 import { GetServerSidePropsContext } from 'next';
@@ -21,7 +22,12 @@ import {
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
-import AnimalCountForm from '@/components/locations/AnimalCountForm';
+import AnimalCountForm from '@/components/locations/edit/AnimalCountForm';
+import bulls from 'assets/icons/bulls.svg';
+import cows from 'assets/icons/cows.svg';
+import calves from 'assets/icons/calves.svg';
+import Image from 'next/image';
+import NumberInput from '@/components/locations/NumberInput';
 import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
@@ -156,37 +162,35 @@ const EditLocation = () => {
   const inputClass =
     'bg-[#6A707E00] border border-[#949494] placeholder:text-[#ABAFB3] p-2 rounded-[0px] outline-none';
 
-  const initializeAnimalCounts = (animals) => {
-    const counts = {
-      bullsActive: 0,
-      bullsInactive: 0,
-      cowsActive: 0,
-      cowsInactive: 0,
-      calvesActive: 0,
-      calvesInactive: 0,
-    };
+  // Define Animal type
+  type Animal = {
+    id: string;
+    name: string;
+    activeAnimal: number;
+    inactiveAnimal: number;
+  };
 
+  // Only show animals that are present for the location (active or inactive > 0)
+  const enabledAnimals: Animal[] = Array.isArray(locationDetails?.Animal)
+    ? locationDetails.Animal.filter(animal => (animal.activeAnimal > 0 || animal.inactiveAnimal > 0))
+    : [];
+
+  const initializeAnimalCounts = (animals: Animal[]) => {
+    const counts: Record<string, number> = {};
     if (animals && animals.length > 0) {
       animals.forEach((animal) => {
-        if (animal.name === 'Bulls') {
-          counts.bullsActive = animal.activeAnimal;
-          counts.bullsInactive = animal.inactiveAnimal;
-        } else if (animal.name === 'Cows') {
-          counts.cowsActive = animal.activeAnimal;
-          counts.cowsInactive = animal.inactiveAnimal;
-        } else if (animal.name === 'Calves') {
-          counts.calvesActive = animal.activeAnimal;
-          counts.calvesInactive = animal.inactiveAnimal;
-        }
+        const keyActive = `${animal.name.toLowerCase()}Active`;
+        const keyInactive = `${animal.name.toLowerCase()}Inactive`;
+        counts[keyActive] = animal.activeAnimal;
+        counts[keyInactive] = animal.inactiveAnimal;
       });
     }
-
     return counts;
   };
 
   const formik = useFormik({
     initialValues: {
-      name: locationDetails?.name || '',
+      locationName: locationDetails?.name || '',
       address1: locationDetails?.addressL1 || '',
       address2: locationDetails?.addressL2 || '',
       zip: locationDetails?.zip || '',
@@ -194,11 +198,12 @@ const EditLocation = () => {
       city: locationDetails?.city || '',
       phoneNumber: locationDetails?.phone || '',
       email: locationDetails?.email || '',
+      // Initialize with actual animal counts from locationDetails
       ...initializeAnimalCounts(locationDetails?.Animal || []),
     },
     enableReinitialize: true,
     validationSchema: Yup.object().shape({
-      name: Yup.string().required(`${getLocationTypeName()} name is required`),
+      locationName: Yup.string().required(`${getLocationTypeName()} name is required`),
       address1: Yup.string().required('Address Line 1 is required'),
       zip: Yup.string().required('Zip code is required'),
       state: Yup.string().required('State is required'),
@@ -207,35 +212,69 @@ const EditLocation = () => {
       email: Yup.string().email('Invalid email format'),
     }),
     onSubmit: async (values) => {
-      // Include zones in the update data if we're a PPE tenant
-      const updateData = {
-        ...values,
-        ...(isPPETenant ? { zones } : {}),
-        locationName: values.name || locationDetails?.name || '',
-      };
+      try {
+        // Collect dynamic animal data from form values in a type-safe way
+        const animalCounts: { [animalType: string]: { active: number; inactive: number } } = {};
+        enabledAnimals.forEach(animal => {
+          animalCounts[animal.name] = {
+            active: Number(values[`${animal.name.toLowerCase()}Active`] || 0),
+            inactive: Number(values[`${animal.name.toLowerCase()}Inactive`] || 0)
+          };
+        });
 
-      const result = await updateLocation(updateData);
-      if (result) {
-        router.push(`/teams/${slug}/locations/${locationId}/view`);
+        // Prepare update data with proper type
+        const updateData: import('hooks/useLocationHooks').LocationData = {
+          locationName: values.locationName,
+          address1: values.address1,
+          address2: values.address2 || '',
+          zip: values.zip,
+          state: values.state,
+          city: values.city,
+          phoneNumber: values.phoneNumber,
+          email: values.email || '',
+          animalCounts,
+          ...(isPPETenant ? { zones } : {})
+        };
+
+        const result = await updateLocation(updateData);
+        
+        if (result) {
+          router.push(`/teams/${slug}/locations/${locationId}/view`);
+        } else {
+          toast.error('Failed to update location. Please try again.');
+        }
+      } catch (error: any) {
+        console.error('Update location error:', error);
+        toast.error(`Failed to update location: ${error?.message || 'Unknown error'}`);
       }
     },
   });
 
-  const getTotalAnimals = () => {
-    const totalBulls = formik.values.bullsActive + formik.values.bullsInactive;
-    const totalCows = formik.values.cowsActive + formik.values.cowsInactive;
-    const totalCalves =
-      formik.values.calvesActive + formik.values.calvesInactive;
-    const totalActive =
-      formik.values.bullsActive +
-      formik.values.cowsActive +
-      formik.values.calvesActive;
-    const totalInactive =
-      formik.values.bullsInactive +
-      formik.values.cowsInactive +
-      formik.values.calvesInactive;
-    const totalAnimals = totalBulls + totalCows + totalCalves;
+  // Update animal counts when locationDetails loads
+  useEffect(() => {
+    if (locationDetails?.Animal && locationDetails.Animal.length > 0) {
+      const animalCounts = initializeAnimalCounts(locationDetails.Animal);
+      
+      // Update form values for each animal count field
+      Object.keys(animalCounts).forEach(key => {
+        formik.setFieldValue(key, animalCounts[key]);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationDetails?.Animal]); // This effect runs whenever locationDetails.Animal changes
 
+  const getTotalAnimals = () => {
+    let totalActive = 0;
+    let totalInactive = 0;
+    Object.keys(formik.values).forEach((key) => {
+      if (key.endsWith('Active')) {
+        totalActive += Number(formik.values[key] ?? 0);
+      }
+      if (key.endsWith('Inactive')) {
+        totalInactive += Number(formik.values[key] ?? 0);
+      }
+    });
+    const totalAnimals = totalActive + totalInactive;
     return { totalAnimals, totalActive, totalInactive };
   };
 
@@ -346,6 +385,7 @@ const EditLocation = () => {
             <AnimalCountForm
               formik={formik}
               groupFieldClass={groupFieldClass}
+              animals={enabledAnimals}
               totalAnimals={totalAnimals}
               totalActive={totalActive}
               totalInactive={totalInactive}
@@ -424,15 +464,5 @@ const EditLocation = () => {
     </WithLoadingAndError>
   );
 };
-
-export async function getServerSideProps({
-  locale,
-}: GetServerSidePropsContext) {
-  return {
-    props: {
-      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
-    },
-  };
-}
 
 export default EditLocation;

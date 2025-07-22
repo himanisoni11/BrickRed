@@ -1,9 +1,9 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { Animal } from 'hooks/herdManagement/useAnimals';
-import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
 import EmptyAnimalState from './EmptyAnimalState';
-import { PencilIcon, TrashIcon, ClockIcon } from '@heroicons/react/24/outline';
+import { ClockIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 interface AnimalTableProps {
   animals: Animal[];

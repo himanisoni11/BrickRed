@@ -111,27 +111,29 @@ const NewLocation = () => {
   const inputClass =
     'bg-backgroundColor rounded-[5px] border border-borderColor text-hoverTextColor hover:bg-hoverColor placeholder:text-textColor p-2 outline-none';
 
-  // Create placeholder animals based on active livestock configuration
-  // For new locations, we create default entries with 0 counts
-  const placeholderAnimals: Animal[] = [
+
+  // Define available animals dynamically based on active livestock
+  const availableAnimals: Animal[] = [
     { id: 'bulls', name: 'Bulls', activeAnimal: 0, inactiveAnimal: 0 },
     { id: 'cows', name: 'Cows', activeAnimal: 0, inactiveAnimal: 0 },
     { id: 'calves', name: 'Calves', activeAnimal: 0, inactiveAnimal: 0 },
   ];
 
-  // Filter placeholder animals based on active livestock configuration
-  const enabledAnimals = placeholderAnimals.filter(animal => 
+  // Only show animals that are enabled for the team
+  const enabledAnimals: Animal[] = availableAnimals.filter(animal =>
     activeLivestockIds.length === 0 || activeLivestockIds.includes(animal.id)
   );
 
-  // Generate dynamic initial values for animals
-  const generateAnimalInitialValues = () => {
-    const animalValues: Record<string, number> = {};
-    enabledAnimals.forEach(animal => {
-      animalValues[`${animal.name.toLowerCase()}Active`] = 0;
-      animalValues[`${animal.name.toLowerCase()}Inactive`] = 0;
+  // Generate initial values for Formik
+  const generateAnimalInitialValues = (animals: Animal[]) => {
+    const counts: Record<string, number> = {};
+    animals.forEach(animal => {
+      const keyActive = `${animal.name.toLowerCase()}Active`;
+      const keyInactive = `${animal.name.toLowerCase()}Inactive`;
+      counts[keyActive] = 0;
+      counts[keyInactive] = 0;
     });
-    return animalValues;
+    return counts;
   };
 
   const formik = useFormik({
@@ -144,15 +146,7 @@ const NewLocation = () => {
       city: '',
       phoneNumber: '',
       email: '',
-      // Dynamic animal initial values
-      ...generateAnimalInitialValues(),
-      // Keep backward compatibility
-      bullsActive: 0,
-      bullsInactive: 0,
-      cowsActive: 0,
-      cowsInactive: 0,
-      calvesActive: 0,
-      calvesInactive: 0,
+      ...generateAnimalInitialValues(enabledAnimals),
     },
     validationSchema: Yup.object().shape({
       locationName: Yup.string().required('Location name is required'),
@@ -164,12 +158,13 @@ const NewLocation = () => {
       email: Yup.string().email('Invalid email format'),
     }),
     onSubmit: async (values) => {
-      // Collect dynamic animal data from form values
-      const animalData: Record<string, number> = {};
-      Object.keys(values).forEach(key => {
-        if (key.endsWith('Active') || key.endsWith('Inactive')) {
-          animalData[key] = Number(values[key] || 0);
-        }
+      // Collect dynamic animal counts in a type-safe way
+      const animalCounts: { [animalType: string]: { active: number; inactive: number } } = {};
+      enabledAnimals.forEach(animal => {
+        animalCounts[animal.name] = {
+          active: Number(values[`${animal.name.toLowerCase()}Active`] || 0),
+          inactive: Number(values[`${animal.name.toLowerCase()}Inactive`] || 0)
+        };
       });
 
       const result = await createLocation({
@@ -181,15 +176,8 @@ const NewLocation = () => {
         city: values.city,
         phoneNumber: values.phoneNumber,
         email: values.email,
-        // Add all dynamic animal fields
-        ...animalData,
-        // Ensure backward compatibility
-        bullsActive: animalData.bullsActive || 0,
-        bullsInactive: animalData.bullsInactive || 0,
-        cowsActive: animalData.cowsActive || 0,
-        cowsInactive: animalData.cowsInactive || 0,
-        calvesActive: animalData.calvesActive || 0,
-        calvesInactive: animalData.calvesInactive || 0,
+        animalCounts,
+        ...(isPPETenant ? { zones } : {})
       });
 
       if (result && result.id && teamUsers.length > 0) {

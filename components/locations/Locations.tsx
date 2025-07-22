@@ -14,7 +14,7 @@ import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
 import { useDownloadCSV } from 'hooks/useDownloadCSV';
 import { exportToCSV } from '@/lib/exportToCSV';
-import { ZoneGridPagination } from '../warehouseMap/MapView';
+import { ZoneGridPagination } from '../shared/ZoneGridPagination';
 
 const Locations = () => {
   const router = useRouter();

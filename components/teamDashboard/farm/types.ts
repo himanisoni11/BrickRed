@@ -1,5 +1,7 @@
 import { Theme } from '@prisma/client';
 
+export type DetectionStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'MODIFIED';
+
 export interface AnimalCounts {
   date: string;
   count: number;
@@ -75,4 +77,26 @@ export interface ZoneChartSectionProps {
   zoneData: ZoneData[];
   viewMode: 'chart' | 'table';
   theme?: Theme | null;
+}
+
+export interface ExtendedFiltersProps {
+  showFilters: boolean;
+  onToggleFilters: () => void;
+  selectedLocationId: string;
+  selectedZoneId: string;
+  selectedDeviceId: string;
+  selectedStatus: DetectionStatus | '';
+  selectedType: string;
+  onLocationChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onZoneChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onDeviceChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onStatusChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onTypeChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onClearFilters: () => void;
+  locations?: Array<{ id: string; name: string }>;
+  locationDetails?: {
+    zones?: Array<{ id: string; name: string }>;
+    devices?: Array<{ id: string; name: string }>;
+  } | null;
+  theme?: { primaryColor?: string } | null;
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { VideoCameraIcon } from '@heroicons/react/24/outline';
 import { DeviceWithCompliance, ZoneWithDevices } from 'hooks/useZoneDevicesWithCompliance';
 import { format } from 'date-fns';
-import { ZoneGridPagination } from './MapView';
+import { ZoneGridPagination } from '../shared/ZoneGridPagination';
 
 interface DeviceDetailsPanelProps {
   zone: ZoneWithDevices | null;

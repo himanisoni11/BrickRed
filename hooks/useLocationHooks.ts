@@ -16,21 +16,16 @@ import toast from 'react-hot-toast';
 import { Zone } from '../services/zoneService';
 
 export interface LocationData {
-  locationName: string;
-  address1: string;
-  address2?: string;
-  zip: string;
-  state: string;
-  city: string;
-  phoneNumber: string;
-  email?: string;
-  bullsActive: number;
-  bullsInactive: number;
-  cowsActive: number;
-  cowsInactive: number;
-  calvesActive: number;
-  calvesInactive: number;
-  zones?: Zone[];
+locationName: string;
+address1: string;
+address2?: string;
+zip: string;
+state: string;
+city: string;
+phoneNumber: string;
+email?: string;
+animalCounts: { [animalType: string]: { active: number; inactive: number } };
+zones?: Zone[];
 }
 
 export type UserLocationWithDetails = UserLocation & { User: User };
@@ -122,12 +117,7 @@ export const useCreateLocation = (teamSlug: string) => {
         city,
         phoneNumber,
         email,
-        bullsActive,
-        bullsInactive,
-        cowsActive,
-        cowsInactive,
-        calvesActive,
-        calvesInactive,
+        animalCounts,
         zones = [],
       } = data;
 
@@ -146,12 +136,7 @@ export const useCreateLocation = (teamSlug: string) => {
           city,
           phoneNumber,
           email,
-          bullsActive,
-          bullsInactive,
-          cowsActive,
-          cowsInactive,
-          calvesActive,
-          calvesInactive,
+          animalCounts,
           zones,
         }),
       });
@@ -196,12 +181,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
         city,
         phoneNumber,
         email,
-        bullsActive,
-        bullsInactive,
-        cowsActive,
-        cowsInactive,
-        calvesActive,
-        calvesInactive,
+        animalCounts,
         zones = [],
       } = data;
 
@@ -222,12 +202,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             city,
             phoneNumber,
             email,
-            bullsActive,
-            bullsInactive,
-            cowsActive,
-            cowsInactive,
-            calvesActive,
-            calvesInactive,
+            animalCounts,
             zones,
           }),
         }
