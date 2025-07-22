@@ -22,7 +22,11 @@ import {
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
+<<<<<<< HEAD
+import AnimalCountForm from '@/components/locations/edit/AnimalCountForm';
+=======
 import AnimalCountForm from '@/components/locations/AnimalCountForm';
+>>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
 import bulls from 'assets/icons/bulls.svg';
 import cows from 'assets/icons/cows.svg';
 import calves from 'assets/icons/calves.svg';
@@ -170,9 +174,15 @@ const EditLocation = () => {
     inactiveAnimal: number;
   };
 
+<<<<<<< HEAD
+  // Only show animals that are present for the location (active or inactive > 0)
+  const enabledAnimals: Animal[] = Array.isArray(locationDetails?.Animal)
+    ? locationDetails.Animal.filter(animal => (animal.activeAnimal > 0 || animal.inactiveAnimal > 0))
+=======
   // Use same logic as view.tsx - show all animals without filtering
   const enabledAnimals: Animal[] = Array.isArray(locationDetails?.Animal)
     ? locationDetails.Animal
+>>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
     : [];
 
   const initializeAnimalCounts = (animals: Animal[]) => {
@@ -213,6 +223,31 @@ const EditLocation = () => {
     }),
     onSubmit: async (values) => {
       try {
+<<<<<<< HEAD
+        // Collect dynamic animal data from form values in a type-safe way
+        const animalCounts: { [animalType: string]: { active: number; inactive: number } } = {};
+        enabledAnimals.forEach(animal => {
+          animalCounts[animal.name] = {
+            active: Number(values[`${animal.name.toLowerCase()}Active`] || 0),
+            inactive: Number(values[`${animal.name.toLowerCase()}Inactive`] || 0)
+          };
+        });
+
+        // Prepare update data with proper type
+        const updateData: import('hooks/useLocationHooks').LocationData = {
+          locationName: values.locationName,
+          address1: values.address1,
+          address2: values.address2 || '',
+          zip: values.zip,
+          state: values.state,
+          city: values.city,
+          phoneNumber: values.phoneNumber,
+          email: values.email || '',
+          animalCounts,
+          ...(isPPETenant ? { zones } : {})
+        };
+
+=======
         // Collect dynamic animal data from form values
         const animalData: Record<string, number> = {};
         
@@ -245,6 +280,7 @@ const EditLocation = () => {
           ...(isPPETenant ? { zones } : {})
         };
 
+>>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
         const result = await updateLocation(updateData);
         
         if (result) {
@@ -391,6 +427,16 @@ const EditLocation = () => {
 
           {/* Show animal count form only for FARM tenant type */}
           {isFarmTenant && (
+<<<<<<< HEAD
+            <AnimalCountForm
+              formik={formik}
+              groupFieldClass={groupFieldClass}
+              animals={enabledAnimals}
+              totalAnimals={totalAnimals}
+              totalActive={totalActive}
+              totalInactive={totalInactive}
+            />
+=======
             <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
               <div>
                 <h2 className="text-poppins font-semibold text-xl">
@@ -458,6 +504,7 @@ const EditLocation = () => {
                 </div>
               </div>
             </div>
+>>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
           )}
 
           {/* Show zones section only for PPE tenant type */}

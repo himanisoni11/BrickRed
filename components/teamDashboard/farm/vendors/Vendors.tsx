@@ -10,7 +10,7 @@ import { Vendor } from 'types/vendor';
 import { defaultHeaders } from '@/lib/common';
 import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
-import { ZoneGridPagination } from '@/components/warehouseMap/MapView';
+import { ZoneGridPagination } from '@/components/shared/ZoneGridPagination';
 
 // Custom hook for vendors
 const useVendors = (teamSlug:string) => {

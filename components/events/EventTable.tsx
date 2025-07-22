@@ -2,7 +2,7 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import EmptyEventState from './EmptyEventState';
-import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
 
 interface EventTableProps {
   events: any[];
