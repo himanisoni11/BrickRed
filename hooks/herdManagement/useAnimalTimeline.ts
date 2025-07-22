@@ -4,21 +4,22 @@ import { useState } from 'react';
 export interface TimelineEvent {
   id: string;
   date: string;
+  title: string;
+  description: string;
   eventType: 
     | 'HealthRecord'
     | 'WeightRecord' 
     | 'BreedingRecord' 
-    | 'StatusChange' 
     | 'Created' 
     | 'Updated'
+    | 'StatusChange'
+    | 'ClassificationChange'
     | 'PastureChange'
     | 'HerdChange'
-    | 'ParentageUpdate'
-    | 'MedicationAdministered'
     | 'Offspring'
-    | 'HerdAssignment'; // New event type for herd assignments
-  title: string;
-  description?: string;
+    | 'ParentageUpdate'
+    | 'HerdAssignment'
+    | 'MedicationAdministered';
   metadata?: {
     // Common fields
     id?: string;
@@ -43,6 +44,11 @@ export interface TimelineEvent {
     
     // Weight record fields
     weightLbs?: number;
+
+    // Herd fields
+    herdName?: string;
+    newClassification?: string;
+    oldClassification?: string;
     
     // Other potential fields
     [key: string]: any;  // Allow other fields for flexibility

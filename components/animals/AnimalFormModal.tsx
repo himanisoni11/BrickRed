@@ -185,7 +185,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                 )}
               </div>
               
-              <ModalRightScreen.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-0 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
+              <ModalRightScreen.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-4 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
                 <ButtonFromTheme
                   type="button"
                   outline
