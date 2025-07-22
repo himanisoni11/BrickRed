@@ -66,8 +66,10 @@ const useLocations = (teamSlug: string) => {
 
 // **NOT IN USE**
 // ...existing code...
+// ...existing code...
 export const useLocationDetails = (teamSlug: string, locationId: string) => {
   const url = `/api/teams/${teamSlug}/locations/${locationId}`;
+  const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
   const { data, error } = useSWR<ApiResponse<LocationWithAnimalsAndZonesAndVendors>>(url, fetcher);
 
   const mutateLocationDetails = async () => {
@@ -105,10 +107,12 @@ export const useCreateLocation = (teamSlug: string) => {
   const [error, setError] = useState<Error | null>(null);
 
   const createLocation = async (data: LocationData): Promise<any | null> => {
+  const createLocation = async (data: LocationData): Promise<any | null> => {
     setIsCreating(true);
     setError(null);
     try {
       const {
+        locationName,
         locationName,
         address1,
         address2,
@@ -131,9 +135,13 @@ export const useCreateLocation = (teamSlug: string) => {
           locationName,
           address1,
           address2,
+          locationName,
+          address1,
+          address2,
           zip,
           state,
           city,
+          phoneNumber,
           phoneNumber,
           email,
           animalCounts,
@@ -142,6 +150,8 @@ export const useCreateLocation = (teamSlug: string) => {
       });
 
       if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Failed to create location: ${errorText}`);
         const errorText = await response.text();
         throw new Error(`Failed to create location: ${errorText}`);
       }
@@ -174,6 +184,7 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
     try {
       const {
         locationName,
+        locationName,
         address1,
         address2,
         zip,
@@ -197,9 +208,13 @@ export const useUpdateLocation = (teamSlug: string, locationId: string) => {
             locationName,
             address1,
             address2,
+            locationName,
+            address1,
+            address2,
             zip,
             state,
             city,
+            phoneNumber,
             phoneNumber,
             email,
             animalCounts,

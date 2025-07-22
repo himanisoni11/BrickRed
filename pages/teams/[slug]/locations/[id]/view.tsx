@@ -39,6 +39,13 @@ const LocationSettings = () => {
   );
   const [zones, setZones] = useState<Zone[]>([]);
 
+<<<<<<< HEAD
+=======
+  // State for active livestock filtering
+  const [activeLivestockIds, setActiveLivestockIds] = useState<string[]>([]);
+
+  // Get tenant type access information
+>>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
   const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
   const isFarmTenant = tenantType === 'Farm';
   const isPPETenant = tenantType === 'PPE';
