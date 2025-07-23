@@ -8,12 +8,28 @@ export interface Animal {
   name?: string;
   sex: 'Male' | 'Female';
   dateOfBirth: string;
-  status?: 'Active' | 'Sold' | 'Deceased' | 'Cull';
-  breedId: string;
+  status: string;
+  classification?: string;
+  notes?: string;
+  imageUrl?: string;
+  breedId?: string;
   herdId?: string;
+  damId?: string;
+  sireId?: string;
   currentPastureId?: string;
+  acquisitionDate?: string;
+  acquisitionCost?: number;
+  saleDate?: string;
+  salePrice?: number;
+  causeOfDeath?: string;
+  birthWeight?: number;
+  weaningWeight?: number;
+  yearlingWeight?: number;
+  currentWeight?: number;
   breed?: { id: string; name: string };
   herd?: { id: string; name: string };
+  dam?: { id: string; tagNumber: string; name?: string };
+  sire?: { id: string; tagNumber: string; name?: string };
   currentPasture?: { id: string; name: string };
 }
 
@@ -29,32 +45,27 @@ export interface AnimalsResponse {
 }
 
 export interface AnimalsFilters {
-  status?: string | string[];
-  sex?: string | string[];
-  breedId?: string | string[];
-  herdId?: string | string[];
-  currentPastureId?: string | string[];
+  search?: string;
   tagNumber?: string;
   name?: string;
-  search?: string; // General search parameter
+  status?: string;
+  sex?: string;
+  breedId?: string;
+  herdId?: string;
+  classification?: string; // Special value "UNCLASSIFIED" filters for animals with null classification
   limit?: number;
   offset?: number;
   sort?: string;
   order?: 'asc' | 'desc';
-  includeBreed?: boolean;
-  includeHerd?: boolean;
-  includePasture?: boolean;
 }
 
-export default function useAnimals(teamSlug: string) {
+export default function useAnimals(teamSlug: string, options?: { noFilters?: boolean }) {
   // State for managing filters, sort, and pagination
   const [filters, setFilters] = useState<AnimalsFilters>({
     limit: 20,
     offset: 0,
     sort: 'tagNumber',
     order: 'asc',
-    includeBreed: true,
-    includeHerd: true,
   });
 
   // Build query string from filters
@@ -78,8 +89,10 @@ export default function useAnimals(teamSlug: string) {
 
   // Build the fetch URL with query parameters
   const fetchUrl = teamSlug ? 
-    `/api/teams/${teamSlug}/manage/animals?${buildQueryString(filters)}` : 
-    null;
+    options?.noFilters 
+      ? `/api/teams/${teamSlug}/manage/animals?limit=1000&sort=tagNumber&order=asc`
+      : `/api/teams/${teamSlug}/manage/animals?${buildQueryString(filters)}`
+    : null;
 
   // Fetch data using SWR
   const fetcher = (url: string) =>
@@ -188,6 +201,36 @@ export default function useAnimals(teamSlug: string) {
     createAnimal,
     updateAnimal,
     deleteAnimal,
+    mutate
+  };
+}
+
+// Create a separate hook for fetching all animals
+export function useAllAnimals(teamSlug: string) {
+  const fetcher = (url: string) =>
+    fetch(url).then(res => {
+      if (!res.ok) throw new Error('Failed to fetch animals');
+      return res.json();
+    });
+
+  // Always provide a URL even if teamSlug is empty to prevent conditional hook calls
+  const url = teamSlug 
+    ? `/api/teams/${teamSlug}/manage/animals?limit=1000&sort=tagNumber&order=asc` 
+    : null;
+
+  const { data, error, mutate, isLoading } = useSWR<AnimalsResponse>(
+    url,
+    fetcher,
+    {
+      revalidateOnFocus: false,
+      dedupingInterval: 1000,
+    }
+  );
+
+  return {
+    animals: data?.data || [],
+    isLoading,
+    isError: !!error,
     mutate
   };
 }

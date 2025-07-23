@@ -216,6 +216,61 @@ export default function ManageIndex() {
             </div>
           </SummaryCard>
 
+          {/* 2 animal classification cards in a row, each 1/2 width */}
+          <div className="grid gap-8 grid-cols-1 sm:grid-cols-2">
+            {/* Calves */}
+            <SummaryCard 
+              title="Calves" 
+              icon={<TbHorse className="h-5 w-5 text-gray-600" />}
+              primaryActionLabel="View All"
+              primaryActionHref={`/teams/${slug}/manage/calves`}
+              primaryColor={primaryColor || undefined}
+            >
+              <div className="space-y-3">
+                <div className="flex justify-between pb-2 border-b border-borderColor">
+                  <span className="text-sm text-textColor">Total calves</span>
+                  <span className="font-medium">{stats.animals.byClassification?.CALF || 0}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Male calves</span>
+                    <span className="font-medium">{stats.animals.calvesBreakdown?.male || 0}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Female calves</span>
+                    <span className="font-medium">{stats.animals.calvesBreakdown?.female || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </SummaryCard>
+            
+            {/* Stockers */}
+            <SummaryCard 
+              title="Stockers" 
+              icon={<TbHorse className="h-5 w-5 text-gray-600" />}
+              primaryActionLabel="View All"
+              primaryActionHref={`/teams/${slug}/manage/stockers`}
+              primaryColor={primaryColor || undefined}
+            >
+              <div className="space-y-3">
+                <div className="flex justify-between pb-2 border-b border-borderColor">
+                  <span className="text-sm text-textColor">Total stockers</span>
+                  <span className="font-medium">{stats.animals.byClassification?.STOCKER || 0}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Male stockers</span>
+                    <span className="font-medium">{stats.animals.stockersBreakdown?.male || 0}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xs text-headerColor">Female stockers</span>
+                    <span className="font-medium">{stats.animals.stockersBreakdown?.female || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </SummaryCard>
+          </div>
+
           {/* 3 records summary cards in a row, each 1/3 width */}
           <div className="grid gap-8 grid-cols-1 sm:grid-cols-3">
             {/* Breeding Records */}

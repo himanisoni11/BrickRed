@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { ExtendedAnimal } from 'types/animalTypes';
 import { TimelineEvent } from 'hooks/herdManagement/useAnimalTimeline';
@@ -43,6 +42,8 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
         return 'badge-warning';
       case 'StatusChange':
         return 'badge-error';
+      case 'ClassificationChange':
+        return 'badge-accent';
       case 'PastureChange':
         return 'badge-accent';
       case 'HerdChange':
@@ -127,6 +128,16 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
                               <div className="mt-2 text-sm">
                                 Notes: {event.metadata.calvingNotes}
                               </div>
+                          )}
+                          {event.eventType === 'ClassificationChange' && event.metadata?.newClassification && (
+                            <div className="mt-2 text-sm text-blue-600 dark:text-blue-400 font-medium">
+                              New Classification: {event.metadata.newClassification.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}
+                              {event.metadata.oldClassification && (
+                                <span className="text-gray-500 ml-2">
+                                  (was: {event.metadata.oldClassification.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())})
+                                </span>
+                              )}
+                            </div>
                           )}
                           {event.eventType === 'HerdAssignment' && event.metadata?.herdName && (
                             <div className="mt-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
