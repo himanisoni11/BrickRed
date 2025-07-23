@@ -22,11 +22,7 @@ import {
 import LocationHeader from '@/components/locations/LocationHeader';
 import LocationForm from '@/components/locations/LocationForm';
 import ContactInfoForm from '@/components/locations/ContactInfoForm';
-<<<<<<< HEAD
-import AnimalCountForm from '@/components/locations/edit/AnimalCountForm';
-=======
 import AnimalCountForm from '@/components/locations/AnimalCountForm';
->>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
 import bulls from 'assets/icons/bulls.svg';
 import cows from 'assets/icons/cows.svg';
 import calves from 'assets/icons/calves.svg';
