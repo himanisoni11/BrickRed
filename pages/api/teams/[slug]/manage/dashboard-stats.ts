@@ -12,6 +12,9 @@ interface DashboardStats {
     activeCount: number;
     maleCount: number;
     femaleCount: number;
+    byClassification?: Record<string, number>;
+    calvesBreakdown?: { male: number; female: number };
+    stockersBreakdown?: { male: number; female: number };
   };
   breeds: {
     total: number;
@@ -138,15 +141,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       medications,
       weightRecords,
       breedingRecords,
-      animalEvents // Add animal events query
+      animalEvents
     ] = await Promise.all([
-      // Get all animals (no pagination)
+      // Get all animals (no pagination) - include classification and sex
       prisma.animalHM.findMany({
         where: { teamId: team.id },
         select: {
           id: true,
           status: true,
-          sex: true
+          sex: true,
+          classification: true
         }
       }),
       
@@ -244,6 +248,27 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     const maleCount = animals.filter(a => a.sex === 'Male').length;
     const femaleCount = animals.filter(a => a.sex === 'Female').length;
     
+    // Calculate classification breakdowns
+    const byClassification = animals.reduce((acc, animal) => {
+      const classification = animal.classification || 'UNCLASSIFIED';
+      acc[classification] = (acc[classification] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Calculate calves breakdown by sex
+    const calves = animals.filter(a => a.classification === 'CALF');
+    const calvesBreakdown = {
+      male: calves.filter(a => a.sex === 'Male').length,
+      female: calves.filter(a => a.sex === 'Female').length
+    };
+
+    // Calculate stockers breakdown by sex
+    const stockers = animals.filter(a => a.classification === 'STOCKER');
+    const stockersBreakdown = {
+      male: stockers.filter(a => a.sex === 'Male').length,
+      female: stockers.filter(a => a.sex === 'Female').length
+    };
+
     // Improved low medications logic (inventory < 5)
     const lowMedications = medications
       .filter(med => {
@@ -352,7 +377,10 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         total: animals.length,
         activeCount,
         maleCount,
-        femaleCount
+        femaleCount,
+        byClassification,
+        calvesBreakdown,
+        stockersBreakdown
       },
       breeds: {
         total: breeds

@@ -51,6 +51,7 @@ export default function AnimalsPage() {
   const [sexFilter, setSexFilter] = useState<string>('');
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [herdFilter, setHerdFilter] = useState<string>('');
+  const [classificationFilter, setClassificationFilter] = useState<string>('');
   
   // Check for add=true query parameter to open modal automatically
   useEffect(() => {
@@ -97,6 +98,7 @@ export default function AnimalsPage() {
     newFilters.sex = sexFilter || undefined;
     newFilters.breedId = breedFilter || undefined;
     newFilters.herdId = herdFilter || undefined;
+    newFilters.classification = classificationFilter || undefined;
     
     if (debouncedSearchTerm) {
       // Use the general search parameter for partial matching across both fields
@@ -109,7 +111,7 @@ export default function AnimalsPage() {
     }
     
     updateFilters(newFilters);
-  }, [statusFilter, sexFilter, breedFilter, herdFilter, debouncedSearchTerm, updateFilters]);
+  }, [statusFilter, sexFilter, breedFilter, herdFilter, classificationFilter, debouncedSearchTerm, updateFilters]);
 
   // Handle table header click for sorting
   const handleTableHeaderClick = (columnName: string) => {
@@ -161,6 +163,7 @@ export default function AnimalsPage() {
         sex: (animal?.sex as 'Male' | 'Female') || '',
         dateOfBirth: animal?.dateOfBirth ? animal.dateOfBirth.slice(0, 10) : '',
         status: animal?.status || 'Active',
+        classification: animal?.classification || '',
         notes: animal?.notes || '',
         imageUrl: animal?.imageUrl || '',
         breedId: animal?.breedId || undefined,
@@ -186,6 +189,7 @@ export default function AnimalsPage() {
       sex: '',
       dateOfBirth: '',
       status: 'Active',
+      classification: '',
       notes: '',
       imageUrl: '',
       breedId: undefined,
@@ -230,6 +234,7 @@ export default function AnimalsPage() {
         sex: values.sex as 'Male' | 'Female',
         dateOfBirth: formatDateValue(values.dateOfBirth) || '',
         status: values.status,
+        classification: values.classification || undefined,
         breedId: values.breedId || undefined, // Now truly optional
         notes: values.notes || undefined,
         imageUrl: values.imageUrl || undefined,
@@ -293,6 +298,7 @@ export default function AnimalsPage() {
     setSexFilter('');
     setBreedFilter('');
     setHerdFilter('');
+    setClassificationFilter('');
     
     // Clear all filters immediately
     updateFilters({
@@ -300,6 +306,7 @@ export default function AnimalsPage() {
       sex: undefined,
       breedId: undefined,
       herdId: undefined,
+      classification: undefined,
       tagNumber: undefined,
       name: undefined,
       search: undefined,
@@ -349,12 +356,16 @@ export default function AnimalsPage() {
       statusFilter === '' &&
       sexFilter === '' &&
       breedFilter === '' &&
-      herdFilter === ''
+      herdFilter === '' &&
+      classificationFilter === ''
     );
   };
 
   // Check if any filters are active (opposite of areFiltersAtDefaults)
   const hasActiveFilters = !areFiltersAtDefaults();
+
+  // Only disable filters if there are no animals AND filters are at defaults
+  const shouldDisableFilters = animals.length === 0 && areFiltersAtDefaults();
 
   return (
     <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
@@ -377,9 +388,11 @@ export default function AnimalsPage() {
         onBreedFilterChange={setBreedFilter}
         herdFilter={herdFilter}
         onHerdFilterChange={setHerdFilter}
+        classificationFilter={classificationFilter}
+        onClassificationFilterChange={setClassificationFilter}
         onClearFilters={handleClearFilters}
         clearFiltersDisabled={areFiltersAtDefaults()}
-        filtersDisabled={animals.length === 0}
+        filtersDisabled={shouldDisableFilters}
         breeds={breeds || []}
         herds={herds || []}
         breedsLoading={breedsLoading}
@@ -399,7 +412,7 @@ export default function AnimalsPage() {
         onAddAnimal={handleAddAnimal}
         primaryColor={primaryColor || undefined}
         hasActiveFilters={hasActiveFilters}
-        filtersDisabled={animals.length === 0}
+        filtersDisabled={shouldDisableFilters}
       />
       
       {/* Animal Form Modal */}

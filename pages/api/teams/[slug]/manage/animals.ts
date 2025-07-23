@@ -69,6 +69,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       breedId,
       currentPastureId,
       herdId,
+      classification,
       tagNumber,
       name,
       search,
@@ -90,6 +91,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     if (breedId) where.breedId = Array.isArray(breedId) ? { in: breedId } : breedId;
     if (currentPastureId) where.currentPastureId = Array.isArray(currentPastureId) ? { in: currentPastureId } : currentPastureId;
     if (herdId) where.herdId = Array.isArray(herdId) ? { in: herdId } : herdId;
+    if (classification) where.classification = Array.isArray(classification) ? { in: classification } : classification;
     
     // Search filters - support both individual and combined search
     if (search) {
@@ -299,4 +301,3 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
   await prisma.animalHM.delete({ where: { id } });
   res.status(204).end();
 };
-  

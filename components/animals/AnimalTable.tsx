@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { Animal } from 'hooks/herdManagement/useAnimals';
-import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+import { ZoneGridPagination } from 'components/warehouseMap/MapView';
 import EmptyAnimalState from './EmptyAnimalState';
 import { PencilIcon, TrashIcon, ClockIcon } from '@heroicons/react/24/outline';
 
@@ -23,6 +23,7 @@ interface AnimalTableProps {
   onAddAnimal?: () => void;
   primaryColor?: string;
   hasActiveFilters?: boolean;
+  animalType?: 'calf' | 'stocker' | 'general';
 }
 
 const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = ({
@@ -38,6 +39,7 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
   primaryColor,
   hasActiveFilters = false,
   filtersDisabled = false,
+  animalType = 'general',
 }) => {
   const cols = [
     'Tag Number', 
@@ -45,6 +47,7 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
     'Sex', 
     'Date of Birth', 
     'Status', 
+    'Classification',
     'Breed',
     'Herd',
     'Actions'
@@ -66,8 +69,9 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
       { text: animal.sex || '-' },
       { text: formatDate(animal.dateOfBirth) },
       { text: animal.status || 'Active' },
-      { text: animal.breed?.name || animal.breedId || '-' },
-      { text: animal.herd?.name || animal.herdId || '-' },
+      { text: animal.classification ? animal.classification.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) : 'Animal' },
+      { text: animal.breed?.name || '-' },
+      { text: animal.herd?.name || '-' },
       {
         actions: [
           {
@@ -103,7 +107,12 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
                 showDropdown={false}
               />
             ) : (
-              <EmptyAnimalState onAddAnimal={onAddAnimal} primaryColor={primaryColor} hasFilters={hasActiveFilters} />
+              <EmptyAnimalState 
+                onAddAnimal={onAddAnimal} 
+                primaryColor={primaryColor} 
+                hasFilters={hasActiveFilters} 
+                animalType={animalType}
+              />
             )}
           </div>
         </div>

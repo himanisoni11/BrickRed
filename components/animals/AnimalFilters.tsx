@@ -13,6 +13,8 @@ interface AnimalFiltersProps {
   onBreedFilterChange: (value: string) => void;
   herdFilter: string;
   onHerdFilterChange: (value: string) => void;
+  classificationFilter: string;
+  onClassificationFilterChange: (value: string) => void;
   onClearFilters: () => void;
   clearFiltersDisabled?: boolean;
   filtersDisabled?: boolean;
@@ -33,6 +35,8 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
   onBreedFilterChange,
   herdFilter,
   onHerdFilterChange,
+  classificationFilter,
+  onClassificationFilterChange,
   onClearFilters,
   clearFiltersDisabled = false,
   filtersDisabled = false,
@@ -136,12 +140,31 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
           </div>
         </div>
         
+        <div className="relative min-w-[140px]">
+          <select
+            value={classificationFilter}
+            onChange={e => onClassificationFilterChange(e.target.value)}
+            className={selectClassName}
+            disabled={filtersDisabled}
+          >
+            <option value="">All Classifications</option>
+            <option value="UNCLASSIFIED">Animal (No Classification)</option>
+            <option value="CALF">Calf</option>
+            <option value="STOCKER">Stocker</option>
+            <option value="FEEDER">Feeder</option>
+            <option value="OTHER">Other</option>
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+          </div>
+        </div>
+        
         <ButtonFromTheme
           size="md"
           outline
           onClick={onClearFilters}
           disabled={clearFiltersDisabled || filtersDisabled}
-          className="h-10"
+          className={`h-10 ${(clearFiltersDisabled || filtersDisabled) ? 'opacity-50 hover:opacity-50 cursor-not-allowed' : ''}`}
         >
           Clear Filters
         </ButtonFromTheme>

@@ -76,6 +76,22 @@ const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
       </div>
       
       <div className={fieldGroupStyle}>
+        <label className={labelStyle}>Classification</label>
+        <Field
+          as="select"
+          name="classification"
+          className={inputStyle}
+        >
+          <option value="">No Classification</option>
+          <option value="CALF">Calf</option>
+          <option value="STOCKER">Stocker</option>
+          <option value="FEEDER">Feeder</option>
+          <option value="OTHER">Other</option>
+        </Field>
+        <ErrorMessage name="classification" component="div" className={errorStyle} />
+      </div>
+      
+      <div className={fieldGroupStyle}>
         <label className={labelStyle}>Notes</label>
         <Field
           as="textarea"

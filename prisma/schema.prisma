@@ -918,6 +918,14 @@ enum PregnancyStatus {
   Unknown // Status not yet determined
 }
 
+// Animal classification types
+enum AnimalClassification {
+  CALF
+  STOCKER
+  FEEDER
+  OTHER
+}
+
 // --- Models ---
 
 // Represents an individual animal in the herd
@@ -928,6 +936,7 @@ model AnimalHM {
   sex         Sex
   dateOfBirth DateTime
   status      AnimalStatus @default(Active)
+  classification AnimalClassification? // Optional classification (e.g., calf, stocker)
   notes       String?      @db.Text // General notes about the animal
 
   // Financial and acquisition details
