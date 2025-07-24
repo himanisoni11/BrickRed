@@ -18,7 +18,7 @@ export default function PasturesPage() {
   const slug = query.slug as string;
 
   // Use hooks
-  const { pastures = [], isLoading, isError, error, createPasture, updatePasture, deletePasture, mutate } = usePastures(slug);
+  const { pastures = [], isLoading, isError, error, createPasture, updatePasture, deletePasture, mutate, downloadPasturePdf } = usePastures(slug);
 
   // State management
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -112,6 +112,16 @@ export default function PasturesPage() {
     setIsFormModalOpen(true);
   };
 
+  const handleDeletePasture = async (id: string) => {
+    try {
+      await deletePasture(id);
+      mutate();
+    } catch (error) {
+      console.error('Error deleting pasture:', error);
+      alert(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+
   const handleCloseModal = () => {
     setIsFormModalOpen(false);
     setEditId(null);
@@ -153,13 +163,14 @@ export default function PasturesPage() {
       <PasturesTable
         pastures={currentRecords}
         onEditPasture={handleEditPasture}
-        onDeletePasture={deletePasture}
+        onDeletePasture={handleDeletePasture}
         totalRecords={filteredPastures.length}
         currentPage={currentPage}
         recordsPerPage={recordsPerPage}
         onPageChange={setCurrentPage}
         onAddPasture={handleAddPasture}
         hasFilters={hasActiveFilters}
+        downloadPasturePdf={downloadPasturePdf}
       />
       
       {/* Form Modal */}
