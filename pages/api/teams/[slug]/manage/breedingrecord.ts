@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, BreedingType, PregnancyStatus, CalvingEase } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 
@@ -154,18 +154,70 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  // Create the breeding record
-  const record = await prisma.breedingRecord.create({
-    data: {
-      cowId,
-      sireId,
-      breedingDate: new Date(breedingDate),
-      breedingType,
-      ...data,
-    },
-  });
+  try {
+    // Create the breeding record
+    const record = await prisma.breedingRecord.create({
+      data: {
+        cowId,
+        sireId,
+        breedingDate: new Date(breedingDate),
+        breedingType: breedingType as BreedingType,
+        pregnancyStatus: data.pregnancyStatus as PregnancyStatus | undefined,
+        expectedCalvingDate: data.expectedCalvingDate ? new Date(data.expectedCalvingDate) : undefined,
+        pregnancyCheckDate: data.pregnancyCheckDate ? new Date(data.pregnancyCheckDate) : undefined,
+        calvingDate: data.calvingDate ? new Date(data.calvingDate) : undefined,
+        calvingEase: data.calvingEase as CalvingEase | undefined,
+        calvingNotes: data.calvingNotes || undefined,
+        notes: data.notes || undefined,
+        calfId: data.calfId || undefined,
+      },
+      include: {
+        cow: { select: { tagNumber: true, name: true } },
+        sire: { select: { tagNumber: true, name: true } },
+        calf: { select: { tagNumber: true, name: true, sex: true } },
+      },
+    });
 
-  res.status(201).json({ data: record });
+    // Create animal events for both cow and sire
+    await Promise.all([
+      // Create event for cow
+      prisma.animalEvent.create({
+        data: {
+          eventDate: new Date(breedingDate),
+          eventType: 'BREEDING',
+          animalId: cowId,
+          notes: data.notes || null,
+          teamId: team.id,
+          recordType: 'BREEDING',
+          recordId: record.id,
+          metadata: { breedingRecordId: record.id, role: 'cow' }
+        }
+      }),
+      // Create event for sire
+      prisma.animalEvent.create({
+        data: {
+          eventDate: new Date(breedingDate),
+          eventType: 'BREEDING',
+          animalId: sireId,
+          notes: data.notes || null,
+          teamId: team.id,
+          recordType: 'BREEDING',
+          recordId: record.id,
+          metadata: { breedingRecordId: record.id, role: 'sire' }
+        }
+      })
+    ]);
+
+    res.status(201).json({ data: record });
+  } catch (error: any) {
+    console.error('Error creating breeding record:', error);
+    return res.status(500).json({ 
+      error: { 
+        message: error.message || 'Error creating breeding record',
+        details: error
+      } 
+    });
+  }
 };
 
 // Update a breeding record
@@ -197,18 +249,37 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(404).json({ error: { message: 'Team not found.' } });
 
   // Format dates properly if provided
-  if (data.breedingDate && typeof data.breedingDate === 'string') {
-    data.breedingDate = new Date(data.breedingDate);
+  const updateData: any = {};
+  
+  if (data.breedingDate) {
+    updateData.breedingDate = new Date(data.breedingDate);
   }
-  if (data.expectedCalvingDate && typeof data.expectedCalvingDate === 'string') {
-    data.expectedCalvingDate = new Date(data.expectedCalvingDate);
+  
+  if (data.expectedCalvingDate) {
+    updateData.expectedCalvingDate = new Date(data.expectedCalvingDate);
+  } else if (data.expectedCalvingDate === null) {
+    updateData.expectedCalvingDate = null;
   }
-  if (data.pregnancyCheckDate && typeof data.pregnancyCheckDate === 'string') {
-    data.pregnancyCheckDate = new Date(data.pregnancyCheckDate);
+  
+  if (data.pregnancyCheckDate) {
+    updateData.pregnancyCheckDate = new Date(data.pregnancyCheckDate);
+  } else if (data.pregnancyCheckDate === null) {
+    updateData.pregnancyCheckDate = null;
   }
-  if (data.calvingDate && typeof data.calvingDate === 'string') {
-    data.calvingDate = new Date(data.calvingDate);
+  
+  if (data.calvingDate) {
+    updateData.calvingDate = new Date(data.calvingDate);
+  } else if (data.calvingDate === null) {
+    updateData.calvingDate = null;
   }
+
+  // Add all other data fields
+  if (data.breedingType !== undefined) updateData.breedingType = data.breedingType;
+  if (data.pregnancyStatus !== undefined) updateData.pregnancyStatus = data.pregnancyStatus;
+  if (data.calvingEase !== undefined) updateData.calvingEase = data.calvingEase;
+  if (data.calvingNotes !== undefined) updateData.calvingNotes = data.calvingNotes;
+  if (data.notes !== undefined) updateData.notes = data.notes;
+  if (data.calfId !== undefined) updateData.calfId = data.calfId;
 
   // Ensure the record belongs to the team
   const record = await prisma.breedingRecord.findUnique({
@@ -224,19 +295,96 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  // Update the record (no need to update cowId or sireId in PUT request for safety)
-  const updateData = { ...data };
-  const updated = await prisma.breedingRecord.update({
-    where: { id },
-    data: updateData,
-    include: {
-      cow: { select: { tagNumber: true, name: true } },
-      sire: { select: { tagNumber: true, name: true } },
-      calf: { select: { tagNumber: true, name: true, sex: true } },
-    }
-  });
+  try {
+    // Update the record
+    const updated = await prisma.breedingRecord.update({
+      where: { id },
+      data: updateData,
+      include: {
+        cow: { select: { tagNumber: true, name: true } },
+        sire: { select: { tagNumber: true, name: true } },
+        calf: { select: { tagNumber: true, name: true, sex: true } },
+      }
+    });
 
-  res.status(200).json({ data: updated });
+    // Update existing animal events or create new ones if they don't exist
+    if (data.breedingDate) {
+      // Find existing events
+      const events = await prisma.animalEvent.findMany({
+        where: {
+          recordId: id,
+          recordType: 'BREEDING',
+          teamId: team.id
+        }
+      });
+
+      // Group events by animal ID
+      const cowEvents = events.filter(e => e.animalId === record.cowId);
+      const sireEvents = events.filter(e => e.animalId === record.sireId);
+
+      // Update or create events for cow
+      if (cowEvents.length > 0) {
+        await Promise.all(cowEvents.map(event => 
+          prisma.animalEvent.update({
+            where: { id: event.id },
+            data: {
+              eventDate: updateData.breedingDate,
+              notes: data.notes !== undefined ? data.notes : event.notes,
+            }
+          })
+        ));
+      } else {
+        await prisma.animalEvent.create({
+          data: {
+            eventDate: updateData.breedingDate,
+            eventType: 'BREEDING',
+            animalId: record.cowId,
+            notes: data.notes || record.notes,
+            teamId: team.id,
+            recordType: 'BREEDING',
+            recordId: record.id,
+            metadata: { breedingRecordId: record.id, role: 'cow' }
+          }
+        });
+      }
+
+      // Update or create events for sire
+      if (sireEvents.length > 0) {
+        await Promise.all(sireEvents.map(event => 
+          prisma.animalEvent.update({
+            where: { id: event.id },
+            data: {
+              eventDate: updateData.breedingDate,
+              notes: data.notes !== undefined ? data.notes : event.notes,
+            }
+          })
+        ));
+      } else {
+        await prisma.animalEvent.create({
+          data: {
+            eventDate: updateData.breedingDate,
+            eventType: 'BREEDING',
+            animalId: record.sireId,
+            notes: data.notes || record.notes,
+            teamId: team.id,
+            recordType: 'BREEDING',
+            recordId: record.id,
+            metadata: { breedingRecordId: record.id, role: 'sire' }
+          }
+        });
+      }
+    }
+
+    res.status(200).json({ data: updated });
+  } catch (error: any) {
+    console.error('Error updating breeding record:', error);
+    return res.status(500).json({ 
+      error: { 
+        message: error.message || 'Error updating breeding record',
+        details: error
+      } 
+    });
+  }
 };
 
 // Delete a breeding record
@@ -281,15 +429,36 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  // Check if this record has a linked calf
-  if (record.calfId) {
-    // Unlink the calf rather than preventing deletion
-    await prisma.breedingRecord.update({
-      where: { id },
-      data: { calfId: null }
+  try {
+    // Delete associated animal events first
+    await prisma.animalEvent.deleteMany({
+      where: {
+        recordId: id,
+        recordType: 'BREEDING',
+        teamId: team.id
+      }
+    });
+    
+    // Check if this record has a linked calf
+    if (record.calfId) {
+      // Unlink the calf rather than preventing deletion
+      await prisma.breedingRecord.update({
+        where: { id },
+        data: { calfId: null }
+      });
+    }
+
+    // Delete the breeding record
+    await prisma.breedingRecord.delete({ where: { id } });
+    
+    res.status(204).end();
+  } catch (error: any) {
+    console.error('Error deleting breeding record:', error);
+    return res.status(500).json({ 
+      error: { 
+        message: error.message || 'Error deleting breeding record',
+        details: error
+      } 
     });
   }
-
-  await prisma.breedingRecord.delete({ where: { id } });
-  res.status(204).end();
 };

@@ -121,23 +121,58 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Forbidden: Animal does not belong to your team.' } });
   }
 
-  const weight = await prisma.weightRecord.create({
-    data: {
-      animalId,
-      recordDate: new Date(recordDate),
-      weightLbs: parseFloat(weightLbs),
-      notes: notes || null,
-    },
-    include: {
-      animal: {
-        select: {
-          tagNumber: true,
-          name: true,
+  // Create weight record and animal event in a transaction
+  const result = await prisma.$transaction(async (tx) => {
+    // 1. Create the weight record
+    const weight = await tx.weightRecord.create({
+      data: {
+        animalId,
+        recordDate: new Date(recordDate),
+        weightLbs: parseFloat(weightLbs),
+        notes: notes || null,
+      },
+      include: {
+        animal: {
+          select: {
+            tagNumber: true,
+            name: true,
+          },
         },
       },
-    },
+    });
+
+    // 2. Create animal event and link to the weight record
+    const animalEvent = await tx.animalEvent.create({
+      data: {
+        eventDate: new Date(recordDate),
+        eventType: 'WEIGHT',
+        animalId,
+        notes: notes || null,
+        teamId: team.id,
+        recordType: 'WEIGHT',
+        recordId: weight.id,
+        metadata: { weightRecordId: weight.id }
+      }
+    });
+
+    // 3. Update weight record with the animalEventId
+    const updatedWeight = await tx.weightRecord.update({
+      where: { id: weight.id },
+      data: { animalEventId: animalEvent.id },
+      include: {
+        animal: {
+          select: {
+            tagNumber: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    return { weight: updatedWeight, animalEvent };
   });
-  res.status(201).json({ data: weight });
+
+  res.status(201).json({ data: result.weight });
 };
 
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -197,19 +232,59 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     updateData.notes = notes || null;
   }
 
-  const updated = await prisma.weightRecord.update({ 
-    where: { id }, 
-    data: updateData,
-    include: {
-      animal: {
-        select: {
-          tagNumber: true,
-          name: true,
+  // Update weight record and animal event in a transaction
+  const result = await prisma.$transaction(async (tx) => {
+    // 1. Update the weight record
+    const updated = await tx.weightRecord.update({ 
+      where: { id }, 
+      data: updateData,
+      include: {
+        animal: {
+          select: {
+            tagNumber: true,
+            name: true,
+          },
         },
       },
-    },
+    });
+
+    // 2. Update or create the associated animal event
+    if (updated.animalEventId) {
+      // Update existing animal event
+      await tx.animalEvent.update({
+        where: { id: updated.animalEventId },
+        data: {
+          eventDate: updateData.recordDate || weightRecord.recordDate,
+          animalId: updateData.animalId || weightRecord.animalId,
+          notes: updateData.notes !== undefined ? updateData.notes : weightRecord.notes,
+        }
+      });
+    } else {
+      // Create new animal event
+      const animalEvent = await tx.animalEvent.create({
+        data: {
+          eventDate: updateData.recordDate || weightRecord.recordDate,
+          eventType: 'WEIGHT',
+          animalId: updateData.animalId || weightRecord.animalId,
+          notes: updateData.notes !== undefined ? updateData.notes : weightRecord.notes,
+          teamId: team.id,
+          recordType: 'WEIGHT',
+          recordId: updated.id,
+          metadata: { weightRecordId: updated.id }
+        }
+      });
+
+      // Link the animal event to the weight record
+      await tx.weightRecord.update({
+        where: { id: updated.id },
+        data: { animalEventId: animalEvent.id }
+      });
+    }
+
+    return updated;
   });
-  res.status(200).json({ data: updated });
+
+  res.status(200).json({ data: result });
 };
 
 const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -247,6 +322,16 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Forbidden: Resource does not belong to your team.' } });
   }
 
-  await prisma.weightRecord.delete({ where: { id } });
+  // Delete weight record and linked animal event in a transaction
+  await prisma.$transaction(async (tx) => {
+    // Delete associated animal event if it exists
+    if (weightRecord.animalEventId) {
+      await tx.animalEvent.delete({ where: { id: weightRecord.animalEventId } });
+    }
+    
+    // Delete the weight record
+    await tx.weightRecord.delete({ where: { id } });
+  });
+
   res.status(204).end();
 };

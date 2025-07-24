@@ -170,15 +170,9 @@ const EditLocation = () => {
     inactiveAnimal: number;
   };
 
-<<<<<<< HEAD
   // Only show animals that are present for the location (active or inactive > 0)
   const enabledAnimals: Animal[] = Array.isArray(locationDetails?.Animal)
     ? locationDetails.Animal.filter(animal => (animal.activeAnimal > 0 || animal.inactiveAnimal > 0))
-=======
-  // Use same logic as view.tsx - show all animals without filtering
-  const enabledAnimals: Animal[] = Array.isArray(locationDetails?.Animal)
-    ? locationDetails.Animal
->>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
     : [];
 
   const initializeAnimalCounts = (animals: Animal[]) => {
@@ -219,7 +213,6 @@ const EditLocation = () => {
     }),
     onSubmit: async (values) => {
       try {
-<<<<<<< HEAD
         // Collect dynamic animal data from form values in a type-safe way
         const animalCounts: { [animalType: string]: { active: number; inactive: number } } = {};
         enabledAnimals.forEach(animal => {
@@ -243,35 +236,6 @@ const EditLocation = () => {
           ...(isPPETenant ? { zones } : {})
         };
 
-=======
-        // Collect dynamic animal data from form values
-        const animalData: Record<string, number> = {};
-        
-        // Extract all animal-related fields from form values
-        Object.keys(values).forEach(key => {
-          if (key.endsWith('Active') || key.endsWith('Inactive')) {
-            animalData[key] = Number(values[key] || 0);
-          }
-        });
-        
-        // Prepare update data with proper field mapping
-        const updateData = {
-          locationName: values.locationName,
-          address1: values.address1,
-          address2: values.address2 || '',
-          zip: values.zip,
-          state: values.state,
-          city: values.city,
-          phoneNumber: values.phoneNumber,
-          email: values.email || '',
-          // Add all dynamic animal fields
-          ...animalData,
-          // Ensure required animal properties exist (for backward compatibility)
-
-          ...(isPPETenant ? { zones } : {})
-        };
-
->>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
         const result = await updateLocation(updateData);
         
         if (result) {
@@ -418,7 +382,6 @@ const EditLocation = () => {
 
           {/* Show animal count form only for FARM tenant type */}
           {isFarmTenant && (
-<<<<<<< HEAD
             <AnimalCountForm
               formik={formik}
               groupFieldClass={groupFieldClass}
@@ -427,75 +390,6 @@ const EditLocation = () => {
               totalActive={totalActive}
               totalInactive={totalInactive}
             />
-=======
-            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10 ">
-              <div>
-                <h2 className="text-poppins font-semibold text-xl">
-                  Animal Information
-                </h2>
-                <p className="text-poppins font-normal">
-                  Please Enter number of Active Animals
-                </p>
-              </div>
-              <div className="flex gap-6">
-                {enabledAnimals.map((animal) => {
-                  const icon = animal.name === 'Bulls' ? bulls.src : animal.name === 'Cows' ? cows.src : animal.name === 'Calves' ? calves.src : bulls.src;
-                  const activeKey = `${animal.name.toLowerCase()}Active`;
-                  const inactiveKey = `${animal.name.toLowerCase()}Inactive`;
-                  const activeValue = typeof formik.values[activeKey] === 'number' ? formik.values[activeKey] : 0;
-                  const inactiveValue = typeof formik.values[inactiveKey] === 'number' ? formik.values[inactiveKey] : 0;
-                  return (
-                    <div
-                      key={animal.id}
-                      className="flex flex-col bg-[#F6FAFF] rounded-[20px] p-6 flex-1 gap-6 dark:bg-surfaceColor"
-                    >
-                      <div className="flex gap-6 items-center justify-start">
-                        <Image
-                          src={icon}
-                          width={15}
-                          height={15}
-                          alt={animal.name}
-                          className="w-20 h-20"
-                        />
-                        <p className="text-poppins font-semibold text-[#17355D] dark:text-textColor text-2xl">
-                          {animal.name}
-                        </p>
-                      </div>
-                      <div className="flex">
-                        <div className="flex-1">
-                          <p>Active</p>
-                          <NumberInput
-                            name={activeKey}
-                            formik={formik}
-                            title={''}
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <p>Inactive</p>
-                          <NumberInput
-                            name={inactiveKey}
-                            formik={formik}
-                            title={''}
-                          />
-                        </div>
-                      </div>
-                      <div className="mt-6 font-medium text-left">
-                        {`Total ${animal.name}: ${activeValue + inactiveValue}`}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] rounded-[20px] flex flex-col dark:bg-backgroundColor">
-                <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>
-                <div className="flex gap-2">
-                  <p>{`Total Active Animals: ${totalActive}`}</p>
-                  <p> | </p>
-                  <p>{`Total Inactive Animals: ${totalInactive}`}</p>
-                </div>
-              </div>
-            </div>
->>>>>>> dc4a536d1def895e4f60434b85f38025c187d329
           )}
 
           {/* Show zones section only for PPE tenant type */}
