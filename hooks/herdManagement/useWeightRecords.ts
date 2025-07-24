@@ -15,12 +15,13 @@ export function useWeightRecords(teamSlug: string) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record),
     });
-    
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error?.message || 'Failed to create weight record');
     }
     
+    // The API now handles animal event creation
+    await response.json();
     mutate();
   };
 
@@ -30,12 +31,13 @@ export function useWeightRecords(teamSlug: string) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record),
     });
-    
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error?.message || 'Failed to update weight record');
     }
     
+    // The API now handles animal event updates
+    await response.json();
     mutate();
   };
 
@@ -51,6 +53,7 @@ export function useWeightRecords(teamSlug: string) {
       throw new Error(errorData.error?.message || 'Failed to delete weight record');
     }
     
+    // The API now handles animal event deletion
     mutate();
   };
 

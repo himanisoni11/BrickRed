@@ -44,22 +44,27 @@ export default function HealthRecordsPage() {
   const filteredRecords = healthRecords ? healthRecords.filter(record => {
     const animal = animals.find(a => a.id === record.animalId);
     const animalName = animal ? `${animal.tagNumber} ${animal.name || ''}`.toLowerCase() : '';
-    
-    const matchesSearch = !searchTerm || 
+
+    const matchesSearch = !searchTerm ||
       animalName.includes(searchTerm.toLowerCase()) ||
-      record.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (record.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (record.treatmentGiven && record.treatmentGiven.toLowerCase().includes(searchTerm.toLowerCase()));
-      
+
     const matchesAnimal = !animalFilter || record.animalId === animalFilter;
     const matchesType = !typeFilter || record.recordType === typeFilter;
-    
+
     return matchesSearch && matchesAnimal && matchesType;
   }) : [];
+
+  // Sort records by date (newest first)
+  const sortedRecords = [...filteredRecords].sort((a, b) => {
+    return new Date(b.date).getTime() - new Date(a.date).getTime();
+  });
 
   // Pagination
   const indexOfLastRecord = currentPage * recordsPerPage;
   const indexOfFirstRecord = indexOfLastRecord - recordsPerPage;
-  const currentRecords = filteredRecords.slice(indexOfFirstRecord, indexOfLastRecord);
+  const currentRecords = sortedRecords.slice(indexOfFirstRecord, indexOfLastRecord);
 
   // Get initial values for form based on edit ID
   const getInitialValues = (): HealthRecordFormValues => {
@@ -70,7 +75,7 @@ export default function HealthRecordsPage() {
           animalId: record.animalId,
           date: record.date ? new Date(record.date).toISOString().slice(0, 10) : '',
           recordType: record.recordType,
-          description: record.description,
+          description: record.description || '',
           treatmentGiven: record.treatmentGiven || '',
           medication: record.medication || '',
           dosage: record.dosage || '',
@@ -202,7 +207,7 @@ export default function HealthRecordsPage() {
         onEditHealthRecord={handleEditHealthRecord}
         onDeleteHealthRecord={deleteHealthRecord}
         formatDate={formatDate}
-        totalRecords={filteredRecords.length}
+        totalRecords={sortedRecords.length}
         currentPage={currentPage}
         recordsPerPage={recordsPerPage}
         onPageChange={setCurrentPage}
