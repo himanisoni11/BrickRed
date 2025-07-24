@@ -13,6 +13,7 @@ import EventFormModal from 'components/events/EventFormModal';
 import EventTable from 'components/events/EventTable';
 import BatchEvent from 'components/events/BatchEvent';
 import EventFilters from 'components/events/EventFilters';
+import Loading from '@/components/shared/Loading';
 
 
 export default function EventsPage() {
@@ -48,6 +49,7 @@ export default function EventsPage() {
   } = useAnimalEvents(slug, {
     includeAnimal: true,
     includePasture: true,
+    includeBatchEvent: true, // <-- Add this line
   });
   const { animals = [] } = useAnimals(slug);
   const { pastures = [] } = usePastures(slug);
@@ -179,7 +181,7 @@ export default function EventsPage() {
 
   // Loading states
   if (isLoading) return (
-    <div className="flex-1 flex items-center justify-center"><span>Loading...</span></div>
+    <Loading />
   );
   if (isError) return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mx-8 my-4">
@@ -212,7 +214,7 @@ export default function EventsPage() {
   // Add handlers for pagination with proper typing
   const handlePageChange = (page: number) => {
     if (pagination) {
-      const offset = (page - 1) * (pagination.limit || 10);
+      const offset = (page - 1) * (pagination.limit || 20); // default to 20
       updateFilters({ offset });
     }
   };
@@ -238,6 +240,7 @@ export default function EventsPage() {
           });
           setShowModal(true);
         }}
+        isBatchMode={isBatchMode}
       />
 
       {/* Search and Filters Section */}
