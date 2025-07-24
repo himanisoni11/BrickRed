@@ -1047,6 +1047,9 @@ model HealthRecord {
   medicationId String? // Optional: link to a specific medication
   medication   Medication? @relation(fields: [medicationId], references: [id])
 
+  animalEventId String? @unique
+  animalEvent   AnimalEvent? @relation("HealthRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -1088,6 +1091,9 @@ model WeightRecord {
   animalId String
   animal   AnimalHM @relation(fields: [animalId], references: [id], onDelete: Cascade) // Added cascade delete
 
+  animalEventId String? @unique
+  animalEvent   AnimalEvent? @relation("WeightRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 }
@@ -1100,6 +1106,7 @@ model BreedingRecord {
   expectedCalvingDate DateTime?
   pregnancyCheckDate  DateTime?
   pregnancyStatus     PregnancyStatus?
+  notes               String?          @db.Text // Add general notes field for the breeding record
 
   calvingDate  DateTime? // Actual calving date
   calvingEase  CalvingEase?
@@ -1107,14 +1114,21 @@ model BreedingRecord {
 
   // Relationships
   cowId String
-  cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade) // Added cascade delete
+  cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade)
 
   sireId String // The sire used for this breeding event
-  sire   AnimalHM @relation("SireBreedingRecords", fields: [sireId], references: [id], onDelete: Cascade) // Added cascade delete
+  sire   AnimalHM @relation("SireBreedingRecords", fields: [sireId], references: [id], onDelete: Cascade)
 
   // The calf resulting from this breeding event (if any)
   calfId String?   @unique // A calf is born from only one breeding record
-  calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id], onDelete: SetNull) // Changed to SetNull to prevent circular cascade
+  calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id], onDelete: SetNull)
+
+  // Connection to animal event (main record - typically represents the cow's event)
+  animalEventId String? @unique
+  animalEvent   AnimalEvent? @relation("BreedingRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
+
+  // Note: Additional animal events for this breeding record (e.g., for the sire)
+  // are linked through the AnimalEvent model's recordId and recordType fields
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -1147,6 +1161,8 @@ enum AnimalEventType {
   PURCHASE
   SALE
   BIRTH
+  BREEDING
+  INJURY
   DEATH
   WEANING
   CASTRATE
@@ -1157,9 +1173,17 @@ enum AnimalEventType {
   MOVEMENT
   TRANSFER
   PROCESSING
+  PROCEDURE
   PREGNANCY_CHECK
   CALVING
+  ILLNESS
   OTHER
+}
+
+enum AnimalEventLinkedRecordType {
+  HEALTH
+  BREEDING
+  WEIGHT
 }
 
 // Main event model for animal events
@@ -1170,37 +1194,31 @@ model AnimalEvent {
   notes       String?        @db.Text
   cost        Float?
   revenue     Float?
-  
-  // Relationships
   animalId    String
   animal      AnimalHM       @relation(fields: [animalId], references: [id], onDelete: Cascade)
-  
-  // Support for batch events
   batchEventId String?
   batchEvent   BatchEvent?   @relation(fields: [batchEventId], references: [id])
-  
-  // Location information (optional)
   pastureId    String?
   pasture      Pasture?      @relation(fields: [pastureId], references: [id])
-  
-  // For storing event-specific data
   metadata     Json?
-  
-  // User who recorded this event
+  recordType   AnimalEventLinkedRecordType?
+  recordId     String?
   recordedBy   String?
-  
-  // Team ownership (for permissions and filtering)
   teamId       String
   team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  
   createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  updatedAt    DateTime      @default(now())
 
   @@index([animalId])
   @@index([teamId])
   @@index([eventType])
   @@index([eventDate])
   @@index([pastureId])
+  @@index([recordType, recordId])
+
+  healthRecord   HealthRecord?   @relation("HealthRecordEvent")
+  weightRecord   WeightRecord?   @relation("WeightRecordEvent")
+  breedingRecord BreedingRecord? @relation("BreedingRecordEvent")
 }
 
 // Support for batch operations

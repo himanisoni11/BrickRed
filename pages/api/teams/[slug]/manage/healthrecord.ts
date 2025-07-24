@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, AnimalEventType } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 
@@ -136,19 +136,44 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const mappedData = {
     animalId,
     recordDate: new Date(date),
-    type: recordType as any, // Map recordType to type
-    diagnosis: description, // Map description to diagnosis
+    type: recordType as any,
+    diagnosis: description,
     notes: otherData.notes || null,
     administeredBy: otherData.performedBy || null,
     cost: otherData.cost ? parseFloat(otherData.cost) : null,
     withdrawalDate: otherData.followUpDate ? new Date(otherData.followUpDate) : null,
     medicationId: otherData.medication || null,
   };
-  
+
+  // 1. Create HealthRecord
   const record = await prisma.healthRecord.create({
     data: mappedData,
   });
-  res.status(201).json({ data: record });
+
+  // 2. Create AnimalEvent and link
+  const animalEvent = await prisma.animalEvent.create({
+    data: {
+      eventDate: mappedData.recordDate,
+      eventType: recordType === 'Vaccination' ? 'VACCINATION' : recordType === 'Treatment' ? 'TREATMENT' : recordType.toUpperCase(),
+      notes: mappedData.notes,
+      cost: mappedData.cost,
+      animalId: mappedData.animalId,
+      teamId: team.id,
+      recordType: 'HEALTH',
+      recordId: record.id,
+      healthRecord: { connect: { id: record.id } },
+    }
+  });
+
+  // 3. Link HealthRecord to AnimalEvent
+  const updatedRecord = await prisma.healthRecord.update({
+    where: { id: record.id },
+    data: { animalEventId: animalEvent.id }
+  });
+
+  res.status(201).json({ data: { ...updatedRecord, animalEvent } });
+
+  res.status(201).json({ data: { ...record, animalEventId: animalEvent.id } });
 };
 
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -194,9 +219,59 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     ...(otherData.followUpDate !== undefined && { withdrawalDate: otherData.followUpDate ? new Date(otherData.followUpDate) : null }),
     ...(otherData.medication !== undefined && { medicationId: otherData.medication || null }),
   };
-  
+
+  // 1. Update HealthRecord
   const updated = await prisma.healthRecord.update({ where: { id }, data: mappedData });
-  res.status(200).json({ data: updated });
+
+  // 2. Find or create/update AnimalEvent
+  let animalEvent;
+  if (updated.animalEventId) {
+    // Update existing AnimalEvent
+    animalEvent = await prisma.animalEvent.update({
+      where: { id: updated.animalEventId },
+      data: {
+        eventDate: mappedData.recordDate ?? updated.recordDate,
+        eventType: recordType === 'Vaccination' ? 'VACCINATION' : recordType === 'Treatment' ? 'TREATMENT' : recordType?.toUpperCase() ?? updated.type,
+        notes: mappedData.notes ?? updated.notes,
+        cost: mappedData.cost ?? updated.cost,
+        animalId: updated.animalId,
+        teamId: team.id,
+        recordType: 'HEALTH',
+        recordId: updated.id,
+        healthRecord: { connect: { id: updated.id } },
+      }
+    });
+    // Link HealthRecord to AnimalEvent if not already linked
+    if (!updated.animalEventId) {
+      await prisma.healthRecord.update({
+        where: { id: updated.id },
+        data: { animalEventId: animalEvent.id }
+      });
+    }
+  } else {
+    // Create new AnimalEvent and link
+    animalEvent = await prisma.animalEvent.create({
+      data: {
+        eventDate: mappedData.recordDate ?? updated.recordDate,
+        eventType: recordType === 'Vaccination' ? 'VACCINATION' : recordType === 'Treatment' ? 'TREATMENT' : recordType?.toUpperCase() ?? updated.type,
+        notes: mappedData.notes ?? updated.notes,
+        cost: mappedData.cost ?? updated.cost,
+        animalId: updated.animalId,
+        teamId: team.id,
+        recordType: 'HEALTH',
+        recordId: updated.id,
+        healthRecord: { connect: { id: updated.id } },
+      }
+    });
+    if (animalEvent && animalEvent.id) {
+      await prisma.healthRecord.update({
+        where: { id: updated.id },
+        data: { animalEventId: animalEvent.id }
+      });
+    }
+  }
+
+  res.status(200).json({ data: { ...updated, animalEvent } });
 };
 
 const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -229,6 +304,10 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
         message: 'Forbidden: HealthRecord does not belong to your team',
       },
     });
+  }
+  // Delete linked AnimalEvent if exists
+  if (record.animalEventId) {
+    await prisma.animalEvent.delete({ where: { id: record.animalEventId } });
   }
   await prisma.healthRecord.delete({ where: { id } });
   res.status(204).end();

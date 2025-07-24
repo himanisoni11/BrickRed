@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeftIcon } from '@heroicons/react/24/outline';
 
 export const ZoneGridPagination: React.FC<{
   currentPage: number;
@@ -75,7 +76,7 @@ export const ZoneGridPagination: React.FC<{
         disabled={currentPage === 1}
         className="relative inline-flex items-center justify-center text-sm font-medium w-9 h-9 rounded-full transition-colors duration-150 text-gray-900 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        ←
+        <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
       </button>
       {renderPageNumbers()}
       <button
@@ -83,7 +84,7 @@ export const ZoneGridPagination: React.FC<{
         disabled={currentPage === totalPages}
         className="relative inline-flex items-center justify-center text-sm font-medium w-9 h-9 rounded-full transition-colors duration-150 text-gray-900 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        →
+        <ChevronLeftIcon className="h-5 w-5 transform rotate-180" aria-hidden="true" />
       </button>
     </div>
   );

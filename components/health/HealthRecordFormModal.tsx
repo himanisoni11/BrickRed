@@ -33,7 +33,7 @@ const healthRecordValidationSchema = Yup.object().shape({
   animalId: Yup.string().required('Animal is required'),
   date: Yup.date().required('Date is required'),
   recordType: Yup.string().required('Record type is required'),
-  description: Yup.string().required('Description is required'),
+  description: Yup.string(),
   treatmentGiven: Yup.string(),
   medication: Yup.string(),
   dosage: Yup.string(),
@@ -142,7 +142,7 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="description" className={labelStyle}>Description *</label>
+                <label htmlFor="description" className={labelStyle}>Description</label>
                 <Field
                   as="textarea"
                   id="description"

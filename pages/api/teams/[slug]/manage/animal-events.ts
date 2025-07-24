@@ -146,6 +146,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   let { slug } = req.query;
   if (Array.isArray(slug)) slug = slug[0];
   if (!slug || typeof slug !== 'string') {
+    console.error('[animal-events] Missing team slug:', slug);
     return res
       .status(400)
       .json({ error: { message: 'Team slug is required.' } });
@@ -153,10 +154,12 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Authentication check
   const teamMember = await throwIfNoTeamAccess(req, res);
-  if (!teamMember)
+  if (!teamMember) {
+    console.error('[animal-events] No team member access for:', slug);
     return res
       .status(401)
       .json({ error: { message: 'Authentication failed.' } });
+  }
   throwIfNotAllowed(teamMember, 'LOCATION', 'create');
 
   // Find the team ID from the slug
@@ -164,22 +167,28 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     where: { slug: slug as string },
     select: { id: true }
   });
-  
+
   if (!team) {
+    console.error('[animal-events] Team not found for slug:', slug);
     return res.status(404).json({ error: { message: 'Team not found' } });
   }
+
+  // Debug: Log incoming request body
+  console.log('[animal-events] Incoming POST body:', req.body);
 
   // Check if this is a batch operation or single event
   const { isBatch, eventDate, eventType, animals, batchDetails } = req.body;
 
   // Validate common required fields
   if (!eventDate) {
+    console.error('[animal-events] Missing eventDate:', req.body);
     return res.status(400).json({ error: { message: 'Event date is required' } });
   }
-  
+
   if (!eventType || !Object.values(AnimalEventType).includes(eventType)) {
-    return res.status(400).json({ 
-      error: { message: 'Valid event type is required' } 
+    console.error('[animal-events] Invalid eventType:', eventType, 'Allowed:', Object.values(AnimalEventType));
+    return res.status(400).json({
+      error: { message: 'Valid event type is required' }
     });
   }
 
@@ -237,9 +246,13 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       const { animalId, notes, cost, revenue, pastureId, metadata } = req.body;
       
       if (!animalId) {
+        console.error('[animal-events] Missing animalId:', req.body);
         return res.status(400).json({ error: { message: 'Animal ID is required' } });
       }
-      
+
+      // Debug: Log resolved team and event data
+      console.log('[animal-events] Creating event for team:', team.id, 'animalId:', animalId, 'eventType:', eventType, 'eventDate:', eventDate);
+
       const animalEvent = await prisma.animalEvent.create({
         data: {
           eventDate: createUTCDate(eventDate), // Ensure UTC storage
@@ -254,17 +267,23 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
           teamId: team.id
         }
       });
-      
+
+      // Debug: Log created event
+      console.log('[animal-events] Created animalEvent:', animalEvent);
+
       res.status(201).json({ data: animalEvent });
     }
   } catch (error: any) {
+    // Debug: Log error details
+    console.error('[animal-events] Error during creation:', error);
+
     // Handle Prisma errors
     if (error.code === 'P2003') {
       return res.status(400).json({
         error: { message: 'Invalid reference: One or more IDs provided do not exist' }
       });
     }
-    
+
     throw error;
   }
 };
@@ -371,8 +390,41 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Authentication failed.' } });
   throwIfNotAllowed(teamMember, 'LOCATION', 'delete');
   
-  const { id, deleteBatch } = req.body;
-  
+  const { id, deleteBatch, healthRecordId } = req.body;
+
+  // Support deleting by healthRecordId in metadata
+  if (healthRecordId) {
+    const team = await prisma.team.findUnique({
+      where: { slug: slug as string },
+      select: { id: true }
+    });
+    if (!team) {
+      return res.status(404).json({ error: { message: 'Team not found' } });
+    }
+    const events = await prisma.animalEvent.findMany({
+      where: {
+        teamId: team.id,
+        metadata: {
+          path: ['healthRecordId'],
+          equals: healthRecordId
+        }
+      }
+    });
+    if (events.length === 0) {
+      return res.status(404).json({ error: { message: 'Animal event for health record not found.' } });
+    }
+    await prisma.animalEvent.deleteMany({
+      where: {
+        teamId: team.id,
+        metadata: {
+          path: ['healthRecordId'],
+          equals: healthRecordId
+        }
+      }
+    });
+    return res.status(204).end();
+  }
+
   if (!id) {
     return res.status(400).json({ error: { message: 'Event ID is required' } });
   }
