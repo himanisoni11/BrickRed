@@ -390,3 +390,177 @@ export function formatZoneLocationData(data: any): any {
 
   return formattedData;
 }
+
+export interface PastureAnimal {
+  name?: string;
+  tagNumber: string;
+  sex: string;
+  dateOfBirth: string;
+  status: string;
+}
+
+export interface PastureReportData {
+  name: string;
+  description?: string;
+  location?: string;
+  sizeAcres?: number;
+  currentCapacity?: number;
+  maxCapacity?: number;
+  notes?: string;
+  animals: PastureAnimal[];
+}
+
+export function generatePasturePDF(data: PastureReportData): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+    const buffers: Buffer[] = [];
+
+    doc.on('data', buffers.push.bind(buffers));
+    doc.on('end', () => {
+      resolve(Buffer.concat(buffers));
+    });
+
+    // Title
+    doc.fontSize(22).font('Helvetica-Bold').text('Pasture Summary Report', { align: 'center' });
+    doc.moveDown(1.5);
+
+    // Pasture Info
+    doc.fontSize(14).font('Helvetica-Bold').text(data.name);
+    doc.moveDown(0.5);
+
+    doc.fontSize(11).font('Helvetica');
+    if (data.description) doc.text(`Description: ${data.description}`);
+    if (data.location) doc.text(`Location: ${data.location}`);
+    if (data.sizeAcres !== undefined) doc.text(`Size: ${data.sizeAcres} acres`);
+    // Add capacity report (always show if either value is present)
+    if (data.currentCapacity !== undefined && data.maxCapacity !== undefined) {
+      doc.text(`Capacity: ${data.currentCapacity} / ${data.maxCapacity}`);
+    } else if (data.maxCapacity !== undefined) {
+      doc.text(`Max Capacity: ${data.maxCapacity}`);
+    } else if (data.currentCapacity !== undefined) {
+      doc.text(`Current Capacity: ${data.currentCapacity}`);
+    }
+    if (data.notes) doc.text(`Notes: ${data.notes}`);
+    doc.moveDown(1);
+
+    // Animals Table Header
+    doc.fontSize(13).font('Helvetica-Bold').text('Animals in Pasture', { underline: true });
+    doc.moveDown(0.5);
+
+    // Table columns
+    const tableCols = [
+      { label: 'Tag', width: 70 },
+      { label: 'Name', width: 100 },
+      { label: 'Sex', width: 50 },
+      { label: 'Date of Birth', width: 90 },
+      { label: 'Status', width: 70 },
+    ];
+
+    // Table header row
+    let startX = doc.x;
+    let y = doc.y;
+    let x = startX;
+    tableCols.forEach(col => {
+      doc.font('Helvetica-Bold').fontSize(10).text(col.label, x, y, { width: col.width, align: 'left' });
+      x += col.width + 10;
+    });
+    y = doc.y + 15;
+    doc.moveTo(startX, y).lineTo(startX + tableCols.reduce((sum, col) => sum + col.width + 10, -10), y).strokeColor('#cccccc').stroke();
+    doc.moveDown(0.2);
+
+    // Animal rows
+    if (data.animals.length === 0) {
+      doc.moveDown(1);
+      doc.font('Helvetica-Oblique').fontSize(10).text('No animals in this pasture.', { align: 'left' });
+    } else {
+      let rowY = y + 5;
+      data.animals.forEach(animal => {
+        x = startX;
+        doc.font('Helvetica').fontSize(10)
+          .text(animal.tagNumber, x, rowY, { width: tableCols[0].width, align: 'left' });
+        x += tableCols[0].width + 10;
+        doc.text(animal.name || '-', x, rowY, { width: tableCols[1].width, align: 'left' });
+        x += tableCols[1].width + 10;
+        doc.text(animal.sex, x, rowY, { width: tableCols[2].width, align: 'left' });
+        x += tableCols[2].width + 10;
+        doc.text(animal.dateOfBirth, x, rowY, { width: tableCols[3].width, align: 'left' });
+        x += tableCols[3].width + 10;
+        doc.text(animal.status, x, rowY, { width: tableCols[4].width, align: 'left' });
+        rowY += 18; // Move to next row
+        // Add page break if needed
+        if (rowY > doc.page.height - 50) {
+          doc.addPage();
+          rowY = 50;
+        }
+      });
+    }
+
+    doc.end();
+  });
+}
+
+export interface AnimalTimelineEvent {
+  date: string;
+  eventType: string;
+  title: string;
+  description: string;
+  metadata?: any;
+}
+
+export interface AnimalTimelinePdfData {
+  tagNumber: string;
+  name?: string;
+  sex?: string;
+  dateOfBirth?: string;
+  status?: string;
+  breed?: string;
+  herd?: string;
+  classification?: string;
+  notes?: string;
+  timeline: AnimalTimelineEvent[];
+}
+
+export function generateAnimalTimelinePDF(data: AnimalTimelinePdfData): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+    const buffers: Buffer[] = [];
+
+    doc.on('data', buffers.push.bind(buffers));
+    doc.on('end', () => resolve(Buffer.concat(buffers)));
+
+    // Title
+    doc.fontSize(20).font('Helvetica-Bold').text('Animal Timeline Report', { align: 'center' });
+    doc.moveDown(1);
+
+    // Animal Info
+    doc.fontSize(13).font('Helvetica-Bold').text(`Tag Number: `, { continued: true }).font('Helvetica').text(data.tagNumber);
+    if (data.name) doc.font('Helvetica-Bold').text(`Name: `, { continued: true }).font('Helvetica').text(data.name);
+    if (data.sex) doc.font('Helvetica-Bold').text(`Sex: `, { continued: true }).font('Helvetica').text(data.sex);
+    if (data.dateOfBirth) doc.font('Helvetica-Bold').text(`Date of Birth: `, { continued: true }).font('Helvetica').text(data.dateOfBirth);
+    if (data.status) doc.font('Helvetica-Bold').text(`Status: `, { continued: true }).font('Helvetica').text(data.status);
+    if (data.breed) doc.font('Helvetica-Bold').text(`Breed: `, { continued: true }).font('Helvetica').text(data.breed);
+    if (data.herd) doc.font('Helvetica-Bold').text(`Herd: `, { continued: true }).font('Helvetica').text(data.herd);
+    if (data.classification) doc.font('Helvetica-Bold').text(`Classification: `, { continued: true }).font('Helvetica').text(data.classification);
+    if (data.notes) doc.font('Helvetica-Bold').text(`Notes: `, { continued: true }).font('Helvetica').text(data.notes);
+    doc.moveDown(1);
+
+    // Timeline Section
+    doc.fontSize(15).font('Helvetica-Bold').text('Timeline Events', { underline: true });
+    doc.moveDown(0.5);
+
+    if (!data.timeline || data.timeline.length === 0) {
+      doc.fontSize(11).font('Helvetica-Oblique').text('No timeline events found.');
+    } else {
+      data.timeline.forEach(event => {
+        doc.fontSize(12).font('Helvetica-Bold').text(`${event.title} (${event.eventType})`);
+        doc.fontSize(10).font('Helvetica').text(`Date: ${new Date(event.date).toLocaleString()}`);
+        if (event.description) doc.text(event.description);
+        doc.moveDown(0.5);
+        doc.moveTo(doc.x, doc.y).lineTo(doc.page.width - doc.page.margins.right, doc.y).strokeColor('#cccccc').stroke();
+        doc.moveDown(0.5);
+      });
+    }
+
+    doc.end();
+  });
+}

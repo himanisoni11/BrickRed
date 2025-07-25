@@ -2,7 +2,7 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
 import EmptyPastureState from './EmptyPastureState';
-import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
+import { MdOutlineDelete, MdOutlineModeEdit, MdOutlinePictureAsPdf } from 'react-icons/md';
 
 interface Pasture {
   id: string;
@@ -25,6 +25,7 @@ interface PasturesTableProps {
   onPageChange: (page: number) => void;
   onAddPasture?: () => void;
   hasFilters?: boolean;
+  downloadPasturePdf?: (id: string) => void;
 }
 
 const PasturesTable: React.FC<PasturesTableProps> = ({
@@ -37,6 +38,7 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
   onPageChange,
   onAddPasture,
   hasFilters = false,
+  downloadPasturePdf,
 }) => {
   const cols = ['Name', 'Location', 'Acreage', 'Capacity', 'Description', 'Actions'];
 
@@ -66,7 +68,14 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
               }
             },
             destructive: true
-          }
+          },
+          ...(downloadPasturePdf
+            ? [{
+                text: 'Download PDF',
+                icon: <MdOutlinePictureAsPdf />,
+                onClick: () => downloadPasturePdf(pasture.id)
+              }]
+            : [])
         ]
       }
     ]

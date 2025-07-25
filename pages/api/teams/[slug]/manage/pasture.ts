@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { generatePasturePDF } from 'utils/reportGenerators';
 import { PrismaClient } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
@@ -38,6 +39,50 @@ export default async function handler(
 }
 
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  // PDF download endpoint
+  if (req.query.downloadPdf) {
+    const pastureId = req.query.downloadPdf as string;
+    const pasture = await prisma.pasture.findUnique({
+      where: { id: pastureId },
+      include: {
+        animals: {
+          select: {
+            tagNumber: true,
+            name: true,
+            sex: true,
+            dateOfBirth: true,
+            status: true,
+          },
+        },
+      },
+    });
+    if (!pasture) {
+      res.status(404).json({ error: 'Pasture not found' });
+      return;
+    }
+    const pdfData = {
+      name: pasture.name,
+      description: pasture.description ?? undefined,
+      location: pasture.location ?? undefined,
+      sizeAcres: pasture.sizeAcres === null ? undefined : pasture.sizeAcres,
+      currentCapacity: pasture.currentCapacity === null ? undefined : pasture.currentCapacity,
+      maxCapacity: pasture.maxCapacity === null ? undefined : pasture.maxCapacity,
+      notes: pasture.notes ?? undefined,
+      animals: pasture.animals.map(a => ({
+        tagNumber: a.tagNumber,
+        name: a.name ?? undefined,
+        sex: a.sex ? String(a.sex) : '',
+        dateOfBirth: a.dateOfBirth.toISOString().slice(0, 10),
+        status: a.status ? String(a.status) : '',
+      })),
+    };
+    const pdfBuffer = await generatePasturePDF(pdfData);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="Pasture_${pasture.name.replace(/\s+/g, '_')}.pdf"`);
+    res.send(pdfBuffer);
+    return;
+  }
+
   let { slug } = req.query;
   if (Array.isArray(slug)) slug = slug[0];
   if (!slug || typeof slug !== 'string') {

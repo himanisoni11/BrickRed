@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
+import { generateAnimalTimelinePDF } from 'utils/reportGenerators';
 
 const prisma = new PrismaClient();
 
@@ -40,6 +41,232 @@ export default async function handler(
 // List all AnimalHM for the team
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   try {
+    // --- PDF download support ---
+    if (req.query.downloadPdf) {
+      const animalId = req.query.downloadPdf as string;
+      // Find the animal and its timeline data (reuse your timeline logic)
+      const animal = await prisma.animalHM.findUnique({
+        where: { id: animalId },
+        include: {
+          breed: true,
+          herd: true,
+        },
+      });
+      if (!animal) {
+        return res.status(404).json({ error: { message: 'Animal not found.' } });
+      }
+
+      // --- Fetch all timeline events using the same logic as useAnimalTimeline (animal-timeline API) ---
+      // Get health records
+      const healthRecords = await prisma.healthRecord.findMany({
+        where: { animalId },
+        select: {
+          id: true,
+          recordDate: true,
+          type: true,
+          diagnosis: true,
+          notes: true,
+          administeredBy: true,
+          withdrawalDate: true,
+          medication: { select: { name: true } },
+          createdAt: true,
+        },
+        orderBy: { recordDate: 'desc' },
+      });
+
+      // Get weight records
+      const weightRecords = await prisma.weightRecord.findMany({
+        where: { animalId },
+        select: {
+          id: true,
+          recordDate: true,
+          weightLbs: true,
+          notes: true,
+          createdAt: true,
+        },
+        orderBy: { recordDate: 'desc' },
+      });
+
+      // Get breeding records
+      const breedingRecords = await prisma.breedingRecord.findMany({
+        where: {
+          OR: [
+            { cowId: animalId },
+            { sireId: animalId },
+            { calfId: animalId },
+          ],
+        },
+        select: {
+          id: true,
+          breedingDate: true,
+          breedingType: true,
+          calvingDate: true,
+          calvingEase: true,
+          calvingNotes: true,
+          cow: { select: { id: true, tagNumber: true, name: true } },
+          sire: { select: { id: true, tagNumber: true, name: true } },
+          calf: { select: { id: true, tagNumber: true, name: true } },
+          createdAt: true,
+        },
+        orderBy: { breedingDate: 'desc' },
+      });
+
+      // Get offspring
+      const offspring = await prisma.animalHM.findMany({
+        where: {
+          OR: [
+            { damId: animalId },
+            { sireId: animalId },
+          ],
+        },
+        select: {
+          id: true,
+          tagNumber: true,
+          name: true,
+          status: true,
+          damId: true,
+          sireId: true,
+          dateOfBirth: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: { dateOfBirth: 'desc' },
+      });
+
+      // Get animal events (AnimalEvent table)
+      const animalEvents = await prisma.animalEvent.findMany({
+        where: { animalId },
+        orderBy: { eventDate: 'asc' },
+        select: {
+          id: true,
+          eventDate: true,
+          eventType: true,
+          notes: true,
+          metadata: true,
+        },
+      });
+
+      // Compose timeline events (merge all sources)
+      const timeline: any[] = [
+        // Creation event
+        {
+          date: animal.createdAt.toISOString(),
+          eventType: 'Created',
+          title: 'Animal Created',
+          description: `Animal ${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} was added to the system`,
+        },
+        // Updated event if different from created
+        ...(animal.updatedAt.getTime() !== animal.createdAt.getTime()
+          ? [{
+              date: animal.updatedAt.toISOString(),
+              eventType: 'Updated',
+              title: 'Animal Updated',
+              description: `Animal ${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} was updated`,
+            }]
+          : []),
+        // Health records
+        ...healthRecords.map(record => ({
+          date: record.recordDate.toISOString(),
+          eventType: 'HealthRecord',
+          title: `Health: ${record.type}`,
+          description: [
+            record.diagnosis,
+            record.notes,
+            record.medication?.name ? `Medication: ${record.medication.name}` : '',
+            record.administeredBy ? `Administered by: ${record.administeredBy}` : '',
+            record.withdrawalDate ? `Withdrawal until: ${new Date(record.withdrawalDate).toLocaleDateString()}` : ''
+          ].filter(Boolean).join(' - '),
+          metadata: record,
+        })),
+        // Medication administered (as separate events)
+        ...healthRecords
+          .filter(record => record.medication?.name)
+          .map(record => ({
+            date: record.recordDate.toISOString(),
+            eventType: 'MedicationAdministered',
+            title: `Medication: ${record.medication?.name}`,
+            description: `${record.medication?.name} administered${record.administeredBy ? ` by ${record.administeredBy}` : ''}`,
+            metadata: {
+              medication: record.medication,
+              administeredBy: record.administeredBy,
+              withdrawalDate: record.withdrawalDate || null,
+            },
+          })),
+        // Weight records
+        ...weightRecords.map(record => ({
+          date: record.recordDate.toISOString(),
+          eventType: 'WeightRecord',
+          title: 'Weight Recorded',
+          description: `${record.weightLbs} lbs${record.notes ? ` - ${record.notes}` : ''}`,
+          metadata: record,
+        })),
+        // Breeding records
+        ...breedingRecords.map(record => {
+          let title = '';
+          let description = '';
+          if (record.cow.id === animalId) {
+            title = record.calvingDate ? 'Calving' : 'Breeding';
+            description = record.calvingDate
+              ? `Calved${record.calf ? ` - Calf: ${record.calf.tagNumber}` : ''}`
+              : `Bred with ${record.sire.tagNumber}${record.sire.name ? ` (${record.sire.name})` : ''}`;
+            if (record.breedingType) description += ` - Type: ${record.breedingType}`;
+            if (record.calvingEase) description += ` - Calving ease: ${record.calvingEase}`;
+          } else if (record.sire.id === animalId) {
+            title = 'Breeding (as Sire)';
+            description = `Bred with ${record.cow.tagNumber}${record.cow.name ? ` (${record.cow.name})` : ''}`;
+          } else if (record.calf?.id === animalId) {
+            title = 'Birth';
+            description = `Born to ${record.cow.tagNumber}${record.cow.name ? ` (${record.cow.name})` : ''}`;
+          }
+          return {
+            date: (record.calvingDate || record.breedingDate).toISOString(),
+            eventType: 'BreedingRecord',
+            title,
+            description,
+            metadata: record,
+          };
+        }),
+        // Offspring events
+        ...offspring.map(child => ({
+          date: child.dateOfBirth.toISOString(),
+          eventType: 'Offspring',
+          title: child.damId === animalId ? 'Calf Born' : 'Sired Calf',
+          description: `${child.damId === animalId ? 'Gave birth to' : 'Sired'} calf ${child.tagNumber}${child.name ? ` (${child.name})` : ''}`,
+          metadata: child,
+        })),
+        // AnimalEvent table events (StatusChange, ClassificationChange, PastureChange, HerdChange, ParentageUpdate, etc.)
+        ...animalEvents.map(ev => ({
+          date: ev.eventDate.toISOString(),
+          eventType: ev.eventType,
+          title: ev.eventType,
+          description: ev.notes || '',
+          metadata: ev.metadata,
+        })),
+      ];
+
+      // Sort all events by date ascending (oldest first)
+      timeline.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+      const pdfData = {
+        tagNumber: animal.tagNumber,
+        name: animal.name ?? undefined,
+        sex: animal.sex ? String(animal.sex) : undefined,
+        dateOfBirth: animal.dateOfBirth ? animal.dateOfBirth.toISOString().slice(0, 10) : undefined,
+        status: animal.status ? String(animal.status) : undefined,
+        breed: animal.breed?.name ?? undefined,
+        herd: animal.herd?.name ?? undefined,
+        classification: animal.classification ? String(animal.classification) : undefined,
+        notes: animal.notes ?? undefined,
+        timeline,
+      };
+
+      const pdfBuffer = await generateAnimalTimelinePDF(pdfData);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="Animal_${animal.tagNumber}_Timeline.pdf"`);
+      res.send(pdfBuffer);
+      return;
+    }
+
     let { slug } = req.query;
     if (Array.isArray(slug)) slug = slug[0];
     if (!slug || typeof slug !== 'string') {

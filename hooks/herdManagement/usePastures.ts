@@ -65,6 +65,20 @@ export function usePastures(teamSlug: string) {
     mutate();
   };
 
+  // Download PDF report for a pasture
+  const downloadPasturePdf = async (pastureId: string) => {
+    const url = `/api/teams/${teamSlug}/manage/pasture?downloadPdf=${pastureId}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Failed to download PDF');
+    const blob = await res.blob();
+    const link = document.createElement('a');
+    link.href = window.URL.createObjectURL(blob);
+    link.download = 'Pasture_Report.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
   return {
     pastures: data,
     isLoading,
@@ -73,6 +87,7 @@ export function usePastures(teamSlug: string) {
     createPasture,
     updatePasture,
     deletePasture,
+    downloadPasturePdf,
     mutate
   };
 }
