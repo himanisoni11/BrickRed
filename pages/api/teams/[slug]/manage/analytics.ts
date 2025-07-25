@@ -1,246 +1,187 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import { prisma } from 'lib/prisma';
-import { getTeam } from 'models/team';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { PrismaClient, AnimalEventType } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
+import { throwIfNotAllowed } from 'models/user';
+
+const prisma = new PrismaClient();
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const { method } = req;
   try {
-    const { method } = req;
-
-    if (method !== 'GET') {
-      res.setHeader('Allow', ['GET']);
-      return res.status(405).json({ error: `Method ${method} not allowed` });
+    switch (method) {
+      case 'GET':
+        await handleGET(req, res);
+        break;
+      default:
+        res.setHeader('Allow', ['GET']);
+        res.status(405).json({ error: { message: `Method ${method} Not Allowed` } });
     }
-
-    const { slug } = req.query;
-
-    if (typeof slug !== 'string') {
-      return res.status(400).json({ error: 'Invalid team slug' });
-    }
-
-    console.log('Analytics API - Processing for team slug:', slug);
-
-    const team = await getTeam({ slug });
-    
-    if (!team) {
-      return res.status(404).json({ error: 'Team not found' });
-    }
-
-    console.log('Analytics API - Found team:', team.id);
-
-    await throwIfNoTeamAccess(req, res);
-
-    // Fetch analytics data
-    const analytics = await getAnalyticsData(team.id);
-
-    console.log('Analytics API - Data fetched successfully', {
-      totalAnimals: analytics.overview.totalAnimals,
-      totalPastures: analytics.overview.totalPastures
-    });
-
-    return res.status(200).json(analytics);
   } catch (error: any) {
-    console.error('Analytics API error:', error);
-    return res.status(500).json({ 
-      error: error.message || 'Internal server error',
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
-    });
+    res.status(error.status || 500).json({ error: { message: error.message || 'Something went wrong' } });
   }
 }
 
-async function getAnalyticsData(teamId: string) {
-  console.log('Getting analytics data for team:', teamId);
-  
-  // Get current date for calculations
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const startOfYear = new Date(now.getFullYear(), 0, 1);
+const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  try {
+    let { slug } = req.query;
+    if (Array.isArray(slug)) slug = slug[0];
+    if (!slug || typeof slug !== 'string') {
+      return res.status(400).json({ error: { message: 'Team slug is required.' } });
+    }
 
-  // Fetch all animals for the team
-  const animals = await prisma.animalHM.findMany({
-    where: { teamId },
-    include: {
+    const teamMember = await throwIfNoTeamAccess(req, res);
+    if (!teamMember)
+      return res.status(401).json({ error: { message: 'Authentication failed.' } });
+    throwIfNotAllowed(teamMember, 'LOCATION', 'read');
+
+    const team = await prisma.team.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (!team)
+      return res.status(404).json({ error: { message: 'Team not found.' } });
+
+    // Fetch breeding records
+    const breedingRecords = await prisma.breedingRecord.findMany({
+      where: {
+        cow: {
+          teamId: team.id
+        }
+      },
+      select: {
+        id: true,
+        pregnancyStatus: true
+      }
+    });
+    const breedingTotal = breedingRecords.length;
+    const confirmedPregnancies = breedingRecords.filter(r => r.pregnancyStatus === 'Pregnant').length;
+
+    // Fetch health records
+    const healthRecordsAll = await prisma.healthRecord.findMany({
+      where: {
+        animal: {
+          teamId: team.id
+        }
+      },
+      select: {
+        id: true,
+        type: true
+      }
+    });
+    const healthTotal = healthRecordsAll.length;
+    const vaccinations = healthRecordsAll.filter(r => r.type === 'Vaccination').length;
+    const treatmentCount = healthRecordsAll.filter(h => h.type === 'Treatment').length;
+
+    // Fetch weight records
+    const weightRecordsAll = await prisma.weightRecord.findMany({
+      where: {
+        animal: {
+          teamId: team.id
+        }
+      },
+      select: {
+        id: true,
+        weightLbs: true
+      }
+    });
+
+    // Categorize weights by ranges (same as dashboard-stats)
+    const birthWeight = weightRecordsAll.filter(r => r.weightLbs < 100).length;
+    const weaningWeight = weightRecordsAll.filter(r => r.weightLbs >= 100 && r.weightLbs < 500).length;
+    const yearlingWeight = weightRecordsAll.filter(r => r.weightLbs >= 500 && r.weightLbs < 800).length;
+
+    // Fetch animal events
+    const animalEvents = await prisma.animalEvent.findMany({
+      where: { teamId: team.id },
+      select: {
+        id: true,
+        eventType: true,
+        eventDate: true
+      }
+    });
+
+    // Events breakdown using AnimalEventType enum values
+    const healthEventTypes = [
+      'VACCINATION', 'TREATMENT', 'ILLNESS', 'INJURY', 'PROCEDURE'
+    ];
+    const breedingEventTypes = [
+      'BREEDING', 'CALVING', 'PREGNANCY_CHECK', 'BIRTH'
+    ];
+    const movementEventTypes = [
+      'MOVEMENT', 'TRANSFER'
+    ];
+
+    let healthEvents = 0, breedingEvents = 0, movementEvents = 0, otherEvents = 0;
+    animalEvents.forEach(ev => {
+      if (healthEventTypes.includes(ev.eventType)) {
+        healthEvents++;
+      } else if (breedingEventTypes.includes(ev.eventType)) {
+        breedingEvents++;
+      } else if (movementEventTypes.includes(ev.eventType)) {
+        movementEvents++;
+      } else {
+        otherEvents++;
+      }
+    });
+    const totalEvents = animalEvents.length;
+
+    // Fetch medications
+    const medications = await prisma.medication.findMany({
+      where: { teamId: team.id },
+      select: {
+        id: true,
+        name: true,
+        inventory: true,
+        type: true,
+        expirationDate: true
+      }
+    });
+    // Medications breakdown
+    let inStock = 0, lowStock = 0, outOfStock = 0, expired = 0;
+    const now = new Date();
+    medications.forEach(med => {
+      if (med.inventory === 0) outOfStock++;
+      else if (med.inventory !== null && med.inventory < 5) lowStock++;
+      else if (med.inventory !== null) inStock++;
+      if (med.expirationDate && new Date(med.expirationDate) < now) expired++;
+    });
+    const totalMedications = medications.length;
+
+    // Build analytics response (dashboard-style)
+    const analytics = {
+      breeding: {
+        total: breedingTotal,
+        confirmedPregnancies
+      },
+      health: {
+        total: healthTotal,
+        vaccinations,
+        treatmentCount,
+        healthScore: healthTotal > 0 ? Math.max(0, 100 - (treatmentCount / healthTotal) * 10) : 100
+      },
+      weights: {
+        birthWeight,
+        weaningWeight,
+        yearlingWeight
+      },
       events: {
-        where: {
-          eventDate: {
-            gte: startOfYear
-          }
-        }
+        total: totalEvents,
+        health: healthEvents,
+        breeding: breedingEvents,
+        movement: movementEvents,
+        other: otherEvents
       },
-      healthRecords: {
-        where: {
-          recordDate: {
-            gte: startOfYear
-          }
-        }
-      },
-      weightRecords: {
-        orderBy: {
-          recordDate: 'desc'
-        },
-        take: 1
-      },
-      breed: true
-    }
-  });
-
-  console.log('Found animals:', animals.length);
-
-  // Fetch all pastures and count animals per pasture
-  const pastures = await prisma.pasture.findMany({
-    include: {
-      _count: {
-        select: {
-          animals: {
-            where: {
-              teamId
-            }
-          }
-        }
+      medications: {
+        total: totalMedications,
+        inStock,
+        lowStock,
+        outOfStock,
+        expired
       }
-    }
-  });
+    };
 
-  console.log('Found pastures:', pastures.length);
-
-  // Calculate overview metrics
-  const totalAnimals = animals.length;
-  const activeAnimals = animals.filter(a => a.status === 'Active').length;
-  const totalPastures = pastures.length;
-
-  // Calculate financial metrics
-  const thisMonthEvents = animals.flatMap(a => 
-    a.events.filter(e => e.eventDate >= startOfMonth)
-  );
-  
-  const thisYearEvents = animals.flatMap(a => a.events);
-
-  const monthlyRevenue = thisMonthEvents.reduce((sum, event) => 
-    sum + (event.revenue || 0), 0
-  );
-  
-  const monthlyCosts = thisMonthEvents.reduce((sum, event) => 
-    sum + (event.cost || 0), 0
-  );
-
-  const yearlyRevenue = thisYearEvents.reduce((sum, event) => 
-    sum + (event.revenue || 0), 0
-  );
-
-  const yearlyCosts = thisYearEvents.reduce((sum, event) => 
-    sum + (event.cost || 0), 0
-  );
-
-  // Calculate average weight
-  const animalsWithWeight = animals.filter(a => a.weightRecords.length > 0);
-  const averageWeight = animalsWithWeight.length > 0 
-    ? animalsWithWeight.reduce((sum, a) => sum + (a.weightRecords[0]?.weightLbs || 0), 0) / animalsWithWeight.length
-    : 0;
-
-  // Calculate pasture utilization
-  const pastureAnalytics = pastures.map(pasture => ({
-    id: pasture.id,
-    name: pasture.name,
-    currentAnimals: pasture._count.animals,
-    maxCapacity: pasture.maxCapacity || 0,
-    utilizationRate: pasture.maxCapacity ? 
-      (pasture._count.animals / pasture.maxCapacity) * 100 : 0,
-    sizeAcres: pasture.sizeAcres || 0
-  }));
-
-  // Calculate event trends (last 6 months)
-  const eventTrends: {
-    month: string;
-    purchases: number;
-    sales: number;
-    births: number;
-    treatments: number;
-    revenue: number;
-    costs: number;
-  }[] = [];
-  
-  for (let i = 5; i >= 0; i--) {
-    const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
-    
-    const monthEvents = thisYearEvents.filter(e => 
-      e.eventDate >= monthStart && e.eventDate <= monthEnd
-    );
-
-    eventTrends.push({
-      month: monthStart.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-      purchases: monthEvents.filter(e => e.eventType === 'PURCHASE').length,
-      sales: monthEvents.filter(e => e.eventType === 'SALE').length,
-      births: monthEvents.filter(e => e.eventType === 'BIRTH').length,
-      treatments: monthEvents.filter(e => e.eventType === 'TREATMENT').length,
-      revenue: monthEvents.reduce((sum, e) => sum + (e.revenue || 0), 0),
-      costs: monthEvents.reduce((sum, e) => sum + (e.cost || 0), 0)
-    });
+    res.status(200).json({ data: analytics });
+  } catch (error: any) {
+    res.status(500).json({ error: { message: error.message || 'Internal server error' } });
   }
-
-  // Calculate health metrics
-  const healthRecords = animals.flatMap(a => a.healthRecords);
-  const vaccinationCount = healthRecords.filter(h => h.type === 'Vaccination').length;
-  const treatmentCount = healthRecords.filter(h => h.type === 'Treatment').length;
-
-  // Calculate breed distribution
-  const breedDistribution = animals.reduce((acc, animal) => {
-    const breedName = animal.breed?.name || 'Unknown';
-    acc[breedName] = (acc[breedName] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  return {
-    overview: {
-      totalAnimals,
-      activeAnimals,
-      totalPastures,
-      averageWeight: Math.round(averageWeight),
-      monthlyRevenue,
-      monthlyCosts,
-      monthlyProfit: monthlyRevenue - monthlyCosts
-    },
-    financial: {
-      monthlyRevenue,
-      monthlyCosts,
-      monthlyProfit: monthlyRevenue - monthlyCosts,
-      yearlyRevenue,
-      yearlyCosts,
-      yearlyProfit: yearlyRevenue - yearlyCosts,
-      trends: eventTrends
-    },
-    pastures: {
-      analytics: pastureAnalytics,
-      totalCapacity: pastures.reduce((sum, p) => sum + (p.maxCapacity || 0), 0),
-      averageUtilization: pastureAnalytics.length > 0 
-        ? pastureAnalytics.reduce((sum, p) => sum + p.utilizationRate, 0) / pastureAnalytics.length
-        : 0
-    },
-    health: {
-      vaccinationCount,
-      treatmentCount,
-      healthScore: Math.max(0, 100 - (treatmentCount / Math.max(activeAnimals, 1)) * 10)
-    },
-    demographics: {
-      breedDistribution,
-      ageDistribution: {
-        calves: animals.filter(a => {
-          const ageInMonths = (now.getTime() - a.dateOfBirth.getTime()) / (1000 * 60 * 60 * 24 * 30);
-          return ageInMonths < 12;
-        }).length,
-        yearlings: animals.filter(a => {
-          const ageInMonths = (now.getTime() - a.dateOfBirth.getTime()) / (1000 * 60 * 60 * 24 * 30);
-          return ageInMonths >= 12 && ageInMonths < 24;
-        }).length,
-        adults: animals.filter(a => {
-          const ageInMonths = (now.getTime() - a.dateOfBirth.getTime()) / (1000 * 60 * 60 * 24 * 30);
-          return ageInMonths >= 24;
-        }).length
-      },
-      sexDistribution: {
-        male: animals.filter(a => a.sex === 'Male').length,
-        female: animals.filter(a => a.sex === 'Female').length
-      }
-    }
-  };
-}
+};

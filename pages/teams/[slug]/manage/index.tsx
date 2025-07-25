@@ -231,15 +231,23 @@ export default function ManageIndex() {
             primaryColor={primaryColor || undefined}
             gridData={[
               { title: "Total events", value: stats.events?.total || 0 },
-              { title: "Health events", value: stats.events?.byType?.HEALTH || 0 },
-              { title: "Breeding events", value: stats.events?.byType?.BREEDING || 0 },
-              { title: "Movement events", value: stats.events?.byType?.MOVEMENT || 0 },
+              { title: "Health events", value: stats.events?.byType?.VACCINATION + stats.events?.byType?.TREATMENT + stats.events?.byType?.ILLNESS + stats.events?.byType?.INJURY || 0 },
+              { title: "Breeding events", value: stats.events?.byType?.BREEDING + stats.events?.byType?.CALVING + stats.events?.byType?.PREGNANCY_CHECK || 0 },
+              { title: "Movement events", value: stats.events?.byType?.MOVEMENT + stats.events?.byType?.TRANSFER || 0 },
               { 
                 title: "Other events", 
                 value: (stats.events?.total || 0)
-                  - (stats.events?.byType?.HEALTH || 0)
-                  - (stats.events?.byType?.BREEDING || 0)
-                  - (stats.events?.byType?.MOVEMENT || 0)
+                  - (
+                    (stats.events?.byType?.VACCINATION || 0) +
+                    (stats.events?.byType?.TREATMENT || 0) +
+                    (stats.events?.byType?.ILLNESS || 0) +
+                    (stats.events?.byType?.INJURY || 0) +
+                    (stats.events?.byType?.BREEDING || 0) +
+                    (stats.events?.byType?.CALVING || 0) +
+                    (stats.events?.byType?.PREGNANCY_CHECK || 0) +
+                    (stats.events?.byType?.MOVEMENT || 0) +
+                    (stats.events?.byType?.TRANSFER || 0)
+                  )
               },
               { title: "Recent events (7d)", value: stats.events?.recent || 0 },
             ]}

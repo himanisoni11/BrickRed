@@ -313,7 +313,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         description: (event.diagnosis || event.notes || '') // ensure description is always a string
       }));
     
-    // Weight records by type - need to adapt as weightRecord doesn't have a recordType field
     // Instead, we'll categorize by weight ranges or another method
     const weightTypes = {
       Birth: weightRecords.filter(r => r.weightLbs < 100).length, // Example: classify by weight ranges
@@ -346,26 +345,18 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       const eventDate = new Date(event.eventDate);
       return eventDate >= sevenDaysAgo;
     }).length || 0;
-    
-    // Count events by type with improved error handling
+
+    // Count events by type using AnimalEventType from schema
     const eventsByType: { [key in AnimalEventType]?: number } = {};
-    
-    // Initialize all event types with 0 to ensure they exist in the result
     Object.values(AnimalEventType).forEach(type => {
       eventsByType[type] = 0;
     });
-    
-    // Then count actual events
     if (Array.isArray(animalEvents)) {
       animalEvents.forEach(event => {
         if (event && event.eventType) {
-          try {
-            const eventType = event.eventType as AnimalEventType;
-            if (Object.values(AnimalEventType).includes(eventType)) {
-              eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
-            }
-          } catch (err) {
-            console.error('Error processing event type:', event.eventType);
+          const eventType = event.eventType as AnimalEventType;
+          if (Object.values(AnimalEventType).includes(eventType)) {
+            eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
           }
         }
       });
@@ -419,7 +410,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       events: {
         total: Array.isArray(animalEvents) ? animalEvents.length : 0,
         recent: recentEvents,
-        byType: eventsByType
+        byType: eventsByType // <-- now correctly populated
       }
     };
     
