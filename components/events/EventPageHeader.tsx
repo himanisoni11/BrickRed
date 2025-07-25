@@ -5,23 +5,27 @@ import PageHeader from 'components/shared/PageHeader';
 interface EventPageHeaderProps {
   teamSlug: string;
   onAddEvent: () => void;
+  isBatchMode?: boolean; // Add prop
 }
 
 const EventPageHeader: React.FC<EventPageHeaderProps> = ({
   teamSlug,
-  onAddEvent
+  onAddEvent,
+  isBatchMode = false // Default to false
 }) => {
   return (
     <PageHeader
       title="Animal Events"
       backUrl={`/teams/${teamSlug}/manage`}
     >
-      <ButtonFromTheme
-        size="md"
-        onClick={onAddEvent}
-      >
-        + Add New Event
-      </ButtonFromTheme>
+      {!isBatchMode && (
+        <ButtonFromTheme
+          size="md"
+          onClick={onAddEvent}
+        >
+          + Add New Event
+        </ButtonFromTheme>
+      )}
     </PageHeader>
   );
 };

@@ -40,9 +40,10 @@ const EventTable: React.FC<EventTableProps> = ({
     'Date',
     'Type',
     'Animal',
-    'Pasture',
+    // 'Pasture', // Removed
     'Notes',
     'Cost',
+    'Batch ID',
     'Actions'
   ];
 
@@ -50,16 +51,17 @@ const EventTable: React.FC<EventTableProps> = ({
   const totalPages = meta && meta.limit ? Math.ceil(meta.total / meta.limit) : 0;
   const currentPage = meta && meta.limit ? Math.floor(meta.offset / meta.limit) + 1 : 1;
 
-  // Prepare table body for Table component
+  // Prepare table body for Table component, now with batchId column
   const body = events.map((event: any) => ({
     id: event.id,
     cells: [
       { text: formatDate(event.eventDate) },
       { text: event.eventType },
       { text: event.animal?.name || event.animalId || '-' },
-      { text: event.pasture?.name || event.pastureId || '-' },
+      // { text: event.pasture?.name || event.pastureId || '-' }, // Removed
       { text: event.notes || '-' },
       { text: event.cost != null ? `$${event.cost}` : '-' },
+      { text: event.batchEvent && event.batchEvent.id ? event.batchEvent.id : '' },
       {
         actions: [
           {

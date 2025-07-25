@@ -78,6 +78,37 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
     );
   });
 
+  // Download PDF handler
+  const handleDownloadPdf = async () => {
+    if (!animal) return;
+    // Use the same endpoint as animals API, just like pastures
+    const teamId =
+      (animal as any).team?.id ||
+      (animal as any).teamId ||
+      (animal as any).team_slug ||
+      null;
+    if (!teamId) {
+      alert('Team ID not available for this animal.');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/teams/${teamId}/manage/animals?downloadPdf=${animal.id}`);
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Failed to download PDF: ${errorText}`);
+      }
+      const blob = await res.blob();
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.download = `Animal_${animal.tagNumber}_Timeline.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err: any) {
+      alert('Failed to download PDF: ' + (err?.message || 'Unknown error'));
+    }
+  };
+
   return (
     <>
       <input type="checkbox" id={modalId} className="modal-toggle" />
@@ -153,6 +184,14 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
             )}
           </div>
           <div className="modal-action">
+            <button
+              className="btn btn-secondary mr-2"
+              onClick={handleDownloadPdf}
+              disabled={!animal}
+              type="button"
+            >
+              Download PDF
+            </button>
             <button
               className="btn btn-primary"
               onClick={onClose}
