@@ -250,20 +250,20 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     
     // Calculate classification breakdowns
     const byClassification = animals.reduce((acc, animal) => {
-      const classification = animal.classification || 'UNCLASSIFIED';
+      const classification = (animal.classification || 'UNCLASSIFIED').toUpperCase();
       acc[classification] = (acc[classification] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
 
     // Calculate calves breakdown by sex
-    const calves = animals.filter(a => a.classification === 'CALF');
+    const calves = animals.filter(a => (a.classification || '').toUpperCase() === 'CALF');
     const calvesBreakdown = {
       male: calves.filter(a => a.sex === 'Male').length,
       female: calves.filter(a => a.sex === 'Female').length
     };
 
     // Calculate stockers breakdown by sex
-    const stockers = animals.filter(a => a.classification === 'STOCKER');
+    const stockers = animals.filter(a => (a.classification || '').toUpperCase() === 'STOCKER');
     const stockersBreakdown = {
       male: stockers.filter(a => a.sex === 'Male').length,
       female: stockers.filter(a => a.sex === 'Female').length
