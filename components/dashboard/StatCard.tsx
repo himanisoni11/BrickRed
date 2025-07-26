@@ -1,13 +1,10 @@
 import React, { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
 
 interface StatCardProps {
   title: string;
   value: string | number;
-  icon: ReactNode;
   description?: string;
-  linkText?: string;
   linkHref?: string;
   primaryColor?: string;
   onClick?: () => void;
@@ -18,9 +15,7 @@ interface StatCardProps {
 const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
-  icon,
   description,
-  linkText,
   linkHref,
   primaryColor,
   onClick,
@@ -30,29 +25,25 @@ const StatCard: React.FC<StatCardProps> = ({
   const cardContent = (
     <div className="flex justify-between">
       <div>
-        <h3 className="text-sm font-medium text-headerColor">{title}</h3>
+        <h3 className="text-sm font-medium text-textColor">{title}</h3>
         <div className="mt-1">
           <p className="text-2xl font-semibold text-headerColor">{value}</p>
           {description && (
-            <p className="text-xs text-headerColor mt-1">{description}</p>
+            <p className="text-xs text-textColor mt-1">{description}</p>
           )}
         </div>
-      </div>
-      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-transparent text-headerColor">
-        {icon}
       </div>
     </div>
   );
 
-  const linkSection = linkHref && linkText && (
-    <div className="mt-4">
-      <Link 
-        href={linkHref} 
-        className="flex items-center text-sm hover:underline font-medium"
-        style={{ color: primaryColor || '#17355D' }}
+  // Always use "View All" and textColor for the link
+  const bottomRightLink = linkHref && (
+    <div className="flex justify-end mt-4">
+      <Link
+        href={linkHref}
+        className="text-xs font-medium text-textColor"
       >
-        {linkText}
-        <ArrowRightIcon className="h-4 w-4 ml-1" />
+        View All
       </Link>
     </div>
   );
@@ -99,7 +90,7 @@ const StatCard: React.FC<StatCardProps> = ({
         style={cardStyle}
       >
         {cardContent}
-        {linkSection}
+        {bottomRightLink}
       </div>
     );
   }
@@ -110,7 +101,7 @@ const StatCard: React.FC<StatCardProps> = ({
       style={cardStyle}
     >
       {cardContent}
-      {linkSection}
+      {bottomRightLink}
     </div>
   );
 };

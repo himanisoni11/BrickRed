@@ -44,7 +44,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     // --- PDF download support ---
     if (req.query.downloadPdf) {
       const animalId = req.query.downloadPdf as string;
-      // Find the animal and its timeline data (reuse your timeline logic)
+      // Find the animal and its timeline data
       const animal = await prisma.animalHM.findUnique({
         where: { id: animalId },
         include: {
@@ -56,7 +56,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         return res.status(404).json({ error: { message: 'Animal not found.' } });
       }
 
-      // --- Fetch all timeline events using the same logic as useAnimalTimeline (animal-timeline API) ---
+      // --- Fetch all timeline events ---
       // Get health records
       const healthRecords = await prisma.healthRecord.findMany({
         where: { animalId },
@@ -133,7 +133,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         orderBy: { dateOfBirth: 'desc' },
       });
 
-      // Get animal events (AnimalEvent table)
+      // Get animal events
       const animalEvents = await prisma.animalEvent.findMany({
         where: { animalId },
         orderBy: { eventDate: 'asc' },
@@ -146,106 +146,175 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         },
       });
 
-      // Compose timeline events (merge all sources)
-      const timeline: any[] = [
-        // Creation event
-        {
-          date: animal.createdAt.toISOString(),
-          eventType: 'Created',
-          title: 'Animal Created',
-          description: `Animal ${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} was added to the system`,
-        },
-        // Updated event if different from created
-        ...(animal.updatedAt.getTime() !== animal.createdAt.getTime()
-          ? [{
-              date: animal.updatedAt.toISOString(),
-              eventType: 'Updated',
-              title: 'Animal Updated',
-              description: `Animal ${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} was updated`,
-            }]
-          : []),
-        // Health records
-        ...healthRecords.map(record => ({
+      // IMPROVED DEDUPLICATION: Use a Map with fully qualified unique keys
+      const eventsMap = new Map();
+      
+      // Helper to add an event to the map with a consistent unique key
+      const addEvent = (eventType: string, sourceId: string, date: string, event: any) => {
+        // Create a truly unique key that includes both type and source ID
+        const uniqueKey = `${eventType}-${sourceId}`;
+        // Only add if not already in the map
+        if (!eventsMap.has(uniqueKey)) {
+          eventsMap.set(uniqueKey, {
+            id: uniqueKey,
+            ...event
+          });
+        }
+      };
+
+      // Add creation event
+      addEvent('Created', animal.id, animal.createdAt.toISOString(), {
+        date: animal.createdAt.toISOString(),
+        eventType: 'Created',
+        title: 'Animal Created',
+        description: `Animal ${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} was added to the system`,
+      });
+      
+      // Add updated event if different from created
+      if (animal.updatedAt.getTime() !== animal.createdAt.getTime()) {
+        addEvent('Updated', animal.id, animal.updatedAt.toISOString(), {
+          date: animal.updatedAt.toISOString(),
+          eventType: 'Updated',
+          title: 'Animal Updated',
+          description: `Animal ${animal.tagNumber}${animal.name ? ` (${animal.name})` : ''} was updated`,
+        });
+      }
+
+      // Health records
+      healthRecords.forEach(record => {
+        const medicationInfo = record.medication?.name 
+          ? `Medication: ${record.medication.name}` 
+          : '';
+          
+        const description = [
+          record.diagnosis,
+          record.notes,
+          medicationInfo,
+          record.administeredBy ? `Administered by: ${record.administeredBy}` : '',
+          record.withdrawalDate ? `Withdrawal until: ${new Date(record.withdrawalDate).toLocaleDateString()}` : ''
+        ].filter(Boolean).join(' - ');
+        
+        addEvent('HealthRecord', record.id, record.recordDate.toISOString(), {
           date: record.recordDate.toISOString(),
           eventType: 'HealthRecord',
-          title: `Health: ${record.type}`,
-          description: [
-            record.diagnosis,
-            record.notes,
-            record.medication?.name ? `Medication: ${record.medication.name}` : '',
-            record.administeredBy ? `Administered by: ${record.administeredBy}` : '',
-            record.withdrawalDate ? `Withdrawal until: ${new Date(record.withdrawalDate).toLocaleDateString()}` : ''
-          ].filter(Boolean).join(' - '),
+          title: record.medication?.name ? `Health: ${record.type} (${record.medication.name})` : `Health: ${record.type}`,
+          description,
           metadata: record,
-        })),
-        // Medication administered (as separate events)
-        ...healthRecords
-          .filter(record => record.medication?.name)
-          .map(record => ({
+        });
+        
+        // Only add medication event if it has a medication name and is not already added
+        if (record.medication?.name) {
+          addEvent('MedicationAdministered', record.id, record.recordDate.toISOString(), {
             date: record.recordDate.toISOString(),
             eventType: 'MedicationAdministered',
-            title: `Medication: ${record.medication?.name}`,
-            description: `${record.medication?.name} administered${record.administeredBy ? ` by ${record.administeredBy}` : ''}`,
+            title: `Medication: ${record.medication.name}`,
+            description: `${record.medication.name} administered${record.administeredBy ? ` by ${record.administeredBy}` : ''}`,
             metadata: {
               medication: record.medication,
               administeredBy: record.administeredBy,
               withdrawalDate: record.withdrawalDate || null,
             },
-          })),
-        // Weight records
-        ...weightRecords.map(record => ({
+          });
+        }
+      });
+      
+      // Weight records
+      weightRecords.forEach(record => {
+        addEvent('WeightRecord', record.id, record.recordDate.toISOString(), {
           date: record.recordDate.toISOString(),
           eventType: 'WeightRecord',
           title: 'Weight Recorded',
           description: `${record.weightLbs} lbs${record.notes ? ` - ${record.notes}` : ''}`,
           metadata: record,
-        })),
-        // Breeding records
-        ...breedingRecords.map(record => {
-          let title = '';
-          let description = '';
-          if (record.cow.id === animalId) {
-            title = record.calvingDate ? 'Calving' : 'Breeding';
-            description = record.calvingDate
-              ? `Calved${record.calf ? ` - Calf: ${record.calf.tagNumber}` : ''}`
-              : `Bred with ${record.sire.tagNumber}${record.sire.name ? ` (${record.sire.name})` : ''}`;
-            if (record.breedingType) description += ` - Type: ${record.breedingType}`;
-            if (record.calvingEase) description += ` - Calving ease: ${record.calvingEase}`;
-          } else if (record.sire.id === animalId) {
-            title = 'Breeding (as Sire)';
-            description = `Bred with ${record.cow.tagNumber}${record.cow.name ? ` (${record.cow.name})` : ''}`;
-          } else if (record.calf?.id === animalId) {
-            title = 'Birth';
-            description = `Born to ${record.cow.tagNumber}${record.cow.name ? ` (${record.cow.name})` : ''}`;
+        });
+      });
+      
+      // Breeding records
+      breedingRecords.forEach(record => {
+        let title = '';
+        let description = '';
+        
+        if (record.cow.id === animalId) {
+          title = record.calvingDate ? 'Calving' : 'Breeding';
+          description = record.calvingDate 
+            ? `Calved${record.calf ? ` - Calf: ${record.calf.tagNumber}` : ''}`
+            : `Bred with ${record.sire.tagNumber}${record.sire.name ? ` (${record.sire.name})` : ''}`;
+            
+          if (record.breedingType) {
+            description += ` - Type: ${record.breedingType}`;
           }
-          return {
-            date: (record.calvingDate || record.breedingDate).toISOString(),
-            eventType: 'BreedingRecord',
-            title,
-            description,
-            metadata: record,
-          };
-        }),
-        // Offspring events
-        ...offspring.map(child => ({
+          
+          if (record.calvingEase) {
+            description += ` - Calving ease: ${record.calvingEase}`;
+          }
+        } else if (record.sire.id === animalId) {
+          title = 'Breeding (as Sire)';
+          description = `Bred with ${record.cow.tagNumber}${record.cow.name ? ` (${record.cow.name})` : ''}`;
+        } else if (record.calf?.id === animalId) {
+          title = 'Birth';
+          description = `Born to ${record.cow.tagNumber}${record.cow.name ? ` (${record.cow.name})` : ''}`;
+        }
+        
+        const eventDate = (record.calvingDate || record.breedingDate).toISOString();
+        
+        addEvent('BreedingRecord', record.id, eventDate, {
+          date: eventDate,
+          eventType: 'BreedingRecord',
+          title,
+          description,
+          metadata: record,
+        });
+      });
+      
+      // Offspring events
+      offspring.forEach(child => {
+        addEvent('Offspring', child.id, child.dateOfBirth.toISOString(), {
           date: child.dateOfBirth.toISOString(),
           eventType: 'Offspring',
           title: child.damId === animalId ? 'Calf Born' : 'Sired Calf',
           description: `${child.damId === animalId ? 'Gave birth to' : 'Sired'} calf ${child.tagNumber}${child.name ? ` (${child.name})` : ''}`,
           metadata: child,
-        })),
-        // AnimalEvent table events (StatusChange, ClassificationChange, PastureChange, HerdChange, ParentageUpdate, etc.)
-        ...animalEvents.map(ev => ({
-          date: ev.eventDate.toISOString(),
-          eventType: ev.eventType,
-          title: ev.eventType,
-          description: ev.notes || '',
-          metadata: ev.metadata,
-        })),
-      ];
+        });
+      });
+      
+      // Animal events from AnimalEvent table - with improved duplicate detection
+      animalEvents.forEach(ev => {
+        // Skip events that are already captured by more specific event types
+        const eventDate = ev.eventDate.toISOString();
+        const dateStr = eventDate.substring(0, 10); // Date part only for comparison
+        
+        // Check if this event is already covered by a more specific event
+        const isDuplicate = 
+          // Health/Vaccination/Treatment records on the same day
+          ((ev.eventType === 'VACCINATION' || ev.eventType === 'TREATMENT') && 
+            healthRecords.some(hr => hr.recordDate.toISOString().substring(0, 10) === dateStr)) ||
+          // Weight records on the same day
+          (ev.eventType === 'WEIGHT' && 
+            weightRecords.some(wr => wr.recordDate.toISOString().substring(0, 10) === dateStr)) ||
+          // Breeding or calving records on the same day
+          ((ev.eventType === 'BREEDING' || ev.eventType === 'CALVING') && 
+            breedingRecords.some(br => 
+              (br.breedingDate.toISOString().substring(0, 10) === dateStr ||
+              (br.calvingDate && br.calvingDate.toISOString().substring(0, 10) === dateStr))));
 
-      // Sort all events by date ascending (oldest first)
-      timeline.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        if (!isDuplicate) {
+          addEvent(String(ev.eventType), ev.id, eventDate, {
+            date: eventDate,
+            eventType: String(ev.eventType),
+            title: String(ev.eventType),
+            description: ev.notes || '',
+            metadata: ev.metadata,
+          });
+        }
+      });
+
+      // Convert Map to array and sort by date
+      const timeline = Array.from(eventsMap.values()).sort((a, b) => 
+        new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+
+      // Sort all events by date (newest first instead of oldest first)
+      timeline.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
       const pdfData = {
         tagNumber: animal.tagNumber,
