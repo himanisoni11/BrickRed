@@ -81,17 +81,14 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
   // Download PDF handler
   const handleDownloadPdf = async () => {
     if (!animal) return;
-    // Use the same endpoint as animals API, just like pastures
-    const teamId =
-      (animal as any).team?.id ||
-      (animal as any).teamId ||
-      (animal as any).team_slug ||
-      null;
+    // Use various ways to find the team ID
+    const teamId = (animal as any).team?.id || (animal as any).teamId || (animal as any).team_slug || null;
     if (!teamId) {
       alert('Team ID not available for this animal.');
       return;
     }
     try {
+      // Use the original animals endpoint with downloadPdf parameter
       const res = await fetch(`/api/teams/${teamId}/manage/animals?downloadPdf=${animal.id}`);
       if (!res.ok) {
         const errorText = await res.text();

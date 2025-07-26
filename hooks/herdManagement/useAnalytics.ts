@@ -1,81 +1,17 @@
 import useSWR from 'swr';
 
-export interface AnalyticsData {
-  overview: {
-    totalAnimals: number;
-    activeAnimals: number;
-    totalPastures: number;
-    averageWeight: number;
-    monthlyRevenue: number;
-    monthlyCosts: number;
-    monthlyProfit: number;
-  };
-  financial: {
-    monthlyRevenue: number;
-    monthlyCosts: number;
-    monthlyProfit: number;
-    yearlyRevenue: number;
-    yearlyCosts: number;
-    yearlyProfit: number;
-    trends: Array<{
-      month: string;
-      purchases: number;
-      sales: number;
-      births: number;
-      treatments: number;
-      revenue: number;
-      costs: number;
-    }>;
-  };
-  pastures: {
-    analytics: Array<{
-      id: string;
-      name: string;
-      currentAnimals: number;
-      maxCapacity: number;
-      utilizationRate: number;
-      sizeAcres: number;
-    }>;
-    totalCapacity: number;
-    averageUtilization: number;
-  };
-  health: {
-    vaccinationCount: number;
-    treatmentCount: number;
-    healthScore: number;
-  };
-  demographics: {
-    breedDistribution: Record<string, number>;
-    ageDistribution: {
-      calves: number;
-      yearlings: number;
-      adults: number;
-    };
-    sexDistribution: {
-      male: number;
-      female: number;
-    };
-  };
-}
-
 export function useAnalytics(teamSlug: string) {
   const fetcher = (url: string) =>
     fetch(url)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`API error: ${res.status}`);
-        }
-        return res.json();
-      })
-      .then((res) => res.data || res);
+      .then((res) => res.json())
+      .then((res) => res.data);
 
-  const { data, error, mutate, isLoading } = useSWR<AnalyticsData>(
+  const { data, error, isLoading } = useSWR(
     teamSlug ? `/api/teams/${teamSlug}/manage/analytics` : null,
     fetcher,
     {
       revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      dedupingInterval: 60000, // Cache for 1 minute like useDashboardStats
+      dedupingInterval: 60000,
     }
   );
 
@@ -83,8 +19,37 @@ export function useAnalytics(teamSlug: string) {
     analytics: data,
     isLoading,
     isError: !!error,
-    error,
-    mutate,
   };
 }
 
+export interface AnalyticsData {
+  breeding: {
+    total: number;
+    confirmedPregnancies: number;
+  };
+  health: {
+    total: number;
+    vaccinations: number;
+    treatmentCount: number;
+    healthScore: number;
+  };
+  weights: {
+    birthWeight: number;
+    weaningWeight: number;
+    yearlingWeight: number;
+  };
+  events: {
+    total: number;
+    health: number;
+    breeding: number;
+    movement: number;
+    other: number;
+  };
+  medications: {
+    total: number;
+    inStock: number;
+    lowStock: number;
+    outOfStock: number;
+    expired: number;
+  };
+}

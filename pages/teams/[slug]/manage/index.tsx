@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -7,6 +7,9 @@ import useColors from 'hooks/useColors';
 import StatCard from 'components/dashboard/StatCard';
 import SummaryCard from 'components/dashboard/SummaryCard';
 import RecentActivityCard from 'components/dashboard/RecentActivityCard';
+import DropdownFilter from 'components/dashboard/DropdownFilter';
+import ListCard from 'components/dashboard/ListCard';
+import ExtendedListCard from 'components/dashboard/ExtendedListCard';
 import { 
   BeakerIcon, 
   DocumentTextIcon, 
@@ -15,6 +18,7 @@ import {
   MapPinIcon,
   ChartBarIcon,
   CalendarIcon, // Add calendar icon for events
+  ArrowDownTrayIcon
 } from '@heroicons/react/24/outline';
 import { Loading } from '@/components/shared';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
@@ -36,6 +40,22 @@ export default function ManageIndex() {
     return new Date(dateString).toLocaleDateString();
   };
 
+  // Format date for display (top right)
+  const formatHeaderDate = () => {
+    const now = new Date();
+    const day = now.getDate().toString().padStart(2, '0');
+    const month = now.toLocaleString('default', { month: 'long' });
+    const year = now.getFullYear();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return `Today ${day} ${month} ${year}, ${hours}:${minutes} ${ampm}`;
+  };
+
+  // Dropdown state for filtering
+  const [filter, setFilter] = useState<string>('ALL'); // <-- Change type to string
+
   // Loading state
   if (isLoading || !stats) {
     return (
@@ -43,13 +63,45 @@ export default function ManageIndex() {
     );
   }
 
-  // Get recent health activities
+  // Dropdown options
+  const filterOptions = [
+    { value: 'ALL', label: 'All' },
+    { value: 'CALVES', label: 'Calves', sub: '(Steer, Heifer)' },
+    { value: 'STOCKERS', label: 'Stockers', sub: '(Steer, Heifer)' },
+  ];
+
+  // Filtered stats for StatCards
+  let filteredStats = stats;
+  if (filter === 'CALVES') {
+    filteredStats = {
+      ...stats,
+      animals: {
+        ...stats.animals,
+        total: stats.animals.byClassification?.CALF || 0,
+        activeCount: stats.animals.calvesBreakdown?.active || 0,
+        maleCount: stats.animals.calvesBreakdown?.male || 0,
+        femaleCount: stats.animals.calvesBreakdown?.female || 0,
+      },
+    };
+  } else if (filter === 'STOCKERS') {
+    filteredStats = {
+      ...stats,
+      animals: {
+        ...stats.animals,
+        total: stats.animals.byClassification?.STOCKER || 0,
+        activeCount: stats.animals.stockersBreakdown?.active || 0,
+        maleCount: stats.animals.stockersBreakdown?.male || 0,
+        femaleCount: stats.animals.stockersBreakdown?.female || 0,
+      },
+    };
+  }
+
+  // Get recent health activities for ExtendedListCard
   const healthActivities = stats.health.recentHealthEvents.map(record => ({
-    id: record.id,
+    icon: <HeartIcon className="w-5 h-5 text-headerColor" />,
     title: record.recordType || 'Health Record',
+    subtitle: record.description,
     date: formatDate(record.date),
-    icon: <HeartIcon className="w-5 h-5 text-headerColor relative top-2" />,
-    description: record.description
   }));
 
   // Handler for adding new animal
@@ -70,26 +122,44 @@ export default function ManageIndex() {
     router.push(`/teams/${slug}/manage/medications`);
   };
 
+  // Handler for export report button
+  const handleExportReport = () => {
+    // Implement export logic here
+    alert('Export Report clicked!');
+  };
+
   return (
     <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
-      {/* Header section */}
-      <PageHeader title="Herd Management">
-        <ButtonFromTheme 
-          size="md"
-          onClick={handleAddAnimal}
-        >
-          + Add New Animal
-        </ButtonFromTheme>
-      </PageHeader>
-      
+      {/* Header row with title, filter, date, and export button */}
+      <div className="flex items-center gap-4 mb-4">
+        <PageHeader title="Herd Management" />
+        <DropdownFilter
+          filter={filter}
+          setFilter={setFilter}
+          options={filterOptions}
+          primaryColor={primaryColor || undefined}
+        />
+        <div className="flex-1" />
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-headerColor font-medium">
+            {formatHeaderDate()}
+          </span>
+          <button
+            className="flex items-center gap-2 px-4 py-2 border border-borderColor rounded-lg bg-white text-headerColor text-sm font-medium hover:bg-gray-50 transition"
+            onClick={handleExportReport}
+          >
+            <ArrowDownTrayIcon className="w-5 h-5" />
+            Export Report
+          </button>
+        </div>
+      </div>
+
       {/* Stats Overview - Using minimal colors and professional icons */}
       <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatCard 
           title="Total Animals"
-          value={stats.animals.total}
-          icon={<TbHorse  className="h-5 w-5" />}
-          description={`${stats.animals.activeCount} active animals`}
-          linkText="View all animals"
+          value={filteredStats.animals.total}
+          description={`${filteredStats.animals.activeCount} active animals`}
           linkHref={`/teams/${slug}/manage/animals`}
           primaryColor={primaryColor || undefined}
           clickable
@@ -99,8 +169,7 @@ export default function ManageIndex() {
         
         <StatCard 
           title="Male/Female"
-          value={`${stats.animals.maleCount} / ${stats.animals.femaleCount}`}
-          icon={<ChartBarIcon className="h-5 w-5" />}
+          value={`${filteredStats.animals.maleCount} / ${filteredStats.animals.femaleCount}`}
           description="Male / Female ratio"
           linkHref={`/teams/${slug}/manage/animals`}
           primaryColor={primaryColor || undefined}
@@ -109,10 +178,8 @@ export default function ManageIndex() {
         
         <StatCard 
           title="Upcoming Births"
-          value={stats.breeding.upcomingBirths.length}
-          icon={<HeartIcon className="h-5 w-5" />}
+          value={filteredStats.breeding.upcomingBirths.length}
           description="Expected in next 30 days"
-          linkText="View breeding records"
           linkHref={`/teams/${slug}/manage/breeding-records`}
           primaryColor={primaryColor || undefined}
           clickable
@@ -121,11 +188,9 @@ export default function ManageIndex() {
         />
         
         <StatCard 
-          title="Low Medication Stock"
-          value={stats.medications.lowMedications.length}
-          icon={<BeakerIcon className="h-5 w-5" />}
+          title="Medications"
+          value={filteredStats.medications.total}
           description="Items need restocking"
-          linkText="View medications"
           linkHref={`/teams/${slug}/manage/medications`}
           primaryColor={primaryColor || undefined}
           clickable
@@ -134,292 +199,150 @@ export default function ManageIndex() {
         />
       </div>
       
-      <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
-        {/* Left Column: 2/3 width */}
-        <div className="lg:col-span-2 space-y-8">
+      <div style={{ marginBottom: '2rem' }} />
+
+      {/* Change grid to 4 columns, left spans 3, right spans 1 */}
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-4">
+        {/* Left Column: 3/4 width */}
+        <div className="lg:col-span-3 space-y-8">
           {/* Herds Overview */}
           <SummaryCard 
-            title="Herds Overview" 
-            icon={<PiBarn className="h-5 w-5 text-gray-600" />}
+            title="Herd Overview"
+            subtitle="Defect count over time by product type"
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/herds`}
             primaryColor={primaryColor || undefined}
-          >
-            <div className="grid grid-cols-3 gap-4">
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Total animals</span>
-                <span className="font-medium text-lg">{stats.animals.total}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Active animals</span>
-                <span className="font-medium text-lg">{stats.animals.activeCount}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Female animals</span>
-                <span className="font-medium text-lg">{stats.animals.femaleCount}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Male animals</span>
-                <span className="font-medium text-lg">{stats.animals.maleCount}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Male Breeds</span>
-                <span className="font-medium text-lg">{stats.breeds.total}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Total herd</span>
-                <span className="font-medium text-lg">{stats.herds.total}</span>
-              </div>
-            </div>
-          </SummaryCard>
+            gridData={[
+              { title: "Total Animals", value: stats.animals.total },
+              { title: "Active Animals", value: stats.animals.activeCount },
+              { title: "Female Animals", value: stats.animals.femaleCount },
+              { title: "Male Animals", value: stats.animals.maleCount },
+              { title: "Male Breeds", value: stats.breeds.total },
+              { title: "Total Herds", value: stats.herds.total },
+            ]}
+          />
 
           {/* Events Summary Card */}
           <SummaryCard 
-            title="Events" 
-            icon={<CalendarIcon className="h-5 w-5 text-gray-600" />}
+            title="Events"
+            subtitle="Defect count over time by product type"
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/events`}
             primaryColor={primaryColor || undefined}
-          >
-            <div className="grid grid-cols-3 gap-4">
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Total events</span>
-                <span className="font-medium text-lg">{stats.events?.total || 0}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Health events</span>
-                <span className="font-medium text-lg">{stats.events?.byType?.HEALTH || 0}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Breeding events</span>
-                <span className="font-medium text-lg">{stats.events?.byType?.BREEDING || 0}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Movement events</span>
-                <span className="font-medium text-lg">{stats.events?.byType?.MOVEMENT || 0}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Other events</span>
-                <span className="font-medium text-lg">
-                  {
-                    (stats.events?.total || 0)
-                    - (stats.events?.byType?.HEALTH || 0)
-                    - (stats.events?.byType?.BREEDING || 0)
-                    - (stats.events?.byType?.MOVEMENT || 0)
-                  }
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs text-headerColor">Recent events (7d)</span>
-                <span className="font-medium text-lg">{stats.events?.recent || 0}</span>
-              </div>
-            </div>
-          </SummaryCard>
-
-          {/* 2 animal classification cards in a row, each 1/2 width */}
-          <div className="grid gap-8 grid-cols-1 sm:grid-cols-2">
-            {/* Calves */}
-            <SummaryCard 
-              title="Calves" 
-              icon={<TbHorse className="h-5 w-5 text-gray-600" />}
-              primaryActionLabel="View All"
-              primaryActionHref={`/teams/${slug}/manage/calves`}
-              primaryColor={primaryColor || undefined}
-            >
-              <div className="space-y-3">
-                <div className="flex justify-between pb-2 border-b border-borderColor">
-                  <span className="text-sm text-textColor">Total calves</span>
-                  <span className="font-medium">{stats.animals.byClassification?.CALF || 0}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Male calves</span>
-                    <span className="font-medium">{stats.animals.calvesBreakdown?.male || 0}</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Female calves</span>
-                    <span className="font-medium">{stats.animals.calvesBreakdown?.female || 0}</span>
-                  </div>
-                </div>
-              </div>
-            </SummaryCard>
-            
-            {/* Stockers */}
-            <SummaryCard 
-              title="Stockers" 
-              icon={<TbHorse className="h-5 w-5 text-gray-600" />}
-              primaryActionLabel="View All"
-              primaryActionHref={`/teams/${slug}/manage/stockers`}
-              primaryColor={primaryColor || undefined}
-            >
-              <div className="space-y-3">
-                <div className="flex justify-between pb-2 border-b border-borderColor">
-                  <span className="text-sm text-textColor">Total stockers</span>
-                  <span className="font-medium">{stats.animals.byClassification?.STOCKER || 0}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Male stockers</span>
-                    <span className="font-medium">{stats.animals.stockersBreakdown?.male || 0}</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Female stockers</span>
-                    <span className="font-medium">{stats.animals.stockersBreakdown?.female || 0}</span>
-                  </div>
-                </div>
-              </div>
-            </SummaryCard>
-          </div>
+            gridData={[
+              { title: "Total events", value: stats.events?.total || 0 },
+              { title: "Health events", value: stats.events?.byType?.VACCINATION + stats.events?.byType?.TREATMENT + stats.events?.byType?.ILLNESS + stats.events?.byType?.INJURY || 0 },
+              { title: "Breeding events", value: stats.events?.byType?.BREEDING + stats.events?.byType?.CALVING + stats.events?.byType?.PREGNANCY_CHECK || 0 },
+              { title: "Movement events", value: stats.events?.byType?.MOVEMENT + stats.events?.byType?.TRANSFER || 0 },
+              { 
+                title: "Other events", 
+                value: (stats.events?.total || 0)
+                  - (
+                    (stats.events?.byType?.VACCINATION || 0) +
+                    (stats.events?.byType?.TREATMENT || 0) +
+                    (stats.events?.byType?.ILLNESS || 0) +
+                    (stats.events?.byType?.INJURY || 0) +
+                    (stats.events?.byType?.BREEDING || 0) +
+                    (stats.events?.byType?.CALVING || 0) +
+                    (stats.events?.byType?.PREGNANCY_CHECK || 0) +
+                    (stats.events?.byType?.MOVEMENT || 0) +
+                    (stats.events?.byType?.TRANSFER || 0)
+                  )
+              },
+              { title: "Recent events (7d)", value: stats.events?.recent || 0 },
+            ]}
+          />
 
           {/* 3 records summary cards in a row, each 1/3 width */}
           <div className="grid gap-8 grid-cols-1 sm:grid-cols-3">
             {/* Breeding Records */}
-            <SummaryCard 
-              title="Breeding Records" 
-              icon={<DocumentTextIcon className="h-5 w-5 text-gray-600" />}
+            <ListCard
+              title="Breeding Records"
               primaryActionLabel="View All"
               primaryActionHref={`/teams/${slug}/manage/breeding-records`}
-              primaryColor={primaryColor || undefined}
-            >
-              <div className="space-y-3">
-                <div className="flex justify-between pb-2 border-b border-borderColor">
-                  <span className="text-sm text-textColor">Total records</span>
-                  <span className="font-medium">{stats.breeding.total}</span>
-                </div>
-                <div className="flex justify-between pb-2">
-                  <span className="text-sm text-textColor">Confirmed pregnancies</span>
-                  <span className="font-medium">{stats.breeding.confirmedPregnancies}</span>
-                </div>
-              </div>
-            </SummaryCard>
-            
+              items={[
+                { label: "Total Records", value: stats.breeding.total },
+                { label: "Confirmed Pregnancies", value: stats.breeding.confirmedPregnancies }
+              ]}
+            />
             {/* Health Records */}
-            <SummaryCard 
-              title="Health Records" 
-              icon={<HeartIcon className="h-5 w-5 text-gray-600" />}
+            <ListCard
+              title="Health Records"
               primaryActionLabel="View All"
               primaryActionHref={`/teams/${slug}/manage/health-records`}
-              primaryColor={primaryColor || undefined}
-            >
-              <div className="space-y-3">
-                <div className="flex justify-between pb-2 border-b border-borderColor">
-                  <span className="text-sm text-textColor">Total records</span>
-                  <span className="font-medium">{stats.health.total}</span>
-                </div>
-                <div className="flex justify-between pb-2 border-b border-borderColor">
-                  <span className="text-sm text-textColor">Vaccinations</span>
-                  <span className="font-medium">{stats.health.vaccinations}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-textColor">Recent treatments</span>
-                  <span className="font-medium">{stats.health.recentTreatments}</span>
-                </div>
-              </div>
-            </SummaryCard>
-            
+              items={[
+                { label: "Total Records", value: stats.health.total },
+                { label: "Vaccinations", value: stats.health.vaccinations },
+                { label: "Recent Treatments", value: stats.health.recentTreatments }
+              ]}
+            />
             {/* Weight Records */}
-            <SummaryCard 
-              title="Weight Records" 
-              icon={<ScaleIcon className="h-5 w-5 text-gray-600" />}
+            <ListCard
+              title="Weight Records"
               primaryActionLabel="View All"
               primaryActionHref={`/teams/${slug}/manage/weight-records`}
-              primaryColor={primaryColor || undefined}
-            >
-              <div className="space-y-3">
-                <div className="flex justify-between pb-2 border-b border-borderColor">
-                  <span className="text-sm text-textColor">Total weight records</span>
-                  <span className="font-medium">{stats.weights.total}</span>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Birth weights</span>
-                    <span className="font-medium">{stats.weights.byType.Birth}</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Weaning weights</span>
-                    <span className="font-medium">{stats.weights.byType.Weaning}</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Yearling weights</span>
-                    <span className="font-medium">{stats.weights.byType.Yearling}</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs text-headerColor">Standard weights</span>
-                    <span className="font-medium">{stats.weights.byType.Standard}</span>
-                  </div>
-                </div>
-              </div>
-            </SummaryCard>
+              items={[
+                { label: "Total Weight", value: stats.weights.total },
+                { label: "Weaning Weights", value: stats.weights.byType.Weaning },
+                { label: "Yearling Weights", value: stats.weights.byType.Yearling },
+                { label: "Standard Weights", value: stats.weights.byType.Standard }
+              ]}
+            />
           </div>
         </div>
         
-        {/* Right Column: 1/3 width */}
-        <div className="space-y-8">
-          {/* Recent Activities */}
-          <RecentActivityCard
+        {/* Right Column: 1/4 width */}
+        <div className="space-y-4">
+          {/* Recent Health Events - use ExtendedListCard */}
+          <ExtendedListCard
             title="Recent Health Events"
-            activities={healthActivities}
-            linkText="View all health records"
-            linkHref={`/teams/${slug}/manage/health-records`}
-            emptyMessage="No recent health events"
-            primaryColor={primaryColor || undefined}
+            primaryActionLabel="View All"
+            primaryActionHref={`/teams/${slug}/manage/health-records`}
+            items={healthActivities}
           />
-          
-          {/* Pasture & Medications */}
-          <SummaryCard 
-            title="Pastures" 
-            icon={<MapPinIcon className="h-5 w-5 text-gray-600" />}
+
+          {/* Pastures */}
+          <ListCard
+            title="Pastures"
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/pastures`}
-            primaryColor={primaryColor || undefined}
-          >
-            <div className="space-y-3">
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Total pastures</span>
-                <span className="font-medium">{stats.pastures.total}</span>
-              </div>
-              {stats.pastures.items && stats.pastures.items.length > 0 ? (
-                stats.pastures.items.map(pasture => (
-                  <div key={pasture.id} className="flex justify-between pb-2 border-b border-borderColor">
-                    <span className="text-sm text-textColor">{pasture.name}</span>
-                    <span className="font-medium">
-                      {pasture.currentCapacity || 0} / {pasture.maxCapacity || '-'}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-sm text-disabledTextColor">No pastures found</p>
-              )}
-            </div>
-          </SummaryCard>
-          
-          <SummaryCard 
-            title="Medications" 
-            icon={<BeakerIcon className="h-5 w-5 text-gray-600" />}
+            items={[
+              { label: "Total Pastures", value: stats.pastures.total },
+              ...(stats.pastures.items && stats.pastures.items.length > 0
+                ? stats.pastures.items.map(pasture => ({
+                    label: pasture.name,
+                    value: pasture.currentCapacity || 0
+                  }))
+                : [
+                    { label: "South Meadows", value: 0 },
+                    { label: "East Posture", value: 0 },
+                    { label: "West Range", value: 0 }
+                  ]
+              )
+            ]}
+          />
+
+          {/* Medications */}
+          <ListCard
+            title="Medications"
             primaryActionLabel="View All"
             primaryActionHref={`/teams/${slug}/manage/medications`}
-            primaryColor={primaryColor || undefined}
-          >
-            <div className="space-y-3">
-              <div className="flex justify-between pb-2 border-b border-borderColor">
-                <span className="text-sm text-textColor">Total medications</span>
-                <span className="font-medium">{stats.medications.total}</span>
-              </div>
-              {stats.medications.lowMedications.length ? (
-                <>
-                  <div className="text-sm font-medium text-gray-700 mb-1">Low Stock Items:</div>
-                  {stats.medications.lowMedications.map(med => (
-                    <div key={med.id} className="flex justify-between pb-2 border-b border-borderColor">
-                      <span className="text-sm text-textColor">{med.name}</span>
-                      <span className="font-medium">{med.inventory} left</span>
-                    </div>
-                  ))}
-                </>
-              ) : (
-                <p className="text-sm text-textColor">All medications adequately stocked</p>
-              )}
-            </div>
-          </SummaryCard>
+            items={[
+              { label: "Total Medications", value: stats.medications.total },
+              ...(stats.medications.lowMedications.length
+                ? stats.medications.lowMedications.map(med => ({
+                    label: med.name,
+                    value: `${med.inventory} left`
+                  }))
+                : []
+              )
+            ]}
+            infoLabel={
+              stats.medications.total > 0
+                ? "All medications adequately stocked"
+                : "Items need restocking"
+            }
+          />
         </div>
       </div>
     </div>

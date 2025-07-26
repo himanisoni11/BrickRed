@@ -250,20 +250,20 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     
     // Calculate classification breakdowns
     const byClassification = animals.reduce((acc, animal) => {
-      const classification = animal.classification || 'UNCLASSIFIED';
+      const classification = (animal.classification || 'UNCLASSIFIED').toUpperCase();
       acc[classification] = (acc[classification] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
 
     // Calculate calves breakdown by sex
-    const calves = animals.filter(a => a.classification === 'CALF');
+    const calves = animals.filter(a => (a.classification || '').toUpperCase() === 'CALF');
     const calvesBreakdown = {
       male: calves.filter(a => a.sex === 'Male').length,
       female: calves.filter(a => a.sex === 'Female').length
     };
 
     // Calculate stockers breakdown by sex
-    const stockers = animals.filter(a => a.classification === 'STOCKER');
+    const stockers = animals.filter(a => (a.classification || '').toUpperCase() === 'STOCKER');
     const stockersBreakdown = {
       male: stockers.filter(a => a.sex === 'Male').length,
       female: stockers.filter(a => a.sex === 'Female').length
@@ -313,7 +313,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         description: (event.diagnosis || event.notes || '') // ensure description is always a string
       }));
     
-    // Weight records by type - need to adapt as weightRecord doesn't have a recordType field
     // Instead, we'll categorize by weight ranges or another method
     const weightTypes = {
       Birth: weightRecords.filter(r => r.weightLbs < 100).length, // Example: classify by weight ranges
@@ -346,26 +345,18 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       const eventDate = new Date(event.eventDate);
       return eventDate >= sevenDaysAgo;
     }).length || 0;
-    
-    // Count events by type with improved error handling
+
+    // Count events by type using AnimalEventType from schema
     const eventsByType: { [key in AnimalEventType]?: number } = {};
-    
-    // Initialize all event types with 0 to ensure they exist in the result
     Object.values(AnimalEventType).forEach(type => {
       eventsByType[type] = 0;
     });
-    
-    // Then count actual events
     if (Array.isArray(animalEvents)) {
       animalEvents.forEach(event => {
         if (event && event.eventType) {
-          try {
-            const eventType = event.eventType as AnimalEventType;
-            if (Object.values(AnimalEventType).includes(eventType)) {
-              eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
-            }
-          } catch (err) {
-            console.error('Error processing event type:', event.eventType);
+          const eventType = event.eventType as AnimalEventType;
+          if (Object.values(AnimalEventType).includes(eventType)) {
+            eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
           }
         }
       });
@@ -419,7 +410,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       events: {
         total: Array.isArray(animalEvents) ? animalEvents.length : 0,
         recent: recentEvents,
-        byType: eventsByType
+        byType: eventsByType // <-- now correctly populated
       }
     };
     
