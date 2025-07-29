@@ -1,8 +1,8 @@
 import React from 'react';
-import { AnalyticsData } from 'hooks/herdManagement/useAnalytics';
+import { FinancialData } from 'hooks/herdManagement/useFinancial';
 
 interface FinancialMetricsProps {
-  analytics?: AnalyticsData;
+  analytics?: FinancialData;
   currency: string;
 }
 
@@ -105,4 +105,3 @@ export default function FinancialMetrics({ analytics, currency }: FinancialMetri
     </div>
   );
 }
-          

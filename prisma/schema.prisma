@@ -233,6 +233,7 @@ model Team {
   herds               Herd[]                 // Add this line for the relation from Team to Herd
   animals             AnimalHM[]             // Add this line for the relation from Team to AnimalHM
   medications         Medication[]           // Medications belong to teams
+  pastures            Pasture[]              // Pastures belong to teams
 
   @@index([billingId])
   @@index([tenantTypeId])
@@ -1014,12 +1015,16 @@ model Pasture {
   name            String  @unique // e.g., "North Field", "Barn Lot"
   description     String? // Add description field
   location        String? // Physical address or description
+  latitude        Float?  // Latitude coordinate for map display
+  longitude       Float?  // Longitude coordinate for map display
   sizeAcres       Float?  // Size of the pasture in acres
   currentCapacity Int?    // Current number of animals
   maxCapacity     Int?    // Maximum capacity of animals
   notes           String? // Additional notes
+  teamId          String  // Associate pasture with team
 
   animals AnimalHM[] // Animals currently in this pasture
+  team    Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -1027,6 +1032,8 @@ model Pasture {
   // Add relations to events
   animalEvents AnimalEvent[]
   batchEvents  BatchEvent[]
+  
+  @@index([teamId])
 }
 
 // Records health-related events for an animal (vaccinations, treatments, illnesses)

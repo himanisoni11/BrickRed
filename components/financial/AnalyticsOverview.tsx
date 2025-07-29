@@ -1,8 +1,8 @@
 import React from 'react';
-import { AnalyticsData } from 'hooks/herdManagement/useAnalytics';
+import { FinancialData } from 'hooks/herdManagement/useFinancial';
 
 interface AnalyticsOverviewProps {
-  analytics?: AnalyticsData;
+  analytics?: FinancialData['overview'];
   currency: string;
 }
 
@@ -30,23 +30,23 @@ export default function AnalyticsOverview({ analytics, currency }: AnalyticsOver
   const cards = [
     {
       title: 'Total Animals',
-      value: analytics.overview.totalAnimals.toString(),
-      subtitle: `${analytics.overview.activeAnimals} active`,
+      value: analytics.totalAnimals.toString(),
+      subtitle: `${analytics.activeAnimals} active`,
     },
     {
       title: 'Total Pastures',
-      value: analytics.overview.totalPastures.toString(),
-      subtitle: `Avg. utilization: ${analytics.pastures.averageUtilization.toFixed(1)}%`,
+      value: analytics.totalPastures.toString(),
+      subtitle: `Avg. utilization: ${analytics.averageUtilization?.toFixed(1) || '0.0'}%`,
     },
     {
       title: 'Average Weight',
-      value: `${analytics.overview.averageWeight} lbs`,
+      value: `${analytics.averageWeight} lbs`,
       subtitle: 'Current herd average',
     },
     {
       title: 'Monthly Profit',
-      value: formatCurrency(analytics.overview.monthlyProfit),
-      subtitle: `Revenue: ${formatCurrency(analytics.overview.monthlyRevenue)}`,
+      value: formatCurrency(analytics.monthlyProfit),
+      subtitle: `Revenue: ${formatCurrency(analytics.monthlyRevenue)}`,
     },
   ];
 

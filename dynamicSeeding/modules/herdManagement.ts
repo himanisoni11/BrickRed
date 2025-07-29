@@ -143,7 +143,7 @@ export async function createBreeds(): Promise<Breed[]> {
 /**
  * Create pastures for cattle
  */
-export async function createPastures(): Promise<Pasture[]> {
+export async function createPastures(teamId: string): Promise<Pasture[]> {
   console.log('Creating pastures...');
   
   const pastures = [] as Pasture[];
@@ -162,7 +162,10 @@ export async function createPastures(): Promise<Pasture[]> {
     } else {
       // Create new pasture
       const newPasture = await prisma.pasture.create({
-        data: pastureData,
+        data: {
+          ...pastureData,
+          teamId,
+        },
       });
       
       pastures.push(newPasture);
@@ -637,7 +640,7 @@ export async function seedHerdManagementData(teamId: string): Promise<any> {
   try {
     // Create basic data
     const breeds = await createBreeds();
-    const pastures = await createPastures();
+    const pastures = await createPastures(teamId);
     const herds = await createHerds(teamId);
     const medications = await createMedications(teamId);
     
