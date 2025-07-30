@@ -17,7 +17,21 @@ const PageHeader: React.FC<PageHeaderProps> = ({ title, backUrl, children }) => 
             <ChevronLeftIcon className="h-6 w-6 text-headerColor" aria-hidden="true" />
           </Link>
         )}
-        <h2 className="text-2xl font-semibold leading-none tracking-tight font-montserrat">
+        <h2
+          className="font-semibold"
+          style={{
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 600,
+            fontSize: '32px',
+            lineHeight: '40px',
+            textAlign: 'left',
+            letterSpacing: '0px',
+            color: '#17355D',
+            opacity: 1,
+            marginBottom: '0px',
+            marginTop: '0px',
+          }}
+        >
           {title}
         </h2>
       </div>

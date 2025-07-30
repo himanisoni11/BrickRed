@@ -235,10 +235,14 @@ model Team {
   medications         Medication[]           // Medications belong to teams
   pastures            Pasture[]              // Pastures belong to teams
 
-  @@index([billingId])
-  @@index([tenantTypeId])
   AnimalEvent AnimalEvent[]
   BatchEvent BatchEvent[]
+
+  BalanceSheetEntry BalanceSheetEntry[]
+  AssetValuation AssetValuation[]
+
+  @@index([billingId])
+  @@index([tenantTypeId])
 }
 
 model TeamMember {
@@ -1260,4 +1264,33 @@ model BatchEvent {
   @@index([eventType])
   @@index([eventDate])
   @@index([pastureId])
+}
+
+model BalanceSheetEntry {
+  id          String   @id @default(cuid())
+  teamId      String
+  type        String   // 'ASSET', 'LIABILITY', 'EQUITY'
+  name        String
+  value       Float
+  description String?
+  date        DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
+}
+
+model AssetValuation {
+  id          String   @id @default(cuid())
+  teamId      String
+  assetType   String   // e.g., 'Cattle', 'Equipment'
+  value       Float
+  source      String?  // e.g., 'USDA', 'Manual'
+  date        DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
 }

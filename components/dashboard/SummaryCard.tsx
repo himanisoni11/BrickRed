@@ -31,18 +31,66 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   primaryColor,
 }) => {
   return (
-    <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg overflow-hidden px-2 py-2">
+    <div
+      style={{
+        background: '#FFFFFF 0% 0% no-repeat padding-box',
+        border: '1px solid #D5D5D5',
+        borderRadius: '8px',
+        opacity: 1,
+        minHeight: '353px',
+        minWidth: '0', // allow responsive width
+        boxSizing: 'border-box',
+      }}
+      className="overflow-hidden px-2 py-2 w-full"
+    >
       <div className="flex justify-between items-start px-4 pt-4 pb-2">
         <div>
-          <h3 className="text-[17px] font-semibold text-headerColor mb-0 leading-tight">{title}</h3>
+          <h3
+            style={{
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 600,
+              fontSize: '20px',
+              lineHeight: '30px',
+              color: '#17355D',
+              marginBottom: 0,
+              letterSpacing: '0px',
+            }}
+            className="mb-0 leading-tight"
+          >
+            {title}
+          </h3>
           {subtitle && (
-            <div className="text-xs text-textColor mt-1">{subtitle}</div>
+            <div
+              style={{
+                textAlign: 'left',
+                letterSpacing: '0px',
+                color: '#5E6C84',
+                opacity: 1,
+                fontSize: '13px',
+                height: '20px',
+              }}
+              className="mt-1"
+            >
+              {subtitle}
+            </div>
           )}
         </div>
         {primaryActionHref && primaryActionLabel && (
           <Link
             href={primaryActionHref}
-            className="text-xs font-medium text-textColor"
+            style={{
+              textAlign: 'left',
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 400,
+              fontSize: '15px',
+              lineHeight: '23px',
+              letterSpacing: '0px',
+              color: '#666666',
+              opacity: 0.7,
+              display: 'inline-block',
+              height: '21px',
+            }}
+            className="font-normal"
           >
             {primaryActionLabel}
           </Link>
@@ -53,22 +101,195 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         {gridData ? (
           <div className="flex w-full">
             <div className="flex flex-col basis-1/3 max-w-1/3 items-start">
-              <div className="text-sm text-textColor mb-1">{gridData[0]?.title}</div>
-              <div className="text-xl font-semibold text-headerColor">{gridData[0]?.value}</div>
-              <div className="mt-6 text-sm text-textColor mb-1">{gridData[3]?.title}</div>
-              <div className="text-xl font-semibold text-headerColor">{gridData[3]?.value}</div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '0px',
+                  color: '#666666',
+                  opacity: 1,
+                  marginBottom: '4px',
+                }}
+              >
+                {gridData[0]?.title}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '35px',
+                  lineHeight: '53px',
+                  letterSpacing: '0px',
+                  color: '#000000',
+                  opacity: 1,
+                }}
+              >
+                {gridData[0]?.value}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '0px',
+                  color: '#666666',
+                  opacity: 1,
+                  marginTop: '24px',
+                  marginBottom: '4px',
+                }}
+              >
+                {gridData[3]?.title}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '35px',
+                  lineHeight: '53px',
+                  letterSpacing: '0px',
+                  color: '#000000',
+                  opacity: 1,
+                }}
+              >
+                {gridData[3]?.value}
+              </div>
             </div>
             <div className="flex flex-col basis-1/3 max-w-1/3 items-center">
-              <div className="w-full text-sm text-textColor mb-1">{gridData[1]?.title}</div>
-              <div className="w-full text-xl font-semibold text-headerColor">{gridData[1]?.value}</div>
-              <div className="mt-6 w-full text-sm text-textColor mb-1">{gridData[4]?.title}</div>
-              <div className="w-full text-xl font-semibold text-headerColor">{gridData[4]?.value}</div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '0px',
+                  color: '#666666',
+                  opacity: 1,
+                  marginBottom: '4px',
+                }}
+                className="w-full"
+              >
+                {gridData[1]?.title}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '35px',
+                  lineHeight: '53px',
+                  letterSpacing: '0px',
+                  color: '#000000',
+                  opacity: 1,
+                }}
+                className="w-full"
+              >
+                {gridData[1]?.value}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '0px',
+                  color: '#666666',
+                  opacity: 1,
+                  marginTop: '24px',
+                  marginBottom: '4px',
+                }}
+                className="w-full"
+              >
+                {gridData[4]?.title}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '35px',
+                  lineHeight: '53px',
+                  letterSpacing: '0px',
+                  color: '#000000',
+                  opacity: 1,
+                }}
+                className="w-full"
+              >
+                {gridData[4]?.value}
+              </div>
             </div>
             <div className="flex flex-col basis-1/3 max-w-1/3 items-end pr-0">
-              <div className="w-full text-sm text-textColor mb-1">{gridData[2]?.title}</div>
-              <div className="w-full text-xl font-semibold text-headerColor">{gridData[2]?.value}</div>
-              <div className="mt-6 w-full text-sm text-textColor mb-1">{gridData[5]?.title}</div>
-              <div className="w-full text-xl font-semibold text-headerColor">{gridData[5]?.value}</div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '0px',
+                  color: '#666666',
+                  opacity: 1,
+                  marginBottom: '4px',
+                }}
+                className="w-full"
+              >
+                {gridData[2]?.title}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '35px',
+                  lineHeight: '53px',
+                  letterSpacing: '0px',
+                  color: '#000000',
+                  opacity: 1,
+                }}
+                className="w-full"
+              >
+                {gridData[2]?.value}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '20px',
+                  lineHeight: '30px',
+                  letterSpacing: '0px',
+                  color: '#666666',
+                  opacity: 1,
+                  marginTop: '24px',
+                  marginBottom: '4px',
+                }}
+                className="w-full"
+              >
+                {gridData[5]?.title}
+              </div>
+              <div
+                style={{
+                  textAlign: 'left',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 500,
+                  fontSize: '35px',
+                  lineHeight: '53px',
+                  letterSpacing: '0px',
+                  color: '#000000',
+                  opacity: 1,
+                }}
+                className="w-full"
+              >
+                {gridData[5]?.value}
+              </div>
             </div>
           </div>
         ) : (
