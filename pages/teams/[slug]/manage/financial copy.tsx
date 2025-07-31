@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { useFinancial } from 'hooks/herdManagement/useFinancial';
+import { useFinancial } from 'hooks/herdManagement/financial/useFinancial';
 import PageHeader from 'components/shared/PageHeader';
 import { Loading } from 'components/shared';
 import AnalyticsOverview from '@/components/financial/AnalyticsOverview';

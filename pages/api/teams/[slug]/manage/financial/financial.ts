@@ -17,6 +17,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         res.status(405).json({ error: { message: `Method ${method} Not Allowed` } });
     }
   } catch (error: any) {
+    // Always return JSON, never HTML
     res.status(error.status || 500).json({ error: { message: error.message || 'Something went wrong' } });
   }
 }
@@ -26,20 +27,25 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     let { slug } = req.query;
     if (Array.isArray(slug)) slug = slug[0];
     if (!slug || typeof slug !== 'string') {
-      return res.status(400).json({ error: { message: 'Team slug is required.' } });
+      res.status(400).json({ error: { message: 'Team slug is required.' } });
+      return;
     }
 
     const teamMember = await throwIfNoTeamAccess(req, res);
-    if (!teamMember)
-      return res.status(401).json({ error: { message: 'Authentication failed.' } });
+    if (!teamMember) {
+      res.status(401).json({ error: { message: 'Authentication failed.' } });
+      return;
+    }
     throwIfNotAllowed(teamMember, 'LOCATION', 'read');
 
     const team = await prisma.team.findUnique({
       where: { slug },
       select: { id: true },
     });
-    if (!team)
-      return res.status(404).json({ error: { message: 'Team not found.' } });
+    if (!team) {
+      res.status(404).json({ error: { message: 'Team not found.' } });
+      return;
+    }
 
     // Fetch financial data
     // This would be replaced with actual financial queries in a real implementation
@@ -228,6 +234,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
     res.status(200).json({ data: { financial } });
   } catch (error: any) {
+    // Always return JSON, never HTML
     res.status(500).json({ error: { message: error.message || 'Internal server error' } });
   }
 };

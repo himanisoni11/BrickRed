@@ -10,7 +10,7 @@ interface PageHeaderProps {
 
 const PageHeader: React.FC<PageHeaderProps> = ({ title, backUrl, children }) => {
   return (
-    <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
+    <div className="flex flex-col md:flex-row justify-between items-center gap-x-6 space-y-3 md:space-y-0">
       <div className="flex items-center space-x-2">
         {backUrl && (
           <Link href={backUrl} className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200">

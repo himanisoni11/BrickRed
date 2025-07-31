@@ -1,10 +1,30 @@
 import useSWR from 'swr';
 
 export function useFinancial(teamSlug: string) {
-  const fetcher = (url: string) =>
-    fetch(url)
-      .then((res) => res.json())
-      .then((res) => res.data?.financial || res.data); // Support both {data: financial} and {data: {financial}}
+  const fetcher = async (url: string) => {
+    const res = await fetch(url);
+    const contentType = res.headers.get('content-type');
+    let data;
+    if (contentType && contentType.includes('application/json')) {
+      data = await res.json();
+    } else {
+      data = await res.text();
+    }
+    if (!res.ok) {
+      // If JSON, try to get error message, else use text
+      if (typeof data === 'object' && data.error?.message) {
+        throw new Error(data.error.message);
+      } else {
+        throw new Error(typeof data === 'string' ? data : 'Unknown error');
+      }
+    }
+    // If JSON, return expected data, else throw error
+    if (typeof data === 'object') {
+      return data?.data?.financial || data?.data || data;
+    } else {
+      throw new Error(data);
+    }
+  };
 
   const { data, error, isLoading } = useSWR(
     teamSlug ? `/api/teams/${teamSlug}/manage/financial` : null,

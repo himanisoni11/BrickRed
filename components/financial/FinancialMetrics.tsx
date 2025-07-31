@@ -1,5 +1,5 @@
 import React from 'react';
-import { FinancialData } from 'hooks/herdManagement/useFinancial';
+import { FinancialData } from 'hooks/herdManagement/financial/useFinancial';
 
 interface FinancialMetricsProps {
   analytics?: FinancialData;

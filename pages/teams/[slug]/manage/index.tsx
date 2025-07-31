@@ -97,12 +97,14 @@ export default function ManageIndex() {
   }
 
   // Get recent health activities for ExtendedListCard
-  const healthActivities = stats.health.recentHealthEvents.map(record => ({
-    icon: <HeartIcon className="w-5 h-5 text-headerColor" />,
-    title: record.recordType || 'Health Record',
-    subtitle: record.description,
-    date: formatDate(record.date),
-  }));
+  const healthActivities = stats.health.recentHealthEvents
+    .slice(0, 6) // Show only the 6 most recent events
+    .map(record => ({
+      icon: <HeartIcon className="w-5 h-5 text-headerColor" />,
+      title: record.recordType || 'Health Record',
+      subtitle: record.description,
+      date: formatDate(record.date),
+    }));
 
   // Handler for adding new animal
   const handleAddAnimal = () => {

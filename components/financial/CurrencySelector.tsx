@@ -18,10 +18,10 @@ export default function CurrencySelector({
   onCurrencyChange,
 }: CurrencySelectorProps) {
   return (
-    <div className="flex items-center space-x-2">
+    <div className="flex items-center gap-2">
       <label
         htmlFor="currency"
-        className="text-sm font-medium text-gray-700 dark:text-gray-300"
+        className="text-sm font-medium text-headerColor"
       >
         Currency:
       </label>
@@ -29,7 +29,7 @@ export default function CurrencySelector({
         id="currency"
         value={selectedCurrency}
         onChange={(e) => onCurrencyChange(e.target.value)}
-        className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        className="px-3 py-2 border border-borderColor rounded-md text-sm bg-surfaceColor text-textColor focus:ring-2 focus:ring-headerColor focus:border-headerColor"
       >
         {currencies.map((currency) => (
           <option key={currency.code} value={currency.code}>
