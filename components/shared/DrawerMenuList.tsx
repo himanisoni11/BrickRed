@@ -28,6 +28,14 @@ import {
   DEFAULT_MENU_DATA
 } from '../../types/menu';
 
+// Menu spacing configuration
+const MENU_SPACING = {
+  betweenItems: 'space-y-2', // Space between menu items (was space-y-1)
+  itemPadding: 'py-1',      // Padding for menu items (was py-0.5)
+  sectionMargin: 'mb-2',    // Margin between sections
+  sectionPadding: 'py-2'    // Padding for section headers (was py-1)
+};
+
 // Add props interface for the component
 interface DrawerMenuListProps {
   onClose?: () => void;
@@ -202,7 +210,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
     
     return (
       <div className="w-full overflow-hidden flex flex-col">
-        <ul className="w-full rounded flex-grow space-y-1">
+        <ul className={`w-full rounded flex-grow ${MENU_SPACING.betweenItems}`}>
           {allItems.map((item, index) => {
             const isActive = isItemActive(item);
             const IconComponent = item.icon;
@@ -254,7 +262,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
             <React.Fragment key={id}>
               {name && (
                 <li
-                  className="text-xs text-textColor dark:text-textColor py-1 px-2 relative cursor-pointer"
+                  className={`text-xs text-textColor dark:text-textColor ${MENU_SPACING.sectionPadding} px-2 relative cursor-pointer ${MENU_SPACING.sectionMargin}`}
                   key={`${id}-name`}
                   onMouseEnter={() => setHoveredSection(id)}
                   onMouseLeave={() => setHoveredSection(null)}
@@ -281,46 +289,48 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
                 <div
                   className={`transition-all duration-200 ${isExpanded ? 'max-h-96' : 'max-h-0'}`}
                 >
-                  {items.map((item) => {
-                    const isActive = isItemActive(item);
-                    const IconComponent = item.icon;
+                  <ul className={MENU_SPACING.betweenItems}>
+                    {items.map((item) => {
+                      const isActive = isItemActive(item);
+                      const IconComponent = item.icon;
 
-                    return (
-                      <li key={`${id}-${item.id}`} className="pl-3">
-                        <Link href={item.href || '#'}
-                          onClick={handleMenuItemClick}
-                        >
-                          <div
-                            className={`flex font-normal ${isActive
-                              ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
-                              : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
-                              } my-0.5 focus:bg-gray-100 focus:outline-none py-0.5 px-2 rounded text-sm gap-2 items-center whitespace-nowrap overflow-hidden`}
-                            style={{
-                              color: isActive ? menuDataValues.secondaryColor : undefined,
-                              borderColor: isActive
-                                ? menuDataValues.secondaryColor
-                                : 'transparent',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.color = menuDataValues.secondaryColor;
-                              e.currentTarget.style.borderColor = menuDataValues.secondaryColor;
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.color = isActive ? menuDataValues.secondaryColor : '';
-                              e.currentTarget.style.borderColor = isActive ? menuDataValues.secondaryColor : 'transparent';
-                            }}
+                      return (
+                        <li key={`${id}-${item.id}`} className="pl-3">
+                          <Link href={item.href || '#'}
+                            onClick={handleMenuItemClick}
                           >
-                            <IconComponent className="w-5 h-5 flex-shrink-0" /> 
-                            <span className="truncate">{item.name}</span>
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
+                            <div
+                              className={`flex font-normal ${isActive
+                                ? 'text-black bg-gray-100 border-r-4 dark:bg-hoverColor shadow-[inset_0px_1px_2px_#0000000F]'
+                                : 'text-textColor dark:text-textColor hover:text-black hover:bg-hoverColor dark:hover:bg-hoverColor hover:border-r-4 hover:shadow-[inset_0px_1px_2px_#0000000F]'
+                                } focus:bg-gray-100 focus:outline-none ${MENU_SPACING.itemPadding} px-2 rounded text-sm gap-2 items-center whitespace-nowrap overflow-hidden`}
+                              style={{
+                                color: isActive ? menuDataValues.secondaryColor : undefined,
+                                borderColor: isActive
+                                  ? menuDataValues.secondaryColor
+                                  : 'transparent',
+                              }}
+                              onMouseEnter={(e) => {
+                                e.currentTarget.style.color = menuDataValues.secondaryColor;
+                                e.currentTarget.style.borderColor = menuDataValues.secondaryColor;
+                              }}
+                              onMouseLeave={(e) => {
+                                e.currentTarget.style.color = isActive ? menuDataValues.secondaryColor : '';
+                                e.currentTarget.style.borderColor = isActive ? menuDataValues.secondaryColor : 'transparent';
+                              }}
+                            >
+                              <IconComponent className="w-5 h-5 flex-shrink-0" /> 
+                              <span className="truncate">{item.name}</span>
+                            </div>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
 
-              {name && <li className="mb-0 m-0" key={`${id}-divider`} />}
+              {name && <li className={`${MENU_SPACING.sectionMargin}`} key={`${id}-divider`} />}
             </React.Fragment>
           );
         })}
