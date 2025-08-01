@@ -17,6 +17,7 @@ import { generateLivestockDetectionData } from './livestockDetections';
 import { seedHerdManagementData } from './herdManagement';
 import { seedLicenseData } from './licenses';
 import { seedAnimalEvents, seedBatchEvents } from './events';
+import { seedFinancialData } from './financial';
 
 /**
  * Seed a Farm tenant with all related data
@@ -65,7 +66,11 @@ export async function seedFarmTenant() {
     // Step 11: Seed animal and batch events if herd management is enabled
     // (This is now handled inside seedHerdManagementData based on HERD_MANAGEMENT.animalEvents.enabled)
 
-    // Step 12: Seed license data
+
+    // Step 12: Seed financial data
+    const financialData = await seedFinancialData(team.id);
+
+    // Step 13: Seed license data
     const licenseData = await seedLicenseData(team.id, 'Farm');
 
     console.log('Farm tenant seeded successfully!');

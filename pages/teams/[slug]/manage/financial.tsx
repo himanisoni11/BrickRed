@@ -9,6 +9,7 @@ import AssetValuationTable from '@/components/financial/AssetValuationTable';
 import UploadSheet from '@/components/financial/UploadSheet';
 import { useCreateBalanceSheetEntries } from 'hooks/herdManagement/financial/useCreateBalanceSheetEntires';
 import { useCreateAssetValuationEntries } from 'hooks/herdManagement/financial/useCreateAssetValuationEntries';
+import { useFinancialPDFExport } from 'hooks/herdManagement/financial/useFinancialPDFExport';
 
 export default function FinancialPage() {
   const { query } = useRouter();
@@ -24,6 +25,9 @@ export default function FinancialPage() {
 
   const { uploadEntries: uploadBalanceSheet, loading: loadingBalanceSheet } = useCreateBalanceSheetEntries(slug);
   const { uploadEntries: uploadAssetValuation, loading: loadingAssetValuation } = useCreateAssetValuationEntries(slug);
+  
+  // Use PDF export hook
+  const { exportToPDF, exporting, error: pdfError, clearError, successMessage, clearSuccess } = useFinancialPDFExport({ teamSlug: slug });
 
   // Handler for uploaded CSV data
   const handleUpload = async (type: 'ASSET_VALUATION' | 'BALANCE_SHEET', rows: any[]) => {
@@ -49,7 +53,7 @@ export default function FinancialPage() {
 
   // Handler for export report button
   const handleExportReport = () => {
-    alert('Export Report clicked!');
+    exportToPDF(selectedCurrency);
   };
 
   if (isLoading) return <Loading />;
@@ -91,6 +95,7 @@ export default function FinancialPage() {
             e.currentTarget.style.borderRadius = '10px';
           }}
           onClick={handleExportReport}
+          disabled={exporting}
         >
           {/* Use the same icon as dashboard */}
           <svg
@@ -122,27 +127,27 @@ export default function FinancialPage() {
               minWidth: '99px',
             }}
           >
-            Export Report
+            {exporting ? 'Exporting...' : 'Export Report'}
           </span>
         </button>
       </div>
+      {/* Show PDF export error message if any */}
+      {pdfError && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-4 rounded-md mb-4 flex items-center justify-between">
+          <span>Error exporting PDF: {pdfError.message || 'Unknown error'}</span>
+          <button 
+            onClick={clearError}
+            className="ml-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-row justify-end gap-8 mt-6">
         {/* Left column: UploadSheet */}
         <div className="w-1/3 min-w-[280px] bg-surfaceColor border-borderColor border rounded-2xl">
           <UploadSheet onUpload={handleUpload} />
-          {uploadStatus !== 'idle' && (
-            <div
-              className={`mt-4 px-4 py-2 rounded text-sm font-semibold ${
-                uploadStatus === 'success'
-                  ? 'bg-green-50 text-green-700 border border-green-200'
-                  : uploadStatus === 'error'
-                  ? 'bg-red-50 text-red-700 border border-red-200'
-                  : 'bg-blue-50 text-blue-700 border border-blue-200'
-              }`}
-            >
-              {uploadMessage}
-            </div>
-          )}
         </div>
         {/* Right column: Tables */}
         <div className="w-2/3 min-w-0 flex flex-col gap-12">

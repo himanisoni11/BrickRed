@@ -12,12 +12,9 @@ interface DashboardStats {
     activeCount: number;
     maleCount: number;
     femaleCount: number;
-<<<<<<< HEAD
     byClassification?: Record<string, number>;
     calvesBreakdown?: { male: number; female: number };
     stockersBreakdown?: { male: number; female: number };
-=======
->>>>>>> deployment-farm
   };
   breeds: {
     total: number;
@@ -144,11 +141,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       medications,
       weightRecords,
       breedingRecords,
-<<<<<<< HEAD
       animalEvents
-=======
-      animalEvents // Add animal events query
->>>>>>> deployment-farm
     ] = await Promise.all([
       // Get all animals (no pagination) - include classification and sex
       prisma.animalHM.findMany({
@@ -352,7 +345,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       const eventDate = new Date(event.eventDate);
       return eventDate >= sevenDaysAgo;
     }).length || 0;
-<<<<<<< HEAD
 
     // Count events by type using AnimalEventType from schema
     const eventsByType: { [key in AnimalEventType]?: number } = {};
@@ -365,28 +357,6 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           const eventType = event.eventType as AnimalEventType;
           if (Object.values(AnimalEventType).includes(eventType)) {
             eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
-=======
-    
-    // Count events by type with improved error handling
-    const eventsByType: { [key in AnimalEventType]?: number } = {};
-    
-    // Initialize all event types with 0 to ensure they exist in the result
-    Object.values(AnimalEventType).forEach(type => {
-      eventsByType[type] = 0;
-    });
-    
-    // Then count actual events
-    if (Array.isArray(animalEvents)) {
-      animalEvents.forEach(event => {
-        if (event && event.eventType) {
-          try {
-            const eventType = event.eventType as AnimalEventType;
-            if (Object.values(AnimalEventType).includes(eventType)) {
-              eventsByType[eventType] = (eventsByType[eventType] || 0) + 1;
-            }
-          } catch (err) {
-            console.error('Error processing event type:', event.eventType);
->>>>>>> deployment-farm
           }
         }
       });
@@ -440,11 +410,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       events: {
         total: Array.isArray(animalEvents) ? animalEvents.length : 0,
         recent: recentEvents,
-<<<<<<< HEAD
         byType: eventsByType // <-- now correctly populated
-=======
-        byType: eventsByType
->>>>>>> deployment-farm
       }
     };
     

@@ -322,7 +322,7 @@ export default function EventsPage() {
         onPageChange={handlePageChange}
         onLimitChange={handleLimitChange}
       />
-    </div>
+  </div>
   );
 }
 

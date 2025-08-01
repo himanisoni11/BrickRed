@@ -3,6 +3,7 @@ import { useAssetValuation, AssetValuationEntry } from '../../hooks/herdManageme
 import { Table } from 'components/shared/table/Table';
 import ZoneGridPagination from 'components/shared/ZoneGridPagination';
 import FinancialEmptyState from './FinancialEmptyState';
+import { HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi2';
 
 export default function AssetValuationTable({ teamSlug }: { teamSlug: string }) {
   const { entries = [], isLoading, isError, error, deleteEntry, meta, onPageChange, onLimitChange } = useAssetValuation(teamSlug);
@@ -18,9 +19,9 @@ export default function AssetValuationTable({ teamSlug }: { teamSlug: string }) 
     'Actions'
   ];
 
-  // You can use any icon, here are simple Unicode icons as placeholders
-  const EditIcon = <span role="img" aria-label="edit">✏️</span>;
-  const DeleteIcon = <span role="img" aria-label="delete">🗑️</span>;
+  // Replace Unicode icons with react-icons
+  const EditIcon = <HiOutlinePencil className="inline-block align-middle" />;
+  const DeleteIcon = <HiOutlineTrash className="inline-block align-middle" />;
 
   const body = entries.map((entry: AssetValuationEntry) => ({
     id: entry.id,
