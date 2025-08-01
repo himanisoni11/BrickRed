@@ -12,6 +12,7 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageHeader from 'components/shared/PageHeader';
 import EmptyPastureState from 'components/pasture/EmptyPastureState';
 import WithLoadingAndError from 'components/shared/WithLoadingAndError';
+import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/hooks';
 
 export default function PasturesPage() {
   const { query } = useRouter();
@@ -19,6 +20,7 @@ export default function PasturesPage() {
 
   // Use hooks
   const { pastures = [], isLoading, isError, error, createPasture, updatePasture, deletePasture, mutate, downloadPasturePdf } = usePastures(slug);
+  const { allZones = [] } = useAllLocationZones(slug);
 
   // State management
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -26,16 +28,25 @@ export default function PasturesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [recordsPerPage] = useState(10);
+  const [selectedZoneId, setSelectedZoneId] = useState('');
   
-  // Filter pastures based on search term
+  // Filter pastures based on search term and selected zone
   const filteredPastures = pastures ? pastures.filter(pasture => {
-    const matchesSearch = !searchTerm || 
+    const matchesSearch = !searchTerm ||
       pasture.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (pasture.description && pasture.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (pasture.location && pasture.location.toLowerCase().includes(searchTerm.toLowerCase()));
-    
-    return matchesSearch;
+
+    const matchesZone = !selectedZoneId || pasture.zoneId === selectedZoneId;
+
+    return matchesSearch && matchesZone;
   }) : [];
+
+  // Add zone name to each pasture for table display
+  const pasturesWithZoneName = filteredPastures.map(pasture => {
+    const zone = allZones.find(z => z.id === pasture.zoneId);
+    return { ...pasture, zoneName: zone ? zone.name : '-' };
+  });
 
   // Pagination
   const indexOfLastRecord = currentPage * recordsPerPage;
@@ -50,24 +61,26 @@ export default function PasturesPage() {
         return {
           name: pasture.name,
           description: pasture.description || '',
-          acreage: pasture.sizeAcres?.toString() || '', 
+          acreage: pasture.sizeAcres?.toString() || '',
           location: pasture.location || '',
           currentCapacity: pasture.currentCapacity?.toString() || '',
           maxCapacity: pasture.maxCapacity?.toString() || '',
           notes: pasture.notes || '',
-        };
+          zoneId: pasture.zoneId || '',
+};
       }
     }
     
     return {
-      name: '',
-      description: '',
-      acreage: '',
-      location: '',
-      currentCapacity: '',
-      maxCapacity: '',
-      notes: '',
-    };
+  name: '',
+  description: '',
+  acreage: '',
+  location: '',
+  currentCapacity: '',
+  maxCapacity: '',
+  notes: '',
+  zoneId: '',
+};
   };
 
   // Handle form submission
@@ -129,11 +142,12 @@ export default function PasturesPage() {
 
   const handleClearFilters = () => {
     setSearchTerm('');
+    setSelectedZoneId(''); // <-- Clear zone filter as well
     setCurrentPage(1);
   };
 
   // Check if any filters are active (non-default values)
-  const hasActiveFilters = !!searchTerm;
+  const hasActiveFilters = !!searchTerm || !!selectedZoneId;
 
   // Filters disabled if no pastures
   const filtersDisabled = pastures.length === 0;
@@ -157,11 +171,14 @@ export default function PasturesPage() {
         onClearFilters={handleClearFilters}
         clearFiltersDisabled={!hasActiveFilters}
         filtersDisabled={filtersDisabled}
+        zoneOptions={allZones.map(z => ({ id: z.id, name: z.name }))}
+        selectedZoneId={selectedZoneId}
+        onZoneChange={setSelectedZoneId}
       />
 
       {/* Table Section*/}
       <PasturesTable
-        pastures={currentRecords}
+        pastures={pasturesWithZoneName}
         onEditPasture={handleEditPasture}
         onDeletePasture={handleDeletePasture}
         totalRecords={filteredPastures.length}

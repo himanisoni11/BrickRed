@@ -63,7 +63,10 @@ export default function AnalyticsPage() {
     <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
       {/* Header row */}
       <div className="flex items-center gap-4 mb-4">
-        <PageHeader title="Pasture & Zone Analytics" />
+        <PageHeader 
+          title="Pasture & Zone Analytics" 
+          backUrl={`/teams/${slug}/manage`} 
+        />
         {/* Dropdowns */}
         <div className="flex items-center gap-2">
           <label className="text-xs text-headerColor mr-1">Select Zone</label>
@@ -147,7 +150,15 @@ export default function AnalyticsPage() {
             />
           </div>
           {/* Records row - use ListCards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div
+            className="grid gap-6"
+            style={{
+              // Responsive grid: 3 columns, shrink to fit
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: '1.5rem',
+            }}
+          >
             <ListCard
               title="Breeding Records"
               primaryActionLabel="View All"

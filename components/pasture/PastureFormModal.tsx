@@ -3,8 +3,10 @@ import { Formik, Form, Field, ErrorMessage, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 import ModalRightScreen from 'components/shared/ModalRightScreen';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import { useAllLocationZones } from '@/components/teamDashboard/liveMonitoring/hooks';
 
 export interface PastureFormValues {
+  zoneId: string;
   name: string;
   description?: string;
   acreage?: string;
@@ -45,6 +47,11 @@ const PastureFormModal: React.FC<PastureFormModalProps> = ({
   const errorStyle = "text-red-500 text-xs mt-1";
   const fieldGroupStyle = "relative";
 
+  // Get all zones for zone dropdown
+  const { query } = typeof window !== 'undefined' ? require('next/router').useRouter() : { query: {} };
+  const slug = query?.slug as string || '';
+  const { allZones = [] } = useAllLocationZones(slug);
+
   return (
     <ModalRightScreen isOpen={isOpen} onClose={onClose} width="md:w-1/3 w-full">
       <ModalRightScreen.Header>
@@ -63,7 +70,7 @@ const PastureFormModal: React.FC<PastureFormModalProps> = ({
           enableReinitialize
           onSubmit={onSubmit}
         >
-          {({ isSubmitting }) => (
+          {({ isSubmitting, values, setFieldValue }) => (
             <Form className="flex flex-col gap-4 pb-20">
               <div className={fieldGroupStyle}>
                 <label htmlFor="name" className={labelStyle}>Name *</label>
@@ -88,6 +95,26 @@ const PastureFormModal: React.FC<PastureFormModalProps> = ({
                 <ErrorMessage name="description" component="div" className={errorStyle} />
               </div>
               
+              {/* Zone dropdown */}
+              <div className={fieldGroupStyle}>
+                <label htmlFor="zoneId" className={labelStyle}>Assign to Zone</label>
+                <Field
+                  as="select"
+                  id="zoneId"
+                  name="zoneId"
+                  className={inputStyle}
+                  value={values.zoneId || ''}
+                  onChange={e => setFieldValue('zoneId', e.target.value)}
+                >
+                  <option value="">No Zone</option>
+                  {allZones.map((zone: any) => (
+                    <option key={zone.id} value={zone.id}>
+                      {zone.name}
+                    </option>
+                  ))}
+                </Field>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className={fieldGroupStyle}>
                   <label htmlFor="acreage" className={labelStyle}>Acreage</label>

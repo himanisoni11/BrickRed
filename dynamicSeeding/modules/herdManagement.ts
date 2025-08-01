@@ -18,6 +18,7 @@ import {
   WeightRecord 
 } from '@prisma/client';
 import { prisma } from '../utils/helpers';
+import { DATA_VOLUME, HERD_MANAGEMENT, RANDOMIZATION } from '../config';
 
 // Common cattle breeds
 const CATTLE_BREEDS = [
@@ -142,37 +143,48 @@ export async function createBreeds(): Promise<Breed[]> {
 
 /**
  * Create pastures for cattle
+ * Accepts zones array and assigns each pasture to a random zone.
  */
-export async function createPastures(teamId: string): Promise<Pasture[]> {
+export async function createPastures(teamId: string, zones: any[]): Promise<Pasture[]> {
   console.log('Creating pastures...');
-  
+
   const pastures = [] as Pasture[];
   
-  for (const pastureData of PASTURE_NAMES) {
+  // Use the pastureCount from DATA_VOLUME config instead of using all pasture names
+  const pastureCount = Math.min(DATA_VOLUME.pastureCount, PASTURE_NAMES.length);
+  
+  // Use only the number of pastures specified in config
+  for (let i = 0; i < pastureCount; i++) {
+    const pastureData = PASTURE_NAMES[i];
+    // Pick a random zone for this pasture
+    const randomZone = zones[Math.floor(Math.random() * zones.length)];
+
     // Check if pasture exists
     const existingPasture = await prisma.pasture.findFirst({
       where: {
         name: pastureData.name,
       },
     });
-    
+
     if (existingPasture) {
       pastures.push(existingPasture);
       console.log(`Pasture ${pastureData.name} already exists`);
     } else {
-      // Create new pasture
+      // Create new pasture, do NOT dynamically assign location field
       const newPasture = await prisma.pasture.create({
         data: {
-          ...pastureData,
+          name: pastureData.name,
+          sizeAcres: pastureData.sizeAcres,
           teamId,
+          zoneId: randomZone?.id,
         },
       });
-      
+
       pastures.push(newPasture);
-      console.log(`Created pasture: ${newPasture.name}`);
+      console.log(`Created pasture: ${newPasture.name} (zone: ${randomZone?.name})`);
     }
   }
-  
+
   return pastures;
 }
 
@@ -184,7 +196,12 @@ export async function createHerds(teamId: string): Promise<Herd[]> {
   
   const herds = [] as Herd[];
   
-  for (const herdData of HERD_NAMES) {
+  // Use the herdCount from DATA_VOLUME config instead of using all herd names
+  const herdCount = Math.min(DATA_VOLUME.herdCount, HERD_NAMES.length);
+  
+  // Use only the number of herds specified in config
+  for (let i = 0; i < herdCount; i++) {
+    const herdData = HERD_NAMES[i];
     // Create new herd
     const newHerd = await prisma.herd.create({
       data: {
@@ -252,6 +269,26 @@ function randomPastDate(maxDaysAgo: number): Date {
   return date;
 }
 
+// --- Add helper for herd classification ---
+function assignHerdClassification(herds: Herd[]): Record<string, 'CALF' | 'STOCKER' | null> {
+  // Randomly assign herd types
+  const herdClassMap: Record<string, 'CALF' | 'STOCKER' | null> = {};
+  const herdIds = herds.map(h => h.id);
+  const shuffled = [...herdIds].sort(() => Math.random() - 0.5);
+
+  // Assign 1/3 as CALF, 1/3 as STOCKER, rest as null
+  const calfCount = Math.floor(herdIds.length / 3);
+  const stockerCount = Math.floor(herdIds.length / 3);
+
+  shuffled.forEach((id, idx) => {
+    if (idx < calfCount) herdClassMap[id] = 'CALF';
+    else if (idx < calfCount + stockerCount) herdClassMap[id] = 'STOCKER';
+    else herdClassMap[id] = null;
+  });
+
+  return herdClassMap;
+}
+
 /**
  * Create animals for a team
  */
@@ -264,8 +301,12 @@ export async function createAnimals(
   console.log(`Creating animals for team ${teamId}...`);
   
   const animals = [] as AnimalHM[];
-  const animalCount = 50; // Total number of animals to create
-  
+  // Use the configured animal count instead of hardcoded value
+  const animalCount = DATA_VOLUME.animalCount;
+
+  // Assign herd classifications
+  const herdClassMap = assignHerdClassification(herds);
+
   // First create some mature bulls and cows that will be parents
   const matureBulls = [] as AnimalHM[];
   const matureCows = [] as AnimalHM[];
@@ -276,10 +317,19 @@ export async function createAnimals(
     const pastureId = pastures[Math.floor(Math.random() * pastures.length)].id;
     const herdId = herds.find(h => h.name === 'Bulls')?.id || herds[0].id;
     
-    // Bull is 2-6 years old
-    const dob = new Date();
-    dob.setFullYear(dob.getFullYear() - 2 - Math.floor(Math.random() * 4));
+    // Use age range from config
+    const minAge = HERD_MANAGEMENT.ageRangeForCattle.bulls.min;
+    const maxAge = HERD_MANAGEMENT.ageRangeForCattle.bulls.max;
     
+    // Bull is min-max years old based on config
+    const dob = new Date();
+    dob.setFullYear(dob.getFullYear() - minAge - Math.floor(Math.random() * (maxAge - minAge)));
+    
+    // Randomize classification for bulls (usually null or STOCKER)
+    let classification: any = null;
+    if (herdClassMap[herdId] === 'STOCKER') classification = 'STOCKER';
+    else if (Math.random() < 0.2) classification = 'OTHER';
+
     const bull = await prisma.animalHM.create({
       data: {
         tagNumber: generateTagNumber(i),
@@ -297,6 +347,7 @@ export async function createAnimals(
         herdId,
         acquisitionDate: randomPastDate(500),
         acquisitionCost: 2500 + Math.random() * 2500,
+        classification,
       }
     });
     
@@ -311,10 +362,19 @@ export async function createAnimals(
     const pastureId = pastures[Math.floor(Math.random() * pastures.length)].id;
     const herdId = herds.find(h => h.name === 'Main Breeding Herd')?.id || herds[0].id;
     
-    // Cow is 2-8 years old
-    const dob = new Date();
-    dob.setFullYear(dob.getFullYear() - 2 - Math.floor(Math.random() * 6));
+    // Use age range from config
+    const minAge = HERD_MANAGEMENT.ageRangeForCattle.cows.min;
+    const maxAge = HERD_MANAGEMENT.ageRangeForCattle.cows.max;
     
+    // Cow is min-max years old based on config
+    const dob = new Date();
+    dob.setFullYear(dob.getFullYear() - minAge - Math.floor(Math.random() * (maxAge - minAge)));
+    
+    // Randomize classification for cows (usually null or CALF)
+    let classification: any = null;
+    if (herdClassMap[herdId] === 'CALF') classification = 'CALF';
+    else if (Math.random() < 0.2) classification = 'OTHER';
+
     const cow = await prisma.animalHM.create({
       data: {
         tagNumber: generateTagNumber(i + matureBulls.length),
@@ -332,6 +392,7 @@ export async function createAnimals(
         herdId,
         acquisitionDate: randomPastDate(500),
         acquisitionCost: 1800 + Math.random() * 1200,
+        classification,
       }
     });
     
@@ -347,14 +408,17 @@ export async function createAnimals(
     const dam = matureCows[Math.floor(Math.random() * matureCows.length)];
     const sire = matureBulls[Math.floor(Math.random() * matureBulls.length)];
     
-    // Calf is 0-1 years old
+    // Use age range from config for calves (0 to max age in years)
+    const maxAgeInDays = HERD_MANAGEMENT.ageRangeForCattle.calves.max * 365;
+    
+    // Calf is 0-maxAge years old based on config
     const dob = new Date();
-    dob.setDate(dob.getDate() - Math.floor(Math.random() * 365));
+    dob.setDate(dob.getDate() - Math.floor(Math.random() * maxAgeInDays));
     
     // Assign to appropriate herd based on age and sex
     let herdId;
     const sex = Math.random() > 0.5 ? Sex.Male : Sex.Female;
-    
+
     if (sex === Sex.Female) {
       herdId = herds.find(h => h.name === 'Replacement Heifers')?.id || herds[0].id;
     } else {
@@ -363,6 +427,16 @@ export async function createAnimals(
     
     const pastureId = pastures[Math.floor(Math.random() * pastures.length)].id;
     
+    // Assign classification based on herd type or random
+    let classification: any = null;
+    if (herdClassMap[herdId] === 'CALF') classification = 'CALF';
+    else if (herdClassMap[herdId] === 'STOCKER') classification = 'STOCKER';
+    else {
+      // Randomly assign CALF, STOCKER, FEEDER, OTHER, or null
+      const options = [null, 'CALF', 'STOCKER', 'FEEDER', 'OTHER'];
+      classification = options[Math.floor(Math.random() * options.length)];
+    }
+
     const calf = await prisma.animalHM.create({
       data: {
         tagNumber: generateTagNumber(i + matureBulls.length + matureCows.length),
@@ -379,6 +453,7 @@ export async function createAnimals(
         sireId: sire.id,
         teamId,
         herdId,
+        classification,
       }
     });
     
@@ -484,7 +559,20 @@ export async function createBreedingRecords(
           calfId: hasCalf ? calfToAssign?.id : null,
         }
       });
-      
+
+      // Create corresponding AnimalEvent for breeding record
+      await prisma.animalEvent.create({
+        data: {
+          eventDate: breedingDate,
+          eventType: 'BREEDING',
+          notes: `Breeding record for cow ${cow.tagNumber} and bull ${sire.tagNumber}`,
+          animalId: cow.id,
+          teamId: cow.teamId,
+          recordType: 'BREEDING',
+          recordId: breedingRecord.id,
+        }
+      });
+
       breedingRecords.push(breedingRecord);
       console.log(`Created breeding record: Cow ${cow.tagNumber} × Bull ${sire.tagNumber}`);
     }
@@ -504,9 +592,11 @@ export async function createHealthRecords(
   
   const healthRecords = [] as HealthRecord[];
   
-  // Create 0-5 health records for each animal
+  // Create health records for each animal based on config range
   for (const animal of animals) {
-    const recordsCount = Math.floor(Math.random() * 6);
+    // Use healthRecordsPerAnimal range from config
+    const { min, max } = RANDOMIZATION.healthRecordsPerAnimal;
+    const recordsCount = Math.floor(Math.random() * (max - min + 1)) + min;
     
     for (let i = 0; i < recordsCount; i++) {
       // Record date between animal's birth and today
@@ -572,7 +662,24 @@ export async function createHealthRecords(
           medicationId,
         }
       });
-      
+
+      // Create corresponding AnimalEvent for health record
+      await prisma.animalEvent.create({
+        data: {
+          eventDate: recordDate,
+          eventType: type === 'Vaccination' ? 'VACCINATION' :
+                     type === 'Treatment' ? 'TREATMENT' :
+                     type === 'Illness' ? 'ILLNESS' :
+                     type === 'Injury' ? 'INJURY' :
+                     type === 'Procedure' ? 'PROCEDURE' : 'OTHER',
+          notes: `Health record for animal ${animal.tagNumber}: ${notes}`,
+          animalId: animal.id,
+          teamId: animal.teamId,
+          recordType: 'HEALTH',
+          recordId: healthRecord.id,
+        }
+      });
+
       healthRecords.push(healthRecord);
     }
   }
@@ -589,9 +696,11 @@ export async function createWeightRecords(animals: AnimalHM[]): Promise<WeightRe
   
   const weightRecords = [] as WeightRecord[];
   
-  // Create 1-8 weight records for each animal
+  // Create weight records for each animal based on config range
   for (const animal of animals) {
-    const recordsCount = Math.floor(Math.random() * 8) + 1;
+    // Use weightRecordsPerAnimal range from config
+    const { min, max } = RANDOMIZATION.weightRecordsPerAnimal;
+    const recordsCount = Math.floor(Math.random() * (max - min + 1)) + min;
     
     const birthDate = new Date(animal.dateOfBirth);
     const today = new Date();
@@ -622,7 +731,20 @@ export async function createWeightRecords(animals: AnimalHM[]): Promise<WeightRe
           animalId: animal.id,
         }
       });
-      
+
+      // Create corresponding AnimalEvent for weight record
+      await prisma.animalEvent.create({
+        data: {
+          eventDate: recordDate,
+          eventType: 'WEIGHT',
+          notes: `Weight record for animal ${animal.tagNumber}: ${lastWeight.toFixed(2)} lbs`,
+          animalId: animal.id,
+          teamId: animal.teamId,
+          recordType: 'WEIGHT',
+          recordId: weightRecord.id,
+        }
+      });
+
       weightRecords.push(weightRecord);
     }
   }
@@ -637,13 +759,40 @@ export async function createWeightRecords(animals: AnimalHM[]): Promise<WeightRe
 export async function seedHerdManagementData(teamId: string): Promise<any> {
   console.log(`Seeding herd management data for team ${teamId}...`);
   
+  // Check if herd management is enabled in config
+  if (!HERD_MANAGEMENT.enabled) {
+    console.log('Herd management data generation is disabled in configuration');
+    return {
+      skipped: true,
+      reason: 'HERD_MANAGEMENT.enabled is set to false'
+    };
+  }
+  
   try {
     // Create basic data
-    const breeds = await createBreeds();
-    const pastures = await createPastures(teamId);
-    const herds = await createHerds(teamId);
-    const medications = await createMedications(teamId);
+    const breeds = HERD_MANAGEMENT.createBreeds ? await createBreeds() : [];
+    if (!HERD_MANAGEMENT.createBreeds) {
+      console.log('Skipping breed creation (disabled in config)');
+    }
     
+    // Get all zones for the team
+    const zones = await prisma.zone.findMany({
+      where: { location: { teamId } },
+    });
+    
+    // Pass zones to createPastures
+    const pastures = await createPastures(teamId, zones);
+    const herds = await createHerds(teamId);
+    
+    // Create medications if enabled
+    const medications = HERD_MANAGEMENT.createMedications 
+      ? await createMedications(teamId) 
+      : [];
+    
+    if (!HERD_MANAGEMENT.createMedications) {
+      console.log('Skipping medication creation (disabled in config)');
+    }
+
     // Create animals
     const animals = await createAnimals(teamId, breeds, pastures, herds);
     
@@ -653,10 +802,39 @@ export async function seedHerdManagementData(teamId: string): Promise<any> {
       return ageInMs < 365 * 24 * 60 * 60 * 1000;
     });
     
-    // Create related records
-    const breedingRecords = await createBreedingRecords(animals, recentCalves);
-    const healthRecords = await createHealthRecords(animals, medications);
-    const weightRecords = await createWeightRecords(animals);
+    // Create related records (only if enabled in config)
+    const breedingRecords = HERD_MANAGEMENT.createBreedingRecords 
+      ? await createBreedingRecords(animals, recentCalves)
+      : [];
+      
+    if (!HERD_MANAGEMENT.createBreedingRecords) {
+      console.log('Skipping breeding record creation (disabled in config)');
+    }
+    
+    const healthRecords = HERD_MANAGEMENT.createHealthRecords 
+      ? await createHealthRecords(animals, medications)
+      : [];
+      
+    if (!HERD_MANAGEMENT.createHealthRecords) {
+      console.log('Skipping health record creation (disabled in config)');
+    }
+    
+    const weightRecords = HERD_MANAGEMENT.createWeightRecords 
+      ? await createWeightRecords(animals)
+      : [];
+      
+    if (!HERD_MANAGEMENT.createWeightRecords) {
+      console.log('Skipping weight record creation (disabled in config)');
+    }
+    
+    // Create animal events if enabled
+    if (HERD_MANAGEMENT.animalEvents.enabled) {
+      console.log('Creating additional animal events...');
+      // Generate random animal events based on config
+      await seedAnimalEvents(teamId, animals, HERD_MANAGEMENT.animalEvents.eventsPerDay);
+    } else {
+      console.log('Skipping additional animal events (disabled in config)');
+    }
     
     console.log('Herd management data seeded successfully!');
     return {
@@ -673,4 +851,15 @@ export async function seedHerdManagementData(teamId: string): Promise<any> {
     console.error('Error seeding herd management data:', error);
     throw error;
   }
+}
+
+/**
+ * Helper function to seed animal events based on config
+ */
+async function seedAnimalEvents(teamId: string, animals: AnimalHM[], eventsPerDay: { min: number, max: number }) {
+  // This would be implemented in the events.ts module but we're calling it here
+  // based on the HERD_MANAGEMENT.animalEvents config
+  
+  // For now, just log that we would be creating events
+  console.log(`Would create ${eventsPerDay.min}-${eventsPerDay.max} animal events per day based on config`);
 }

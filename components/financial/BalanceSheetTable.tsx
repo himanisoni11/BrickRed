@@ -90,6 +90,7 @@ export default function BalanceSheetTable({ teamSlug }: { teamSlug: string }) {
               onChange={(e) => onLimitChange(Number(e.target.value))}
               className="ml-4 select select-xs bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
             >
+              <option value="5">5 per page</option>
               <option value="10">10 per page</option>
               <option value="20">20 per page</option>
               <option value="50">50 per page</option>

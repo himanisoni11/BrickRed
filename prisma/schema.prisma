@@ -487,6 +487,7 @@ model Zone {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
   devices     Device[]
+  pastures    Pasture[]
   location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@unique([locationId, name])
@@ -1027,6 +1028,9 @@ model Pasture {
   notes           String? // Additional notes
   teamId          String  // Associate pasture with team
 
+  zoneId          String? // <-- Add this line: Each pasture can belong to one zone
+  zone            Zone?   @relation(fields: [zoneId], references: [id]) // <-- Add this line
+
   animals AnimalHM[] // Animals currently in this pasture
   team    Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
@@ -1038,6 +1042,7 @@ model Pasture {
   batchEvents  BatchEvent[]
   
   @@index([teamId])
+  @@index([zoneId])
 }
 
 // Records health-related events for an animal (vaccinations, treatments, illnesses)
@@ -1122,7 +1127,7 @@ model BreedingRecord {
   calvingDate  DateTime? // Actual calving date
   calvingEase  CalvingEase?
   calvingNotes String?      @db.Text
-
+  
   // Relationships
   cowId String
   cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade)

@@ -312,7 +312,15 @@ export default function ManageIndex() {
             />
 
             {/* 3 records summary cards in a row, each 1/3 width */}
-            <div className="grid gap-8 grid-cols-1 sm:grid-cols-3">
+            <div
+              className="grid gap-8"
+              style={{
+                // Responsive grid: 3 columns, shrink to fit
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: '2rem',
+              }}
+            >
               {/* Breeding Records */}
               <ListCard
                 title="Breeding Records"

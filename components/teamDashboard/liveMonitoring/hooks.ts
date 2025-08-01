@@ -3,6 +3,7 @@ import useSWR from 'swr';
 import fetcher from '@/lib/fetcher';
 import { ZoneData, LocationWithZones } from './types';
 import { DeviceData } from 'hooks/useZoneDevice';
+import { usePastures } from 'hooks/herdManagement/usePastures';
 
 /**
  * Hook to fetch device status summary
@@ -40,11 +41,36 @@ export const useAllLocationZones = (teamSlug: string | undefined) => {
     return `/api/teams/${teamSlug}/all-location-zones`;
   }, fetcher);
 
+  // Update Zone type to include pastures
+  interface Pasture {
+    id: string;
+    name: string;
+    description?: string | null;
+    sizeAcres?: number | null;
+    currentCapacity?: number | null;
+    maxCapacity?: number | null;
+    notes?: string | null;
+    // ...other fields as needed...
+  }
+  interface ZoneWithPastures {
+    deviceCount: number;
+    id: string;
+    name: string;
+    description?: string | null;
+    locationId: string;
+    createdAt: string;
+    updatedAt: string;
+    devices?: DeviceData[];
+    locationName?: string;
+    pastures?: Pasture[];
+  }
+
   // Extract location data for reference
   const locationsData = locationsResponse?.data || [];
 
   // Process zones data from the efficient API endpoint
-  const allZones = zonesResponse?.data || [];
+  // Ensure zones have pastures property (from backend API)
+  const allZones: ZoneWithPastures[] = zonesResponse?.data || [];
 
   // Group zones by location for compatibility with existing code
   const locationsWithZones = React.useMemo(() => {
@@ -66,7 +92,7 @@ export const useAllLocationZones = (teamSlug: string | undefined) => {
 };
 
 /**
- * Hook to fetch specific zone details with devices
+ * Hook to fetch specific zone details with devices and pastures
  */
 export const useZoneDetails = (
   teamSlug: string | undefined,
@@ -74,7 +100,17 @@ export const useZoneDetails = (
 ) => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  // Define a proper interface for zoneDetails to avoid 'never' type issues
+  // Update ZoneDetail type to include pastures
+  interface Pasture {
+    id: string;
+    name: string;
+    description?: string | null;
+    sizeAcres?: number | null;
+    currentCapacity?: number | null;
+    maxCapacity?: number | null;
+    notes?: string | null;
+    // ...other fields as needed...
+  }
   interface ZoneDetail {
     id: string;
     name: string;
@@ -84,8 +120,12 @@ export const useZoneDetails = (
     updatedAt: string;
     location?: any;
     devices?: DeviceData[];
+    pastures?: Pasture[];
   }
   const [zoneDetails, setZoneDetails] = useState<ZoneDetail | null>(null);
+
+  // Use usePastures hook to get all pastures for the team
+  const { pastures: allPastures = [] } = usePastures(teamSlug || '');
 
   useEffect(() => {
     const fetchZoneDetails = async () => {
@@ -117,24 +157,18 @@ export const useZoneDetails = (
 
           if (zonesResponse.ok) {
             const zonesData = await zonesResponse.json();
-            // Explicitly type zones as an array of ZoneDetail
             const zones = (zonesData.data || []) as ZoneDetail[];
 
             const foundZone = zones.find((zone) => zone.id === zoneId);
             if (foundZone) {
-              foundLocationId = location.id;
-
-              // Get full zone details with devices
               const zoneResponse = await fetch(
                 `/api/teams/${teamSlug}/locations/${location.id}/zones/${zoneId}`
               );
 
               if (zoneResponse.ok) {
                 const zoneData = await zoneResponse.json();
-                // Explicitly cast to ZoneDetail type
                 zoneDetail = zoneData.data as ZoneDetail;
 
-                // Now TypeScript knows zoneDetail is a ZoneDetail object with location and devices properties
                 if (zoneDetail) {
                   // Get location details
                   const locationResponse = await fetch(
@@ -155,6 +189,11 @@ export const useZoneDetails = (
                     const devicesData = await devicesResponse.json();
                     zoneDetail.devices = devicesData.data || [];
                   }
+
+                  // Use allPastures from usePastures and filter by zoneId
+                  zoneDetail.pastures = allPastures.filter(
+                    (pasture: any) => pasture.zoneId === zoneId
+                  );
                 }
               }
 
@@ -178,9 +217,7 @@ export const useZoneDetails = (
     };
 
     fetchZoneDetails();
-  }, [teamSlug, zoneId]);
-
-
+  }, [teamSlug, zoneId, allPastures]);
 
   return { zoneDetails, isLoading, error };
 };

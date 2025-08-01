@@ -47,6 +47,11 @@ export default function FinancialPage() {
     setTimeout(() => setUploadStatus('idle'), 3000); // Hide message after 3s
   };
 
+  // Handler for export report button
+  const handleExportReport = () => {
+    alert('Export Report clicked!');
+  };
+
   if (isLoading) return <Loading />;
   if (isError)
     return (
@@ -58,12 +63,69 @@ export default function FinancialPage() {
   return (
     <div className="bg-backgroundColor h-full py-5 px-4 lg:px-8">
       {/* Header spanning full width */}
-      <PageHeader title="Financial Dashboard" backUrl={`/teams/${slug}/manage`}>
-        <CurrencySelector
-          selectedCurrency={selectedCurrency}
-          onCurrencyChange={setSelectedCurrency}
-        />
-      </PageHeader>
+      <div className="flex items-center gap-4 mb-4">
+        <PageHeader title="Financial Dashboard" backUrl={`/teams/${slug}/manage`}>
+          <CurrencySelector
+            selectedCurrency={selectedCurrency}
+            onCurrencyChange={setSelectedCurrency}
+          />
+        </PageHeader>
+        <div className="flex-1" />
+        <button
+          className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition"
+          style={{
+            width: '182px',
+            height: '50px',
+            border: '1px solid #D5D5D5',
+            borderRadius: '10px',
+            opacity: 1,
+            background: '#fff',
+            transition: 'border 0.3s ease-out, border-radius 0.3s ease-out',
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.border = '1px solid #D5D5D5';
+            e.currentTarget.style.borderRadius = '10px';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.border = '1px solid #D5D5D5';
+            e.currentTarget.style.borderRadius = '10px';
+          }}
+          onClick={handleExportReport}
+        >
+          {/* Use the same icon as dashboard */}
+          <svg
+            style={{
+              width: '15px',
+              height: '16px',
+              color: '#707070',
+              opacity: 1,
+              transition: 'color 0.3s ease-out, opacity 0.3s ease-out',
+            }}
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 16v-8m0 8l-4-4m4 4l4-4m-8 8h8a2 2 0 002-2v-4a2 2 0 00-2-2H6a2 2 0 00-2 2v4a2 2 0 002 2z" />
+          </svg>
+          <span
+            style={{
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 400,
+              fontSize: '15px',
+              lineHeight: '23px',
+              textAlign: 'right',
+              letterSpacing: '0px',
+              color: '#000',
+              opacity: 0.71,
+              display: 'inline-block',
+              minWidth: '99px',
+            }}
+          >
+            Export Report
+          </span>
+        </button>
+      </div>
       <div className="flex flex-row justify-end gap-8 mt-6">
         {/* Left column: UploadSheet */}
         <div className="w-1/3 min-w-[280px] bg-surfaceColor border-borderColor border rounded-2xl">

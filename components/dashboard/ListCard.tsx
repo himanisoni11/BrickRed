@@ -24,9 +24,9 @@ const ListCard: React.FC<ListCardProps> = ({
   return (
     <div
       style={{
-        left: '330px',
-        width: '364px',
-        height: '235px',
+        minHeight: '235px',
+        width: '100%',
+        maxWidth: '364px',
         background: '#FFFFFF 0% 0% no-repeat padding-box',
         border: '1px solid #DBD8D8',
         borderRadius: '8px',
@@ -34,25 +34,27 @@ const ListCard: React.FC<ListCardProps> = ({
       }}
       className="overflow-hidden px-4 py-5"
     >
-      <div className="flex justify-between items-start pl-1">
-        <h3
-          style={{
-            textAlign: 'left',
-            fontFamily: 'Poppins, sans-serif',
-            fontWeight: 500,
-            fontSize: '22px',
-            lineHeight: '33px',
-            letterSpacing: '0px',
-            color: '#000000',
-            opacity: 1,
-            width: '195px',
-            height: '31px',
-            marginBottom: 0,
-          }}
-          className="mb-0 leading-tight"
-        >
-          {title}
-        </h3>
+      {/* Header: flex row, space-between, no fixed width/height */}
+      <div className="flex justify-between items-center px-1 pb-2">
+        <div className="flex flex-col">
+          <h3
+            style={{
+              textAlign: 'left',
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 500,
+              fontSize: '22px',
+              lineHeight: '33px',
+              letterSpacing: '0px',
+              color: '#000000',
+              opacity: 1,
+              marginBottom: 0,
+              // Remove width/height
+            }}
+            className="mb-0 leading-tight"
+          >
+            {title}
+          </h3>
+        </div>
         {primaryActionHref && primaryActionLabel && (
           <Link
             href={primaryActionHref}
@@ -65,11 +67,10 @@ const ListCard: React.FC<ListCardProps> = ({
               letterSpacing: '0px',
               color: '#666666',
               opacity: 0.7,
-              width: '61px',
-              height: '21px',
               display: 'inline-block',
+              // Remove width/height
             }}
-            className="font-normal pt-[5px]"
+            className="font-normal pt-[5px] whitespace-nowrap"
           >
             {primaryActionLabel}
           </Link>
@@ -81,7 +82,8 @@ const ListCard: React.FC<ListCardProps> = ({
             <div
               key={idx}
               style={{
-                width: '330px',
+                maxWidth: '330px',
+                width: '100%',
                 height: '37px',
                 background: '#FBFBFB 0% 0% no-repeat padding-box',
                 border: '1px solid #D5D5D5',

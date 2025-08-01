@@ -5,10 +5,11 @@ import EmptyPastureState from './EmptyPastureState';
 import { MdOutlineDelete, MdOutlineModeEdit, MdOutlinePictureAsPdf } from 'react-icons/md';
 
 interface Pasture {
+  zoneName: string;
   id: string;
   name: string;
-  description?: string;
-  acreage?: number;
+  acreage?: number; // This should be sizeAcres from backend
+  sizeAcres?: number; // Add this field for compatibility
   location?: string;
   currentCapacity?: number;
   maxCapacity?: number;
@@ -26,6 +27,7 @@ interface PasturesTableProps {
   onAddPasture?: () => void;
   hasFilters?: boolean;
   downloadPasturePdf?: (id: string) => void;
+  zoneId?: string; // <-- Add this prop
 }
 
 const PasturesTable: React.FC<PasturesTableProps> = ({
@@ -39,19 +41,31 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
   onAddPasture,
   hasFilters = false,
   downloadPasturePdf,
+  zoneId, // <-- Add this prop
 }) => {
-  const cols = ['Name', 'Location', 'Acreage', 'Capacity', 'Description', 'Actions'];
+  const cols = ['Name', 'Zone', 'Location', 'Acreage', 'Capacity', 'Actions'];
 
-  const totalPages = Math.ceil(totalRecords / recordsPerPage);
+  // Filter pastures by zoneId if provided
+  const filteredPastures = zoneId
+    ? pastures.filter((pasture: any) => pasture.zoneId === zoneId)
+    : pastures;
 
-  const body = pastures.map((pasture: Pasture) => ({
+  const totalPages = Math.ceil(filteredPastures.length / recordsPerPage);
+
+  const body = filteredPastures.map((pasture: Pasture) => ({
     id: pasture.id,
     cells: [
-      { text: pasture.name },
+      { text: pasture.name || '-' },
+      { text: pasture.zoneName || '-' },
       { text: pasture.location || '-' },
-      { text: pasture.acreage ? `${pasture.acreage} acres` : '-' },
+      // Fix: Use pasture.sizeAcres if present, else acreage
+      { text: pasture.sizeAcres !== undefined
+          ? `${pasture.sizeAcres} acres`
+          : pasture.acreage !== undefined
+            ? `${pasture.acreage} acres`
+            : '-'
+      },
       { text: pasture.maxCapacity ? `${pasture.currentCapacity || 0} / ${pasture.maxCapacity}` : '-' },
-      { text: pasture.description && pasture.description.length > 30 ? `${pasture.description.substring(0, 30)}...` : (pasture.description || '-') },
       {
         actions: [
           {
@@ -86,7 +100,7 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
       <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-350px)]">
         <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
           <div className="p-0">
-            {pastures.length > 0 ? (
+            {filteredPastures.length > 0 ? (
               <Table 
                 cols={cols} 
                 body={body}
@@ -96,6 +110,7 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
               <EmptyPastureState 
                 onAddPasture={onAddPasture}
                 hasFilters={hasFilters}
+                zoneId={zoneId} // <-- Pass zoneId here
               />
             )}
           </div>
@@ -113,9 +128,9 @@ const PasturesTable: React.FC<PasturesTableProps> = ({
         </div>
       )}
       
-      {totalRecords > 0 && (
+      {filteredPastures.length > 0 && (
         <div className="text-sm text-textColor mt-3">
-          Showing {(currentPage - 1) * recordsPerPage + 1}-{Math.min(currentPage * recordsPerPage, totalRecords)} of {totalRecords} pastures
+          Showing {(currentPage - 1) * recordsPerPage + 1}-{Math.min(currentPage * recordsPerPage, filteredPastures.length)} of {filteredPastures.length} pastures
         </div>
       )}
     </div>

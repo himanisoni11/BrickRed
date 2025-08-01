@@ -115,14 +115,19 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       .status(401)
       .json({ error: { message: 'Authentication failed.' } });
   throwIfNotAllowed(teamMember, 'LOCATION', 'create');
-  const pasture = await prisma.pasture.create({ data: req.body });
+  const data = { ...req.body };
+  // Ensure zoneId is set to null if empty string or undefined
+  if ('zoneId' in data && !data.zoneId) {
+    data.zoneId = null;
+  }
+  const pasture = await prisma.pasture.create({ data });
   res.status(201).json({ data: pasture });
 };
 
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   let { slug } = req.query;
   if (Array.isArray(slug)) slug = slug[0];
-  const { id, ...data } = req.body;
+  const { id, ...updateData } = req.body;
   if (!id)
     return res
       .status(400)
@@ -133,7 +138,11 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       .status(401)
       .json({ error: { message: 'Authentication failed.' } });
   throwIfNotAllowed(teamMember, 'LOCATION', 'update');
-  const pasture = await prisma.pasture.update({ where: { id }, data });
+  // Ensure zoneId is set to null if empty string or undefined
+  if ('zoneId' in updateData && !updateData.zoneId) {
+    updateData.zoneId = null;
+  }
+  const pasture = await prisma.pasture.update({ where: { id }, data: updateData });
   res.status(200).json({ data: pasture });
 };
 
