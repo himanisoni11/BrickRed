@@ -66,9 +66,6 @@ export const TableBody = ({
       {body.map((row, rowIndex) => {
         return (
           <tr key={row.id} className={trClass}>
-            <td className={tdClass} style={{ width: '50px' }}>
-              {/* {rowIndex + 1} */}
-            </td>
             {row.cells?.map((cell: any, index: number) => {
               return (
                 <td

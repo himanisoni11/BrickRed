@@ -32,7 +32,7 @@ import UsersSection from '@/components/locations/UsersSection';
 import LicensesSection from '@/components/locations/LicensesSection';
 import FormActions from '@/components/locations/FormActions';
 import { useTenantAccess } from 'utils/tenantAccess';
-import ZonesSection from '@/components/zones/ZonesSection';
+import ZonesSection from '@/components/zones/ZonesEmptyState';
 import ZoneForm from '@/components/zones/ZoneForm';
 import { Zone } from 'services/zoneService';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';

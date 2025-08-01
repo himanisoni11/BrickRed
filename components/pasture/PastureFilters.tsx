@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
@@ -9,6 +8,9 @@ interface PastureFiltersProps {
   onClearFilters: () => void;
   clearFiltersDisabled?: boolean;
   filtersDisabled?: boolean;
+  zoneOptions?: { id: string; name: string }[]; // <-- Add zone options prop
+  selectedZoneId?: string; // <-- Add selected zone prop
+  onZoneChange?: (zoneId: string) => void; // <-- Add zone change handler
 }
 
 const PastureFilters: React.FC<PastureFiltersProps> = ({
@@ -17,6 +19,9 @@ const PastureFilters: React.FC<PastureFiltersProps> = ({
   onClearFilters,
   clearFiltersDisabled = false,
   filtersDisabled = false,
+  zoneOptions = [],
+  selectedZoneId = '',
+  onZoneChange,
 }) => {
   return (
     <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
@@ -42,6 +47,20 @@ const PastureFilters: React.FC<PastureFiltersProps> = ({
             disabled={filtersDisabled}
           />
         </div>
+        {/* Zone dropdown */}
+        <select
+          className="h-10 rounded-md border border-borderColor px-3 min-w-[150px] dark:bg-surfaceColor dark:text-textColor"
+          value={selectedZoneId}
+          onChange={e => onZoneChange && onZoneChange(e.target.value)}
+          disabled={filtersDisabled}
+        >
+          <option value="">All Zones</option>
+          {zoneOptions.map((zone) => (
+            <option key={zone.id} value={zone.id}>
+              {zone.name}
+            </option>
+          ))}
+        </select>
         <ButtonFromTheme
           size="md"
           outline

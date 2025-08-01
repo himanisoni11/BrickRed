@@ -1,7 +1,7 @@
 /**
  * Farm Tenant seeding module
  */
-import { DATABASE_OPTIONS, TENANT_TYPE } from '../config';
+import { DATABASE_OPTIONS, TENANT_TYPE, HERD_MANAGEMENT, LIVESTOCK_DETECTION } from '../config';
 import { cleanDatabase } from '../utils/helpers';
 import { createTeam, createAdminRole } from './team';
 import { createAdminUser } from './users';
@@ -15,7 +15,8 @@ import {
 import { createFilterDevices } from './filters';
 import { generateLivestockDetectionData } from './livestockDetections';
 import { seedHerdManagementData } from './herdManagement';
-import { seedLicenseData } from './licenses'; // Import the license module
+import { seedLicenseData } from './licenses';
+import { seedAnimalEvents, seedBatchEvents } from './events';
 
 /**
  * Seed a Farm tenant with all related data
@@ -55,16 +56,25 @@ export async function seedFarmTenant() {
     // Step 8: Create animal counts for locations
     const animals = await createAnimalCounts(locations, activeItems);
 
-    // Step 9: Generate livestock detection data
-    await generateLivestockDetectionData(team.id);
+    // Step 9: Generate livestock detection data (respects LIVESTOCK_DETECTION.enabled)
+    const livestockDetections = await generateLivestockDetectionData(team.id);
 
-    // Step 10: Seed herd management data
+    // Step 10: Seed herd management data (respects HERD_MANAGEMENT.enabled)
     const herdManagementData = await seedHerdManagementData(team.id);
-    
-    // Step 11: Seed license data
+
+    // Step 11: Seed animal and batch events if herd management is enabled
+    // (This is now handled inside seedHerdManagementData based on HERD_MANAGEMENT.animalEvents.enabled)
+
+    // Step 12: Seed license data
     const licenseData = await seedLicenseData(team.id, 'Farm');
 
     console.log('Farm tenant seeded successfully!');
+    
+    // Log which features were enabled/disabled based on config
+    console.log('Configuration summary:');
+    console.log(`- Herd Management: ${HERD_MANAGEMENT.enabled ? 'Enabled' : 'Disabled'}`);
+    console.log(`- Livestock Detection: ${LIVESTOCK_DETECTION.enabled ? 'Enabled' : 'Disabled'}`);
+    
     return {
       team,
       adminUser,
@@ -74,7 +84,8 @@ export async function seedFarmTenant() {
       filterDevices,
       activeItems,
       animals,
-      herdManagementData,
+      livestockDetections: LIVESTOCK_DETECTION.enabled ? livestockDetections : 'Disabled in config',
+      herdManagementData: HERD_MANAGEMENT.enabled ? herdManagementData : 'Disabled in config',
       licenseData,
     };
   } catch (error) {

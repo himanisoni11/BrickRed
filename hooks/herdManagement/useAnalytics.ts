@@ -4,7 +4,7 @@ export function useAnalytics(teamSlug: string) {
   const fetcher = (url: string) =>
     fetch(url)
       .then((res) => res.json())
-      .then((res) => res.data);
+      .then((res) => res.data?.analytics || res.data); // Support both {data: analytics} and {data: {analytics}}
 
   const { data, error, isLoading } = useSWR(
     teamSlug ? `/api/teams/${teamSlug}/manage/analytics` : null,
@@ -51,5 +51,28 @@ export interface AnalyticsData {
     lowStock: number;
     outOfStock: number;
     expired: number;
+  };
+  overview?: {
+    totalHerds?: number;
+    totalAnimals?: number;
+    activeAnimals?: number;
+    femaleAnimals?: number;
+    maleAnimals?: number;
+    totalPastures?: number;
+  };
+  pastures?: {
+    averageUtilization?: number;
+    totalCapacity?: number;
+    locations?: Array<{
+      id: string;
+      name: string;
+      latitude: number;
+      longitude: number;
+      currentCapacity: number;
+      maxCapacity: number;
+      animalCount: number;
+      utilizationPercentage: number;
+      status: 'optimal' | 'overgrazed' | 'underused';
+    }>;
   };
 }

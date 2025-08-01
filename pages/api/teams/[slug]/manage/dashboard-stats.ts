@@ -303,9 +303,9 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     });
     
     // Recent health events - use recordDate instead of date
-    const recentHealthEvents = healthRecords
+    let recentHealthEvents = healthRecords
       .sort((a, b) => new Date(b.recordDate).getTime() - new Date(a.recordDate).getTime())
-      .slice(0, 5)
+      .slice(0, 6)
       .map(event => ({
         id: event.id,
         recordType: event.type, // map from type to recordType for frontend compatibility

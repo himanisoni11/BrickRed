@@ -147,6 +147,68 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     });
     const totalMedications = medications.length;
 
+    // Fetch overview stats for right column and PastureAnalytics
+    const [herds, animals, femaleAnimals, maleAnimals, activeAnimals, pastures] = await Promise.all([
+      prisma.herd.count({ where: { teamId: team.id } }),
+      prisma.animalHM.count({ where: { teamId: team.id } }),
+      prisma.animalHM.count({ where: { teamId: team.id, sex: 'Female' } }),
+      prisma.animalHM.count({ where: { teamId: team.id, sex: 'Male' } }),
+      prisma.animalHM.count({ where: { teamId: team.id, status: 'Active' } }),
+      prisma.pasture.findMany({
+        where: { teamId: team.id },
+        select: {
+          id: true,
+          name: true,
+          latitude: true,
+          longitude: true,
+          sizeAcres: true,
+          currentCapacity: true,
+          maxCapacity: true,
+          _count: {
+            select: {
+              animals: true
+            }
+          }
+        }
+      }),
+    ]);
+
+    // Calculate total pastures and average utilization
+    const totalPastures = pastures.length;
+    const totalCapacity = pastures.reduce((sum, p) => sum + (p.maxCapacity || 0), 0);
+    const totalUtilization = pastures.reduce((sum, p) => {
+      if (p.maxCapacity && p.currentCapacity) {
+        return sum + (p.currentCapacity / p.maxCapacity) * 100;
+      }
+      return sum;
+    }, 0);
+    const averageUtilization = totalPastures > 0 ? totalUtilization / totalPastures : 0;
+
+    // Process pastures for map view
+    const pastureLocations = pastures
+      .filter(p => p.latitude && p.longitude)
+      .map(p => {
+        const utilizationPercentage = p.maxCapacity && p.currentCapacity 
+          ? (p.currentCapacity / p.maxCapacity) * 100 
+          : 0;
+        
+        let status: 'optimal' | 'overgrazed' | 'underused' = 'optimal';
+        if (utilizationPercentage > 80) status = 'overgrazed';
+        else if (utilizationPercentage < 30) status = 'underused';
+        
+        return {
+          id: p.id,
+          name: p.name,
+          latitude: p.latitude,
+          longitude: p.longitude,
+          currentCapacity: p.currentCapacity || 0,
+          maxCapacity: p.maxCapacity || 0,
+          animalCount: p._count.animals,
+          utilizationPercentage,
+          status
+        };
+      });
+
     // Build analytics response (dashboard-style)
     const analytics = {
       breeding: {
@@ -177,10 +239,23 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         lowStock,
         outOfStock,
         expired
+      },
+      overview: {
+        totalHerds: herds,
+        totalAnimals: animals,
+        activeAnimals,
+        femaleAnimals,
+        maleAnimals,
+        totalPastures,
+      },
+      pastures: {
+        averageUtilization,
+        totalCapacity,
+        locations: pastureLocations,
       }
     };
 
-    res.status(200).json({ data: analytics });
+    res.status(200).json({ data: { analytics } });
   } catch (error: any) {
     res.status(500).json({ error: { message: error.message || 'Internal server error' } });
   }

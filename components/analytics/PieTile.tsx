@@ -1,12 +1,14 @@
 import React from "react";
+import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
+import Link from "next/link";
 
-type PieTileItem = {
+export type PieTileItem = {
   label: string;
   value: number;
   color: string;
 };
 
-type PieTileProps = {
+export type PieTileProps = {
   title: string;
   subtitle: string;
   total: number;
@@ -14,6 +16,8 @@ type PieTileProps = {
   viewAll?: boolean;
   viewAllLabel?: string;
   onViewAll?: () => void;
+  viewAllHref?: string; // <-- Add this prop
+  totalLabel?: string;
 };
 
 export default function PieTile({
@@ -24,93 +28,87 @@ export default function PieTile({
   viewAll,
   viewAllLabel = "View All",
   onViewAll,
+  viewAllHref, // <-- Accept prop
+  totalLabel = "Total Events",
 }: PieTileProps) {
-  // Pie chart calculations
-  const totalValue = items.reduce((sum, item) => sum + item.value, 0);
-  let cumulative = 0;
-  const pieSegments = items.map((item, idx) => {
-    const startAngle = (cumulative / totalValue) * 360;
-    cumulative += item.value;
-    const endAngle = (cumulative / totalValue) * 360;
-    return { ...item, startAngle, endAngle };
-  });
-
-  // SVG pie chart generator
-  const renderPie = () => {
-    const radius = 48;
-    const center = 60;
-    let paths: JSX.Element[] = [];
-    pieSegments.forEach((seg, idx) => {
-      const start = seg.startAngle * (Math.PI / 180);
-      const end = seg.endAngle * (Math.PI / 180);
-      const x1 = center + radius * Math.cos(start);
-      const y1 = center + radius * Math.sin(start);
-      const x2 = center + radius * Math.cos(end);
-      const y2 = center + radius * Math.sin(end);
-      const largeArc = seg.endAngle - seg.startAngle > 180 ? 1 : 0;
-      paths.push(
-        <path
-          key={idx}
-          d={`M${center},${center} L${x1},${y1} A${radius},${radius} 0 ${largeArc},1 ${x2},${y2} Z`}
-          fill={seg.color}
-        />
-      );
-    });
-    return (
-      <svg width={120} height={120} viewBox="0 0 120 120">
-        {paths}
-        <circle cx={60} cy={60} r={36} fill="#fff" />
-        <text
-          x={60}
-          y={60}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontSize="22"
-          fontWeight="bold"
-          fill="#222"
-        >
-          {total}
-        </text>
-        <text
-          x={60}
-          y={80}
-          textAnchor="middle"
-          fontSize="12"
-          fill="#888"
-        >
-          Total Events
-        </text>
-      </svg>
-    );
-  };
-
   return (
     <div className="bg-white rounded-xl shadow-sm p-5 flex flex-col h-full">
-      <div className="flex justify-between items-center mb-2">
+      {/* Title row with View All inline */}
+      <div className="flex justify-between items-center mb-1">
         <div>
           <div className="font-semibold text-lg">{title}</div>
           <div className="text-xs text-gray-500">{subtitle}</div>
         </div>
-        {viewAll && (
+        {viewAll && viewAllHref ? (
+          <Link
+            href={viewAllHref}
+            className="text-xs font-medium text-textColor"
+          >
+            {viewAllLabel}
+          </Link>
+        ) : viewAll && (
           <button
-            className="text-xs text-primary font-medium"
+            className="text-xs text-textColor font-medium"
             onClick={onViewAll}
           >
             {viewAllLabel}
           </button>
         )}
       </div>
-      <div className="flex gap-6 items-center flex-1">
-        <div className="flex items-center justify-center">{renderPie()}</div>
-        <div className="flex flex-col gap-2">
+      <div className="flex gap-6 items-center flex-1 min-h-[160px] mt-4 mr-2">
+        <div className="relative flex items-center" style={{ minWidth: 140, minHeight: 140 }}>
+          <ResponsiveContainer width={140} height={140}>
+            <PieChart>
+              <Pie
+                data={items}
+                dataKey="value"
+                nameKey="label"
+                cx="50%"
+                cy="50%"
+                outerRadius={70}
+                innerRadius={45}
+                label={false}
+                isAnimationActive={false}
+                stroke="none"
+              >
+                {items.map((entry, idx) => (
+                  <Cell key={`cell-${idx}`} fill={entry.color} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+          {/* Centered total */}
+          <div className="absolute left-0 right-0 top-0 bottom-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-xs text-gray-700 font-medium" style={{ lineHeight: 1, marginTop: 4 }}>{totalLabel}</span>
+              <span className="text-2xl text-headerColor" style={{ marginTop: 2 }}>{total}</span>
+          </div>
+        </div>
+        <div
+          className="flex flex-col gap-3 self-center"
+          style={{ minWidth: 140, maxWidth: 180, width: '100%' }}
+        >
           {items.map((item, idx) => (
-            <div key={idx} className="flex items-center gap-2 text-sm">
+            <div
+              key={idx}
+              className="flex items-center text-xs"
+              style={{ width: '100%' }}
+            >
               <span
-                className="inline-block w-3 h-3 rounded-full"
-                style={{ background: item.color }}
+                className="inline-block w-2.5 h-2.5 rounded-full border mr-2"
+                style={{ background: 'white', borderColor: item.color, boxShadow: `0 0 0 1.5px ${item.color}` }}
               />
-              <span className="text-gray-700">{item.label}</span>
-              <span className="ml-auto font-semibold text-lg text-gray-900">{item.value}</span>
+              <span
+                className="text-gray-700 whitespace-nowrap"
+                style={{ color: item.color, flex: 1, textAlign: 'left' }}
+              >
+                {item.label}
+              </span>
+              <span
+                className="font-bold text-gray-900 text-base"
+                style={{ fontWeight: 700, minWidth: 32, textAlign: 'right' }}
+              >
+                {item.value}
+              </span>
             </div>
           ))}
         </div>
