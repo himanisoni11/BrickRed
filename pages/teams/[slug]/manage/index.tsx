@@ -63,7 +63,7 @@ export default function ManageIndex() {
     );
   }
 
-  // Dropdown options
+  // Dropdown options 
   const filterOptions = [
     { value: 'ALL', label: 'All' },
     { value: 'CALVES', label: 'Calves', sub: '(Steer, Heifer)' },
@@ -97,12 +97,14 @@ export default function ManageIndex() {
   }
 
   // Get recent health activities for ExtendedListCard
-  const healthActivities = stats.health.recentHealthEvents.map(record => ({
-    icon: <HeartIcon className="w-5 h-5 text-headerColor" />,
-    title: record.recordType || 'Health Record',
-    subtitle: record.description,
-    date: formatDate(record.date),
-  }));
+  const healthActivities = stats.health.recentHealthEvents
+    .slice(0, 6) // Show only the 6 most recent events
+    .map(record => ({
+      icon: <HeartIcon className="w-5 h-5 text-headerColor" />,
+      title: record.recordType || 'Health Record',
+      subtitle: record.description,
+      date: formatDate(record.date),
+    }));
 
   // Handler for adding new animal
   const handleAddAnimal = () => {
@@ -129,7 +131,7 @@ export default function ManageIndex() {
   };
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
+    <div className="space-y-3 h-full flex flex-col py-[32px] px-4 lg:pl-[30px] lg:pr-[48px]">
       {/* Header row with title, filter, date, and export button */}
       <div className="flex items-center gap-4 mb-4">
         <PageHeader title="Herd Management" />
@@ -140,22 +142,75 @@ export default function ManageIndex() {
           primaryColor={primaryColor || undefined}
         />
         <div className="flex-1" />
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-headerColor font-medium">
+        <div className="flex items-center gap-8">
+          <span
+            style={{
+              fontFamily: 'Poppins, sans-serif',
+              fontWeight: 400,
+              fontSize: '14px',
+              lineHeight: '21px',
+              textAlign: 'right',
+              letterSpacing: '0px',
+              color: '#17355D',
+              opacity: 1,
+              display: 'block',
+              minWidth: '202px',
+            }}
+          >
             {formatHeaderDate()}
           </span>
           <button
-            className="flex items-center gap-2 px-4 py-2 border border-borderColor rounded-lg bg-white text-headerColor text-sm font-medium hover:bg-gray-50 transition"
+            className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition"
+            style={{
+              width: '182px',
+              height: '50px',
+              border: '1px solid #D5D5D5',
+              borderRadius: '10px',
+              opacity: 1,
+              background: '#fff',
+              transition: 'border 0.3s ease-out, border-radius 0.3s ease-out',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.border = '1px solid #D5D5D5';
+              e.currentTarget.style.borderRadius = '10px';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.border = '1px solid #D5D5D5';
+              e.currentTarget.style.borderRadius = '10px';
+            }}
             onClick={handleExportReport}
           >
-            <ArrowDownTrayIcon className="w-5 h-5" />
-            Export Report
+            <ArrowDownTrayIcon
+              style={{
+                width: '15px',
+                height: '16px',
+                color: '#707070',
+                opacity: 1,
+                transition: 'color 0.3s ease-out, opacity 0.3s ease-out',
+              }}
+            />
+            <span
+              style={{
+                fontFamily: 'Poppins, sans-serif',
+                fontWeight: 400,
+                fontSize: '15px',
+                lineHeight: '23px',
+                textAlign: 'right',
+                letterSpacing: '0px',
+                color: '#000',
+                opacity: 0.71,
+                display: 'inline-block',
+                minWidth: '99px',
+              }}
+            >
+              Export Report
+            </span>
           </button>
         </div>
       </div>
 
       {/* Stats Overview - Using minimal colors and professional icons */}
-      <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="flex flex-row mb-8 gap-x-[11px]">
         <StatCard 
           title="Total Animals"
           value={filteredStats.animals.total}
@@ -165,8 +220,9 @@ export default function ManageIndex() {
           clickable
           onClick={handleAnimalsClick}
           backgroundColor="#FBE3D6"
+          // Tailwind size
+          className="w-[377px] h-[198px]"
         />
-        
         <StatCard 
           title="Male/Female"
           value={`${filteredStats.animals.maleCount} / ${filteredStats.animals.femaleCount}`}
@@ -174,8 +230,8 @@ export default function ManageIndex() {
           linkHref={`/teams/${slug}/manage/animals`}
           primaryColor={primaryColor || undefined}
           backgroundColor="#DFE6F8"
+          className="w-[377px] h-[198px] ml-[1px]"
         />
-        
         <StatCard 
           title="Upcoming Births"
           value={filteredStats.breeding.upcomingBirths.length}
@@ -185,8 +241,8 @@ export default function ManageIndex() {
           clickable
           onClick={handleBreedingClick}
           backgroundColor="#DFF2F0"
+          className="w-[377px] h-[198px]"
         />
-        
         <StatCard 
           title="Medications"
           value={filteredStats.medications.total}
@@ -196,153 +252,166 @@ export default function ManageIndex() {
           clickable
           onClick={handleMedicationsClick}
           backgroundColor="#FADADF"
+          className="w-[377px] h-[198px]"
         />
       </div>
       
-      <div style={{ marginBottom: '2rem' }} />
+      <div style={{ marginBottom: '4rem' }} />
 
-      {/* Change grid to 4 columns, left spans 3, right spans 1 */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-4">
-        {/* Left Column: 3/4 width */}
-        <div className="lg:col-span-3 space-y-8">
-          {/* Herds Overview */}
-          <SummaryCard 
-            title="Herd Overview"
-            subtitle="Defect count over time by product type"
-            primaryActionLabel="View All"
-            primaryActionHref={`/teams/${slug}/manage/herds`}
-            primaryColor={primaryColor || undefined}
-            gridData={[
-              { title: "Total Animals", value: stats.animals.total },
-              { title: "Active Animals", value: stats.animals.activeCount },
-              { title: "Female Animals", value: stats.animals.femaleCount },
-              { title: "Male Animals", value: stats.animals.maleCount },
-              { title: "Male Breeds", value: stats.breeds.total },
-              { title: "Total Herds", value: stats.herds.total },
-            ]}
-          />
-
-          {/* Events Summary Card */}
-          <SummaryCard 
-            title="Events"
-            subtitle="Defect count over time by product type"
-            primaryActionLabel="View All"
-            primaryActionHref={`/teams/${slug}/manage/events`}
-            primaryColor={primaryColor || undefined}
-            gridData={[
-              { title: "Total events", value: stats.events?.total || 0 },
-              { title: "Health events", value: stats.events?.byType?.VACCINATION + stats.events?.byType?.TREATMENT + stats.events?.byType?.ILLNESS + stats.events?.byType?.INJURY || 0 },
-              { title: "Breeding events", value: stats.events?.byType?.BREEDING + stats.events?.byType?.CALVING + stats.events?.byType?.PREGNANCY_CHECK || 0 },
-              { title: "Movement events", value: stats.events?.byType?.MOVEMENT + stats.events?.byType?.TRANSFER || 0 },
-              { 
-                title: "Other events", 
-                value: (stats.events?.total || 0)
-                  - (
-                    (stats.events?.byType?.VACCINATION || 0) +
-                    (stats.events?.byType?.TREATMENT || 0) +
-                    (stats.events?.byType?.ILLNESS || 0) +
-                    (stats.events?.byType?.INJURY || 0) +
-                    (stats.events?.byType?.BREEDING || 0) +
-                    (stats.events?.byType?.CALVING || 0) +
-                    (stats.events?.byType?.PREGNANCY_CHECK || 0) +
-                    (stats.events?.byType?.MOVEMENT || 0) +
-                    (stats.events?.byType?.TRANSFER || 0)
-                  )
-              },
-              { title: "Recent events (7d)", value: stats.events?.recent || 0 },
-            ]}
-          />
-
-          {/* 3 records summary cards in a row, each 1/3 width */}
-          <div className="grid gap-8 grid-cols-1 sm:grid-cols-3">
-            {/* Breeding Records */}
-            <ListCard
-              title="Breeding Records"
+      {/* Main content: left and right columns with fixed widths and gap */}
+      <div style={{ display: 'flex', gap: '17px' }}>
+        {/* Left Column: 1161px width */}
+        <div style={{ width: '1161px' }}>
+          <div className="space-y-8">
+            {/* Herds Overview */}
+            <SummaryCard 
+              title="Herd Overview"
+              subtitle="Defect count over time by product type"
               primaryActionLabel="View All"
-              primaryActionHref={`/teams/${slug}/manage/breeding-records`}
-              items={[
-                { label: "Total Records", value: stats.breeding.total },
-                { label: "Confirmed Pregnancies", value: stats.breeding.confirmedPregnancies }
+              primaryActionHref={`/teams/${slug}/manage/herds`}
+              primaryColor={primaryColor || undefined}
+              gridData={[
+                { title: "Total Animals", value: stats.animals.total },
+                { title: "Active Animals", value: stats.animals.activeCount },
+                { title: "Female Animals", value: stats.animals.femaleCount },
+                { title: "Male Animals", value: stats.animals.maleCount },
+                { title: "Male Breeds", value: stats.breeds.total },
+                { title: "Total Herds", value: stats.herds.total },
               ]}
             />
-            {/* Health Records */}
-            <ListCard
-              title="Health Records"
+
+            {/* Events Summary Card */}
+            <SummaryCard 
+              title="Events"
+              subtitle="Defect count over time by product type"
               primaryActionLabel="View All"
-              primaryActionHref={`/teams/${slug}/manage/health-records`}
-              items={[
-                { label: "Total Records", value: stats.health.total },
-                { label: "Vaccinations", value: stats.health.vaccinations },
-                { label: "Recent Treatments", value: stats.health.recentTreatments }
+              primaryActionHref={`/teams/${slug}/manage/events`}
+              primaryColor={primaryColor || undefined}
+              gridData={[
+                { title: "Total events", value: stats.events?.total || 0 },
+                { title: "Health events", value: stats.events?.byType?.VACCINATION + stats.events?.byType?.TREATMENT + stats.events?.byType?.ILLNESS + stats.events?.byType?.INJURY || 0 },
+                { title: "Breeding events", value: stats.events?.byType?.BREEDING + stats.events?.byType?.CALVING + stats.events?.byType?.PREGNANCY_CHECK || 0 },
+                { title: "Movement events", value: stats.events?.byType?.MOVEMENT + stats.events?.byType?.TRANSFER || 0 },
+                { 
+                  title: "Other events", 
+                  value: (stats.events?.total || 0)
+                    - (
+                      (stats.events?.byType?.VACCINATION || 0) +
+                      (stats.events?.byType?.TREATMENT || 0) +
+                      (stats.events?.byType?.ILLNESS || 0) +
+                      (stats.events?.byType?.INJURY || 0) +
+                      (stats.events?.byType?.BREEDING || 0) +
+                      (stats.events?.byType?.CALVING || 0) +
+                      (stats.events?.byType?.PREGNANCY_CHECK || 0) +
+                      (stats.events?.byType?.MOVEMENT || 0) +
+                      (stats.events?.byType?.TRANSFER || 0)
+                    )
+                },
+                { title: "Recent events (7d)", value: stats.events?.recent || 0 },
               ]}
             />
-            {/* Weight Records */}
-            <ListCard
-              title="Weight Records"
-              primaryActionLabel="View All"
-              primaryActionHref={`/teams/${slug}/manage/weight-records`}
-              items={[
-                { label: "Total Weight", value: stats.weights.total },
-                { label: "Weaning Weights", value: stats.weights.byType.Weaning },
-                { label: "Yearling Weights", value: stats.weights.byType.Yearling },
-                { label: "Standard Weights", value: stats.weights.byType.Standard }
-              ]}
-            />
+
+            {/* 3 records summary cards in a row, each 1/3 width */}
+            <div
+              className="grid gap-8"
+              style={{
+                // Responsive grid: 3 columns, shrink to fit
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: '2rem',
+              }}
+            >
+              {/* Breeding Records */}
+              <ListCard
+                title="Breeding Records"
+                primaryActionLabel="View All"
+                primaryActionHref={`/teams/${slug}/manage/breeding-records`}
+                items={[
+                  { label: "Total Records", value: stats.breeding.total },
+                  { label: "Confirmed Pregnancies", value: stats.breeding.confirmedPregnancies }
+                ]}
+              />
+              {/* Health Records */}
+              <ListCard
+                title="Health Records"
+                primaryActionLabel="View All"
+                primaryActionHref={`/teams/${slug}/manage/health-records`}
+                items={[
+                  { label: "Total Records", value: stats.health.total },
+                  { label: "Vaccinations", value: stats.health.vaccinations },
+                  { label: "Recent Treatments", value: stats.health.recentTreatments }
+                ]}
+              />
+              {/* Weight Records */}
+              <ListCard
+                title="Weight Records"
+                primaryActionLabel="View All"
+                primaryActionHref={`/teams/${slug}/manage/weight-records`}
+                items={[
+                  { label: "Total Weight", value: stats.weights.total },
+                  { label: "Weaning Weights", value: stats.weights.byType.Weaning },
+                  { label: "Yearling Weights", value: stats.weights.byType.Yearling },
+                  { label: "Standard Weights", value: stats.weights.byType.Standard }
+                ]}
+              />
+            </div>
           </div>
         </div>
         
-        {/* Right Column: 1/4 width */}
-        <div className="space-y-4">
-          {/* Recent Health Events - use ExtendedListCard */}
-          <ExtendedListCard
-            title="Recent Health Events"
-            primaryActionLabel="View All"
-            primaryActionHref={`/teams/${slug}/manage/health-records`}
-            items={healthActivities}
-          />
+        {/* Right Column: 364px width */}
+        <div style={{ width: '364px' }}>
+          <div className="space-y-4">
+            {/* Recent Health Events - use ExtendedListCard */}
+            <ExtendedListCard
+              title="Recent Health Events"
+              primaryActionLabel="View All"
+              primaryActionHref={`/teams/${slug}/manage/health-records`}
+              items={healthActivities}
+            />
 
-          {/* Pastures */}
-          <ListCard
-            title="Pastures"
-            primaryActionLabel="View All"
-            primaryActionHref={`/teams/${slug}/manage/pastures`}
-            items={[
-              { label: "Total Pastures", value: stats.pastures.total },
-              ...(stats.pastures.items && stats.pastures.items.length > 0
-                ? stats.pastures.items.map(pasture => ({
-                    label: pasture.name,
-                    value: pasture.currentCapacity || 0
-                  }))
-                : [
-                    { label: "South Meadows", value: 0 },
-                    { label: "East Posture", value: 0 },
-                    { label: "West Range", value: 0 }
-                  ]
-              )
-            ]}
-          />
+            {/* Pastures */}
+            <ListCard
+              title="Pastures"
+              primaryActionLabel="View All"
+              primaryActionHref={`/teams/${slug}/manage/pastures`}
+              items={[
+                { label: "Total Pastures", value: stats.pastures.total },
+                ...(stats.pastures.items && stats.pastures.items.length > 0
+                  ? stats.pastures.items.map(pasture => ({
+                      label: pasture.name,
+                      value: pasture.currentCapacity || 0
+                    }))
+                  : [
+                      { label: "South Meadows", value: 0 },
+                      { label: "East Posture", value: 0 },
+                      { label: "West Range", value: 0 }
+                    ]
+                )
+              ]}
+            />
 
-          {/* Medications */}
-          <ListCard
-            title="Medications"
-            primaryActionLabel="View All"
-            primaryActionHref={`/teams/${slug}/manage/medications`}
-            items={[
-              { label: "Total Medications", value: stats.medications.total },
-              ...(stats.medications.lowMedications.length
-                ? stats.medications.lowMedications.map(med => ({
-                    label: med.name,
-                    value: `${med.inventory} left`
-                  }))
-                : []
-              )
-            ]}
-            infoLabel={
-              stats.medications.total > 0
-                ? "All medications adequately stocked"
-                : "Items need restocking"
-            }
-          />
+            {/* Medications */}
+            <ListCard
+              title="Medications"
+              primaryActionLabel="View All"
+              primaryActionHref={`/teams/${slug}/manage/medications`}
+              items={[
+                { label: "Total Medications", value: stats.medications.total },
+                ...(stats.medications.lowMedications.length
+                  ? stats.medications.lowMedications.map(med => ({
+                      label: med.name,
+                      value: `${med.inventory} left`
+                    }))
+                  : []
+                )
+              ]}
+              infoLabel={
+                stats.medications.total > 0
+                  ? "All medications adequately stocked"
+                  : "Items need restocking"
+              }
+            />
+          </div>
         </div>
       </div>
     </div>

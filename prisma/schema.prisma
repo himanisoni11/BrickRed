@@ -233,11 +233,16 @@ model Team {
   herds               Herd[]                 // Add this line for the relation from Team to Herd
   animals             AnimalHM[]             // Add this line for the relation from Team to AnimalHM
   medications         Medication[]           // Medications belong to teams
+  pastures            Pasture[]              // Pastures belong to teams
+
+  AnimalEvent AnimalEvent[]
+  BatchEvent BatchEvent[]
+
+  BalanceSheetEntry BalanceSheetEntry[]
+  AssetValuation AssetValuation[]
 
   @@index([billingId])
   @@index([tenantTypeId])
-  AnimalEvent AnimalEvent[]
-  BatchEvent BatchEvent[]
 }
 
 model TeamMember {
@@ -482,6 +487,7 @@ model Zone {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
   devices     Device[]
+  pastures    Pasture[]
   location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@unique([locationId, name])
@@ -1014,12 +1020,19 @@ model Pasture {
   name            String  @unique // e.g., "North Field", "Barn Lot"
   description     String? // Add description field
   location        String? // Physical address or description
+  latitude        Float?  // Latitude coordinate for map display
+  longitude       Float?  // Longitude coordinate for map display
   sizeAcres       Float?  // Size of the pasture in acres
   currentCapacity Int?    // Current number of animals
   maxCapacity     Int?    // Maximum capacity of animals
   notes           String? // Additional notes
+  teamId          String  // Associate pasture with team
+
+  zoneId          String? // <-- Add this line: Each pasture can belong to one zone
+  zone            Zone?   @relation(fields: [zoneId], references: [id]) // <-- Add this line
 
   animals AnimalHM[] // Animals currently in this pasture
+  team    Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
@@ -1027,6 +1040,9 @@ model Pasture {
   // Add relations to events
   animalEvents AnimalEvent[]
   batchEvents  BatchEvent[]
+  
+  @@index([teamId])
+  @@index([zoneId])
 }
 
 // Records health-related events for an animal (vaccinations, treatments, illnesses)
@@ -1111,7 +1127,7 @@ model BreedingRecord {
   calvingDate  DateTime? // Actual calving date
   calvingEase  CalvingEase?
   calvingNotes String?      @db.Text
-
+  
   // Relationships
   cowId String
   cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade)
@@ -1253,4 +1269,33 @@ model BatchEvent {
   @@index([eventType])
   @@index([eventDate])
   @@index([pastureId])
+}
+
+model BalanceSheetEntry {
+  id          String   @id @default(cuid())
+  teamId      String
+  type        String   // 'ASSET', 'LIABILITY', 'EQUITY'
+  name        String
+  value       Float
+  description String?
+  date        DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
+}
+
+model AssetValuation {
+  id          String   @id @default(cuid())
+  teamId      String
+  assetType   String   // e.g., 'Cattle', 'Equipment'
+  value       Float
+  source      String?  // e.g., 'USDA', 'Manual'
+  date        DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
 }

@@ -3,7 +3,6 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
-import { Table } from '@/components/shared/table/Table';
 import { IoIosArrowBack } from 'react-icons/io';
 import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
@@ -13,6 +12,8 @@ import { DeviceStatus } from '@prisma/client';
 import DeviceModal from '@/components/devices/DeviceModal';
 import { useZoneDetails } from '@/components/teamDashboard/liveMonitoring/hooks';
 import { DeviceData } from 'hooks/useZoneDevice';
+import PasturesTable from 'components/pasture/PasturesTable';
+import DeviceTable from 'components/devices/DeviceTable';
 
 const ZoneView = () => {
   const router = useRouter();
@@ -29,6 +30,11 @@ const ZoneView = () => {
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
   // Add state for delete confirmation
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  // Add pagination state for pastures
+  const [pasturePage, setPasturePage] = useState(1);
+  const recordsPerPage = 10;
+  const [devicePage, setDevicePage] = useState(1);
+  const deviceRecordsPerPage = 10;
 
   const handleDeleteClick = () => {
     setShowDeleteConfirm(true);
@@ -116,13 +122,6 @@ const ZoneView = () => {
 
       zone.devices = updatedDevices;
     }
-  };
-
-  const handleViewDevice = (device: DeviceData) => {
-    router.push({
-      pathname: `/teams/${slug}/live-monitoring`,
-      query: { device: device.id },
-    });
   };
 
   return (
@@ -239,7 +238,8 @@ const ZoneView = () => {
             </div>
           </div>
 
-          <div className="bg-backgroundColor border-borderColor border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+          {/* Devices Tile */}
+          <div className="bg-surfaceColor border-borderColor border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <div className="flex justify-between border-b border-borderColor pb-3 items-center">
               <h2 className="font-semibold text-xl">Devices</h2>
               <ButtonFromTheme
@@ -254,99 +254,49 @@ const ZoneView = () => {
                 Manage Devices
               </ButtonFromTheme>
             </div>
-            {!zone?.devices ? (
-              <div className="bg-backgroundColor flex justify-center items-center py-8">
-                <div className="bg-backgroundColor animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-900 dark:border-gray-100"></div>
-              </div>
-            ) : zone.devices.length === 0 ? (
-              <div className="text-center py-4 text-gray-500 dark:text-gray-400">
-                No devices have been added to this zone yet.
-              </div>
-            ) : (
-              <div className="mt-4">
-                <Table
-                  cols={[
-                    'Device Name',
-                    'Type',
-                    'Status',
-                    'IP Address',
-                    'Model',
-                    'Actions',
-                  ]}
-                  body={(zone.devices || []).map((device) => {
-                    return {
-                      id: device.id || '',
-                      cells: [
-                        {
-                          wrap: false,
-                          element: (
-                            <button
-                              onClick={() => handleViewDevice(device)}
-                              className="text-left text-blue-600 hover:underline"
-                            >
-                              {device.name}
-                            </button>
-                          ),
-                        },
-                        {
-                          wrap: false,
-                          text: device.deviceType
-                            ? device.deviceType.replace('_', ' ')
-                            : 'Unknown',
-                        },
-                        {
-                          wrap: false,
-                          element: (
-                            <span
-                              className={`px-2 py-1 text-xs font-medium rounded-full ${getDeviceStatusClass(device.status)}`}
-                            >
-                              {device.status}
-                            </span>
-                          ),
-                        },
-                        {
-                          wrap: false,
-                          text: device.ipAddress || 'N/A',
-                        },
-                        {
-                          wrap: false,
-                          text: device.model || 'N/A',
-                        },
-                        {
-                          wrap: false,
-                          actions: [
-                            {
-                              text: 'View Live Feed',
-                              icon: (
-                                <BsCameraVideo className="text-[#606060] dark:text-textColor text-l ml-1" />
-                              ),
-                              onClick: () => handleViewDevice(device),
-                            },
-                            {
-                              text: 'Edit Device',
-                              icon: (
-                                <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />
-                              ),
-                              onClick: () => handleEditDevice(device),
-                            },
-                            {
-                              text: 'Delete Device',
-                              icon: (
-                                <MdDeleteOutline className="text-[#606060] dark:text-textColor text-l ml-1" />
-                              ),
-                              onClick: () => {
-                                console.log('Delete device:', device.id);
-                              },
-                            },
-                          ],
-                        },
-                      ],
-                    };
-                  })}
-                  showDropdown={false}
-                />
-              </div>
-            )}
+            <DeviceTable
+              devices={zone?.devices || []}
+              onEditDevice={() => {}} // Implement if needed
+              onDeleteDevice={() => {}} // Implement if needed
+              onViewDevice={(device) => {
+                router.push({
+                  pathname: `/teams/${slug}/live-monitoring`,
+                  query: { device: device.id },
+                });
+              }}
+              totalRecords={zone?.devices?.length || 0}
+              currentPage={devicePage}
+              recordsPerPage={deviceRecordsPerPage}
+              onPageChange={setDevicePage}
+            />
+          </div>
+
+          {/* Pastures Tile */}
+          <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+            <div className="flex justify-between border-b border-borderColor pb-3 items-center">
+              <h2 className="font-semibold text-xl">Pastures</h2>
+              {/* Optionally add a button to manage/add pastures */}
+            </div>
+            <PasturesTable
+              pastures={
+                (zone?.pastures || []).map((pasture) => ({
+                  ...pasture,
+                  zoneName: zone?.name ?? '',
+                  acreage: pasture.sizeAcres ?? undefined,
+                  currentCapacity: pasture.currentCapacity ?? undefined,
+                  maxCapacity: pasture.maxCapacity ?? undefined,
+                  notes: pasture.notes ?? undefined,
+                  sizeAcres: pasture.sizeAcres === null ? undefined : pasture.sizeAcres,
+                }))
+              }
+              onEditPasture={() => {}} // Implement if needed
+              onDeletePasture={() => {}} // Implement if needed
+              totalRecords={zone?.pastures?.length || 0}
+              currentPage={pasturePage}
+              recordsPerPage={recordsPerPage}
+              onPageChange={setPasturePage}
+              zoneId={zone?.id}
+            />
           </div>
 
           {zone && (

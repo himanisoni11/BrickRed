@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useFormik } from 'formik';
 import { useRouter } from 'next/router';
 import * as Yup from 'yup';
@@ -16,6 +16,8 @@ import {
   useZoneDetails,
   useUpdateZone,
 } from '@/components/teamDashboard/liveMonitoring/hooks';
+import PastureSelect from 'components/pasture/PastureSelect';
+import { usePastures } from 'hooks/herdManagement/usePastures';
 
 const EditZone = () => {
   const router = useRouter();
@@ -32,6 +34,31 @@ const EditZone = () => {
     isUpdating,
     error: updateError,
   } = useUpdateZone(slug as string, zoneId as string);
+
+  // Add modal state for pasture selection
+  const [isPastureSelectOpen, setIsPastureSelectOpen] = useState(false);
+
+  // Fetch all pastures for the team
+  const { pastures = [], isLoading: isPasturesLoading, associatePasturesWithZone } = usePastures(slug as string);
+
+  // Get selected pasture IDs for this zone
+  const selectedPastureIds = (zone?.pastures || []).map((p: any) => p.id);
+
+  // Handler for saving selected pastures (now calls API)
+  const handleSavePastures = async (selectedIds: string[]) => {
+    if (!zone || !zone.locationId) {
+      setIsPastureSelectOpen(false);
+      return;
+    }
+    try {
+      await associatePasturesWithZone(zone.locationId, zone.id, selectedIds);
+      setIsPastureSelectOpen(false);
+    } catch (err) {
+      // Optionally show error to user
+      console.error('Failed to associate pastures:', err);
+      setIsPastureSelectOpen(false);
+    }
+  };
 
   const formik = useFormik({
     initialValues: {
@@ -169,6 +196,46 @@ const EditZone = () => {
             </div>
           </div>
 
+          {/* Pastures Tile */}
+          <div className={groupFieldClass}>
+            <div className="flex justify-between border-b border-borderColor pb-3 items-center">
+              <h2 className="font-semibold text-xl">Pastures</h2>
+              <ButtonFromTheme
+                outline={true}
+                className="py-2 px-10 border rounded-md hover:text-white"
+                onClick={() => setIsPastureSelectOpen(true)}
+              >
+                Edit Associated Pastures
+              </ButtonFromTheme>
+            </div>
+            {isPasturesLoading ? (
+              <div className="py-8 text-center text-gray-500">Loading pastures...</div>
+            ) : (
+              <div className="mt-4">
+                {selectedPastureIds.length === 0 ? (
+                  <div className="text-center py-4 text-gray-500">
+                    No pastures are currently associated with this zone.
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-borderColor">
+                    {pastures
+                      .filter((p: any) => selectedPastureIds.includes(p.id))
+                      .map((pasture: any) => (
+                        <li key={pasture.id} className="py-2">
+                          <span className="font-medium">{pasture.name}</span>
+                          <span className="text-xs text-gray-500 ml-2">
+                            {pasture.description || ''}
+                            {pasture.sizeAcres ? ` • ${pasture.sizeAcres} acres` : ''}
+                            {pasture.location ? ` • ${pasture.location}` : ''}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Form Actions */}
           <div className="flex justify-end space-x-3 mt-4">
             <ButtonFromTheme
@@ -188,6 +255,16 @@ const EditZone = () => {
             </ButtonFromTheme>
           </div>
         </div>
+        {/* PastureSelect Modal */}
+        <PastureSelect
+          isOpen={isPastureSelectOpen}
+          onClose={() => setIsPastureSelectOpen(false)}
+          availablePastures={pastures}
+          selectedPastureIds={selectedPastureIds}
+          onSave={handleSavePastures}
+          title="Associate Pastures"
+          subtitle="Select pastures to associate with this zone"
+        />
       </form>
     </WithLoadingAndError>
   );

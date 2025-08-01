@@ -25,7 +25,7 @@ import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
 import ZoneForm from '@/components/zones/ZoneForm';
 import AssignUserModal from '@/components/locations/AssignUserModal';
-import ZonesSection from '@/components/zones/ZonesSection';
+import ZonesSection from '@/components/zones/ZonesEmptyState';
 import bulls from 'assets/icons/bulls.svg';
 
 import Image from 'next/image';

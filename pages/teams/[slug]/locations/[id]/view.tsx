@@ -22,9 +22,10 @@ import ManageOrBuyLicenses from '@/components/licenses/ManageOrBuyLicenses';
 import { usePurchasedLicense } from 'hooks/usePurchasedLicenseHooks';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { useTenantAccess } from 'utils/tenantAccess';
-import ZoneViewSection from '@/components/zones/ZoneViewSection';
+import ZoneViewSection from '@/components/zones/ZonesTable';
 import { Zone } from 'services/zoneService';
 import Link from 'next/link';
+import { usePastures } from 'hooks/herdManagement/usePastures';
 
 const LocationSettings = () => {
   const router = useRouter();
@@ -55,8 +56,6 @@ const LocationSettings = () => {
     teamSlug as string,
     locationId as string
   );
-
-
 
   // When locationDetails loads, extract zones
   useEffect(() => {
@@ -143,9 +142,7 @@ const LocationSettings = () => {
   };
 
   // Add function to navigate to zone devices
-  const handleViewZoneDevices = (zoneId: string) => {
-    // Find the zone to get its first device (if any)
-    const zone = zones.find((z) => z.id === zoneId);
+  const handleViewZoneDevices = (zone: Zone) => {
     if (zone && zone.devices && zone.devices.length > 0) {
       // Navigate to live monitoring with first device
       router.push({
@@ -154,9 +151,12 @@ const LocationSettings = () => {
       });
     } else {
       // If no devices, just navigate to zone view page
-      router.push(`/teams/${teamSlug}/zones/${zoneId}/view`);
+      router.push(`/teams/${teamSlug}/zones/${zone.id}/view`);
     }
   };
+
+  // Get all pastures for the team for pasture count
+  const { pastures: allPastures = [] } = usePastures(teamSlug as string);
 
   if (isLoading || isUpdatingUserStatus || isTenantLoading) {
     return <Loading />;
@@ -377,12 +377,21 @@ const LocationSettings = () => {
           {locationDetails && zones.length > 0 && (
             <ZoneViewSection
               zones={zones}
-              onAddZone={() => { }}
-              onEditZone={() => { }}
-              onZoneClick={handleNavigateToZone}
-              onViewDevices={handleViewZoneDevices}
-              locationId={locationId as string}
-              teamSlug={teamSlug as string}
+              locations={[{ id: locationId as string, name: locationDetails.name }]}
+              allPastures={allPastures}
+              isAccessible={true}
+              searchTerm={''}
+              locationFilter={locationId as string}
+              groupedZones={{ [locationId as string]: zones }}
+              getLocationTypeName={getLocationTypeName}
+              customLocationDropdown={null}
+              onAddZone={() => {}}
+              onEditZone={() => {}}
+              onDeleteZone={() => {}}
+              onNavigateToDevices={handleViewZoneDevices}
+              onNavigateToLiveMonitoring={handleNavigateToZone}
+              setSearchTerm={() => {}}
+              setLocationFilter={() => {}}
             />
           )}
 

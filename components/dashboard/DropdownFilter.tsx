@@ -20,14 +20,60 @@ const DropdownFilter: React.FC<DropdownFilterProps> = ({ filter, setFilter, opti
     <div className="relative">
       {/* Shorter button */}
       <button
-        className="flex items-center px-4 py-1.5 text-xs font-medium bg-white dark:bg-surfaceColor border border-borderColor rounded-md shadow-sm hover:bg-hoverColor transition"
-        style={{ minWidth: 120 }}
+        className="flex items-center px-4 py-1.5 rounded-md shadow-sm transition"
+        style={{
+          minWidth: 153,
+          height: 40,
+          background: '#F9F9F9',
+          border: '1px solid #707070',
+          borderRadius: '5px',
+          opacity: 1,
+          transition: 'background 0.3s ease-out, border 0.3s ease-out',
+        }}
+        onMouseEnter={e => {
+          e.currentTarget.style.background = '#F9F9F9';
+          e.currentTarget.style.border = '1px solid #707070';
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.background = '#F9F9F9';
+          e.currentTarget.style.border = '1px solid #707070';
+        }}
         onClick={() => setDropdownOpen(v => !v)}
         type="button"
       >
-        {options.find(o => o.value === filter)?.label || 'Select'}
-        <svg className="ml-2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        <span
+          style={{
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 500,
+            fontSize: '15px',
+            lineHeight: '21px',
+            textAlign: 'left',
+            letterSpacing: '0px',
+            color: '#666666',
+            opacity: 1,
+            flex: 1,
+          }}
+        >
+          {options.find(o => o.value === filter)?.label || 'Select'}
+        </span>
+        <svg
+          width={12}
+          height={8}
+          style={{
+            marginLeft: '8px',
+            transition: 'fill 0.3s ease-out, opacity 0.3s ease-out',
+            opacity: 1,
+          }}
+          fill="none"
+          viewBox="0 0 12 8"
+        >
+          <path
+            d="M2 2l4 4 4-4"
+            stroke="#8A8A8F"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
       {dropdownOpen && (

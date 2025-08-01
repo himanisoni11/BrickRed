@@ -3,7 +3,7 @@
  */
 
 import { DeviceStatus } from '@prisma/client';
-import { RANDOMIZATION } from '../config';
+import { RANDOMIZATION, LIVESTOCK_DETECTION } from '../config';
 
 // PPE location names for different tenant types
 export const PPE_LOCATION_NAMES = [
@@ -210,4 +210,42 @@ export function getRandomConfidence(): number {
  */
 export function getRandomEntriesPerDay(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/**
+ * Get random livestock count for detection
+ */
+export function getRandomLivestockCount(): number {
+  const { min, max } = LIVESTOCK_DETECTION.countRange;
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/**
+ * Determine if a detection should be manually modified
+ */
+export function shouldDetectionBeModified(): boolean {
+  return Math.random() < LIVESTOCK_DETECTION.modifiedDetectionChance;
+}
+
+/**
+ * Get random number of health records for an animal
+ */
+export function getRandomHealthRecordCount(): number {
+  const { min, max } = RANDOMIZATION.healthRecordsPerAnimal;
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/**
+ * Get random number of weight records for an animal
+ */
+export function getRandomWeightRecordCount(): number {
+  const { min, max } = RANDOMIZATION.weightRecordsPerAnimal;
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/**
+ * Determine if a breeding is successful
+ */
+export function isBreedingSuccessful(): boolean {
+  return Math.random() < RANDOMIZATION.breedingSuccessRate;
 }
