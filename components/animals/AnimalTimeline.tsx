@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> deployment-farm
 import React, { useEffect } from 'react';
 import { ExtendedAnimal } from 'types/animalTypes';
 import { TimelineEvent } from 'hooks/herdManagement/useAnimalTimeline';
@@ -42,8 +46,11 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
         return 'badge-warning';
       case 'StatusChange':
         return 'badge-error';
+<<<<<<< HEAD
       case 'ClassificationChange':
         return 'badge-accent';
+=======
+>>>>>>> deployment-farm
       case 'PastureChange':
         return 'badge-accent';
       case 'HerdChange':
@@ -78,6 +85,7 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
     );
   });
 
+<<<<<<< HEAD
   // Download PDF handler
   const handleDownloadPdf = async () => {
     if (!animal) return;
@@ -106,6 +114,8 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
     }
   };
 
+=======
+>>>>>>> deployment-farm
   return (
     <>
       <input type="checkbox" id={modalId} className="modal-toggle" />
@@ -157,6 +167,7 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
                                 Notes: {event.metadata.calvingNotes}
                               </div>
                           )}
+<<<<<<< HEAD
                           {event.eventType === 'ClassificationChange' && event.metadata?.newClassification && (
                             <div className="mt-2 text-sm text-blue-600 dark:text-blue-400 font-medium">
                               New Classification: {event.metadata.newClassification.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}
@@ -167,6 +178,8 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
                               )}
                             </div>
                           )}
+=======
+>>>>>>> deployment-farm
                           {event.eventType === 'HerdAssignment' && event.metadata?.herdName && (
                             <div className="mt-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                               Herd: {event.metadata.herdName}
@@ -182,6 +195,7 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
           </div>
           <div className="modal-action">
             <button
+<<<<<<< HEAD
               className="btn btn-secondary mr-2"
               onClick={handleDownloadPdf}
               disabled={!animal}
@@ -190,6 +204,8 @@ const AnimalTimelineModal: React.FC<AnimalTimelineModalProps> = ({
               Download PDF
             </button>
             <button
+=======
+>>>>>>> deployment-farm
               className="btn btn-primary"
               onClick={onClose}
             >

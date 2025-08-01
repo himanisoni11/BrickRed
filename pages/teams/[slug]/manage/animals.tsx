@@ -392,7 +392,11 @@ export default function AnimalsPage() {
         onClassificationFilterChange={setClassificationFilter}
         onClearFilters={handleClearFilters}
         clearFiltersDisabled={areFiltersAtDefaults()}
+<<<<<<< HEAD
         filtersDisabled={shouldDisableFilters}
+=======
+        filtersDisabled={animals.length === 0}
+>>>>>>> deployment-farm
         breeds={breeds || []}
         herds={herds || []}
         breedsLoading={breedsLoading}
@@ -412,7 +416,11 @@ export default function AnimalsPage() {
         onAddAnimal={handleAddAnimal}
         primaryColor={primaryColor || undefined}
         hasActiveFilters={hasActiveFilters}
+<<<<<<< HEAD
         filtersDisabled={shouldDisableFilters}
+=======
+        filtersDisabled={animals.length === 0}
+>>>>>>> deployment-farm
       />
       
       {/* Animal Form Modal */}

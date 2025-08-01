@@ -9,6 +9,7 @@ interface EmptyAnimalStateProps {
   animalType?: 'calf' | 'stocker' | 'general';
 }
 
+<<<<<<< HEAD
 const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({ 
   onAddAnimal, 
   primaryColor, 
@@ -96,6 +97,19 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
           <p className="text-textColor mb-4">
             {content.noFiltersText}
           </p>
+=======
+const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({ onAddAnimal, primaryColor, hasFilters = false }) => (
+  <div className="p-8 text-center">
+    <div className="text-headerColor mb-4">
+      {/* Replace SVG paths with the imported TbHorse icon */}
+      <TbHorse className="h-12 w-12 mx-auto mb-4" strokeWidth={1.5} />
+    </div>
+    {hasFilters ? (
+      <>
+        <h3 className="text-lg font-medium text-textColor mb-2">No animals found</h3>
+        <p className="text-disabledTextColor mb-4">
+          No animals match your current filters. Try adjusting your search criteria or{' '}
+>>>>>>> deployment-farm
           {onAddAnimal && (
             <ButtonFromTheme
               onClick={onAddAnimal}
@@ -105,10 +119,34 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
               {content.buttonText}
             </ButtonFromTheme>
           )}
+<<<<<<< HEAD
         </>
       )}
     </div>
   );
 };
+=======
+        </p>
+      </>
+    ) : (
+      <>
+        <h3 className="text-lg font-medium text-headerColor mb-2">No animals yet</h3>
+        <p className="text-textColor mb-4">
+          Create your first animal to start managing your livestock
+        </p>
+        {onAddAnimal && (
+          <ButtonFromTheme
+            onClick={onAddAnimal}
+            size="md"
+            className="mx-auto"
+          >
+            + Add Your First Animal
+          </ButtonFromTheme>
+        )}
+      </>
+    )}
+  </div>
+);
+>>>>>>> deployment-farm
 
 export default EmptyAnimalState;

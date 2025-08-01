@@ -75,7 +75,11 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
       {!isMobile && (
         <div 
           className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] fixed inset-y-0 flex-col transition-all duration-300 ease-in-out overflow-hidden flex"
+<<<<<<< HEAD
           style={{ width: sidebarOpen ? '300px' : '94px' }}
+=======
+          style={{ width: sidebarOpen ? '256px' : '75px' }}
+>>>>>>> deployment-farm
         >
           <div className="flex grow flex-col h-full border-r border-borderColor dark:border-borderColor overflow-hidden">
             <div

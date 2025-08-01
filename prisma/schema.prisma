@@ -243,6 +243,8 @@ model Team {
 
   @@index([billingId])
   @@index([tenantTypeId])
+  AnimalEvent AnimalEvent[]
+  BatchEvent BatchEvent[]
 }
 
 model TeamMember {
@@ -1020,16 +1022,22 @@ model Pasture {
   name            String  @unique // e.g., "North Field", "Barn Lot"
   description     String? // Add description field
   location        String? // Physical address or description
+<<<<<<< HEAD
   latitude        Float?  // Latitude coordinate for map display
   longitude       Float?  // Longitude coordinate for map display
+=======
+>>>>>>> deployment-farm
   sizeAcres       Float?  // Size of the pasture in acres
   currentCapacity Int?    // Current number of animals
   maxCapacity     Int?    // Maximum capacity of animals
   notes           String? // Additional notes
+<<<<<<< HEAD
   teamId          String  // Associate pasture with team
 
   zoneId          String? // <-- Add this line: Each pasture can belong to one zone
   zone            Zone?   @relation(fields: [zoneId], references: [id]) // <-- Add this line
+=======
+>>>>>>> deployment-farm
 
   animals AnimalHM[] // Animals currently in this pasture
   team    Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -1040,9 +1048,12 @@ model Pasture {
   // Add relations to events
   animalEvents AnimalEvent[]
   batchEvents  BatchEvent[]
+<<<<<<< HEAD
   
   @@index([teamId])
   @@index([zoneId])
+=======
+>>>>>>> deployment-farm
 }
 
 // Records health-related events for an animal (vaccinations, treatments, illnesses)
@@ -1177,8 +1188,11 @@ enum AnimalEventType {
   PURCHASE
   SALE
   BIRTH
+<<<<<<< HEAD
   BREEDING
   INJURY
+=======
+>>>>>>> deployment-farm
   DEATH
   WEANING
   CASTRATE
@@ -1189,6 +1203,7 @@ enum AnimalEventType {
   MOVEMENT
   TRANSFER
   PROCESSING
+<<<<<<< HEAD
   PROCEDURE
   PREGNANCY_CHECK
   CALVING
@@ -1202,6 +1217,13 @@ enum AnimalEventLinkedRecordType {
   WEIGHT
 }
 
+=======
+  PREGNANCY_CHECK
+  CALVING
+  OTHER
+}
+
+>>>>>>> deployment-farm
 // Main event model for animal events
 model AnimalEvent {
   id          String         @id @default(cuid())
@@ -1210,6 +1232,7 @@ model AnimalEvent {
   notes       String?        @db.Text
   cost        Float?
   revenue     Float?
+<<<<<<< HEAD
   animalId    String
   animal      AnimalHM       @relation(fields: [animalId], references: [id], onDelete: Cascade)
   batchEventId String?
@@ -1224,17 +1247,47 @@ model AnimalEvent {
   team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
+=======
+  
+  // Relationships
+  animalId    String
+  animal      AnimalHM       @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  
+  // Support for batch events
+  batchEventId String?
+  batchEvent   BatchEvent?   @relation(fields: [batchEventId], references: [id])
+  
+  // Location information (optional)
+  pastureId    String?
+  pasture      Pasture?      @relation(fields: [pastureId], references: [id])
+  
+  // For storing event-specific data
+  metadata     Json?
+  
+  // User who recorded this event
+  recordedBy   String?
+  
+  // Team ownership (for permissions and filtering)
+  teamId       String
+  team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+>>>>>>> deployment-farm
 
   @@index([animalId])
   @@index([teamId])
   @@index([eventType])
   @@index([eventDate])
   @@index([pastureId])
+<<<<<<< HEAD
   @@index([recordType, recordId])
 
   healthRecord   HealthRecord?   @relation("HealthRecordEvent")
   weightRecord   WeightRecord?   @relation("WeightRecordEvent")
   breedingRecord BreedingRecord? @relation("BreedingRecordEvent")
+=======
+>>>>>>> deployment-farm
 }
 
 // Support for batch operations
@@ -1270,6 +1323,7 @@ model BatchEvent {
   @@index([eventDate])
   @@index([pastureId])
 }
+<<<<<<< HEAD
 
 model BalanceSheetEntry {
   id          String   @id @default(cuid())
@@ -1299,3 +1353,5 @@ model AssetValuation {
 
   @@index([teamId])
 }
+=======
+>>>>>>> deployment-farm

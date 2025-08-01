@@ -2,7 +2,11 @@ import React from 'react';
 import { Table } from 'components/shared/table/Table';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import EmptyEventState from './EmptyEventState';
+<<<<<<< HEAD
 import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+=======
+import { ZoneGridPagination } from 'components/warehouseMap/MapView';
+>>>>>>> deployment-farm
 
 interface EventTableProps {
   events: any[];
@@ -40,10 +44,16 @@ const EventTable: React.FC<EventTableProps> = ({
     'Date',
     'Type',
     'Animal',
+<<<<<<< HEAD
     // 'Pasture', // Removed
     'Notes',
     'Cost',
     'Batch ID',
+=======
+    'Pasture',
+    'Notes',
+    'Cost',
+>>>>>>> deployment-farm
     'Actions'
   ];
 
@@ -51,17 +61,27 @@ const EventTable: React.FC<EventTableProps> = ({
   const totalPages = meta && meta.limit ? Math.ceil(meta.total / meta.limit) : 0;
   const currentPage = meta && meta.limit ? Math.floor(meta.offset / meta.limit) + 1 : 1;
 
+<<<<<<< HEAD
   // Prepare table body for Table component, now with batchId column
+=======
+  // Prepare table body for Table component
+>>>>>>> deployment-farm
   const body = events.map((event: any) => ({
     id: event.id,
     cells: [
       { text: formatDate(event.eventDate) },
       { text: event.eventType },
       { text: event.animal?.name || event.animalId || '-' },
+<<<<<<< HEAD
       // { text: event.pasture?.name || event.pastureId || '-' }, // Removed
       { text: event.notes || '-' },
       { text: event.cost != null ? `$${event.cost}` : '-' },
       { text: event.batchEvent && event.batchEvent.id ? event.batchEvent.id : '' },
+=======
+      { text: event.pasture?.name || event.pastureId || '-' },
+      { text: event.notes || '-' },
+      { text: event.cost != null ? `$${event.cost}` : '-' },
+>>>>>>> deployment-farm
       {
         actions: [
           {
