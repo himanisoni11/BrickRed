@@ -15,7 +15,12 @@ function parseCSV(csv: string) {
   });
 }
 
-export default function UploadSheet({ onUpload }: { onUpload: (type: SheetType, rows: any[]) => Promise<any> }) {
+interface UploadSheetProps {
+  onUpload: (type: SheetType, rows: any[], fileName?: string) => Promise<any>;
+  onToggleView: () => void;
+}
+
+export default function UploadSheet({ onUpload, onToggleView }: UploadSheetProps) {
   const [sheetType, setSheetType] = useState<SheetType>('ASSET_VALUATION');
   const [infoOpen, setInfoOpen] = useState(true);
   const [uploadedRows, setUploadedRows] = useState<any[] | null>(null);
@@ -42,7 +47,7 @@ export default function UploadSheet({ onUpload }: { onUpload: (type: SheetType, 
       setUploadMessage('');
       try {
         console.log('Uploading:', sheetType, uploadedRows); // Debug: see if this runs
-        await onUpload(sheetType, uploadedRows);
+        await onUpload(sheetType, uploadedRows, uploadedFileName || undefined);
         setUploadStatus('success');
         setUploadMessage('Upload successful!');
         setUploadedRows(null);
@@ -59,16 +64,16 @@ export default function UploadSheet({ onUpload }: { onUpload: (type: SheetType, 
   const columns = sheetType === 'ASSET_VALUATION' ? assetColumns : balanceColumns;
 
   return (
-    <div className="rounded-2xl w-full min-h-[340px] p-8 flex flex-col justify-between bg-surfaceColor text-textColor shadow-sm">
+    <div className="rounded-2xl w-full min-h-[340px] p-8 flex flex-col justify-between bg-surfaceColor text-textColor shadow-sm border border-borderColor">
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-poppins font-semibold text-[22px] text-headerColor m-0">Upload Sheet</h2>
           <button
-            onClick={() => setInfoOpen(o => !o)}
+            onClick={onToggleView}
             className="text-sm text-[#707070] bg-none border-none cursor-pointer underline"
             type="button"
           >
-            {infoOpen ? 'Hide Info' : 'Show Info'}
+            View Sheets
           </button>
         </div>
         {infoOpen && (

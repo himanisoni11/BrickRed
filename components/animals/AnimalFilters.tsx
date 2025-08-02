@@ -164,11 +164,7 @@ const AnimalFilters: React.FC<AnimalFiltersProps> = ({
           outline
           onClick={onClearFilters}
           disabled={clearFiltersDisabled || filtersDisabled}
-<<<<<<< HEAD
           className={`h-10 ${(clearFiltersDisabled || filtersDisabled) ? 'opacity-50 hover:opacity-50 cursor-not-allowed' : ''}`}
-=======
-          className="h-10"
->>>>>>> deployment-farm
         >
           Clear Filters
         </ButtonFromTheme>

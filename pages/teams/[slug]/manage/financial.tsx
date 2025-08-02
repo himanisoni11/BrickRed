@@ -7,6 +7,7 @@ import CurrencySelector from '@/components/financial/CurrencySelector';
 import { useFinancial } from 'hooks/herdManagement/financial/useFinancial';
 import AssetValuationTable from '@/components/financial/AssetValuationTable';
 import UploadSheet from '@/components/financial/UploadSheet';
+import SheetsView from '@/components/financial/SheetsView';
 import { useCreateBalanceSheetEntries } from 'hooks/herdManagement/financial/useCreateBalanceSheetEntires';
 import { useCreateAssetValuationEntries } from 'hooks/herdManagement/financial/useCreateAssetValuationEntries';
 import { useFinancialPDFExport } from 'hooks/herdManagement/financial/useFinancialPDFExport';
@@ -19,6 +20,7 @@ export default function FinancialPage() {
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [uploadStatus, setUploadStatus] = useState<'idle' | 'success' | 'error' | 'loading'>('idle');
   const [uploadMessage, setUploadMessage] = useState<string>('');
+  const [showSheetsView, setShowSheetsView] = useState(false);
 
   // Use financial hook for error/loading handling
   const { isLoading, isError, error } = useFinancial(slug);
@@ -30,14 +32,14 @@ export default function FinancialPage() {
   const { exportToPDF, exporting, error: pdfError, clearError, successMessage, clearSuccess } = useFinancialPDFExport({ teamSlug: slug });
 
   // Handler for uploaded CSV data
-  const handleUpload = async (type: 'ASSET_VALUATION' | 'BALANCE_SHEET', rows: any[]) => {
+  const handleUpload = async (type: 'ASSET_VALUATION' | 'BALANCE_SHEET', rows: any[], fileName?: string) => {
     setUploadStatus('loading');
     setUploadMessage('');
     try {
       if (type === 'BALANCE_SHEET') {
-        await uploadBalanceSheet(rows);
+        await uploadBalanceSheet(rows, fileName);
       } else {
-        await uploadAssetValuation(rows);
+        await uploadAssetValuation(rows, fileName);
       }
       setUploadStatus('success');
       setUploadMessage('Upload successful!');
@@ -54,6 +56,11 @@ export default function FinancialPage() {
   // Handler for export report button
   const handleExportReport = () => {
     exportToPDF(selectedCurrency);
+  };
+
+  // Handler for toggling between upload and sheets view
+  const handleToggleView = () => {
+    setShowSheetsView(!showSheetsView);
   };
 
   if (isLoading) return <Loading />;
@@ -145,9 +152,13 @@ export default function FinancialPage() {
       )}
 
       <div className="flex flex-row justify-end gap-8 mt-6">
-        {/* Left column: UploadSheet */}
-        <div className="w-1/3 min-w-[280px] bg-surfaceColor border-borderColor border rounded-2xl">
-          <UploadSheet onUpload={handleUpload} />
+        {/* Left column: UploadSheet or SheetsView */}
+        <div className="w-1/3 min-w-[280px]">
+          {showSheetsView ? (
+            <SheetsView teamSlug={slug} onToggleView={handleToggleView} />
+          ) : (
+            <UploadSheet onUpload={handleUpload} onToggleView={handleToggleView} />
+          )}
         </div>
         {/* Right column: Tables */}
         <div className="w-2/3 min-w-0 flex flex-col gap-12">

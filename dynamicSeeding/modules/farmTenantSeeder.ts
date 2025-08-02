@@ -1,7 +1,7 @@
 /**
  * Farm Tenant seeding module
  */
-import { DATABASE_OPTIONS, TENANT_TYPE, HERD_MANAGEMENT, LIVESTOCK_DETECTION } from '../config';
+import { DATABASE_OPTIONS, TENANT_TYPE, HERD_MANAGEMENT, LIVESTOCK_DETECTION, FINANCIAL_DATA } from '../config';
 import { cleanDatabase } from '../utils/helpers';
 import { createTeam, createAdminRole } from './team';
 import { createAdminUser } from './users';
@@ -79,6 +79,11 @@ export async function seedFarmTenant() {
     console.log('Configuration summary:');
     console.log(`- Herd Management: ${HERD_MANAGEMENT.enabled ? 'Enabled' : 'Disabled'}`);
     console.log(`- Livestock Detection: ${LIVESTOCK_DETECTION.enabled ? 'Enabled' : 'Disabled'}`);
+    console.log(`- Financial Data: ${FINANCIAL_DATA.enabled ? 'Enabled' : 'Disabled'}`);
+    if (FINANCIAL_DATA.enabled) {
+      console.log(`  - Balance Sheet: ${FINANCIAL_DATA.balanceSheet.enabled ? 'Enabled' : 'Disabled'}`);
+      console.log(`  - Asset Valuation: ${FINANCIAL_DATA.assetValuation.enabled ? 'Enabled' : 'Disabled'}`);
+    }
     
     return {
       team,
@@ -91,6 +96,7 @@ export async function seedFarmTenant() {
       animals,
       livestockDetections: LIVESTOCK_DETECTION.enabled ? livestockDetections : 'Disabled in config',
       herdManagementData: HERD_MANAGEMENT.enabled ? herdManagementData : 'Disabled in config',
+      financialData: FINANCIAL_DATA.enabled ? financialData : 'Disabled in config',
       licenseData,
     };
   } catch (error) {

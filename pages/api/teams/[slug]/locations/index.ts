@@ -62,15 +62,6 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     city,
     phoneNumber,
     email,
-<<<<<<< HEAD
-=======
-    bullsActive,
-    bullsInactive,
-    cowsActive,
-    cowsInactive,
-    calvesActive,
-    calvesInactive,
->>>>>>> deployment-farm
     zones,
     ...animalCounts // all other keys (e.g. goatActive, sheepInactive, etc)
   } = req.body;
@@ -105,7 +96,6 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       zones: isPPETenant && zones ? zones : [],
     });
 
-<<<<<<< HEAD
     // Get enabled livestock for this team
     let enabledLivestock: Array<{
       livestock: {
@@ -152,23 +142,6 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
             locationId: newLocation.id,
             activeAnimal,
             inactiveAnimal,
-=======
-    // Create each animal as a record for this location
-    if (isFarmTenant) {
-      const animals = [
-        { name: 'Bulls', icon: 'bull.svg', activeAnimal: bullsActive, inactiveAnimal: bullsInactive },
-        { name: 'Cows', icon: 'cow.svg', activeAnimal: cowsActive, inactiveAnimal: cowsInactive },
-        { name: 'Calves', icon: 'calf.svg', activeAnimal: calvesActive, inactiveAnimal: calvesInactive },
-      ];
-      for (const animal of animals) {
-        await prisma.animal.create({
-          data: {
-            name: animal.name,
-            icon: animal.icon,
-            locationId: newLocation.id,
-            activeAnimal: animal.activeAnimal,
-            inactiveAnimal: animal.inactiveAnimal,
->>>>>>> deployment-farm
           },
         });
       }

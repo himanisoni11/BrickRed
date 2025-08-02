@@ -10,20 +10,9 @@ interface AnimalCountFormProps {
   totalAnimals: number;
   totalActive: number;
   totalInactive: number;
-<<<<<<< HEAD
   animals: Array<{ name: string; activeAnimal: number; inactiveAnimal: number; icon?: string }>;
 }
 
-=======
-  animals: Array<{ name: string; activeAnimal: number; inactiveAnimal: number }>;
-}
-
-const defaultIcons: Record<string, string> = {
-  Bulls: bulls.src,
-  Cows: cows.src,
-  Calves: calves.src,
-};
->>>>>>> deployment-farm
 
 const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
   formik,
@@ -33,12 +22,7 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
   totalInactive,
   animals,
 }) => {
-<<<<<<< HEAD
   const animalInputField = ({ name, icon }) => {
-=======
-  const animalInputField = ({ name }) => {
-    const icon = defaultIcons[name] || bulls.src;
->>>>>>> deployment-farm
     const activeKey = `${name.toLowerCase()}Active`;
     const inactiveKey = `${name.toLowerCase()}Inactive`;
     const activeValue = formik.values[activeKey] ?? 0;
@@ -47,7 +31,6 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
       <div className="flex flex-col bg-[#F6FAFF] dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] p-6 flex-1 mb-4 sm:mb-0 sm:max-w-[50%]">
         <div className="flex gap-4 items-center justify-start">
           <div className="w-12 h-12 sm:w-20 sm:h-20 relative flex-shrink-0">
-<<<<<<< HEAD
             {icon && (
               <Image
                 src={icon}
@@ -56,14 +39,6 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
                 className="object-contain dark:text-white"
               />
             )}
-=======
-            <Image
-              src={icon}
-              alt={name}
-              fill
-              className="object-contain dark:text-white"
-            />
->>>>>>> deployment-farm
           </div>
           <p className="text-poppins font-semibold text-headerColor text-center w-full">
             {name}
@@ -97,11 +72,7 @@ const AnimalCountForm: React.FC<AnimalCountFormProps> = ({
         </p>
       </div>
       <div className="flex flex-col sm:flex-row gap-6 sm:flex-wrap">
-<<<<<<< HEAD
         {animals.map((animal) => animalInputField({ name: animal.name, icon: animal.icon }))}
-=======
-        {animals.map((animal) => animalInputField({ name: animal.name }))}
->>>>>>> deployment-farm
       </div>
       <div className="mt-6 py-4 px-8 font-medium text-left bg-[#F6FAFF] dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col">
         <p className="font-semibold">{`Total Animals: ${totalAnimals}`}</p>

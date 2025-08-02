@@ -47,6 +47,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     prisma.balanceSheetEntry.count({ where: { teamId: team.id } }),
     prisma.balanceSheetEntry.findMany({
       where: { teamId: team.id },
+      include: {
+        balanceSheet: {
+          select: {
+            id: true,
+            name: true,
+            fileName: true,
+            uploadedAt: true,
+          }
+        }
+      },
       orderBy: { date: 'desc' },
       skip: offsetNum,
       take: limitNum,
@@ -79,13 +89,26 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!team)
     return res.status(404).json({ error: { message: 'Team not found.' } });
 
-  const entries = Array.isArray(req.body) ? req.body : [];
-  if (!entries.length)
+  // Extract entries and fileName from request body
+  const { entries, fileName } = req.body;
+  const entriesArray = Array.isArray(entries) ? entries : Array.isArray(req.body) ? req.body : [];
+  
+  if (!entriesArray.length)
     return res.status(400).json({ error: { message: 'No entries provided.' } });
 
-  // Map CSV fields to DB fields
-  const mapped = entries.map((row: any) => ({
+  // Create the BalanceSheet first
+  const balanceSheet = await prisma.balanceSheet.create({
+    data: {
+      teamId: team.id,
+      name: fileName ? fileName.replace(/\.[^/.]+$/, '') : `Balance Sheet ${new Date().toISOString().split('T')[0]}`,
+      fileName: fileName || null,
+    },
+  });
+
+  // Map CSV fields to DB fields and include the balanceSheetId
+  const mapped = entriesArray.map((row: any) => ({
     teamId: team.id,
+    balanceSheetId: balanceSheet.id,
     type: row['Type (ASSET/LIABILITY/EQUITY)'] || row.type,
     name: row['Name'] || row.name,
     value: parseFloat(row['Value'] || row.value),
@@ -94,5 +117,13 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   }));
 
   const created = await prisma.balanceSheetEntry.createMany({ data: mapped });
-  res.status(200).json({ success: true, count: created.count });
+  res.status(200).json({ 
+    success: true, 
+    count: created.count,
+    balanceSheet: {
+      id: balanceSheet.id,
+      name: balanceSheet.name,
+      fileName: balanceSheet.fileName,
+    }
+  });
 };

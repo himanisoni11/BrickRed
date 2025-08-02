@@ -90,3 +90,42 @@ export const LIVESTOCK_DETECTION = {
   countRange: { min: 1, max: 50 }, // Range for livestock count in each detection
   modifiedDetectionChance: 0.2 // Probability of a detection being manually modified (0-1)
 };
+
+// Financial Data Configuration
+export const FINANCIAL_DATA = {
+  enabled: true, // Set to false to skip financial data generation
+  balanceSheet: {
+    enabled: true, // Set to false to skip balance sheet entries
+    monthsOfData: 12, // Number of months of balance sheet data to generate
+    baseValues: {
+      cashAndEquivalents: 50000, // Starting cash value
+      livestock: 150000, // Starting livestock asset value
+      equipment: 75000, // Starting equipment value
+      land: 500000, // Land value (typically stable)
+      accountsPayable: 25000, // Starting accounts payable
+      loansPayable: 300000, // Starting loan balance
+      ownerEquity: 450000 // Starting owner equity
+    },
+    monthlyGrowth: {
+      min: 0.95, // Minimum monthly multiplier (5% decline)
+      max: 1.08 // Maximum monthly multiplier (8% growth)
+    }
+  },
+  assetValuation: {
+    enabled: true, // Set to false to skip asset valuation entries
+    monthsOfData: 12, // Number of months of asset valuation data to generate
+    assetTypes: ['Cattle', 'Equipment', 'Land', 'Feed Inventory'], // Types of assets to track
+    baseValues: {
+      Cattle: 2500, // Value per head of cattle
+      Equipment: 15000, // Value per piece of equipment
+      Land: 5000, // Value per acre
+      'Feed Inventory': 10000 // Base feed inventory value
+    },
+    volatility: {
+      Cattle: 0.15, // 15% volatility for cattle prices
+      Equipment: 0.05, // 5% volatility for equipment (depreciation mostly)
+      Land: 0.03, // 3% volatility for land (quite stable)
+      'Feed Inventory': 0.25 // 25% volatility for feed prices
+    }
+  }
+};

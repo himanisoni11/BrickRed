@@ -47,6 +47,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     prisma.assetValuation.count({ where: { teamId: team.id } }),
     prisma.assetValuation.findMany({
       where: { teamId: team.id },
+      include: {
+        assetValuationSheet: {
+          select: {
+            id: true,
+            name: true,
+            fileName: true,
+            uploadedAt: true,
+          }
+        }
+      },
       orderBy: { date: 'desc' },
       skip: offsetNum,
       take: limitNum,
@@ -79,13 +89,26 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!team)
     return res.status(404).json({ error: { message: 'Team not found.' } });
 
-  const entries = Array.isArray(req.body) ? req.body : [];
-  if (!entries.length)
+  // Extract entries and fileName from request body
+  const { entries, fileName } = req.body;
+  const entriesArray = Array.isArray(entries) ? entries : Array.isArray(req.body) ? req.body : [];
+  
+  if (!entriesArray.length)
     return res.status(400).json({ error: { message: 'No entries provided.' } });
 
-  // Map CSV fields to DB fields
-  const mapped = entries.map((row: any) => ({
+  // Create the AssetValuationSheet first
+  const assetValuationSheet = await prisma.assetValuationSheet.create({
+    data: {
+      teamId: team.id,
+      name: fileName ? fileName.replace(/\.[^/.]+$/, '') : `Asset Valuation ${new Date().toISOString().split('T')[0]}`,
+      fileName: fileName || null,
+    },
+  });
+
+  // Map CSV fields to DB fields and include the assetValuationSheetId
+  const mapped = entriesArray.map((row: any) => ({
     teamId: team.id,
+    assetValuationSheetId: assetValuationSheet.id,
     assetType: row['Asset Type'] || row.assetType,
     value: parseFloat(row['Value'] || row.value),
     source: row['Source'] || row.source,
@@ -93,5 +116,13 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   }));
 
   const created = await prisma.assetValuation.createMany({ data: mapped });
-  res.status(200).json({ success: true, count: created.count });
+  res.status(200).json({ 
+    success: true, 
+    count: created.count,
+    assetValuationSheet: {
+      id: assetValuationSheet.id,
+      name: assetValuationSheet.name,
+      fileName: assetValuationSheet.fileName,
+    }
+  });
 };

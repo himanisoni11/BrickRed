@@ -240,6 +240,8 @@ model Team {
 
   BalanceSheetEntry BalanceSheetEntry[]
   AssetValuation AssetValuation[]
+  BalanceSheet BalanceSheet[]
+  AssetValuationSheet AssetValuationSheet[]
 
   @@index([billingId])
   @@index([tenantTypeId])
@@ -1271,31 +1273,65 @@ model BatchEvent {
   @@index([pastureId])
 }
 
-model BalanceSheetEntry {
-  id          String   @id @default(cuid())
+model BalanceSheet {
+  id          String              @id @default(cuid())
   teamId      String
-  type        String   // 'ASSET', 'LIABILITY', 'EQUITY'
-  name        String
-  value       Float
-  description String?
-  date        DateTime @default(now())
-  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  name        String              // Name of the uploaded file/sheet
+  fileName    String?             // Original file name
+  uploadedAt  DateTime            @default(now())
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  team        Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  entries     BalanceSheetEntry[]
+
+  @@index([teamId])
+}
+
+model BalanceSheetEntry {
+  id              String       @id @default(cuid())
+  teamId          String
+  balanceSheetId  String?      // Optional foreign key to BalanceSheet
+  type            String       // 'ASSET', 'LIABILITY', 'EQUITY'
+  name            String
+  value           Float
+  description     String?
+  date            DateTime     @default(now())
+  team            Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  balanceSheet    BalanceSheet? @relation(fields: [balanceSheetId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([teamId])
+  @@index([balanceSheetId])
+}
+
+model AssetValuationSheet {
+  id          String           @id @default(cuid())
+  teamId      String
+  name        String           // Name of the uploaded file/sheet
+  fileName    String?          // Original file name
+  uploadedAt  DateTime         @default(now())
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  entries     AssetValuation[]
 
   @@index([teamId])
 }
 
 model AssetValuation {
-  id          String   @id @default(cuid())
-  teamId      String
-  assetType   String   // e.g., 'Cattle', 'Equipment'
-  value       Float
-  source      String?  // e.g., 'USDA', 'Manual'
-  date        DateTime @default(now())
-  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                     String               @id @default(cuid())
+  teamId                 String
+  assetValuationSheetId  String?              // Optional foreign key to AssetValuationSheet
+  assetType              String               // e.g., 'Cattle', 'Equipment'
+  value                  Float
+  source                 String?              // e.g., 'USDA', 'Manual'
+  date                   DateTime             @default(now())
+  team                   Team                 @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  assetValuationSheet    AssetValuationSheet? @relation(fields: [assetValuationSheetId], references: [id], onDelete: SetNull)
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
 
   @@index([teamId])
+  @@index([assetValuationSheetId])
 }

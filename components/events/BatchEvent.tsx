@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
-=======
-import React, { useState } from 'react';
->>>>>>> deployment-farm
 import BatchList from './BatchList';
 import BatchCarousel from './BatchCarousel';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
@@ -55,7 +51,6 @@ const BatchEvent: React.FC<BatchEventProps> = ({
   const [herdViewState, setHerdViewState] = useState<'list' | 'carousel'>('list');
   const herdView = herdViewProp !== undefined ? herdViewProp : herdViewState;
   const setHerdView = setHerdViewProp !== undefined ? setHerdViewProp : setHerdViewState;
-<<<<<<< HEAD
   
   // Add state to track selected herds from carousel
   const [selectedHerds, setSelectedHerds] = useState<string[]>([]);
@@ -101,8 +96,6 @@ const BatchEvent: React.FC<BatchEventProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedHerds, herdView, isBatchMode, useHerd, animals, batchForm, setBatchForm]);
 
-=======
->>>>>>> deployment-farm
   // Helper: get animals in selected herd
   const animalsInSelectedHerd = useHerd && herdFilter
     ? animals.filter(a => a.herdId === herdFilter)
@@ -116,7 +109,6 @@ const BatchEvent: React.FC<BatchEventProps> = ({
 
   return (
     <div className="mb-4">
-<<<<<<< HEAD
       {/* Batch Mode button */}
       <div className="mb-2 flex justify-start items-center">
         <button
@@ -167,58 +159,6 @@ const BatchEvent: React.FC<BatchEventProps> = ({
             </div>
           )}
           <div className="flex flex-col md:flex-row gap-6 bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4 relative">
-=======
-      {isBatchMode && (
-        <div className="relative">
-          {/* Toggle controls - batch mode on left, herd view on right */}
-          <div className="mb-2 flex justify-between items-center">
-            {/* Batch Mode toggle on the left */}
-            <div
-              className="relative flex items-center"
-              style={{ minHeight: '2.5rem', maxHeight: '2.5rem' }}
-            >
-              <span
-                className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${isBatchMode ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
-                style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', minWidth: '80px' }}
-                onClick={() => setIsBatchMode(false)}
-              >
-                Normal
-              </span>
-              <span
-                className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${isBatchMode ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
-                style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', borderLeft: 'none', minWidth: '80px' }}
-                onClick={() => setIsBatchMode(true)}
-              >
-                Batch Mode
-              </span>
-            </div>
-
-            {/* Herd view toggle on the right - only show if using herd */}
-            {useHerd && (
-              <div
-                className="relative flex items-center"
-                style={{ minHeight: '2.5rem', maxHeight: '2.5rem' }}
-              >
-                <span
-                  className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${herdView === 'list' ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
-                  style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', minWidth: '80px' }}
-                  onClick={() => setHerdView('list')}
-                >
-                  List
-                </span>
-                <span
-                  className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${herdView === 'carousel' ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
-                  style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', borderLeft: 'none', minWidth: '80px' }}
-                  onClick={() => setHerdView('carousel')}
-                >
-                  Carousel
-                </span>
-              </div>
-            )}
-          </div>
-          
-          <div className="flex flex-col md:flex-row gap-6 bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
->>>>>>> deployment-farm
             {/* Left: Batch details, toggle, and create */}
             <div className="flex-1 min-w-[220px] flex flex-col gap-4 justify-between">
               {/* Toggle for add animals or use herd as a switch - now at the top */}
@@ -229,22 +169,14 @@ const BatchEvent: React.FC<BatchEventProps> = ({
                   style={{ minHeight: '2.5rem', maxHeight: '2.5rem' }}
                 >
                   <span
-<<<<<<< HEAD
                     className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${!useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} ` }
-=======
-                    className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${!useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
->>>>>>> deployment-farm
                     style={{ cursor: 'pointer', flex: 1, textAlign: 'center', transition: 'background 0.2s' }}
                     onClick={() => setUseHerd(false)}
                   >
                     Add Animals Individually
                   </span>
                   <span
-<<<<<<< HEAD
                     className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} ` }
-=======
-                    className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
->>>>>>> deployment-farm
                     style={{ cursor: 'pointer', flex: 1, textAlign: 'center', transition: 'background 0.2s', borderLeft: 'none' }}
                     onClick={() => setUseHerd(true)}
                   >
@@ -336,14 +268,11 @@ const BatchEvent: React.FC<BatchEventProps> = ({
                   herds={herdsWithCounts}
                   selectedHerd={herdFilter}
                   onSelectHerd={onHerdFilterChange}
-<<<<<<< HEAD
                   setBatchForm={setBatchForm}
                   batchForm={batchForm}
                   animals={animals}
                   onSelectedHerdsChange={setSelectedHerds}
                   selectedHerds={selectedHerds}
-=======
->>>>>>> deployment-farm
                 />
               ) : (
                 <BatchList
@@ -358,46 +287,15 @@ const BatchEvent: React.FC<BatchEventProps> = ({
                   addAnimalToBatch={addAnimalToBatch}
                   batchForm={batchForm}
                   removeAnimalFromBatch={removeAnimalFromBatch}
-<<<<<<< HEAD
                   setBatchForm={setBatchForm}
                   selectedHerds={selectedHerds}
                   setSelectedHerds={setSelectedHerds}
-=======
->>>>>>> deployment-farm
                 />
               )}
             </div>
           </div>
         </div>
       )}
-<<<<<<< HEAD
-=======
-      
-      {/* Show batch mode toggle when not in batch mode */}
-      {!isBatchMode && (
-        <div className="mb-2 flex justify-start">
-          <div
-            className="relative flex items-center"
-            style={{ minHeight: '2.5rem', maxHeight: '2.5rem' }}
-          >
-            <span
-              className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${!isBatchMode ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
-              style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', minWidth: '80px' }}
-              onClick={() => setIsBatchMode(false)}
-            >
-              Normal
-            </span>
-            <span
-              className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${isBatchMode ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
-              style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', borderLeft: 'none', minWidth: '80px' }}
-              onClick={() => setIsBatchMode(true)}
-            >
-              Batch Mode
-            </span>
-          </div>
-        </div>
-      )}
->>>>>>> deployment-farm
     </div>
   );
 };

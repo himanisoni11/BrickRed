@@ -39,10 +39,7 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
   primaryColor,
   hasActiveFilters = false,
   filtersDisabled = false,
-<<<<<<< HEAD
   animalType = 'general',
-=======
->>>>>>> deployment-farm
 }) => {
   const cols = [
     'Tag Number', 
@@ -72,14 +69,9 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
       { text: animal.sex || '-' },
       { text: formatDate(animal.dateOfBirth) },
       { text: animal.status || 'Active' },
-<<<<<<< HEAD
       { text: animal.classification ? animal.classification.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) : 'Animal' },
       { text: animal.breed?.name || '-' },
       { text: animal.herd?.name || '-' },
-=======
-      { text: animal.breed?.name || animal.breedId || '-' },
-      { text: animal.herd?.name || animal.herdId || '-' },
->>>>>>> deployment-farm
       {
         actions: [
           {
@@ -115,16 +107,12 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
                 showDropdown={false}
               />
             ) : (
-<<<<<<< HEAD
               <EmptyAnimalState 
                 onAddAnimal={onAddAnimal} 
                 primaryColor={primaryColor} 
                 hasFilters={hasActiveFilters} 
                 animalType={animalType}
               />
-=======
-              <EmptyAnimalState onAddAnimal={onAddAnimal} primaryColor={primaryColor} hasFilters={hasActiveFilters} />
->>>>>>> deployment-farm
             )}
           </div>
         </div>
