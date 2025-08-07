@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Formik, Form, Field, ErrorMessage, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 import ModalRightScreen from 'components/shared/ModalRightScreen';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import { Animal } from 'hooks/herdManagement/useAnimals';
+import dynamic from 'next/dynamic';
+
+// Dynamically import with no SSR to prevent crashes
+const VoiceTextArea = dynamic(
+  () => import('../../components/shared/VoiceTextArea'),
+  { ssr: false }
+);
 
 export interface BreedingRecordFormValues {
   cowId: string;
@@ -48,6 +55,13 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
   initialValues,
   animals,
 }) => {
+  // Add client-side detection to prevent SSR issues
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
   // Common styles
   const labelStyle = "text-sm font-medium mb-1 block text-headerColor";
   const inputStyle = "w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50";
@@ -211,13 +225,21 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
 
               <div className={fieldGroupStyle}>
                 <label htmlFor="notes" className={labelStyle}>Notes</label>
-                <Field
-                  as="textarea"
-                  id="notes"
-                  name="notes"
-                  placeholder="Enter any notes"
-                  className={`${inputStyle} h-20`}
-                />
+                {isClient ? (
+                  <VoiceTextArea
+                    name="notes"
+                    placeholder="Enter any notes"
+                    rows={3}
+                  />
+                ) : (
+                  <Field
+                    as="textarea"
+                    id="notes"
+                    name="notes"
+                    placeholder="Enter any notes"
+                    className={`${inputStyle} h-20`}
+                  />
+                )}
                 <ErrorMessage name="notes" component="div" className={errorStyle} />
               </div>
               

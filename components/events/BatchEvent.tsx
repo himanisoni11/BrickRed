@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import BatchList from './BatchList';
 import BatchCarousel from './BatchCarousel';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import { AnimalEventType } from '@prisma/client';
+
+const SimpleVoiceTextArea = dynamic(
+  () => import('../shared/SimpleVoiceTextArea'),
+  { ssr: false }
+);
 
 interface BatchEventProps {
   herds?: { value: string; label: string }[];
@@ -215,7 +221,7 @@ const BatchEvent: React.FC<BatchEventProps> = ({
               {/* Batch Description */}
               <div>
                 <label className="block text-sm font-medium mb-1 text-headerColor">Batch Description</label>
-                <input
+                {/* <input
                   type="text"
                   className="px-3 py-2 text-sm w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md focus:outline-none"
                   placeholder="Enter description (optional)"
@@ -224,7 +230,24 @@ const BatchEvent: React.FC<BatchEventProps> = ({
                     ...batchForm,
                     batchDetails: { ...batchForm.batchDetails, description: e.target.value }
                   })}
-                />
+                /> */}
+                <div className="form-control">
+                  <label className="label">
+                    <span className="label-text">Batch Description</span>
+                  </label>
+                  <SimpleVoiceTextArea
+                    value={batchForm.batchDetails.description}
+                    onChange={(value) => 
+                      setBatchForm(prev => ({
+                        ...prev, 
+                        batchDetails: { ...prev.batchDetails, description: value }
+                      }))
+                    }
+                    placeholder="Enter description for this batch event"
+                    rows={3}
+                    className="textarea textarea-bordered"
+                  />
+                </div>
               </div>
               <div className="flex justify-end mt-4">
                 <ButtonFromTheme

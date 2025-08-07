@@ -1,5 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Field, ErrorMessage } from 'formik';
+import dynamic from 'next/dynamic';
+
+// Dynamically import with no SSR to prevent crashes
+const VoiceTextArea = dynamic(
+  () => import('../../shared/VoiceTextArea'),
+  { ssr: false }
+);
 
 interface FinancialDetailsSectionProps {
   inputStyle: string;
@@ -16,6 +23,13 @@ const FinancialDetailsSection: React.FC<FinancialDetailsSectionProps> = ({
   errorStyle,
   showCauseOfDeath,
 }) => {
+  // Add client-side detection to prevent SSR issues
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
   return (
     <div className="space-y-4">
       <div className={fieldGroupStyle}>
@@ -66,13 +80,25 @@ const FinancialDetailsSection: React.FC<FinancialDetailsSectionProps> = ({
       
       {showCauseOfDeath && (
         <div className={fieldGroupStyle}>
-          <label className={labelStyle}>Cause of Death</label>
-          <Field
-            name="causeOfDeath"
-            placeholder="Enter cause of death"
-            className={inputStyle}
-          />
-          <ErrorMessage name="causeOfDeath" component="div" className={errorStyle} />
+          {isClient ? (
+            <VoiceTextArea
+              name="causeOfDeath"
+              placeholder="Enter cause of death"
+              label="Cause of Death"
+              rows={2}
+            />
+          ) : (
+            <>
+              <label className={labelStyle}>Cause of Death</label>
+              <Field
+                as="textarea"
+                name="causeOfDeath"
+                placeholder="Enter cause of death"
+                className={`${inputStyle} h-20`}
+              />
+              <ErrorMessage name="causeOfDeath" component="div" className={errorStyle} />
+            </>
+          )}
         </div>
       )}
     </div>

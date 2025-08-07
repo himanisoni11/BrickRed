@@ -1,8 +1,14 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ModalRightScreen from 'components/shared/ModalRightScreen';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import { AnimalEventType } from '@prisma/client';
+import dynamic from 'next/dynamic';
+
+// Dynamically import with no SSR to prevent crashes
+const VoiceTextArea = dynamic(
+  () => import('../shared/VoiceTextArea'),
+  { ssr: false }
+);
 
 interface EventFormValues {
   eventDate: string;
@@ -36,6 +42,12 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
 }) => {
   const [form, setForm] = useState<EventFormValues>(initialValues);
   const [submitting, setSubmitting] = useState(false);
+  // Add client-side detection to prevent SSR issues
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   // Reset form state when modal opens or initialValues change
   React.useEffect(() => {
@@ -53,6 +65,10 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
     } else {
       setForm(prev => ({ ...prev, [name]: value }));
     }
+  };
+
+  const handleFormikChange = (name: string, value: any) => {
+    setForm(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -130,13 +146,24 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
           </div>
           <div className={fieldGroupStyle}>
             <label className={labelStyle}>Notes</label>
-            <textarea
-              name="notes"
-              value={form.notes}
-              onChange={handleChange}
-              className={`${inputStyle} h-20`}
-              rows={2}
-            />
+            {isClient ? (
+              <VoiceTextArea 
+                placeholder="Enter any notes about this event"
+                label=""
+                rows={3}
+                value={form.notes}
+                onChange={(value) => handleFormikChange('notes', value)}
+              />
+            ) : (
+              <textarea
+                name="notes"
+                value={form.notes}
+                onChange={handleChange}
+                className={`${inputStyle} h-20`}
+                rows={2}
+                placeholder="Enter any notes about this event"
+              />
+            )}
           </div>
           <div className={fieldGroupStyle}>
             <label className={labelStyle}>Cost</label>

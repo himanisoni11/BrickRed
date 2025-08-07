@@ -6,25 +6,15 @@ import { useDashboardStats } from 'hooks/herdManagement/useDashboardStats'; // N
 import useColors from 'hooks/useColors';
 import StatCard from 'components/dashboard/StatCard';
 import SummaryCard from 'components/dashboard/SummaryCard';
-import RecentActivityCard from 'components/dashboard/RecentActivityCard';
 import DropdownFilter from 'components/dashboard/DropdownFilter';
 import ListCard from 'components/dashboard/ListCard';
 import ExtendedListCard from 'components/dashboard/ExtendedListCard';
 import { 
-  BeakerIcon, 
-  DocumentTextIcon, 
   HeartIcon, 
-  ScaleIcon, 
-  MapPinIcon,
-  ChartBarIcon,
-  CalendarIcon, // Add calendar icon for events
   ArrowDownTrayIcon
 } from '@heroicons/react/24/outline';
 import { Loading } from '@/components/shared';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PageHeader from 'components/shared/PageHeader';
-import { TbHorse } from "react-icons/tb";
-import { PiBarn } from "react-icons/pi";
 
 export default function ManageIndex() {
   const router = useRouter();
