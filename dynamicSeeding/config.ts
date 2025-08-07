@@ -26,7 +26,7 @@ export const DATA_VOLUME = {
   locations: 13, // Number of locations to create
   zonesPerLocation: 2, // Number of zones per location
   devicesPerZone: 2, // Number of devices (cameras) per zone
-  workersCount: 0, // Number of workers for PPE compliance data
+  workersCount: 3, // Number of workers for PPE compliance data
   livestockCount: 3, // Number of livestock types for Farm tenant
   ppeItemsCount: 2, // Number of active PPE items for PPE tenant
   animalCount: 50, // Number of animals to create for herd management
@@ -87,5 +87,5 @@ export const LIVESTOCK_DETECTION = {
 
 // Database Configuration
 export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: false, // Set to false to keep existing data
+  cleanBeforeSeeding: true, // Set to false to keep existing data
 };
