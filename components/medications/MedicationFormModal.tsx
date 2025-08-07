@@ -1,8 +1,15 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Formik, Form, Field, ErrorMessage, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 import ModalRightScreen from 'components/shared/ModalRightScreen';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import dynamic from 'next/dynamic';
+
+// Dynamically import with no SSR to prevent crashes
+const VoiceTextArea = dynamic(
+  () => import('../../components/shared/VoiceTextArea'),
+  { ssr: false }
+);
 
 export interface MedicationFormValues {
   name: string;
@@ -45,6 +52,13 @@ const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
   editId,
   initialValues,
 }) => {
+  // Add client-side detection to prevent SSR issues
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
   // Common styles
   const labelStyle = "text-sm font-medium mb-1 block text-headerColor";
   const inputStyle = "w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50";
@@ -124,13 +138,21 @@ const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
 
               <div className={fieldGroupStyle}>
                 <label htmlFor="dosageInstructions" className={labelStyle}>Dosage Instructions *</label>
-                <Field
-                  as="textarea"
-                  id="dosageInstructions"
-                  name="dosageInstructions"
-                  placeholder="Enter dosage instructions"
-                  className={`${inputStyle} h-20`}
-                />
+                {isClient ? (
+                  <VoiceTextArea
+                    name="dosageInstructions"
+                    placeholder="Enter dosage instructions"
+                    rows={3}
+                  />
+                ) : (
+                  <Field
+                    as="textarea"
+                    id="dosageInstructions"
+                    name="dosageInstructions"
+                    placeholder="Enter dosage instructions"
+                    className={`${inputStyle} h-20`}
+                  />
+                )}
                 <ErrorMessage name="dosageInstructions" component="div" className={errorStyle} />
               </div>
 
@@ -196,13 +218,21 @@ const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
 
               <div className={fieldGroupStyle}>
                 <label htmlFor="notes" className={labelStyle}>Notes</label>
-                <Field
-                  as="textarea"
-                  id="notes"
-                  name="notes"
-                  placeholder="Enter any additional notes"
-                  className={`${inputStyle} h-20`}
-                />
+                {isClient ? (
+                  <VoiceTextArea
+                    name="notes"
+                    placeholder="Enter any additional notes"
+                    rows={3}
+                  />
+                ) : (
+                  <Field
+                    as="textarea"
+                    id="notes"
+                    name="notes"
+                    placeholder="Enter any additional notes"
+                    className={`${inputStyle} h-20`}
+                  />
+                )}
                 <ErrorMessage name="notes" component="div" className={errorStyle} />
               </div>
               

@@ -25,8 +25,7 @@ const ListCard: React.FC<ListCardProps> = ({
     <div
       style={{
         minHeight: '235px',
-        width: '100%',
-        maxWidth: '364px',
+        width: '100%', // Full width
         background: '#FFFFFF 0% 0% no-repeat padding-box',
         border: '1px solid #DBD8D8',
         borderRadius: '8px',
@@ -82,8 +81,7 @@ const ListCard: React.FC<ListCardProps> = ({
             <div
               key={idx}
               style={{
-                maxWidth: '330px',
-                width: '100%',
+                width: '100%', // Full width
                 height: '37px',
                 background: '#FBFBFB 0% 0% no-repeat padding-box',
                 border: '1px solid #D5D5D5',

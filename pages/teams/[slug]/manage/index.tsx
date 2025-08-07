@@ -6,25 +6,15 @@ import { useDashboardStats } from 'hooks/herdManagement/useDashboardStats'; // N
 import useColors from 'hooks/useColors';
 import StatCard from 'components/dashboard/StatCard';
 import SummaryCard from 'components/dashboard/SummaryCard';
-import RecentActivityCard from 'components/dashboard/RecentActivityCard';
 import DropdownFilter from 'components/dashboard/DropdownFilter';
 import ListCard from 'components/dashboard/ListCard';
 import ExtendedListCard from 'components/dashboard/ExtendedListCard';
 import { 
-  BeakerIcon, 
-  DocumentTextIcon, 
   HeartIcon, 
-  ScaleIcon, 
-  MapPinIcon,
-  ChartBarIcon,
-  CalendarIcon, // Add calendar icon for events
   ArrowDownTrayIcon
 } from '@heroicons/react/24/outline';
 import { Loading } from '@/components/shared';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PageHeader from 'components/shared/PageHeader';
-import { TbHorse } from "react-icons/tb";
-import { PiBarn } from "react-icons/pi";
 
 export default function ManageIndex() {
   const router = useRouter();
@@ -131,7 +121,7 @@ export default function ManageIndex() {
   };
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-[32px] px-4 lg:pl-[30px] lg:pr-[48px]">
+    <div className="space-y-3 h-full flex flex-col py-8 px-4 lg:pl-8 lg:pr-12">
       {/* Header row with title, filter, date, and export button */}
       <div className="flex items-center gap-4 mb-4">
         <PageHeader title="Herd Management" />
@@ -144,30 +134,17 @@ export default function ManageIndex() {
         <div className="flex-1" />
         <div className="flex items-center gap-8">
           <span
+            className="font-normal text-sm leading-tight text-right text-[#17355D] opacity-100 block min-w-[200px]"
             style={{
               fontFamily: 'Poppins, sans-serif',
-              fontWeight: 400,
-              fontSize: '14px',
-              lineHeight: '21px',
-              textAlign: 'right',
-              letterSpacing: '0px',
-              color: '#17355D',
-              opacity: 1,
-              display: 'block',
-              minWidth: '202px',
             }}
           >
             {formatHeaderDate()}
           </span>
           <button
-            className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition"
+            className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition w-44 h-12 border border-gray-300 rounded-lg bg-white"
             style={{
-              width: '182px',
-              height: '50px',
-              border: '1px solid #D5D5D5',
-              borderRadius: '10px',
               opacity: 1,
-              background: '#fff',
               transition: 'border 0.3s ease-out, border-radius 0.3s ease-out',
             }}
             onMouseEnter={e => {
@@ -181,26 +158,12 @@ export default function ManageIndex() {
             onClick={handleExportReport}
           >
             <ArrowDownTrayIcon
-              style={{
-                width: '15px',
-                height: '16px',
-                color: '#707070',
-                opacity: 1,
-                transition: 'color 0.3s ease-out, opacity 0.3s ease-out',
-              }}
+              className="w-4 h-4 text-gray-500 opacity-100 transition"
             />
             <span
+              className="font-normal text-sm leading-snug text-right text-black opacity-70 inline-block min-w-[100px]"
               style={{
                 fontFamily: 'Poppins, sans-serif',
-                fontWeight: 400,
-                fontSize: '15px',
-                lineHeight: '23px',
-                textAlign: 'right',
-                letterSpacing: '0px',
-                color: '#000',
-                opacity: 0.71,
-                display: 'inline-block',
-                minWidth: '99px',
               }}
             >
               Export Report
@@ -210,7 +173,7 @@ export default function ManageIndex() {
       </div>
 
       {/* Stats Overview - Using minimal colors and professional icons */}
-      <div className="flex flex-row mb-8 gap-x-[11px]">
+      <div className="flex flex-col md:flex-row mb-8 gap-3">
         <StatCard 
           title="Total Animals"
           value={filteredStats.animals.total}
@@ -220,8 +183,7 @@ export default function ManageIndex() {
           clickable
           onClick={handleAnimalsClick}
           backgroundColor="#FBE3D6"
-          // Tailwind size
-          className="w-[377px] h-[198px]"
+          className="w-full md:w-1/4 h-48"
         />
         <StatCard 
           title="Male/Female"
@@ -230,7 +192,7 @@ export default function ManageIndex() {
           linkHref={`/teams/${slug}/manage/animals`}
           primaryColor={primaryColor || undefined}
           backgroundColor="#DFE6F8"
-          className="w-[377px] h-[198px] ml-[1px]"
+          className="w-full md:w-1/4 h-48 ml-0 md:ml-[1px]"
         />
         <StatCard 
           title="Upcoming Births"
@@ -241,7 +203,7 @@ export default function ManageIndex() {
           clickable
           onClick={handleBreedingClick}
           backgroundColor="#DFF2F0"
-          className="w-[377px] h-[198px]"
+          className="w-full md:w-1/4 h-48"
         />
         <StatCard 
           title="Medications"
@@ -252,16 +214,16 @@ export default function ManageIndex() {
           clickable
           onClick={handleMedicationsClick}
           backgroundColor="#FADADF"
-          className="w-[377px] h-[198px]"
+          className="w-full md:w-1/4 h-48"
         />
       </div>
       
-      <div style={{ marginBottom: '4rem' }} />
+      <div className="mb-16" />
 
-      {/* Main content: left and right columns with fixed widths and gap */}
-      <div style={{ display: 'flex', gap: '17px' }}>
-        {/* Left Column: 1161px width */}
-        <div style={{ width: '1161px' }}>
+      {/* Main content: left and right columns with responsive layout */}
+      <div className="flex flex-col lg:flex-row gap-4">
+        {/* Left Column */}
+        <div className="w-full lg:w-3/4">
           <div className="space-y-8">
             {/* Herds Overview */}
             <SummaryCard 
@@ -312,15 +274,7 @@ export default function ManageIndex() {
             />
 
             {/* 3 records summary cards in a row, each 1/3 width */}
-            <div
-              className="grid gap-8"
-              style={{
-                // Responsive grid: 3 columns, shrink to fit
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                gap: '2rem',
-              }}
-            >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
               {/* Breeding Records */}
               <ListCard
                 title="Breeding Records"
@@ -358,8 +312,8 @@ export default function ManageIndex() {
           </div>
         </div>
         
-        {/* Right Column: 364px width */}
-        <div style={{ width: '364px' }}>
+        {/* Right Column */}
+        <div className="w-full lg:w-1/4">
           <div className="space-y-4">
             {/* Recent Health Events - use ExtendedListCard */}
             <ExtendedListCard
@@ -427,3 +381,4 @@ export async function getServerSideProps({
     },
   };
 }
+

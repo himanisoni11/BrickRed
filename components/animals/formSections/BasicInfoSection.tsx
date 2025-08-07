@@ -1,5 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Field, ErrorMessage } from 'formik';
+import dynamic from 'next/dynamic';
+
+// Dynamically import with no SSR to prevent crashes
+const VoiceTextArea = dynamic(
+  () => import('../../shared/VoiceTextArea'),
+  { 
+    ssr: false,
+    // Show a regular textarea as fallback while loading
+    loading: () => (
+      <div className="relative">
+        <label className="text-sm font-medium mb-1 block text-headerColor">Notes</label>
+        <Field
+          as="textarea"
+          name="notes"
+          placeholder="Enter any notes"
+          className="w-full p-2 min-h-[80px] border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50"
+        />
+        <ErrorMessage name="notes" component="div" className="text-red-500 text-xs mt-1" />
+      </div>
+    )
+  }
+);
 
 interface BasicInfoSectionProps {
   inputStyle: string;
@@ -14,6 +36,13 @@ const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
   labelStyle,
   errorStyle,
 }) => {
+  // Add client-side detection to prevent SSR issues
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
   return (
     <div className="space-y-4">
       <div className={fieldGroupStyle}>
@@ -92,14 +121,25 @@ const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
       </div>
       
       <div className={fieldGroupStyle}>
-        <label className={labelStyle}>Notes</label>
-        <Field
-          as="textarea"
-          name="notes"
-          placeholder="Enter any notes"
-          className={`${inputStyle} h-20`}
-        />
-        <ErrorMessage name="notes" component="div" className={errorStyle} />
+        {isClient ? (
+          <VoiceTextArea
+            name="notes"
+            placeholder="Enter any notes"
+            label="Notes"
+            rows={3}
+          />
+        ) : (
+          <>
+            <label className={labelStyle}>Notes</label>
+            <Field
+              as="textarea"
+              name="notes"
+              placeholder="Enter any notes"
+              className={`${inputStyle} h-20`}
+            />
+            <ErrorMessage name="notes" component="div" className={errorStyle} />
+          </>
+        )}
       </div>
       
       <div className={fieldGroupStyle}>

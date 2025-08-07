@@ -1,8 +1,8 @@
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'Farm'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `farmco`; // Will be used for team name
+export const COMPANY_NAME = `Obvious Edge`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
@@ -24,8 +24,8 @@ export const ADMIN_USER = {
 // Data Volume Configuration
 export const DATA_VOLUME = {
   locations: 13, // Number of locations to create
-  zonesPerLocation: 1, // Number of zones per location
-  devicesPerZone: 1, // Number of devices (cameras) per zone
+  zonesPerLocation: 2, // Number of zones per location
+  devicesPerZone: 2, // Number of devices (cameras) per zone
   workersCount: 0, // Number of workers for PPE compliance data
   livestockCount: 3, // Number of livestock types for Farm tenant
   ppeItemsCount: 2, // Number of active PPE items for PPE tenant
@@ -52,12 +52,6 @@ export const RANDOMIZATION = {
   weightRecordsPerAnimal: { min: 1, max: 8 }, // Range for number of weight records per animal
   breedingSuccessRate: 0.75, // Probability of successful breeding (0-1)
 };
-
-// Database Configuration
-export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: true, // Set to false to keep existing data
-};
-
 
 // FILTER_DEVICES Configuration
 export const FILTER_DEVICES = {
@@ -89,4 +83,9 @@ export const LIVESTOCK_DETECTION = {
   detectionsPerDay: { min: 2, max: 8 }, // Range for number of detections per day
   countRange: { min: 1, max: 50 }, // Range for livestock count in each detection
   modifiedDetectionChance: 0.2 // Probability of a detection being manually modified (0-1)
+};
+
+// Database Configuration
+export const DATABASE_OPTIONS = {
+  cleanBeforeSeeding: false, // Set to false to keep existing data
 };
