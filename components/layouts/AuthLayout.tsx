@@ -2,7 +2,7 @@ import app from '@/lib/app';
 import { useTranslation } from 'next-i18next';
 import Image from 'next/image';
 import authImg from '../../assets/logo/auth.png';
-import farmImg from '../../assets/logo/farmdash.png';
+import ppeImage from '../../assets/logo/main.png';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -41,7 +41,7 @@ export default function AuthLayout({
             {/* Main illustration - significantly larger size */}
             <div className="w-full max-w-xl h-auto relative">
               <Image
-                src={farmImg}
+                src={ppeImage}
                 alt="Main illustration"
                 width={1000}
                 height={800}
@@ -75,7 +75,7 @@ export default function AuthLayout({
                 {/* Main illustration for mobile - larger size */}
                 <div className="w-full max-w-md relative">
                   <Image
-                    src={farmImg}
+                    src={ppeImage}
                     alt="Main illustration"
                     width={700}
                     height={560}
