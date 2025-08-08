@@ -1,8 +1,8 @@
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE: 'PPE' | 'Farm'  = 'Farm'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `Obvious Edge`; // Will be used for team name
+export const COMPANY_NAME = `Cattle USA`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
@@ -26,7 +26,7 @@ export const DATA_VOLUME = {
   locations: 13, // Number of locations to create
   zonesPerLocation: 2, // Number of zones per location
   devicesPerZone: 2, // Number of devices (cameras) per zone
-  workersCount: 3, // Number of workers for PPE compliance data
+  workersCount: 0, // Number of workers for PPE compliance data
   livestockCount: 3, // Number of livestock types for Farm tenant
   ppeItemsCount: 2, // Number of active PPE items for PPE tenant
   animalCount: 50, // Number of animals to create for herd management
@@ -87,5 +87,5 @@ export const LIVESTOCK_DETECTION = {
 
 // Database Configuration
 export const DATABASE_OPTIONS = {
-  cleanBeforeSeeding: true, // Set to false to keep existing data
+  cleanBeforeSeeding: false, // Set to false to keep existing data
 };
