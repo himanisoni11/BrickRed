@@ -1,5 +1,5 @@
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'Farm'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
 export const COMPANY_NAME = `Tehcahapi`; // Will be used for team name
