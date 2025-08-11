@@ -41,6 +41,47 @@ interface SeedingConfig {
     pastureCount: number;
     herdCount: number;
   };
+  TIME_RANGE?: {
+    daysOfData: number;
+    entriesPerDay: {
+      min: number;
+      max: number;
+    };
+  };
+  RANDOMIZATION?: {
+    deviceOfflineChance: number;
+    complianceViolationChance: number;
+    livestockConfidenceRange: { min: number; max: number };
+    healthRecordsPerAnimal: { min: number; max: number };
+    weightRecordsPerAnimal: { min: number; max: number };
+    breedingSuccessRate: number;
+  };
+  FILTER_DEVICES?: {
+    create: boolean;
+  };
+  HERD_MANAGEMENT?: {
+    enabled: boolean;
+    createBreeds: boolean;
+    createMedications: boolean;
+    createBreedingRecords: boolean;
+    createHealthRecords: boolean;
+    createWeightRecords: boolean;
+    ageRangeForCattle: {
+      bulls: { min: number; max: number };
+      cows: { min: number; max: number };
+      calves: { max: number };
+    };
+    animalEvents: {
+      enabled: boolean;
+      eventsPerDay: { min: number; max: number };
+    };
+  };
+  LIVESTOCK_DETECTION?: {
+    enabled: boolean;
+    detectionsPerDay: { min: number; max: number };
+    countRange: { min: number; max: number };
+    modifiedDetectionChance: number;
+  };
   DATABASE_OPTIONS?: {
     cleanBeforeSeeding: boolean;
   };
@@ -76,10 +117,13 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     // Step 1: Ensure tenant types exist
     await ensureTenantTypes();
     
-    // Step 2: Create team - THIS CREATES THE TEAM
+    // Step 2: Override global config with provided values
+    await overrideGlobalConfig(config);
+    
+    // Step 3: Create team
     const team = await createTeamWithConfig(config);
     
-    // Step 3: Create admin role and user - THIS CREATES THE ADMIN USER
+    // Step 4: Create admin role and user
     const adminRole = await createAdminRole(team.id);
     const adminUser = await createAdminUserWithConfig(team.id, team.domain || 'example.com', adminRole.id, config);
     
@@ -99,8 +143,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       data: {
         tenantType: config.TENANT_TYPE,
         companyName: config.COMPANY_NAME,
-        teamId: team.id,           // Returns the created team ID
-        adminUserId: adminUser.id, // Returns the created admin user ID
+        teamId: team.id,
+        adminUserId: adminUser.id,
         seedingCompleted: true,
         timestamp: new Date().toISOString(),
         result
@@ -116,6 +160,51 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   } finally {
     await prisma.$disconnect();
   }
+}
+
+/**
+ * Override global config values with API provided values
+ */
+async function overrideGlobalConfig(config: SeedingConfig) {
+  // Import all config modules
+  const configModule = await import('../../../dynamicSeeding/config');
+  
+  // Override DATA_VOLUME
+  if (config.DATA_VOLUME) {
+    Object.assign(configModule.DATA_VOLUME, config.DATA_VOLUME);
+  }
+  
+  // Override TIME_RANGE
+  if (config.TIME_RANGE) {
+    Object.assign(configModule.TIME_RANGE, config.TIME_RANGE);
+  }
+  
+  // Override RANDOMIZATION
+  if (config.RANDOMIZATION) {
+    Object.assign(configModule.RANDOMIZATION, config.RANDOMIZATION);
+  }
+  
+  // Override FILTER_DEVICES
+  if (config.FILTER_DEVICES) {
+    Object.assign(configModule.FILTER_DEVICES, config.FILTER_DEVICES);
+  }
+  
+  // Override HERD_MANAGEMENT
+  if (config.HERD_MANAGEMENT) {
+    Object.assign(configModule.HERD_MANAGEMENT, config.HERD_MANAGEMENT);
+  }
+  
+  // Override LIVESTOCK_DETECTION
+  if (config.LIVESTOCK_DETECTION) {
+    Object.assign(configModule.LIVESTOCK_DETECTION, config.LIVESTOCK_DETECTION);
+  }
+  
+  // Override DATABASE_OPTIONS
+  if (config.DATABASE_OPTIONS) {
+    Object.assign(configModule.DATABASE_OPTIONS, config.DATABASE_OPTIONS);
+  }
+  
+  console.log('Global configuration overridden with API values');
 }
 
 // This function creates the team with your config
@@ -192,29 +281,20 @@ async function createAdminUserWithConfig(teamId: string, teamDomain: string, tea
 async function seedPPETenantWithConfig(team: any, config: SeedingConfig) {
   console.log('Seeding PPE tenant...');
   
-  // Use config values or defaults
-  const dataVolume = config.DATA_VOLUME || {
-    locations: 5,
-    zonesPerLocation: 2,
-    devicesPerZone: 1,
-    workersCount: 10,
-    ppeItemsCount: 3
-  };
-  
   // Create PPE items and associate with team
   await createPPEItems();
   const activeItems = await associatePPEItemsWithTeam(team.id);
   
-  // Create locations
+  // Create locations (uses overridden DATA_VOLUME.locations)
   const locations = await createLocations(team.id, 'PPE');
   
-  // Create zones and devices
+  // Create zones and devices (uses overridden DATA_VOLUME)
   const { zones, devices } = await createZonesAndDevices(locations, 'PPE');
   
-  // Create filter devices
+  // Create filter devices (respects overridden FILTER_DEVICES.create)
   const filterDevices = await createFilterDevices(team.id);
   
-  // Generate compliance data
+  // Generate compliance data (uses overridden TIME_RANGE and RANDOMIZATION)
   await generateComplianceData(team.id);
   
   // Seed license data
@@ -234,35 +314,26 @@ async function seedPPETenantWithConfig(team: any, config: SeedingConfig) {
 async function seedFarmTenantWithConfig(team: any, config: SeedingConfig) {
   console.log('Seeding Farm tenant...');
   
-  // Use config values or defaults
-  const dataVolume = config.DATA_VOLUME || {
-    locations: 5,
-    zonesPerLocation: 2,
-    devicesPerZone: 1,
-    livestockCount: 3,
-    animalCount: 50
-  };
-  
   // Create livestock items and associate with team
   await createLivestockItems();
   const activeItems = await associateLivestockWithTeam(team.id);
   
-  // Create locations
+  // Create locations (uses overridden DATA_VOLUME.locations)
   const locations = await createLocations(team.id, 'Farm');
   
-  // Create zones and devices
+  // Create zones and devices (uses overridden DATA_VOLUME)
   const { zones, devices } = await createZonesAndDevices(locations, 'Farm');
   
-  // Create filter devices
+  // Create filter devices (respects overridden FILTER_DEVICES.create)
   const filterDevices = await createFilterDevices(team.id);
   
   // Create animal counts for locations
   const animals = await createAnimalCounts(locations, activeItems);
   
-  // Generate livestock detection data
+  // Generate livestock detection data (respects overridden LIVESTOCK_DETECTION)
   const livestockDetections = await generateLivestockDetectionData(team.id);
   
-  // Seed herd management data
+  // Seed herd management data (respects overridden HERD_MANAGEMENT)
   const herdManagementData = await seedHerdManagementData(team.id);
   
   // Seed license data
