@@ -2,14 +2,22 @@
  * Compliance data module for PPE tenant
  */
 import { PPECompliance } from '@prisma/client';
-import { DATA_VOLUME, TIME_RANGE } from '../config';
 import { prisma, getDateDaysAgo, distributeTimestampsThroughoutDay } from '../utils/helpers';
-import { generateWorkerIds, generateRandomCompliances, getRandomEntriesPerDay } from '../utils/randomData';
+import { generateWorkerIds, getRandomEntriesPerDay } from '../utils/randomData';
+
+/**
+ * Seeder configuration type
+ */
+type SeederConfig = {
+  DATA_VOLUME?: { workersCount?: number };
+  TIME_RANGE?: { daysOfData?: number; entriesPerDay?: { min?: number; max?: number } };
+  RANDOMIZATION?: { complianceViolationChance?: number };
+};
 
 /**
  * Generate compliance data for a PPE team
  */
-export async function generateComplianceData(teamId: string) {
+export async function generateComplianceData(teamId: string, cfg?: SeederConfig) {
   console.log(`Generating compliance data for team ${teamId}...`);
   
   // Get filter devices for this team
@@ -51,22 +59,23 @@ export async function generateComplianceData(teamId: string) {
   }
   
   // Extract PPE item names
-  const ppeItemNames = teamPPEItems.map(item => item.ppeItem.name);
-  
-  // Generate worker IDs
-  const workerIds = generateWorkerIds('PPE', DATA_VOLUME.workersCount);
-  
+  const ppeItemNames = teamPPEItems.map(i => i.ppeItem.name);
+  const workersCount = cfg?.DATA_VOLUME?.workersCount ?? 100; // Default to 100 if not specified
+  const workerIds = Array.from({ length: Math.max(1, workersCount) }, (_, i) => `W-${String(i + 1).padStart(4, '0')}`);
+
+  const daysOfData = cfg?.TIME_RANGE?.daysOfData ?? 30; // Default to 30 days if not specified
+  const minPerDay = cfg?.TIME_RANGE?.entriesPerDay?.min ?? 5; // Default min 5 entries per day
+  const maxPerDay = cfg?.TIME_RANGE?.entriesPerDay?.max ?? 10; // Default max 10 entries per day
+  const violationChance = cfg?.RANDOMIZATION?.complianceViolationChance ?? 0.1; // Default 10% violation chance
+
   // Generate compliance data for each day
   const complianceRecords = [] as PPECompliance[];
   
-  for (let day = 0; day < TIME_RANGE.daysOfData; day++) {
-    const date = getDateDaysAgo(TIME_RANGE.daysOfData - 1 - day);
+  for (let day = 0; day < daysOfData; day++) {
+    const date = getDateDaysAgo(daysOfData - 1 - day);
     
     // Random number of entries for this day
-    const entriesForDay = getRandomEntriesPerDay(
-      TIME_RANGE.entriesPerDay.min,
-      TIME_RANGE.entriesPerDay.max
-    );
+    const entriesForDay = Math.floor(Math.random() * (maxPerDay - minPerDay + 1)) + minPerDay;
     
     // Distribute timestamps throughout the day
     const timestamps = distributeTimestampsThroughoutDay(date, entriesForDay);
@@ -76,9 +85,14 @@ export async function generateComplianceData(teamId: string) {
       const filterDevice = filterDevices[Math.floor(Math.random() * filterDevices.length)];
       const workerId = workerIds[Math.floor(Math.random() * workerIds.length)];
       
-      // Generate random compliance data
-      const compliances = generateRandomCompliances(ppeItemNames);
-      
+      // Build compliances using per-request chance
+      const compliances: Record<string, string> = {};
+      ppeItemNames.forEach(name => {
+        const key = `${name.replace(/\s+/g, '')}Compliance`;
+        // Yes means compliant; inverse of violationChance
+        compliances[key] = Math.random() > violationChance ? 'Yes' : 'No';
+      });
+
       // Create compliance record
       const record = await prisma.pPECompliance.create({
         data: {

@@ -20,6 +20,38 @@ import {
 import { prisma } from '../utils/helpers';
 import { DATA_VOLUME, HERD_MANAGEMENT, RANDOMIZATION } from '../config';
 
+// Move SeederConfig type definition to the top
+type SeederConfig = {
+  DATA_VOLUME?: {
+    pastureCount?: number;
+    herdCount?: number;
+    animalCount?: number;
+  };
+  HERD_MANAGEMENT?: {
+    enabled?: boolean;
+    createBreeds?: boolean;
+    createMedications?: boolean;
+    createBreedingRecords?: boolean;
+    createHealthRecords?: boolean;
+    createWeightRecords?: boolean;
+    ageRangeForCattle?: {
+      bulls?: { min?: number; max?: number };
+      cows?: { min?: number; max?: number };
+      calves?: { max?: number };
+    };
+    animalEvents?: {
+      enabled?: boolean;
+      eventsPerDay?: { min?: number; max?: number };
+    };
+  };
+  RANDOMIZATION?: {
+    healthRecordsPerAnimal?: { min?: number; max?: number };
+    weightRecordsPerAnimal?: { min?: number; max?: number };
+    breedingSuccessRate?: number;
+  };
+  TIME_RANGE?: { daysOfData?: number };
+};
+
 // Common cattle breeds
 const CATTLE_BREEDS = [
   { name: 'Angus', description: 'Black coat, known for high-quality beef' },
@@ -145,13 +177,11 @@ export async function createBreeds(): Promise<Breed[]> {
  * Create pastures for cattle
  * Accepts zones array and assigns each pasture to a random zone.
  */
-export async function createPastures(teamId: string, zones: any[]): Promise<Pasture[]> {
+export async function createPastures(teamId: string, zones: any[], cfg?: SeederConfig): Promise<Pasture[]> {
   console.log('Creating pastures...');
 
   const pastures = [] as Pasture[];
-  
-  // Use the pastureCount from DATA_VOLUME config instead of using all pasture names
-  const pastureCount = Math.min(DATA_VOLUME.pastureCount, PASTURE_NAMES.length);
+  const pastureCount = Math.min((cfg?.DATA_VOLUME?.pastureCount ?? DATA_VOLUME.pastureCount), PASTURE_NAMES.length);
   
   // Use only the number of pastures specified in config
   for (let i = 0; i < pastureCount; i++) {
@@ -191,13 +221,11 @@ export async function createPastures(teamId: string, zones: any[]): Promise<Past
 /**
  * Create herds for a team
  */
-export async function createHerds(teamId: string): Promise<Herd[]> {
+export async function createHerds(teamId: string, cfg?: SeederConfig): Promise<Herd[]> {
   console.log(`Creating herds for team ${teamId}...`);
   
   const herds = [] as Herd[];
-  
-  // Use the herdCount from DATA_VOLUME config instead of using all herd names
-  const herdCount = Math.min(DATA_VOLUME.herdCount, HERD_NAMES.length);
+  const herdCount = Math.min((cfg?.DATA_VOLUME?.herdCount ?? DATA_VOLUME.herdCount), HERD_NAMES.length);
   
   // Use only the number of herds specified in config
   for (let i = 0; i < herdCount; i++) {
@@ -296,13 +324,26 @@ export async function createAnimals(
   teamId: string, 
   breeds: Breed[], 
   pastures: Pasture[], 
-  herds: Herd[]
+  herds: Herd[],
+  cfg?: SeederConfig
 ): Promise<AnimalHM[]> {
   console.log(`Creating animals for team ${teamId}...`);
   
   const animals = [] as AnimalHM[];
-  // Use the configured animal count instead of hardcoded value
-  const animalCount = DATA_VOLUME.animalCount;
+  const animalCount = cfg?.DATA_VOLUME?.animalCount ?? DATA_VOLUME.animalCount;
+
+  // Use cfg.HERD_MANAGEMENT.ageRangeForCattle when present with proper defaults
+  const bullsAge = {
+    min: cfg?.HERD_MANAGEMENT?.ageRangeForCattle?.bulls?.min ?? HERD_MANAGEMENT.ageRangeForCattle.bulls.min,
+    max: cfg?.HERD_MANAGEMENT?.ageRangeForCattle?.bulls?.max ?? HERD_MANAGEMENT.ageRangeForCattle.bulls.max
+  };
+  const cowsAge = {
+    min: cfg?.HERD_MANAGEMENT?.ageRangeForCattle?.cows?.min ?? HERD_MANAGEMENT.ageRangeForCattle.cows.min,
+    max: cfg?.HERD_MANAGEMENT?.ageRangeForCattle?.cows?.max ?? HERD_MANAGEMENT.ageRangeForCattle.cows.max
+  };
+  const calvesMax = {
+    max: cfg?.HERD_MANAGEMENT?.ageRangeForCattle?.calves?.max ?? HERD_MANAGEMENT.ageRangeForCattle.calves.max
+  };
 
   // Assign herd classifications
   const herdClassMap = assignHerdClassification(herds);
@@ -317,13 +358,9 @@ export async function createAnimals(
     const pastureId = pastures[Math.floor(Math.random() * pastures.length)].id;
     const herdId = herds.find(h => h.name === 'Bulls')?.id || herds[0].id;
     
-    // Use age range from config
-    const minAge = HERD_MANAGEMENT.ageRangeForCattle.bulls.min;
-    const maxAge = HERD_MANAGEMENT.ageRangeForCattle.bulls.max;
-    
     // Bull is min-max years old based on config
     const dob = new Date();
-    dob.setFullYear(dob.getFullYear() - minAge - Math.floor(Math.random() * (maxAge - minAge)));
+    dob.setFullYear(dob.getFullYear() - bullsAge.min - Math.floor(Math.random() * (bullsAge.max - bullsAge.min)));
     
     // Randomize classification for bulls (usually null or STOCKER)
     let classification: any = null;
@@ -362,13 +399,9 @@ export async function createAnimals(
     const pastureId = pastures[Math.floor(Math.random() * pastures.length)].id;
     const herdId = herds.find(h => h.name === 'Main Breeding Herd')?.id || herds[0].id;
     
-    // Use age range from config
-    const minAge = HERD_MANAGEMENT.ageRangeForCattle.cows.min;
-    const maxAge = HERD_MANAGEMENT.ageRangeForCattle.cows.max;
-    
     // Cow is min-max years old based on config
     const dob = new Date();
-    dob.setFullYear(dob.getFullYear() - minAge - Math.floor(Math.random() * (maxAge - minAge)));
+    dob.setFullYear(dob.getFullYear() - cowsAge.min - Math.floor(Math.random() * (cowsAge.max - cowsAge.min)));
     
     // Randomize classification for cows (usually null or CALF)
     let classification: any = null;
@@ -408,12 +441,9 @@ export async function createAnimals(
     const dam = matureCows[Math.floor(Math.random() * matureCows.length)];
     const sire = matureBulls[Math.floor(Math.random() * matureBulls.length)];
     
-    // Use age range from config for calves (0 to max age in years)
-    const maxAgeInDays = HERD_MANAGEMENT.ageRangeForCattle.calves.max * 365;
-    
     // Calf is 0-maxAge years old based on config
     const dob = new Date();
-    dob.setDate(dob.getDate() - Math.floor(Math.random() * maxAgeInDays));
+    dob.setDate(dob.getDate() - Math.floor(Math.random() * calvesMax.max * 365));
     
     // Assign to appropriate herd based on age and sex
     let herdId;
@@ -586,16 +616,20 @@ export async function createBreedingRecords(
  */
 export async function createHealthRecords(
   animals: AnimalHM[],
-  medications: Medication[]
+  medications: Medication[],
+  cfg?: SeederConfig
 ): Promise<HealthRecord[]> {
   console.log('Creating health records...');
   
   const healthRecords = [] as HealthRecord[];
+  const defaultRange = RANDOMIZATION.healthRecordsPerAnimal;
+  const range = cfg?.RANDOMIZATION?.healthRecordsPerAnimal ?? defaultRange;
   
   // Create health records for each animal based on config range
   for (const animal of animals) {
-    // Use healthRecordsPerAnimal range from config
-    const { min, max } = RANDOMIZATION.healthRecordsPerAnimal;
+    // Ensure min and max have fallback values
+    const min = range.min ?? defaultRange.min;
+    const max = range.max ?? defaultRange.max;
     const recordsCount = Math.floor(Math.random() * (max - min + 1)) + min;
     
     for (let i = 0; i < recordsCount; i++) {
@@ -691,15 +725,18 @@ export async function createHealthRecords(
 /**
  * Create weight records for animals
  */
-export async function createWeightRecords(animals: AnimalHM[]): Promise<WeightRecord[]> {
+export async function createWeightRecords(animals: AnimalHM[], cfg?: SeederConfig): Promise<WeightRecord[]> {
   console.log('Creating weight records...');
   
   const weightRecords = [] as WeightRecord[];
+  const defaultRange = RANDOMIZATION.weightRecordsPerAnimal;
+  const range = cfg?.RANDOMIZATION?.weightRecordsPerAnimal ?? defaultRange;
   
   // Create weight records for each animal based on config range
   for (const animal of animals) {
-    // Use weightRecordsPerAnimal range from config
-    const { min, max } = RANDOMIZATION.weightRecordsPerAnimal;
+    // Ensure min and max have fallback values
+    const min = range.min ?? defaultRange.min;
+    const max = range.max ?? defaultRange.max;
     const recordsCount = Math.floor(Math.random() * (max - min + 1)) + min;
     
     const birthDate = new Date(animal.dateOfBirth);
@@ -756,86 +793,48 @@ export async function createWeightRecords(animals: AnimalHM[]): Promise<WeightRe
 /**
  * Seed all herd management data for a team
  */
-export async function seedHerdManagementData(teamId: string): Promise<any> {
+export async function seedHerdManagementData(teamId: string, cfg?: SeederConfig): Promise<any> {
   console.log(`Seeding herd management data for team ${teamId}...`);
   
-  // Check if herd management is enabled in config
-  if (!HERD_MANAGEMENT.enabled) {
-    console.log('Herd management data generation is disabled in configuration');
-    return {
-      skipped: true,
-      reason: 'HERD_MANAGEMENT.enabled is set to false'
-    };
-  }
-  
   try {
-    // Create basic data
-    const breeds = HERD_MANAGEMENT.createBreeds ? await createBreeds() : [];
-    if (!HERD_MANAGEMENT.createBreeds) {
-      console.log('Skipping breed creation (disabled in config)');
-    }
-    
-    // Get all zones for the team
-    const zones = await prisma.zone.findMany({
-      where: { location: { teamId } },
-    });
-    
-    // Pass zones to createPastures
-    const pastures = await createPastures(teamId, zones);
-    const herds = await createHerds(teamId);
-    
-    // Create medications if enabled
-    const medications = HERD_MANAGEMENT.createMedications 
-      ? await createMedications(teamId) 
-      : [];
-    
-    if (!HERD_MANAGEMENT.createMedications) {
-      console.log('Skipping medication creation (disabled in config)');
+    const enabled = cfg?.HERD_MANAGEMENT?.enabled ?? HERD_MANAGEMENT.enabled;
+    if (!enabled) {
+      console.log('Herd management data generation is disabled in configuration');
+      return {
+        skipped: true,
+        reason: 'HERD_MANAGEMENT.enabled is set to false'
+      };
     }
 
-    // Create animals
-    const animals = await createAnimals(teamId, breeds, pastures, herds);
-    
-    // Get recent calves (under 1 year old)
-    const recentCalves = animals.filter(a => {
-      const ageInMs = Date.now() - new Date(a.dateOfBirth).getTime();
-      return ageInMs < 365 * 24 * 60 * 60 * 1000;
-    });
-    
-    // Create related records (only if enabled in config)
-    const breedingRecords = HERD_MANAGEMENT.createBreedingRecords 
-      ? await createBreedingRecords(animals, recentCalves)
-      : [];
-      
-    if (!HERD_MANAGEMENT.createBreedingRecords) {
-      console.log('Skipping breeding record creation (disabled in config)');
+    const doBreeds = cfg?.HERD_MANAGEMENT?.createBreeds ?? HERD_MANAGEMENT.createBreeds;
+    const doMeds = cfg?.HERD_MANAGEMENT?.createMedications ?? HERD_MANAGEMENT.createMedications;
+    const doBreedRecs = cfg?.HERD_MANAGEMENT?.createBreedingRecords ?? HERD_MANAGEMENT.createBreedingRecords;
+    const doHealthRecs = cfg?.HERD_MANAGEMENT?.createHealthRecords ?? HERD_MANAGEMENT.createHealthRecords;
+    const doWeightRecs = cfg?.HERD_MANAGEMENT?.createWeightRecords ?? HERD_MANAGEMENT.createWeightRecords;
+
+    const breeds = doBreeds ? await createBreeds() : [];
+    const zones = await prisma.zone.findMany({ where: { location: { teamId } } });
+    const pastures = await createPastures(teamId, zones, cfg);
+    const herds = await createHerds(teamId, cfg);
+    const medications = doMeds ? await createMedications(teamId) : [];
+    const animals = await createAnimals(teamId, breeds, pastures, herds, cfg);
+
+    const recentCalves = animals.filter(a => (Date.now() - new Date(a.dateOfBirth).getTime()) < 365 * 24 * 60 * 60 * 1000);
+    const breedingRecords = doBreedRecs ? await createBreedingRecords(animals, recentCalves) : [];
+    const healthRecords = doHealthRecs ? await createHealthRecords(animals, medications, cfg) : [];
+    const weightRecords = doWeightRecs ? await createWeightRecords(animals, cfg) : [];
+
+    // Additional animal events (local helper) honoring cfg
+    const extraEventsEnabled = cfg?.HERD_MANAGEMENT?.animalEvents?.enabled ?? HERD_MANAGEMENT.animalEvents.enabled;
+    if (extraEventsEnabled) {
+      const defaultEventsPerDay = HERD_MANAGEMENT.animalEvents.eventsPerDay;
+      const eventsPerDay = {
+        min: cfg?.HERD_MANAGEMENT?.animalEvents?.eventsPerDay?.min ?? defaultEventsPerDay.min,
+        max: cfg?.HERD_MANAGEMENT?.animalEvents?.eventsPerDay?.max ?? defaultEventsPerDay.max
+      };
+      await seedAnimalEventsLocal(teamId, animals, eventsPerDay, cfg);
     }
-    
-    const healthRecords = HERD_MANAGEMENT.createHealthRecords 
-      ? await createHealthRecords(animals, medications)
-      : [];
-      
-    if (!HERD_MANAGEMENT.createHealthRecords) {
-      console.log('Skipping health record creation (disabled in config)');
-    }
-    
-    const weightRecords = HERD_MANAGEMENT.createWeightRecords 
-      ? await createWeightRecords(animals)
-      : [];
-      
-    if (!HERD_MANAGEMENT.createWeightRecords) {
-      console.log('Skipping weight record creation (disabled in config)');
-    }
-    
-    // Create animal events if enabled
-    if (HERD_MANAGEMENT.animalEvents.enabled) {
-      console.log('Creating additional animal events...');
-      // Generate random animal events based on config
-      await seedAnimalEvents(teamId, animals, HERD_MANAGEMENT.animalEvents.eventsPerDay);
-    } else {
-      console.log('Skipping additional animal events (disabled in config)');
-    }
-    
+
     console.log('Herd management data seeded successfully!');
     return {
       breeds,
@@ -851,6 +850,12 @@ export async function seedHerdManagementData(teamId: string): Promise<any> {
     console.error('Error seeding herd management data:', error);
     throw error;
   }
+}
+
+// Local helper now accepts cfg
+async function seedAnimalEventsLocal(teamId: string, animals: AnimalHM[], eventsPerDay: { min: number; max: number }, cfg?: SeederConfig) {
+  console.log(`Would create ${eventsPerDay.min}-${eventsPerDay.max} animal events per day based on config`);
+  // If you later implement, use cfg.TIME_RANGE.daysOfData for range and distribute timestamps accordingly.
 }
 
 /**

@@ -6,6 +6,8 @@ import { DATA_VOLUME } from '../config';
 import { prisma } from '../utils/helpers';
 import { PPE_ITEMS } from '../utils/randomData';
 
+type SeederConfig = { DATA_VOLUME?: { ppeItemsCount?: number } };
+
 /**
  * Create PPE items if they don't exist
  */
@@ -45,26 +47,38 @@ export async function createPPEItems() {
 /**
  * Associate PPE items with a team
  */
-export async function associatePPEItemsWithTeam(teamId: string) {
+export async function associatePPEItemsWithTeam(teamId: string, cfg?: SeederConfig) {
   console.log(`Associating PPE items with team ${teamId}...`);
   
   // Get all PPE items
   const ppeItems = await prisma.pPEItem.findMany();
   
   // Select a subset of items to be active based on configuration
-  const itemsToActivate = Math.min(DATA_VOLUME.ppeItemsCount, ppeItems.length);
+  const itemsToActivate = Math.min(
+    (cfg?.DATA_VOLUME?.ppeItemsCount ?? DATA_VOLUME.ppeItemsCount),
+    ppeItems.length
+  );
   const shuffledItems = [...ppeItems].sort(() => Math.random() - 0.5);
   const activeItems = shuffledItems.slice(0, itemsToActivate);
   const activeItemIds = new Set(activeItems.map(item => item.id));
   
   // Associate all items with team, but only activate the selected ones
   for (const item of ppeItems) {
-    await prisma.teamPPEItem.create({
-      data: {
+    await prisma.teamPPEItem.upsert({
+      where: {
+        teamId_ppeItemId: {
+          teamId,
+          ppeItemId: item.id
+        }
+      },
+      update: {
+        active: activeItemIds.has(item.id)
+      },
+      create: {
         teamId,
         ppeItemId: item.id,
-        active: activeItemIds.has(item.id), // Only activate selected items
-      },
+        active: activeItemIds.has(item.id)
+      }
     });
     
     console.log(`Associated PPE item ${item.name} with team (active: ${activeItemIds.has(item.id)})`);

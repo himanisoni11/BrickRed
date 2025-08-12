@@ -2,18 +2,27 @@
  * Livestock detection module for Farm tenant
  */
 import { DetectionStatus, LivestockDetection } from '@prisma/client';
-import { LIVESTOCK_DETECTION, TIME_RANGE } from '../config';
 import { prisma, getDateDaysAgo, distributeTimestampsThroughoutDay } from '../utils/helpers';
 import { getRandomConfidence } from '../utils/randomData';
+
+type SeederConfig = {
+  LIVESTOCK_DETECTION?: {
+    enabled?: boolean;
+    detectionsPerDay?: { min?: number; max?: number };
+    countRange?: { min?: number; max?: number };
+    modifiedDetectionChance?: number;
+  };
+  TIME_RANGE?: { daysOfData?: number };
+  RANDOMIZATION?: { livestockConfidenceRange?: { min?: number; max?: number } };
+};
 
 /**
  * Generate livestock detection data for a Farm team
  */
-export async function generateLivestockDetectionData(teamId: string) {
+export async function generateLivestockDetectionData(teamId: string, cfg?: SeederConfig) {
   console.log(`Generating livestock detection data for team ${teamId}...`);
-  
-  // Check if livestock detection is enabled
-  if (!LIVESTOCK_DETECTION.enabled) {
+  const enabled = cfg?.LIVESTOCK_DETECTION?.enabled ?? true;
+  if (!enabled) {
     console.log('Livestock detection data generation is disabled in configuration');
     return [];
   }
@@ -80,17 +89,24 @@ export async function generateLivestockDetectionData(teamId: string) {
     console.log('Created default vendor for livestock detection');
   }
   
+  const daysOfData = cfg?.TIME_RANGE?.daysOfData ?? 7;
+  const minPerDay = cfg?.LIVESTOCK_DETECTION?.detectionsPerDay?.min ?? 1;
+  const maxPerDay = cfg?.LIVESTOCK_DETECTION?.detectionsPerDay?.max ?? 10;
+  const minCount = cfg?.LIVESTOCK_DETECTION?.countRange?.min ?? 1;
+  const maxCount = cfg?.LIVESTOCK_DETECTION?.countRange?.max ?? 100;
+  const modChance = cfg?.LIVESTOCK_DETECTION?.modifiedDetectionChance ?? 0.1;
+  const confMin = cfg?.RANDOMIZATION?.livestockConfidenceRange?.min ?? 0.5;
+  const confMax = cfg?.RANDOMIZATION?.livestockConfidenceRange?.max ?? 1.0;
+
   // Generate detection data for each day
   const detectionRecords = [] as LivestockDetection[];
   const statusOptions = Object.values(DetectionStatus);
   
-  for (let day = 0; day < TIME_RANGE.daysOfData; day++) {
-    const date = getDateDaysAgo(TIME_RANGE.daysOfData - 1 - day);
+  for (let day = 0; day < daysOfData; day++) {
+    const date = getDateDaysAgo(daysOfData - 1 - day);
     
     // Use configured detectionsPerDay range
-    const entriesForDay = Math.floor(Math.random() * 
-      (LIVESTOCK_DETECTION.detectionsPerDay.max - LIVESTOCK_DETECTION.detectionsPerDay.min + 1)) + 
-      LIVESTOCK_DETECTION.detectionsPerDay.min;
+    const entriesForDay = Math.floor(Math.random() * (maxPerDay - minPerDay + 1)) + minPerDay;
     
     // Distribute timestamps throughout the day
     const timestamps = distributeTimestampsThroughoutDay(date, entriesForDay);
@@ -101,14 +117,12 @@ export async function generateLivestockDetectionData(teamId: string) {
       const livestock = teamLivestockItems[Math.floor(Math.random() * teamLivestockItems.length)].livestock;
       
       // Random count from configured range
-      const count = Math.floor(Math.random() * 
-        (LIVESTOCK_DETECTION.countRange.max - LIVESTOCK_DETECTION.countRange.min + 1)) + 
-        LIVESTOCK_DETECTION.countRange.min;
-        
-      const averageConfidence = getRandomConfidence();
+      const count = Math.floor(Math.random() * (maxCount - minCount + 1)) + minCount;
+      
+      const averageConfidence = confMin + Math.random() * (confMax - confMin);
       
       // Determine if this detection should be manually modified based on config
-      const isModified = Math.random() < LIVESTOCK_DETECTION.modifiedDetectionChance;
+      const isModified = Math.random() < modChance;
       
       // Set status based on whether it's modified
       const status = isModified ? 

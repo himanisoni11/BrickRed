@@ -9,16 +9,20 @@ import { PPE_LOCATION_NAMES, FARM_LOCATION_NAMES } from '../utils/randomData';
 /**
  * Create locations for a team based on tenant type
  */
-export async function createLocations(teamId: string, tenantType: 'PPE' | 'Farm') {
-  console.log(`Creating ${DATA_VOLUME.locations} locations for ${tenantType} tenant...`);
-  
+export async function createLocations(teamId: string, tenantType: 'PPE' | 'Farm', cfg?: SeederConfig) {
+  const targetCount = Math.min(
+    (cfg?.DATA_VOLUME?.locations ?? DATA_VOLUME.locations),
+    (tenantType === 'PPE' ? PPE_LOCATION_NAMES : FARM_LOCATION_NAMES).length
+  );
+  console.log(`Creating ${targetCount} locations for ${tenantType} tenant...`);
+
   const locations = [] as Location[];
   const locationNames = tenantType === 'PPE' ? PPE_LOCATION_NAMES : FARM_LOCATION_NAMES;
-  
+
   // Create up to the configured number of locations
-  for (let i = 0; i < Math.min(DATA_VOLUME.locations, locationNames.length); i++) {
+  for (let i = 0; i < targetCount; i++) {
     const locationName = locationNames[i];
-    
+
     const location = await prisma.location.create({
       data: {
         name: locationName,
@@ -32,10 +36,12 @@ export async function createLocations(teamId: string, tenantType: 'PPE' | 'Farm'
         phone: `+1-555-${100 + i}-${1000 + i}`,
       },
     });
-    
+
     locations.push(location);
     console.log(`Created location: ${location.name}`);
   }
-  
+
   return locations;
 }
+
+type SeederConfig = { DATA_VOLUME?: { locations?: number } };

@@ -5,11 +5,14 @@ import { FilterDevice } from '@prisma/client';
 import { prisma, generateFilterId } from '../utils/helpers';
 import { FILTER_DEVICES } from '../config';
 
+type SeederConfig = { FILTER_DEVICES?: { create?: boolean } };
+
 /**
  * Create filter devices for all cameras
  */
-export async function createFilterDevices(teamId: string) {
-  if (FILTER_DEVICES.create === false) {
+export async function createFilterDevices(teamId: string, cfg?: SeederConfig) {
+  const enabled = cfg?.FILTER_DEVICES?.create ?? FILTER_DEVICES.create;
+  if (enabled === false) {
     console.log('Filter devices creation is disabled in configuration');
     return [];
   }
