@@ -63,21 +63,17 @@ export default function FinancialPage() {
   return (
     <div className="bg-backgroundColor h-full py-5 px-4 lg:px-8">
       {/* Header spanning full width */}
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4 flex-wrap">
         <PageHeader title="Financial Dashboard" backUrl={`/teams/${slug}/manage`}>
           <CurrencySelector
             selectedCurrency={selectedCurrency}
             onCurrencyChange={setSelectedCurrency}
           />
         </PageHeader>
-        <div className="flex-1" />
+        <div className="flex-1 hidden sm:block" />
         <button
-          className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition"
+          className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition w-full sm:w-[182px] h-12 sm:h-[50px] border border-gray-300 rounded-lg bg-white mt-2 sm:mt-0"
           style={{
-            width: '182px',
-            height: '50px',
-            border: '1px solid #D5D5D5',
-            borderRadius: '10px',
             opacity: 1,
             background: '#fff',
             transition: 'border 0.3s ease-out, border-radius 0.3s ease-out',
@@ -126,9 +122,9 @@ export default function FinancialPage() {
           </span>
         </button>
       </div>
-      <div className="flex flex-row justify-end gap-8 mt-6">
+      <div className="flex flex-col lg:flex-row justify-end gap-8 mt-6">
         {/* Left column: UploadSheet */}
-        <div className="w-1/3 min-w-[280px] bg-surfaceColor border-borderColor border rounded-2xl">
+        <div className="w-full lg:w-1/3 min-w-[280px] bg-surfaceColor border-borderColor border rounded-2xl">
           <UploadSheet onUpload={handleUpload} />
           {uploadStatus !== 'idle' && (
             <div
@@ -145,9 +141,13 @@ export default function FinancialPage() {
           )}
         </div>
         {/* Right column: Tables */}
-        <div className="w-2/3 min-w-0 flex flex-col gap-12">
-          <BalanceSheetTable teamSlug={slug} />
-          <AssetValuationTable teamSlug={slug} />
+        <div className="w-full lg:w-2/3 min-w-0 flex flex-col gap-12">
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <BalanceSheetTable teamSlug={slug} />
+          </div>
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <AssetValuationTable teamSlug={slug} />
+          </div>
         </div>
       </div>
     </div>

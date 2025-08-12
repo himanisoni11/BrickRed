@@ -298,30 +298,32 @@ export default function EventsPage() {
         isLoading={isLoading}
       />
 
-      <EventTable
-        events={events}
-        onEditEvent={editEvent}
-        onDeleteEvent={handleDelete}
-        onAddEvent={() => {
-          setSelectedEvent(null);
-          setEventForm({
-            eventDate: new Date().toISOString().split('T')[0],
-            eventType: AnimalEventType.OTHER as AnimalEventType,
-            animalId: '',
-            notes: '',
-            cost: undefined,
-            pastureId: undefined
-          });
-          setShowModal(true);
-        }}
-        hasActiveFilters={hasActiveFilters}
-        filtersDisabled={events.length === 0}
-        formatDate={formatDate}
-        // Add pagination props with proper typing
-        meta={pagination || undefined}
-        onPageChange={handlePageChange}
-        onLimitChange={handleLimitChange}
-      />
+      <div className="overflow-x-auto">
+        <EventTable
+          events={events}
+          onEditEvent={editEvent}
+          onDeleteEvent={handleDelete}
+          onAddEvent={() => {
+            setSelectedEvent(null);
+            setEventForm({
+              eventDate: new Date().toISOString().split('T')[0],
+              eventType: AnimalEventType.OTHER as AnimalEventType,
+              animalId: '',
+              notes: '',
+              cost: undefined,
+              pastureId: undefined
+            });
+            setShowModal(true);
+          }}
+          hasActiveFilters={hasActiveFilters}
+          filtersDisabled={events.length === 0}
+          formatDate={formatDate}
+          // Add pagination props with proper typing
+          meta={pagination || undefined}
+          onPageChange={handlePageChange}
+          onLimitChange={handleLimitChange}
+        />
+      </div>
     </div>
   );
 }

@@ -168,18 +168,20 @@ export default function WeightRecordsPage() {
       />
 
       {/* Table */}
-      <WeightRecordsTable
-        weightRecords={currentRecords}
-        onEditWeightRecord={handleEditWeightRecord}
-        onDeleteWeightRecord={deleteWeightRecord}
-        formatDate={formatDate}
-        totalRecords={filteredRecords.length}
-        currentPage={currentPage}
-        recordsPerPage={recordsPerPage}
-        onPageChange={setCurrentPage}
-        onAddWeightRecord={handleAddWeightRecord}
-        hasFilters={hasActiveFilters}
-      />
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <WeightRecordsTable
+          weightRecords={currentRecords}
+          onEditWeightRecord={handleEditWeightRecord}
+          onDeleteWeightRecord={deleteWeightRecord}
+          formatDate={formatDate}
+          totalRecords={filteredRecords.length}
+          currentPage={currentPage}
+          recordsPerPage={recordsPerPage}
+          onPageChange={setCurrentPage}
+          onAddWeightRecord={handleAddWeightRecord}
+          hasFilters={hasActiveFilters}
+        />
+      </div>
       
       {/* Form Modal */}
       <WeightRecordFormModal

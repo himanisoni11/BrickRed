@@ -206,18 +206,20 @@ export default function BreedingRecordsPage() {
       />
 
       {/* Table */}
-      <BreedingRecordsTable
-        breedingRecords={currentRecords}
-        onEditBreedingRecord={handleEditBreedingRecord}
-        onDeleteBreedingRecord={deleteBreedingRecord}
-        formatDate={formatDate}
-        totalRecords={filteredRecords.length}
-        currentPage={currentPage}
-        recordsPerPage={recordsPerPage}
-        onPageChange={setCurrentPage}
-        onAddBreedingRecord={handleAddBreedingRecord}
-        hasFilters={hasActiveFilters}
-      />
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <BreedingRecordsTable
+          breedingRecords={currentRecords}
+          onEditBreedingRecord={handleEditBreedingRecord}
+          onDeleteBreedingRecord={deleteBreedingRecord}
+          formatDate={formatDate}
+          totalRecords={filteredRecords.length}
+          currentPage={currentPage}
+          recordsPerPage={recordsPerPage}
+          onPageChange={setCurrentPage}
+          onAddBreedingRecord={handleAddBreedingRecord}
+          hasFilters={hasActiveFilters}
+        />
+      </div>
       
       {/* Form Modal */}
       <BreedingRecordFormModal
