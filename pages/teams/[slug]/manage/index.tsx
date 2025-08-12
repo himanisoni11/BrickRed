@@ -123,7 +123,7 @@ export default function ManageIndex() {
   return (
     <div className="space-y-3 h-full flex flex-col py-8 px-4 lg:pl-8 lg:pr-12">
       {/* Header row with title, filter, date, and export button */}
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-4 flex-wrap">
         <PageHeader title="Herd Management" />
         <DropdownFilter
           filter={filter}
@@ -131,8 +131,8 @@ export default function ManageIndex() {
           options={filterOptions}
           primaryColor={primaryColor || undefined}
         />
-        <div className="flex-1" />
-        <div className="flex items-center gap-8">
+        <div className="flex-1 hidden sm:block" />
+        <div className="flex items-center gap-8 w-full sm:w-auto justify-between sm:justify-start mt-2 sm:mt-0">
           <span
             className="font-normal text-sm leading-tight text-right text-[#17355D] opacity-100 block min-w-[200px]"
             style={{

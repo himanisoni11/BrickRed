@@ -258,7 +258,7 @@ export default function HerdsPage() {
                     <h4 className="text-sm font-medium text-textColor mb-2">Animals in this herd</h4>
                     
                     {herd.animals && herd.animals.length > 0 ? (
-                      <div className="max-h-64 overflow-y-auto">
+                      <div className="max-h-64 overflow-y-auto overflow-x-auto">
                         <table className="min-w-full text-sm">
                           <thead>
                             <tr className="text-left text-disabledTextColor border-b border-borderColor">

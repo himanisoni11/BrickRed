@@ -202,18 +202,20 @@ export default function HealthRecordsPage() {
       />
 
       {/* Table */}
-      <HealthRecordsTable
-        healthRecords={currentRecords}
-        onEditHealthRecord={handleEditHealthRecord}
-        onDeleteHealthRecord={deleteHealthRecord}
-        formatDate={formatDate}
-        totalRecords={sortedRecords.length}
-        currentPage={currentPage}
-        recordsPerPage={recordsPerPage}
-        onPageChange={setCurrentPage}
-        onAddHealthRecord={handleAddHealthRecord}
-        hasFilters={hasActiveFilters}
-      />
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <HealthRecordsTable
+          healthRecords={currentRecords}
+          onEditHealthRecord={handleEditHealthRecord}
+          onDeleteHealthRecord={deleteHealthRecord}
+          formatDate={formatDate}
+          totalRecords={sortedRecords.length}
+          currentPage={currentPage}
+          recordsPerPage={recordsPerPage}
+          onPageChange={setCurrentPage}
+          onAddHealthRecord={handleAddHealthRecord}
+          hasFilters={hasActiveFilters}
+        />
+      </div>
       
       {/* Form Modal */}
       <HealthRecordFormModal

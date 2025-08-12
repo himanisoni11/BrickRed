@@ -436,21 +436,23 @@ export default function CalvesPage() {
       </div>
 
       {/* Table Section */}
-      <AnimalTable
-        animals={animals}
-        meta={meta}
-        onEditAnimal={handleEditAnimal}
-        onDeleteAnimal={deleteAnimal}
-        onViewTimeline={handleViewTimeline}
-        onPageChange={(page) => goToPage(page - 1)}
-        formatDate={formatDate}
-        onLimitChange={(limit) => updateFilters({ limit })}
-        onAddAnimal={handleAddCalf}
-        primaryColor={primaryColor || undefined}
-        hasActiveFilters={hasActiveFilters}
-        filtersDisabled={shouldDisableFilters}
-        animalType="calf"
-      />
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <AnimalTable
+          animals={animals}
+          meta={meta}
+          onEditAnimal={handleEditAnimal}
+          onDeleteAnimal={deleteAnimal}
+          onViewTimeline={handleViewTimeline}
+          onPageChange={(page) => goToPage(page - 1)}
+          formatDate={formatDate}
+          onLimitChange={(limit) => updateFilters({ limit })}
+          onAddAnimal={handleAddCalf}
+          primaryColor={primaryColor || undefined}
+          hasActiveFilters={hasActiveFilters}
+          filtersDisabled={shouldDisableFilters}
+          animalType="calf"
+        />
+      </div>
       
       {/* Animal Form Modal */}
       <AnimalFormModal
