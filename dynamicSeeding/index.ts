@@ -129,6 +129,12 @@ async function seedPPETenantForExisting(existingTeam: any, cfg: SeederConfig) {
   const { generateComplianceData } = await import('./modules/complianceData');
   const { seedLicenseData } = await import('./modules/licenses');
   
+  // Clean existing licenses before re-seeding
+  console.log('Cleaning existing licenses for team...');
+  await prisma.purchasedLicense.deleteMany({ where: { teamId: existingTeam.id } });
+  await prisma.license.deleteMany({ where: { teamId: existingTeam.id } });
+  console.log('Existing licenses cleaned');
+  
   // Re-seed data with current configuration
   await createPPEItems();
   const activeItems = await associatePPEItemsWithTeam(existingTeam.id, cfg);
@@ -172,6 +178,12 @@ async function seedFarmTenantForExisting(existingTeam: any, cfg: SeederConfig) {
   const { generateLivestockDetectionData } = await import('./modules/livestockDetections');
   const { seedHerdManagementData } = await import('./modules/herdManagement');
   const { seedLicenseData } = await import('./modules/licenses');
+  
+  // Clean existing licenses before re-seeding
+  console.log('Cleaning existing licenses for team...');
+  await prisma.purchasedLicense.deleteMany({ where: { teamId: existingTeam.id } });
+  await prisma.license.deleteMany({ where: { teamId: existingTeam.id } });
+  console.log('Existing licenses cleaned');
   
   // Re-seed data with current configuration
   await createLivestockItems();

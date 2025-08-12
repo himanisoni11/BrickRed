@@ -451,23 +451,19 @@ async function createAdminUserWithConfig(teamId: string, teamDomain: string, tea
 async function seedPPETenantWithConfig(team: any, cfg: SeederConfig) {
   console.log('Seeding PPE tenant...');
   
+  // Clean existing licenses for re-seeding
+  console.log('Cleaning existing licenses for team...');
+  await prisma.purchasedLicense.deleteMany({ where: { teamId: team.id } });
+  await prisma.license.deleteMany({ where: { teamId: team.id } });
+  console.log('Existing licenses cleaned');
+  
   // Create PPE items and associate with team
   await createPPEItems();
-  const activeItems = await associatePPEItemsWithTeam(team.id, cfg); // pass cfg
-  
-  // Create locations (uses overridden DATA_VOLUME.locations)
-  const locations = await createLocations(team.id, 'PPE', cfg);      // pass cfg
-  
-  // Create zones and devices (uses overridden DATA_VOLUME)
-  const { zones, devices } = await createZonesAndDevices(locations, 'PPE', cfg); // pass cfg
-  
-  // Create filter devices (respects overridden FILTER_DEVICES.create)
-  const filterDevices = await createFilterDevices(team.id, cfg);     // pass cfg
-  
-  // Generate compliance data (uses overridden TIME_RANGE and RANDOMIZATION)
-  await generateComplianceData(team.id, cfg);                        // pass cfg
-  
-  // Seed license data
+  const activeItems = await associatePPEItemsWithTeam(team.id, cfg);
+  const locations = await createLocations(team.id, 'PPE', cfg);
+  const { zones, devices } = await createZonesAndDevices(locations, 'PPE', cfg);
+  const filterDevices = await createFilterDevices(team.id, cfg);
+  await generateComplianceData(team.id, cfg);
   const licenseData = await seedLicenseData(team.id, 'PPE');
   
   return {
@@ -484,29 +480,21 @@ async function seedPPETenantWithConfig(team: any, cfg: SeederConfig) {
 async function seedFarmTenantWithConfig(team: any, cfg: SeederConfig) {
   console.log('Seeding Farm tenant...');
   
+  // Clean existing licenses for re-seeding
+  console.log('Cleaning existing licenses for team...');
+  await prisma.purchasedLicense.deleteMany({ where: { teamId: team.id } });
+  await prisma.license.deleteMany({ where: { teamId: team.id } });
+  console.log('Existing licenses cleaned');
+  
   // Create livestock items and associate with team
   await createLivestockItems();
-  const activeItems = await associateLivestockWithTeam(team.id, cfg); // pass cfg
-  
-  // Create locations (uses overridden DATA_VOLUME.locations)
-  const locations = await createLocations(team.id, 'Farm', cfg);      // pass cfg
-  
-  // Create zones and devices (uses overridden DATA_VOLUME)
-  const { zones, devices } = await createZonesAndDevices(locations, 'Farm', cfg); // pass cfg
-  
-  // Create filter devices (respects overridden FILTER_DEVICES.create)
-  const filterDevices = await createFilterDevices(team.id, cfg);      // pass cfg
-  
-  // Create animal counts for locations
+  const activeItems = await associateLivestockWithTeam(team.id, cfg);
+  const locations = await createLocations(team.id, 'Farm', cfg);
+  const { zones, devices } = await createZonesAndDevices(locations, 'Farm', cfg);
+  const filterDevices = await createFilterDevices(team.id, cfg);
   const animals = await createAnimalCounts(locations, activeItems);
-  
-  // Generate livestock detection data (respects overridden LIVESTOCK_DETECTION)
-  const livestockDetections = await generateLivestockDetectionData(team.id, cfg); // pass cfg
-  
-  // Seed herd management data (respects overridden HERD_MANAGEMENT)
-  const herdManagementData = await seedHerdManagementData(team.id, cfg);          // pass cfg
-  
-  // Seed license data
+  const livestockDetections = await generateLivestockDetectionData(team.id, cfg);
+  const herdManagementData = await seedHerdManagementData(team.id, cfg);
   const licenseData = await seedLicenseData(team.id, 'Farm');
   
   return {
