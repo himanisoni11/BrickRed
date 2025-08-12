@@ -189,17 +189,19 @@ export default function MedicationsPage() {
       />
 
       {/* Table */}
-      <MedicationsTable
-        medications={currentRecords}
-        onEditMedication={handleEditMedication}
-        onDeleteMedication={deleteMedication}
-        formatDate={formatDate}
-        totalRecords={filteredMedications.length}
-        currentPage={currentPage}
-        recordsPerPage={recordsPerPage}
-        onPageChange={setCurrentPage}
-        onAddMedication={handleAddMedication}
-      />
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <MedicationsTable
+          medications={currentRecords}
+          onEditMedication={handleEditMedication}
+          onDeleteMedication={deleteMedication}
+          formatDate={formatDate}
+          totalRecords={filteredMedications.length}
+          currentPage={currentPage}
+          recordsPerPage={recordsPerPage}
+          onPageChange={setCurrentPage}
+          onAddMedication={handleAddMedication}
+        />
+      </div>
       
       {/* Form Modal */}
       <MedicationFormModal
@@ -222,4 +224,3 @@ export async function getServerSideProps({
     },
   };
 }
-      

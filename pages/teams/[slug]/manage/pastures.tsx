@@ -177,18 +177,20 @@ export default function PasturesPage() {
       />
 
       {/* Table Section*/}
-      <PasturesTable
-        pastures={pasturesWithZoneName}
-        onEditPasture={handleEditPasture}
-        onDeletePasture={handleDeletePasture}
-        totalRecords={filteredPastures.length}
-        currentPage={currentPage}
-        recordsPerPage={recordsPerPage}
-        onPageChange={setCurrentPage}
-        onAddPasture={handleAddPasture}
-        hasFilters={hasActiveFilters}
-        downloadPasturePdf={downloadPasturePdf}
-      />
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <PasturesTable
+          pastures={pasturesWithZoneName}
+          onEditPasture={handleEditPasture}
+          onDeletePasture={handleDeletePasture}
+          totalRecords={filteredPastures.length}
+          currentPage={currentPage}
+          recordsPerPage={recordsPerPage}
+          onPageChange={setCurrentPage}
+          onAddPasture={handleAddPasture}
+          hasFilters={hasActiveFilters}
+          downloadPasturePdf={downloadPasturePdf}
+        />
+      </div>
       
       {/* Form Modal */}
       <PastureFormModal
