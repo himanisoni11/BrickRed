@@ -11,7 +11,7 @@ Add PPE compliance records via external API.
 **Headers:**
 ```
 Content-Type: application/json
-Authorization: Bearer your-api-key-here
+x-api-key: your-api-key-here
 ```
 
 **Request Body:**
@@ -29,11 +29,31 @@ Authorization: Bearer your-api-key-here
 }
 ```
 
-**cURL Example:**
+<details>
+<summary><strong>cURL Command</strong></summary>
+
 ```bash
 curl -X POST http://localhost:3000/api/external/addCompliance \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-api-key-here" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "workerid": "W-0001",
+    "filterid": "db8cam13_lehighhansonteh_prd|saferack_person",
+    "timestamp": "2024-01-15T14:30:00Z",
+    "compliances": {
+      "HardHatCompliance": "Yes",
+      "SafetyVestCompliance": "No",
+      "SafetyGlassesCompliance": "Yes"
+    },
+    "event_image_perma_url": "https://example.com/image.jpg"
+  }'
+```
+
+**Production URL:**
+```bash
+curl -X POST https://your-app.azurewebsites.net/api/external/addCompliance \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
   -d '{
     "workerid": "W-0001",
     "filterid": "db8cam13_lehighhansonteh_prd|saferack_person",
@@ -44,18 +64,25 @@ curl -X POST http://localhost:3000/api/external/addCompliance \
     }
   }'
 ```
+</details>
 
 ### Tenant Seeding API
 
-Create and seed new tenants with demo data via external API.
+Create and seed new tenants with demo data via external API. **Supports updating existing tenants** with additional admin users and new configurations.
 
 **Endpoint:** `POST /api/external/seedTenant`
 
 **Headers:**
 ```
 Content-Type: application/json
-Authorization: Bearer your-api-key-here
+x-api-key: your-api-key-here
 ```
+
+**Key Features:**
+- **Existing Tenant Detection**: Automatically detects if a tenant with the same `COMPANY_NAME` and `TENANT_TYPE` exists
+- **Additional Admin Users**: Adds new admin users if the provided user details differ from existing ones
+- **Configuration Override**: Completely overrides `DATA_VOLUME` and other configurations with new values
+- **Incremental Seeding**: Adds new data based on updated configuration without losing existing data
 
 **Request Body:**
 ```json
@@ -70,61 +97,117 @@ Authorization: Bearer your-api-key-here
     "logo": "https://example.com/logo.png"
   },
   "ADMIN_USER": {
-    "firstName": "John",
-    "lastName": "Smith",
-    "email": "john.smith@greenvalleyfarm.com",
-    "password": "SecurePassword123!"
+    "firstName": "Jane",
+    "lastName": "Manager",
+    "email": "jane.manager@greenvalleyfarm.com",
+    "password": "SecurePassword456!"
   },
   "DATA_VOLUME": {
-    "locations": 8,
-    "zonesPerLocation": 3,
-    "devicesPerZone": 2,
-    "workersCount": 15,
-    "livestockCount": 4,
-    "ppeItemsCount": 5,
-    "animalCount": 75,
-    "pastureCount": 6,
-    "herdCount": 3
-  },
-  "DATABASE_OPTIONS": {
-    "cleanBeforeSeeding": false
+    "locations": 12,
+    "zonesPerLocation": 4,
+    "devicesPerZone": 3,
+    "animalCount": 100,
+    "pastureCount": 8,
+    "herdCount": 5
   }
 }
 ```
 
-**Minimal Request (only required fields):**
-```json
-{
-  "TENANT_TYPE": "Farm",
-  "COMPANY_NAME": "Basic Farm Co"
-}
-```
+<details>
+<summary><strong>cURL Commands</strong></summary>
 
-**cURL Example:**
+**Create PPE Tenant:**
 ```bash
 curl -X POST http://localhost:3000/api/external/seedTenant \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-api-key-here" \
+  -H "x-api-key: your-api-key-here" \
   -d '{
-    "TENANT_TYPE": "Farm",
-    "COMPANY_NAME": "Green Valley Farm",
+    "TENANT_TYPE": "PPE",
+    "COMPANY_NAME": "SafeWork Industries",
     "ADMIN_USER": {
       "firstName": "John",
-      "lastName": "Smith",
-      "password": "SecurePassword123!"
+      "lastName": "Safety",
+      "email": "john@safework.com",
+      "password": "SecurePass123!"
     },
     "DATA_VOLUME": {
       "locations": 5,
-      "animalCount": 25
+      "zonesPerLocation": 2,
+      "devicesPerZone": 1,
+      "ppeItemsCount": 3
     }
   }'
 ```
 
-**Supported Tenant Types:**
-- `PPE`: Personal Protective Equipment monitoring
-- `Farm`: Agricultural and livestock management
+**Create Farm Tenant:**
+```bash
+curl -X POST http://localhost:3000/api/external/seedTenant \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "TENANT_TYPE": "Farm",
+    "COMPANY_NAME": "Green Valley Farm",
+    "ADMIN_USER": {
+      "firstName": "Jane",
+      "lastName": "Manager",
+      "email": "jane@greenvalleyfarm.com",
+      "password": "SecurePassword456!"
+    },
+    "DATA_VOLUME": {
+      "locations": 8,
+      "animalCount": 75,
+      "pastureCount": 6,
+      "herdCount": 3
+    },
+    "HERD_MANAGEMENT": {
+      "enabled": true,
+      "createBreeds": true,
+      "animalEvents": {
+        "enabled": true,
+        "eventsPerDay": {"min": 4, "max": 8}
+      }
+    }
+  }'
+```
 
-**Response:**
+**Production URL:**
+```bash
+curl -X POST https://your-app.azurewebsites.net/api/external/seedTenant \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "TENANT_TYPE": "Farm",
+    "COMPANY_NAME": "Ranch Operations",
+    "DATA_VOLUME": {
+      "locations": 15,
+      "animalCount": 200
+    }
+  }'
+```
+</details>
+
+**Existing Tenant Behavior:**
+- If tenant exists: Adds additional admin user (if different) and re-seeds with new `DATA_VOLUME`
+- If tenant doesn't exist: Creates new tenant with provided configuration
+
+**Response for Existing Tenant:**
+```json
+{
+  "success": true,
+  "message": "Existing tenant updated with new configuration and admin user",
+  "data": {
+    "tenantType": "Farm",
+    "companyName": "Green Valley Farm",
+    "teamId": "existing-team-uuid",
+    "adminUserId": "new-admin-user-uuid",
+    "isNewTeam": false,
+    "seedingCompleted": true,
+    "timestamp": "2024-01-15T14:30:00.000Z"
+  }
+}
+```
+
+**Response for New Tenant:**
 ```json
 {
   "success": true,
@@ -132,13 +215,101 @@ curl -X POST http://localhost:3000/api/external/seedTenant \
   "data": {
     "tenantType": "Farm",
     "companyName": "Green Valley Farm",
-    "teamId": "team-uuid-here",
-    "adminUserId": "user-uuid-here",
+    "teamId": "new-team-uuid",
+    "adminUserId": "admin-user-uuid",
+    "isNewTeam": true,
     "seedingCompleted": true,
     "timestamp": "2024-01-15T14:30:00.000Z"
   }
 }
 ```
+
+**Use Cases:**
+1. **Scale Up Existing Tenant**: Increase `DATA_VOLUME.locations` from 5 to 10 to add more locations
+2. **Add Admin Users**: Add different admin users to existing tenants
+3. **Update Configuration**: Change herd management or livestock detection settings
+4. **Initial Setup**: Create brand new tenants
+
+### Team Management API
+
+Delete teams and all associated data via external API.
+
+**Endpoint:** `DELETE /api/external/deleteTeam?teamId={teamId}`
+
+**Headers:**
+```
+x-api-key: your-api-key-here
+```
+
+**Query Parameters:**
+- `teamId` (required): The UUID of the team to delete
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Team deleted successfully",
+  "data": {
+    "teamId": "671b2bdb-a383-4c89-a9f3-8710aa2f2eb8",
+    "teamName": "Example Company",
+    "teamSlug": "example-company",
+    "deletedAt": "2024-01-15T14:30:00.000Z"
+  }
+}
+```
+
+**Error Response (Active Subscriptions):**
+```json
+{
+  "error": "Cannot delete team with active subscriptions",
+  "details": "Team has 2 active subscription(s). Cancel them first.",
+  "activeSubscriptions": [
+    {
+      "id": "sub_123",
+      "endDate": "2024-06-15T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+<details>
+<summary><strong>cURL Commands</strong></summary>
+
+**Delete Team (Local):**
+```bash
+curl -X DELETE "http://localhost:3000/api/external/deleteTeam?teamId=671b2bdb-a383-4c89-a9f3-8710aa2f2eb8" \
+  -H "x-api-key: your-api-key-here"
+```
+
+**Delete Team (Production):**
+```bash
+curl -X DELETE "https://your-app.azurewebsites.net/api/external/deleteTeam?teamId=671b2bdb-a383-4c89-a9f3-8710aa2f2eb8" \
+  -H "x-api-key: your-api-key-here"
+```
+
+**Delete with Verbose Output:**
+```bash
+curl -X DELETE "http://localhost:3000/api/external/deleteTeam?teamId=671b2bdb-a383-4c89-a9f3-8710aa2f2eb8" \
+  -H "x-api-key: your-api-key-here" \
+  -v
+```
+</details>
+
+**Features:**
+- **Complete Data Cleanup**: Removes all team-related data including locations, devices, compliance records, herd management data, etc.
+- **User Handling**: Only deletes users if they don't belong to other teams, otherwise just removes them from the deleted team
+- **Subscription Check**: Prevents deletion if team has active subscriptions
+- **Cascading Deletion**: Handles all foreign key relationships properly
+- **API Key Protected**: Requires valid API key for authentication
+
+**Data Deleted:**
+- Team and theme
+- All locations, zones, and devices
+- PPE compliance and livestock detection records
+- Herd management data (animals, breeding records, health records, etc.)
+- Licenses and subscriptions
+- API keys and invitations
+- Team members (conditionally)
 
 ## Automated Data Generation
 
@@ -151,7 +322,7 @@ Automatically generates 4-5 random PPE compliance records every hour for all PPE
 **Headers:**
 ```
 Content-Type: application/json
-Authorization: Bearer your-api-key-here
+x-api-key: your-api-key-here
 ```
 
 **Schedule:** Every hour
@@ -174,6 +345,36 @@ Authorization: Bearer your-api-key-here
 }
 ```
 
+<details>
+<summary><strong>cURL Commands</strong></summary>
+
+**Manual Test (Local):**
+```bash
+curl -X POST http://localhost:3000/api/cron/hourlyPPECompliance \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{}'
+```
+
+**Manual Test (Production):**
+```bash
+curl -X POST https://your-app.azurewebsites.net/api/cron/hourlyPPECompliance \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{}'
+```
+
+**With Verbose Output:**
+```bash
+curl -X POST http://localhost:3000/api/cron/hourlyPPECompliance \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -H "Accept: application/json" \
+  -d '{}' \
+  -v
+```
+</details>
+
 **Power Automate Setup:**
 
 1. **Create a new Flow**
@@ -187,20 +388,12 @@ Authorization: Bearer your-api-key-here
      ```json
      {
        "Content-Type": "application/json",
-       "Authorization": "Bearer your-api-key-here"
+       "x-api-key": "your-api-key-here"
      }
      ```
    - **Body:** `{}`
 
 3. **Save and Enable** the Flow
-
-**Manual Test:**
-```bash
-curl -X POST https://your-app.azurewebsites.net/api/cron/hourlyPPECompliance \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-api-key-here" \
-  -d '{}'
-```
 
 **Features:**
 - **API Key Protected:** Requires valid API key for authentication
@@ -214,13 +407,36 @@ curl -X POST https://your-app.azurewebsites.net/api/cron/hourlyPPECompliance \
 
 ## Authentication
 
-All external API endpoints require API key authentication. Include your API key in the Authorization header:
+All external API endpoints require API key authentication. Include your API key in the x-api-key header:
 
 ```
-Authorization: Bearer your-api-key-here
+x-api-key: your-api-key-here
 ```
 
 Contact your administrator to obtain an API key.
+
+<details>
+<summary><strong>Testing Authentication</strong></summary>
+
+**Test API Key (Any Endpoint):**
+```bash
+# Should return 401 Unauthorized
+curl -X POST http://localhost:3000/api/external/addCompliance \
+  -H "Content-Type: application/json"
+
+# Should work with valid API key
+curl -X POST http://localhost:3000/api/external/addCompliance \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-valid-api-key"
+```
+
+**Test Invalid Method:**
+```bash
+# Should return 405 Method Not Allowed
+curl -X GET http://localhost:3000/api/external/addCompliance \
+  -H "x-api-key: your-api-key-here"
+```
+</details>
 
 ## Deployment Notes
 
@@ -247,3 +463,48 @@ The hourly PPE compliance job is configured to run via Microsoft Power Automate 
 - Azure Logic Apps
 - Azure Functions with Timer Trigger
 - External cron services (must include API key)
+
+## Quick Reference
+
+<details>
+<summary><strong>All Endpoints Summary</strong></summary>
+
+| Method | Endpoint | Purpose | Auth Required |
+|--------|----------|---------|---------------|
+| POST | `/api/external/addCompliance` | Add PPE compliance record | ✅ |
+| POST | `/api/external/seedTenant` | Create/update tenant with demo data | ✅ |
+| DELETE | `/api/external/deleteTeam` | Delete team and all data | ✅ |
+| POST | `/api/cron/hourlyPPECompliance` | Generate hourly PPE data | ✅ |
+
+**Base URLs:**
+- Local: `http://localhost:3000`
+- Production: `https://your-app.azurewebsites.net`
+
+**Required Headers (All Endpoints):**
+```
+Content-Type: application/json
+x-api-key: your-api-key-here
+```
+</details>
+
+<details>
+<summary><strong>Common HTTP Status Codes</strong></summary>
+
+| Code | Meaning | Common Causes |
+|------|---------|---------------|
+| 200 | OK | Successful GET/DELETE request |
+| 201 | Created | Successful POST request |
+| 400 | Bad Request | Invalid request body or missing required fields |
+| 401 | Unauthorized | Missing or invalid API key |
+| 404 | Not Found | Invalid endpoint or resource not found |
+| 405 | Method Not Allowed | Using wrong HTTP method |
+| 500 | Internal Server Error | Server-side error |
+
+**Example Error Response:**
+```json
+{
+  "error": "Missing required fields",
+  "details": "TENANT_TYPE and COMPANY_NAME are required"
+}
+```
+</details>

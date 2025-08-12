@@ -14,11 +14,13 @@ export function transformComplianceValues(compliances: Record<string, any>): Rec
   const transformed: Record<string, string> = {};
   
   for (const [key, value] of Object.entries(compliances)) {
-    if (value === null) {
+    if (value === null || "false") {
       transformed[key] = "No";
-    } else if (value === "true" || value === true) {
+    } 
+    else if (value === "true" || value === true) {
       transformed[key] = "Yes";
-    } else {
+    } 
+    else {
       // For any other values, convert to string
       transformed[key] = String(value);
     }

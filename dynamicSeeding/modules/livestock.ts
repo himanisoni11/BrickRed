@@ -6,6 +6,8 @@ import { DATA_VOLUME } from '../config';
 import { prisma } from '../utils/helpers';
 import { LIVESTOCK_TYPES } from '../utils/randomData';
 
+type SeederConfig = { DATA_VOLUME?: { livestockCount?: number } };
+
 /**
  * Create livestock items if they don't exist
  */
@@ -46,26 +48,37 @@ export async function createLivestockItems() {
 /**
  * Associate livestock items with a team
  */
-export async function associateLivestockWithTeam(teamId: string) {
+export async function associateLivestockWithTeam(teamId: string, cfg?: SeederConfig) {
   console.log(`Associating livestock with team ${teamId}...`);
   
   // Get all livestock items
   const livestockItems = await prisma.livestock.findMany();
   
   // Select a subset of items to be active based on configuration
-  const itemsToActivate = Math.min(DATA_VOLUME.livestockCount, livestockItems.length);
+  const itemsToActivate = Math.min(
+    (cfg?.DATA_VOLUME?.livestockCount ?? DATA_VOLUME.livestockCount),
+    livestockItems.length
+  );
   const shuffledItems = [...livestockItems].sort(() => Math.random() - 0.5);
   const activeItems = shuffledItems.slice(0, itemsToActivate);
-  const activeItemIds = new Set(activeItems.map(item => item.id));
   
-  // Associate selected items with team
+  // Associate selected items with team using upsert to avoid unique constraint violations
   for (const item of activeItems) {
-    await prisma.teamLivestockItem.create({
-      data: {
+    await prisma.teamLivestockItem.upsert({
+      where: {
+        teamId_livestockId: {
+          teamId,
+          livestockId: item.id
+        }
+      },
+      update: {
+        active: true
+      },
+      create: {
         teamId,
         livestockId: item.id,
-        active: true,
-      },
+        active: true
+      }
     });
     
     console.log(`Associated livestock ${item.name} with team`);

@@ -1,8 +1,8 @@
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'Farm'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `Cattle USA`; // Will be used for team name
+export const COMPANY_NAME = `Tehcahapi`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
@@ -24,8 +24,8 @@ export const ADMIN_USER = {
 // Data Volume Configuration
 export const DATA_VOLUME = {
   locations: 13, // Number of locations to create
-  zonesPerLocation: 2, // Number of zones per location
-  devicesPerZone: 2, // Number of devices (cameras) per zone
+  zonesPerLocation: 1, // Number of zones per location
+  devicesPerZone: 1, // Number of devices (cameras) per zone
   workersCount: 0, // Number of workers for PPE compliance data
   livestockCount: 3, // Number of livestock types for Farm tenant
   ppeItemsCount: 2, // Number of active PPE items for PPE tenant
@@ -36,16 +36,16 @@ export const DATA_VOLUME = {
 
 // Time Range Configuration
 export const TIME_RANGE = {
-  daysOfData: 90, // Number of days to generate historical data
+  daysOfData: 0, // Number of days to generate historical data
   entriesPerDay: {
-    min: 2, // Minimum entries per day
-    max: 5, // Maximum entries per day
+    min: 0, // Minimum entries per day
+    max: 0, // Maximum entries per day
   },
 };
 
 // Randomization Configuration
 export const RANDOMIZATION = {
-  deviceOfflineChance: 0.2, // Probability of a device being offline (0-1)
+  deviceOfflineChance: 0.0, // Probability of a device being offline (0-1)
   complianceViolationChance: 0.8, // Probability of PPE compliance violation (0-1)
   livestockConfidenceRange: { min: 0.7, max: 0.98 }, // Range for livestock detection confidence
   healthRecordsPerAnimal: { min: 0, max: 5 }, // Range for number of health records per animal
@@ -55,7 +55,7 @@ export const RANDOMIZATION = {
 
 // FILTER_DEVICES Configuration
 export const FILTER_DEVICES = {
-  create: true, //set to create filter devices
+  create: false, //set to create filter devices
 };
 
 // Herd Management Configuration
