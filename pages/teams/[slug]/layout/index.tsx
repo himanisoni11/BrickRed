@@ -4,10 +4,10 @@ import type { NextPageWithLayout } from 'types';
 import { withTenantAccess } from 'utils/tenantAccess';
 
 // This would be your warehouse map component - you'll need to create this separately
-import { WarehouseMapComponent } from '@/components/warehouseMap';
+import { LocationLayout } from '@/components/LocationLayout';
 
 const WarehouseMap: NextPageWithLayout = () => {
-  return <WarehouseMapComponent />;
+  return <LocationLayout />;
 };
 
 export async function getServerSideProps({

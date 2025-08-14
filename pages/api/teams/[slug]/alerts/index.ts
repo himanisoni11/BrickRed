@@ -1,20 +1,11 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
-import type { Alert } from 'hooks/useAlerts'; // Import Alert type from hooks/useAlerts for consistency
+import type { Alert } from 'hooks/useAlerts';
+import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from 'constants/ppe';
+// import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from '../../../../constants/ppe';
 
 const prisma = new PrismaClient();
-
-// Mapping between PPE item names and compliance field names
-const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  Vest: 'VestCompliance',
-  Gloves: 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance',
-};
 
 // To facilitate statistics in the frontend
 interface ViolationStats {
@@ -81,7 +72,7 @@ export default async function handler(
       return res.status(404).json({ message: 'Team not found' });
     }
 
-    // Create a set of active compliance fields
+    // Create a set of active compliance fields using centralized mapping
     const activeComplianceFields = new Set<string>();
     const ppeItemMap = new Map<string, string>(); // Map from compliance field to PPE item name
 
@@ -168,8 +159,8 @@ export default async function handler(
           ([key, value]) => value === 'No' && activeComplianceFields.has(key)
         )
         .map(([key]) => {
-          // Track violation statistics
-          const itemName = ppeItemMap.get(key) || key.replace('Compliance', '');
+          // Track violation statistics using utility function
+          const itemName = getPPEItemFromComplianceField(key) || key.replace('Compliance', '');
           violationStats[itemName] = (violationStats[itemName] || 0) + 1;
 
           return itemName;
@@ -216,3 +207,4 @@ export default async function handler(
     return res.status(500).json({ message: 'Internal server error' });
   }
 }
+    

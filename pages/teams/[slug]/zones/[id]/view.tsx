@@ -4,9 +4,6 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
 import { IoIosArrowBack } from 'react-icons/io';
-import { ImPencil } from 'react-icons/im';
-import { MdDeleteOutline } from 'react-icons/md';
-import { BsCameraVideo } from 'react-icons/bs';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { DeviceStatus } from '@prisma/client';
 import DeviceModal from '@/components/devices/DeviceModal';
@@ -14,18 +11,25 @@ import { useZoneDetails } from '@/components/teamDashboard/liveMonitoring/hooks'
 import { DeviceData } from 'hooks/useZoneDevice';
 import PasturesTable from 'components/pasture/PasturesTable';
 import DeviceTable from 'components/devices/DeviceTable';
+import { useTenantAccess } from 'utils/tenantAccess';
+import DeleteModal from '@/components/shared/DeleteModal';
 
 const ZoneView = () => {
   const router = useRouter();
   const { slug, id: zoneId } = router.query;
 
-  // Use the custom hook instead of manual fetching
+  // Check tenant type for conditional features
+  const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+  const isFarmTenant = tenantType === 'Farm';
+
+  // Use the custom hook for fetching zone details
   const {
     zoneDetails: zone,
     isLoading,
     error,
   } = useZoneDetails(slug as string, zoneId as string);
 
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isDeviceModalOpen, setIsDeviceModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
   // Add state for delete confirmation
@@ -50,6 +54,7 @@ const ZoneView = () => {
     }
 
     try {
+      setIsDeleting(true);
       const response = await fetch(
         `/api/teams/${slug}/locations/${zone.locationId}/zones/${zone.id}`,
         {
@@ -66,6 +71,8 @@ const ZoneView = () => {
     } catch (error) {
       console.error('Error deleting zone:', error);
       setShowDeleteConfirm(false);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -125,7 +132,7 @@ const ZoneView = () => {
   };
 
   return (
-    <WithLoadingAndError isLoading={isLoading} error={error}>
+    <WithLoadingAndError isLoading={isLoading || isDeleting || isTenantLoading} error={error}>
       <div className="py-5 lg:px-8 px-4">
         <div className="flex flex-col gap-4">
           <header className="flex justify-between mb-2">
@@ -162,35 +169,17 @@ const ZoneView = () => {
             </div>
           </header>
 
-          {/* Custom Delete Confirmation Modal */}
-          {showDeleteConfirm && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-              <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-lg p-6 max-w-md w-full shadow-xl">
-                <h3 className="text-lg font-semibold mb-2">Delete Zone</h3>
-                <div className="mb-6">
-                  <p className="text-sm leading-6 text-gray-600 dark:text-gray-300">
-                    Are you sure you want to delete this zone? This action cannot be undone.
-                  </p>
-                </div>
-                <div className="flex justify-end space-x-3">
-                  <button 
-                    type="button" 
-                    onClick={handleCancelDelete} 
-                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    type="button" 
-                    onClick={handleDeleteZone} 
-                    className="px-4 py-2 bg-red-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-red-700"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Reusable Delete Modal */}
+          <DeleteModal
+            isOpen={showDeleteConfirm}
+            onClose={handleCancelDelete}
+            onConfirm={handleDeleteZone}
+            title="Delete Zone"
+            description="Are you sure you want to delete this zone? This action cannot be undone."
+            isDeleting={isDeleting}
+            confirmText="Delete"
+            allowTypedConfirmation={false}
+          />
 
           <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
             <h2 className="font-semibold text-xl">Zone Information</h2>
@@ -271,33 +260,35 @@ const ZoneView = () => {
             />
           </div>
 
-          {/* Pastures Tile */}
-          <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
-            <div className="flex justify-between border-b border-borderColor pb-3 items-center">
-              <h2 className="font-semibold text-xl">Pastures</h2>
-              {/* Optionally add a button to manage/add pastures */}
+          {/* Pastures Tile - Only show for Farm tenants */}
+          {isFarmTenant && (
+            <div className="bg-white dark:bg-backgroundColor dark:border-borderColor dark:border rounded-[20px] flex flex-col px-8 py-4 gap-4 pb-10">
+              <div className="flex justify-between border-b border-borderColor pb-3 items-center">
+                <h2 className="font-semibold text-xl">Pastures</h2>
+                {/* Optionally add a button to manage/add pastures */}
+              </div>
+              <PasturesTable
+                pastures={
+                  (zone?.pastures || []).map((pasture) => ({
+                    ...pasture,
+                    zoneName: zone?.name ?? '',
+                    acreage: pasture.sizeAcres ?? undefined,
+                    currentCapacity: pasture.currentCapacity ?? undefined,
+                    maxCapacity: pasture.maxCapacity ?? undefined,
+                    notes: pasture.notes ?? undefined,
+                    sizeAcres: pasture.sizeAcres === null ? undefined : pasture.sizeAcres,
+                  }))
+                }
+                onEditPasture={() => {}} // Implement if needed
+                onDeletePasture={() => {}} // Implement if needed
+                totalRecords={zone?.pastures?.length || 0}
+                currentPage={pasturePage}
+                recordsPerPage={recordsPerPage}
+                onPageChange={setPasturePage}
+                zoneId={zone?.id}
+              />
             </div>
-            <PasturesTable
-              pastures={
-                (zone?.pastures || []).map((pasture) => ({
-                  ...pasture,
-                  zoneName: zone?.name ?? '',
-                  acreage: pasture.sizeAcres ?? undefined,
-                  currentCapacity: pasture.currentCapacity ?? undefined,
-                  maxCapacity: pasture.maxCapacity ?? undefined,
-                  notes: pasture.notes ?? undefined,
-                  sizeAcres: pasture.sizeAcres === null ? undefined : pasture.sizeAcres,
-                }))
-              }
-              onEditPasture={() => {}} // Implement if needed
-              onDeletePasture={() => {}} // Implement if needed
-              totalRecords={zone?.pastures?.length || 0}
-              currentPage={pasturePage}
-              recordsPerPage={recordsPerPage}
-              onPageChange={setPasturePage}
-              zoneId={zone?.id}
-            />
-          </div>
+          )}
 
           {zone && (
             <DeviceModal

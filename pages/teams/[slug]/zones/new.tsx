@@ -14,6 +14,7 @@ import { IoIosArrowBack } from 'react-icons/io';
 import { useTeamLocations } from '@/components/teamDashboard/liveMonitoring/hooks';
 import PastureSelect from 'components/pasture/PastureSelect';
 import { usePastures } from 'hooks/herdManagement/usePastures';
+import { useTenantAccess } from 'utils/tenantAccess';
 
 const NewZone = () => {
   const router = useRouter();
@@ -21,7 +22,11 @@ const NewZone = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  // Fetch team locations for the dropdown
+  // Check tenant type for conditional features
+  const { tenantType, isLoading: isTenantLoading } = useTenantAccess();
+  const isFarmTenant = tenantType === 'Farm';
+
+  // Use existing hooks
   const {
     data: locationsResponse,
     error: locationsError,
@@ -30,8 +35,10 @@ const NewZone = () => {
 
   const locations = locationsResponse?.data || [];
 
-  // Fetch all pastures for the team
-  const { pastures = [], isLoading: isPasturesLoading } = usePastures(slug as string);
+  // Fetch pastures only for Farm tenants
+  const { pastures = [], isLoading: isPasturesLoading, associatePasturesWithZone } = usePastures(
+    isFarmTenant ? (slug as string) : ''
+  );
 
   // State for pasture selection modal and selected IDs
   const [isPastureSelectOpen, setIsPastureSelectOpen] = useState(false);
@@ -59,7 +66,7 @@ const NewZone = () => {
         setIsCreating(true);
         setError(null);
 
-        // Create the zone first
+        // Create the zone using direct API call
         const response = await fetch(
           `/api/teams/${slug}/locations/${values.locationId}/zones`,
           {
@@ -84,13 +91,11 @@ const NewZone = () => {
 
         // If pastures were selected, associate them with the new zone
         if (zoneId && selectedPastureIds.length > 0) {
-          // Use the usePastures hook's associatePasturesWithZone function
-          const { associatePasturesWithZone } = usePastures(slug as string);
           await associatePasturesWithZone(values.locationId, zoneId, selectedPastureIds);
         }
 
-        // Redirect to the zone list page or the new zone's view page
-        router.push(`/teams/${slug}/locations/${values.locationId}`);
+        // Redirect to zones list page
+        router.push(`/teams/${slug}/zones`);
       } catch (err) {
         console.error('Error creating zone:', err);
         setError(err as Error);
@@ -108,7 +113,7 @@ const NewZone = () => {
 
   return (
     <WithLoadingAndError
-      isLoading={locationsLoading || isCreating}
+      isLoading={locationsLoading || isCreating || isTenantLoading}
       error={error || locationsError}
     >
       <form
@@ -222,45 +227,47 @@ const NewZone = () => {
             </div>
           </div>
 
-          {/* Pastures Tile */}
-          <div className={groupFieldClass}>
-            <div className="flex justify-between border-b border-borderColor pb-3 items-center">
-              <h2 className="font-semibold text-xl">Pastures</h2>
-              <ButtonFromTheme
-                outline={true}
-                className="py-2 px-10 border rounded-md hover:text-white"
-                onClick={() => setIsPastureSelectOpen(true)}
-              >
-                Edit Associated Pastures
-              </ButtonFromTheme>
-            </div>
-            {isPasturesLoading ? (
-              <div className="py-8 text-center text-gray-500">Loading pastures...</div>
-            ) : (
-              <div className="mt-4">
-                {selectedPastureIds.length === 0 ? (
-                  <div className="text-center py-4 text-gray-500">
-                    No pastures are currently associated with this zone.
-                  </div>
-                ) : (
-                  <ul className="divide-y divide-borderColor">
-                    {pastures
-                      .filter((p: any) => selectedPastureIds.includes(p.id))
-                      .map((pasture: any) => (
-                        <li key={pasture.id} className="py-2">
-                          <span className="font-medium">{pasture.name}</span>
-                          <span className="text-xs text-gray-500 ml-2">
-                            {pasture.description || ''}
-                            {pasture.sizeAcres ? ` • ${pasture.sizeAcres} acres` : ''}
-                            {pasture.location ? ` • ${pasture.location}` : ''}
-                          </span>
-                        </li>
-                      ))}
-                  </ul>
-                )}
+          {/* Pastures Tile - Only show for Farm tenants */}
+          {isFarmTenant && (
+            <div className={groupFieldClass}>
+              <div className="flex justify-between border-b border-borderColor pb-3 items-center">
+                <h2 className="font-semibold text-xl">Pastures</h2>
+                <ButtonFromTheme
+                  outline={true}
+                  className="py-2 px-10 border rounded-md hover:text-white"
+                  onClick={() => setIsPastureSelectOpen(true)}
+                >
+                  Edit Associated Pastures
+                </ButtonFromTheme>
               </div>
-            )}
-          </div>
+              {isPasturesLoading ? (
+                <div className="py-8 text-center text-gray-500">Loading pastures...</div>
+              ) : (
+                <div className="mt-4">
+                  {selectedPastureIds.length === 0 ? (
+                    <div className="text-center py-4 text-gray-500">
+                      No pastures are currently associated with this zone.
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-borderColor">
+                      {pastures
+                        .filter((p: any) => selectedPastureIds.includes(p.id))
+                        .map((pasture: any) => (
+                          <li key={pasture.id} className="py-2">
+                            <span className="font-medium">{pasture.name}</span>
+                            <span className="text-xs text-gray-500 ml-2">
+                              {pasture.description || ''}
+                              {pasture.sizeAcres ? ` • ${pasture.sizeAcres} acres` : ''}
+                              {pasture.location ? ` • ${pasture.location}` : ''}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Form Actions */}
           <div className="flex justify-end space-x-3 mt-4">
@@ -282,16 +289,18 @@ const NewZone = () => {
             </ButtonFromTheme>
           </div>
         </div>
-        {/* PastureSelect Modal */}
-        <PastureSelect
-          isOpen={isPastureSelectOpen}
-          onClose={() => setIsPastureSelectOpen(false)}
-          availablePastures={pastures}
-          selectedPastureIds={selectedPastureIds}
-          onSave={handleSavePastures}
-          title="Associate Pastures"
-          subtitle="Select pastures to associate with this zone"
-        />
+        {/* PastureSelect Modal - Only render for Farm tenants */}
+        {isFarmTenant && (
+          <PastureSelect
+            isOpen={isPastureSelectOpen}
+            onClose={() => setIsPastureSelectOpen(false)}
+            availablePastures={pastures}
+            selectedPastureIds={selectedPastureIds}
+            onSave={handleSavePastures}
+            title="Associate Pastures"
+            subtitle="Select pastures to associate with this zone"
+          />
+        )}
       </form>
     </WithLoadingAndError>
   );

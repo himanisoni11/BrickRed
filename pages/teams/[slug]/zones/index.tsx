@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'next-i18next';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '@/components/shared';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import useCanAccess from 'hooks/useCanAccess';
 import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 import { ImPencil } from 'react-icons/im';
@@ -19,12 +18,13 @@ import ZoneViewSection from '@/components/zones/ZonesTable';
 import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';
+import DeleteModal from '@/components/shared/DeleteModal';
 
 // Define Zone type similar to the one in zoneService
 interface Zone {
   id: string;
   name: string;
-  description?: string | null; // Updated to accept null values as well
+  description?: string | null;
   locationId: string;
   createdAt: string;
   updatedAt: string;
@@ -61,6 +61,10 @@ const AllZones: NextPageWithLayout = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [locationFilter, setLocationFilter] = useState<string>('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  // Simplified deletion modal state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [zoneToDelete, setZoneToDelete] = useState<Zone | null>(null);
 
   const { canAccess } = useCanAccess();
   const isAccessible = canAccess('location', ['update']);
@@ -85,25 +89,42 @@ const AllZones: NextPageWithLayout = () => {
   };
 
   const handleDeleteZone = async (zone: Zone) => {
-    if (window.confirm('Are you sure you want to delete this zone?')) {
-      try {
-        const response = await fetch(
-          `/api/teams/${slug}/locations/${zone.locationId}/zones/${zone.id}`,
-          {
-            method: 'DELETE',
-          }
-        );
+    setZoneToDelete(zone);
+    setShowDeleteModal(true);
+  };
 
-        if (response.ok) {
-          console.log('Zone deleted successfully');
-        } else {
-          const errorData = await response.json();
-          throw new Error(errorData.error?.message || 'Failed to delete zone');
+  const handleConfirmDelete = async () => {
+    if (!zoneToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      const response = await fetch(
+        `/api/teams/${slug}/locations/${zoneToDelete.locationId}/zones/${zoneToDelete.id}`,
+        {
+          method: 'DELETE',
         }
-      } catch (error) {
-        console.error('Error deleting zone:', error);
+      );
+
+      if (response.ok) {
+        console.log('Zone deleted successfully');
+        setShowDeleteModal(false);
+        setZoneToDelete(null);
+        // Force page refresh to update the zones list
+        router.reload();
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error?.message || 'Failed to delete zone');
       }
+    } catch (error) {
+      console.error('Error deleting zone:', error);
+    } finally {
+      setIsDeleting(false);
     }
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteModal(false);
+    setZoneToDelete(null);
   };
 
   const navigateToDevices = (zone: Zone) => {
@@ -197,6 +218,7 @@ const AllZones: NextPageWithLayout = () => {
         groupedZones={groupedZones}
         getLocationTypeName={getLocationTypeName}
         customLocationDropdown={customLocationDropdown}
+        teamSlug={slug as string}
         onAddZone={handleAddZone}
         onEditZone={handleEditZone}
         onDeleteZone={handleDeleteZone}
@@ -204,6 +226,19 @@ const AllZones: NextPageWithLayout = () => {
         onNavigateToLiveMonitoring={navigateToLiveMonitoring}
         setSearchTerm={setSearchTerm}
         setLocationFilter={setLocationFilter}
+      />
+
+      {/* Reusable Delete Modal */}
+      <DeleteModal
+        isOpen={showDeleteModal}
+        onClose={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        title="Delete Zone"
+        description={`Are you sure you want to delete the zone "${zoneToDelete?.name}"? This action cannot be undone.`}
+        resourceName={zoneToDelete?.name || ''}
+        isDeleting={isDeleting}
+        confirmText="Delete Zone"
+        allowTypedConfirmation={true}
       />
     </WithLoadingAndError>
   );

@@ -35,9 +35,13 @@ export function useSystemStatus(teamSlug: string | undefined) {
   const { data, error, isLoading } = useSWR<SystemStatus>(
     teamSlug ? `/api/teams/${teamSlug}/system-status` : null,
     fetcher,
-    { refreshInterval: 60000 } // refresh every minute
+    { 
+      refreshInterval: 60000, // refresh every minute
+      revalidateOnFocus: false, // Don't revalidate when window gains focus
+      revalidateOnReconnect: false, // Don't revalidate when reconnecting
+      dedupingInterval: 30000, // Dedupe requests within 30 seconds
+    }
   );
-
 
   return {
     data,

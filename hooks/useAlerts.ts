@@ -87,7 +87,12 @@ export function useAlerts(
       ? `/api/teams/${teamSlug}/alerts?limit=${limit}&offset=${offset}`
       : null,
     fetcher,
-    { refreshInterval: 30000 } // refresh every 30 seconds
+    { 
+      refreshInterval: 30000, // refresh every 30 seconds
+      revalidateOnFocus: false, // Don't revalidate when window gains focus
+      revalidateOnReconnect: false, // Don't revalidate when reconnecting
+      dedupingInterval: 15000, // Dedupe requests within 15 seconds
+    }
   );
 
   return {
@@ -132,7 +137,10 @@ export function useAllAlerts(teamSlug: string | undefined, filters: AllAlertsFil
   const url = teamSlug ? `/api/teams/${teamSlug}/alerts/all-alerts${queryString ? `?${queryString}` : ''}` : null;
 
   const { data, error, isLoading, mutate } = useSWR<AllAlertsResponse>(url, fetcher, {
-    refreshInterval: 30000 // refresh every 30 seconds
+    refreshInterval: 30000, // refresh every 30 seconds
+    revalidateOnFocus: false, // Don't revalidate when window gains focus
+    revalidateOnReconnect: false, // Don't revalidate when reconnecting
+    dedupingInterval: 15000, // Dedupe requests within 15 seconds
   });
 
   return {
@@ -195,7 +203,12 @@ export function useTeamComplianceStatuses(teamSlug: string | undefined) {
     statuses: ComplianceStatusInfo[];
   }>(
     teamSlug ? `/api/teams/${teamSlug}/compliance-statuses` : null,
-    fetcher
+    fetcher,
+    {
+      revalidateOnFocus: false, // Don't revalidate when window gains focus
+      revalidateOnReconnect: false, // Don't revalidate when reconnecting
+      dedupingInterval: 60000, // Dedupe requests within 1 minute
+    }
   );
 
   return {

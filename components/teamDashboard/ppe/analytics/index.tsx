@@ -5,13 +5,12 @@ import HighRiskZones from '../HighRiskZones';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
 import DashboardHeader from '@/components/shared/DashboardHeader';
-import ComplianceOverview, {
-  ComplianceData as UIComplianceData,
-} from '@/components/shared/ComplianceOverview';
+import ComplianceOverview from '@/components/shared/ComplianceOverview';
 import {
   useComplianceData,
 } from 'hooks/useComplianceData';
 import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
+import { ComplianceData } from 'types/compliance';
 
 export const PPEAnalytics: React.FC = () => {
   const router = useRouter();
@@ -33,7 +32,7 @@ export const PPEAnalytics: React.FC = () => {
   const { teamPPEItems, isLoading: ppeItemsLoading } = useTeamPPEItems(teamSlug);
 
   // Transform API data format to match UI component requirements - now fully dynamic
-  const transformedComplianceData: UIComplianceData | undefined =
+  const transformedComplianceData: ComplianceData | undefined =
     React.useMemo(() => {
       if (!apiComplianceData) {
         return {

@@ -32,7 +32,9 @@ export function useTeamPPEItems(teamSlug: string | undefined) {
     fetcher,
     {
       refreshInterval: 300000, // refresh every 5 minutes
-      revalidateOnFocus: false,
+      revalidateOnFocus: false, // Don't revalidate when window gains focus
+      revalidateOnReconnect: false, // Don't revalidate when reconnecting
+      dedupingInterval: 60000, // Dedupe requests within 1 minute
     }
   );
 
