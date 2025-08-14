@@ -146,6 +146,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           createdAt: true,
           updatedAt: true,
           zoneId: true,
+          filterDevice: true, // Add filterDevice relation
           zone: {
             select: {
               id: true,

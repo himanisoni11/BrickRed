@@ -376,6 +376,7 @@ const LocationSettings = () => {
           {/* Zones Section - use ZoneViewSection for both PPE and FARM tenants */}
           {locationDetails && zones.length > 0 && (
             <ZoneViewSection
+              teamSlug={teamSlug as string}
               zones={zones}
               locations={[{ id: locationId as string, name: locationDetails.name }]}
               allPastures={allPastures}

@@ -15,30 +15,14 @@ import DashboardCard from './DashboardCard';
 import DashboardSection from '../shared/DashboardSection';
 import { useComplianceTotalCount } from 'hooks/useComplianceData';
 import { useRouter } from 'next/router';
-
-// Define compliance data interface - updated to support dynamic PPE items
-export interface ComplianceData {
-  overall: number;
-  ppeCompliance: Record<string, number>;
-  activePpeItems: string[];
-}
+import type { ComplianceData, ComplianceCard } from '../../types/compliance';
 
 interface ComplianceOverviewProps {
   complianceData: ComplianceData | undefined;
   isLoading: boolean;
   primaryColor: string;
-  teamSlug?: string; // Add optional team slug parameter
-  selectedDate: Date; // Add selected date prop
-}
-
-// Define the card type interface to fix TypeScript errors
-interface ComplianceCard {
-  title: string;
-  percentage: number;
-  count: number;
-  icon: React.ReactNode;
-  showTotal?: boolean;
-  trend: string;
+  teamSlug?: string;
+  selectedDate: Date;
 }
 
 const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
@@ -132,14 +116,11 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     }
   };
 
-  // Prepare compliance cards configuration - dynamically based on all active PPE items
+  // Prepare compliance cards configuration - simplified to use API data directly
   const getComplianceCards = (): ComplianceCard[] => {
     if (!complianceData || !complianceData.ppeCompliance) return [];
 
-    // Check if we have no data (total count is 0)
     const noData = totalCompliances === 0;
-
-    // Start with the overall compliance
     const rawPercentage = noData ? 0 : (complianceData.overall || 0);
     const displayPercentage = Math.min(99.9, Number(rawPercentage.toFixed(1)));
     const count = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
@@ -147,24 +128,24 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     const cards: ComplianceCard[] = [
       {
         title: 'Overall Compliance',
-        percentage: displayPercentage, // Cap at 99.9% unless it's truly 100%
-        count: count, // Use floor instead of round
+        percentage: displayPercentage,
+        count: count,
         icon: getIcon('Overall Compliance'),
         showTotal: true,
         trend: 'up',
       },
     ];
 
-    // Add cards for each active PPE item
+    // Add cards for each PPE item returned by API
     if (complianceData.activePpeItems && complianceData.ppeCompliance) {
       complianceData.activePpeItems.forEach((ppeItem) => {
         const percentage = noData ? 0 : (complianceData.ppeCompliance[ppeItem] || 0);
-        const count = noData ? 0 : Math.floor((percentage / 100) * totalCompliances); // Use floor for count calculation
+        const count = noData ? 0 : Math.floor((percentage / 100) * totalCompliances);
         
         cards.push({
           title: `${ppeItem} Compliance`,
-          percentage: Math.min(99.9, Number(percentage.toFixed(1))), // Cap at 99.9% unless it's truly 100%
-          count: count, // Use the calculated count
+          percentage: Math.min(99.9, Number(percentage.toFixed(1))),
+          count: count,
           icon: getIcon(ppeItem),
           showTotal: false,
           trend: percentage > 90 ? 'up' : percentage > 75 ? 'stable' : 'down',
@@ -172,7 +153,6 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
       });
     }
 
-    // Return all cards - no limit
     return cards;
   };
 
@@ -227,37 +207,6 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
       selectedDate={selectedDate} 
       dynamicDateTitle={true}
     >
-      {hasNoDataForDate && !isComponentLoading && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-borderColor dark:border-borderColor rounded-lg p-4 mb-4">
-          <div className="flex">
-            <div className="flex-shrink-0">
-              <svg
-                className="h-5 w-5 text-yellow-400"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </div>
-            <div className="ml-3">
-              <h3 className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
-                No data available
-              </h3>
-              <div className="mt-2 text-sm text-yellow-700 dark:text-yellow-300">
-                <p>
-                  No compliance data found for{' '}
-                  {selectedDate.toLocaleDateString()}. Try selecting a
-                  different date or check if cameras are properly configured.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
       <div
         className="grid gap-2 mb-3 relative z-10"
         style={{

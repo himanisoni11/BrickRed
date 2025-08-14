@@ -3,26 +3,12 @@ import { throwIfNoTeamAccess } from 'models/team';
 import { prisma } from '@/lib/prisma';
 import {
   format,
-  subWeeks,
-  subMonths,
-  startOfWeek,
   startOfMonth,
-  endOfWeek,
   endOfMonth,
   eachWeekOfInterval,
-  eachMonthOfInterval,
+  endOfWeek,
 } from 'date-fns';
-
-// Mapping between PPE item names and compliance field names
-const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  Vest: 'VestCompliance',
-  Gloves: 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance',
-};
+import { PPE_COMPLIANCE_MAP } from '../../../../constants/ppe';
 
 export interface TrendDataPoint {
   week: string;
@@ -37,19 +23,16 @@ export default async function handler(
   try {
     if (req.method !== 'GET') {
       res.setHeader('Allow', ['GET']);
-      return res
-        .status(405)
-        .json({ error: `Method ${req.method} Not Allowed` });
+      return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
     }
 
     // Authenticate request
     const teamMember = await throwIfNoTeamAccess(req, res);
-    const { slug, period = 'week' } = req.query;
+    const { slug, period = 'week', date } = req.query;
 
-    // Determine date range based on period
-    const today = new Date();
-    const startDate =
-      period === 'week' ? subWeeks(today, 5) : subMonths(today, 5);
+    // Determine target date - use selected date or default to current date
+    const selectedDate = date ? new Date(date as string) : new Date();
+    const targetMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
 
     // Get team and active PPE items
     const team = await prisma.team.findUnique({
@@ -66,17 +49,16 @@ export default async function handler(
       return res.status(404).json({ error: 'Team not found' });
     }
 
-    // Create a map of active PPE items for tracking violations
-    const activePPEItems = new Map<string, string>(); // Map from compliance field to display name
+    // Create a map of active PPE items for tracking violations using centralized mapping
+    const activePPEItems = new Map<string, string>();
     team.teamPPEItem.forEach((item) => {
       const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
       if (complianceField) {
-        // Use short name for display (without "Compliance")
         activePPEItems.set(complianceField, item.ppeItem.name);
       }
     });
 
-    // Get all compliance records for this team within the range
+    // Get compliance records filtered by the selected month
     const complianceRecords = await prisma.pPECompliance.findMany({
       where: {
         filterDevice: {
@@ -90,7 +72,10 @@ export default async function handler(
             },
           },
         },
-        timestamp: { gte: startDate },
+        timestamp: { 
+          gte: startOfMonth(targetMonth),
+          lte: endOfMonth(targetMonth),
+        },
       },
       select: {
         compliances: true,
@@ -98,123 +83,51 @@ export default async function handler(
       },
     });
 
-    let trendData: TrendDataPoint[] = [];
-
-    if (period === 'week') {
-      // Get all weeks in the interval
-      const weeks = eachWeekOfInterval({
-        start: startDate,
-        end: today,
-      });
-
-      trendData = weeks.map((weekStart, index) => {
-        // Get week range
-        const weekEnd = endOfWeek(weekStart);
-
-        // Filter records for this week
-        const weekRecords = complianceRecords.filter((record) => {
-          const recordDate = new Date(record.timestamp);
-          return recordDate >= weekStart && recordDate <= weekEnd;
-        });
-
-        // Initialize the data point with common properties
-        const dataPoint: TrendDataPoint = {
-          week: `Week ${index + 1}`,
-          date: format(weekStart, 'MMM d'),
-        };
-
-        // If no data in DB, generate some fake data with a decreasing trend
-        if (weekRecords.length === 0) {
-          const weekFactor = 6 - index; // Higher for earlier weeks
-
-          // Add a data point for each active PPE item
-          for (const [complianceField, itemName] of activePPEItems.entries()) {
-            const shortName = itemName.toLowerCase(); // Use lowercase item name as property
-            dataPoint[shortName] = Math.max(
-              2,
-              Math.floor(5 + weekFactor * 0.8)
-            );
-          }
-
-          return dataPoint;
-        }
-
-        // Count violations for each active PPE item type
-        for (const [complianceField, itemName] of activePPEItems.entries()) {
-          const shortName = itemName.toLowerCase();
-          let violations = 0;
-
-          // Count violations in records
-          weekRecords.forEach((record) => {
-            const compliances = record.compliances as Record<string, string>;
-            if (compliances[complianceField] === 'No') {
-              violations++;
-            }
-          });
-
-          dataPoint[shortName] = violations;
-        }
-
-        return dataPoint;
-      });
-    } else {
-      // Monthly data
-      const months = eachMonthOfInterval({
-        start: startDate,
-        end: today,
-      });
-
-      trendData = months.map((monthStart, index) => {
-        // Get month range
-        const monthEnd = endOfMonth(monthStart);
-
-        // Filter records for this month
-        const monthRecords = complianceRecords.filter((record) => {
-          const recordDate = new Date(record.timestamp);
-          return recordDate >= monthStart && recordDate <= monthEnd;
-        });
-
-        // Initialize the data point with common properties
-        const dataPoint: TrendDataPoint = {
-          week: format(monthStart, 'MMM yyyy'),
-          date: format(monthStart, 'MMM yyyy'),
-        };
-
-        // If no data in DB, generate some fake data with a decreasing trend
-        if (monthRecords.length === 0) {
-          const monthFactor = 6 - index; // Higher for earlier months
-
-          // Add a data point for each active PPE item
-          for (const [complianceField, itemName] of activePPEItems.entries()) {
-            const shortName = itemName.toLowerCase(); // Use lowercase item name as property
-            dataPoint[shortName] = Math.max(
-              10,
-              Math.floor(20 + monthFactor * 3)
-            );
-          }
-
-          return dataPoint;
-        }
-
-        // Count violations for each active PPE item type
-        for (const [complianceField, itemName] of activePPEItems.entries()) {
-          const shortName = itemName.toLowerCase();
-          let violations = 0;
-
-          // Count violations in records
-          monthRecords.forEach((record) => {
-            const compliances = record.compliances as Record<string, string>;
-            if (compliances[complianceField] === 'No') {
-              violations++;
-            }
-          });
-
-          dataPoint[shortName] = violations;
-        }
-
-        return dataPoint;
-      });
+    console.log('Compliance records found:', complianceRecords.length);
+    if (complianceRecords.length > 0) {
+      console.log('Sample compliance record:', complianceRecords[0].compliances);
     }
+
+    // Always show weeks of the selected month
+    const monthStart = startOfMonth(targetMonth);
+    const monthEnd = endOfMonth(targetMonth);
+    
+    const weeks = eachWeekOfInterval({
+      start: monthStart,
+      end: monthEnd,
+    });
+
+    let trendData: TrendDataPoint[] = weeks.map((weekStart, index) => {
+      const weekEnd = endOfWeek(weekStart);
+      const clampedWeekEnd = weekEnd > monthEnd ? monthEnd : weekEnd;
+
+      const weekRecords = complianceRecords.filter((record) => {
+        const recordDate = new Date(record.timestamp);
+        return recordDate >= weekStart && recordDate <= clampedWeekEnd;
+      });
+
+      const dataPoint: TrendDataPoint = {
+        week: `Week ${index + 1}`,
+        date: format(weekStart, 'yyyy-MM-dd'),
+      };
+
+      // Count violations for each active PPE item type
+      for (const [complianceField, itemName] of activePPEItems.entries()) {
+        const shortName = itemName.toLowerCase();
+        let violations = 0;
+
+        weekRecords.forEach((record) => {
+          const compliances = record.compliances as Record<string, string>;
+          if (compliances[complianceField] === 'No') {
+            violations++;
+          }
+        });
+
+        dataPoint[shortName] = violations;
+      }
+
+      return dataPoint;
+    });
 
     return res.status(200).json(trendData);
   } catch (error) {
@@ -222,3 +135,4 @@ export default async function handler(
     res.status(500).json({ error: 'Failed to fetch trend data' });
   }
 }
+       

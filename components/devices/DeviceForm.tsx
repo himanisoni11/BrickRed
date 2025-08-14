@@ -426,7 +426,8 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
     if (!showFilterId) return null;
 
     const hasExistingFilter = initialData?.filterDevice || 
-                            (initialData?.filterId && initialData.filterId.length > 0);
+                            (formik.values.filterId && formik.values.filterId.length > 0);
+    const isConnected = initialData?.filterDevice && isEdit;
 
     return (
       <div className={groupFieldClass}>
@@ -436,7 +437,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col">
             <label className="block text-sm font-medium mb-1 text-headerColor">
-              Filter ID {hasExistingFilter && isEdit ? '(Connected)' : ''}
+              Filter ID 
+              {isConnected && (
+                <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                  Connected
+                </span>
+              )}
             </label>
             <input
               type="text"
@@ -445,12 +451,12 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               value={formik.values.filterId || ''}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              className={`${inputClass} ${hasExistingFilter && isEdit ? 'border-green-500' : ''}`}
+              className={`${inputClass} ${isConnected ? 'border-green-500 bg-green-50 dark:bg-green-900/20' : ''}`}
               placeholder="Enter filter ID for this device"
             />
             <p className="text-xs text-textColor mt-1">
-              {hasExistingFilter && isEdit 
-                ? 'This device is connected to a filter'
+              {isConnected 
+                ? `Connected to filter: ${initialData?.filterDevice?.filterId}`
                 : 'Associate this device with a filter for detection processing'}
             </p>
           </div>

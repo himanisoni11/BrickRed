@@ -302,14 +302,40 @@ const handlePUT = async (
         // Handle filter device - create, update or delete with strong type checking
         if (filterId) {
           if (device.filterDevice) {
-            // Update existing filter device if filterId changed
+            // Only update if filterId actually changed
             if (device.filterDevice.filterId !== filterId) {
-              await prisma.filterDevice.update({
+              // First check if the new filterId is already in use by another device
+              const existingFilterDevice = await prisma.filterDevice.findUnique({
+                where: { filterId },
+              });
+              
+              if (existingFilterDevice && existingFilterDevice.deviceId !== deviceId) {
+                throw new Error(`Filter ID "${filterId}" is already in use by another device`);
+              }
+              
+              // Delete the old filter device and create a new one to avoid unique constraint issues
+              await prisma.filterDevice.delete({
                 where: { deviceId },
-                data: { filterId },
+              });
+              
+              await prisma.filterDevice.create({
+                data: {
+                  filterId,
+                  deviceId,
+                },
               });
             }
+            // If filterId is the same, no update needed
           } else {
+            // Check if the filterId is already in use before creating
+            const existingFilterDevice = await prisma.filterDevice.findUnique({
+              where: { filterId },
+            });
+            
+            if (existingFilterDevice) {
+              throw new Error(`Filter ID "${filterId}" is already in use by another device`);
+            }
+            
             // Create new filter device if none exists
             await prisma.filterDevice.create({
               data: {

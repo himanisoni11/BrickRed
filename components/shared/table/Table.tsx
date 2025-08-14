@@ -4,7 +4,7 @@ import { useState, ReactNode } from 'react';
 import ButtonFromTheme from '../ButtonFromTheme';
 
 const tableWrapperClass =
-  'relative overflow-x-auto scrollbar bg-backgroundColor rounded-[20px] border border-borderColor opacity-100 custom-table-scrollbar';
+  'relative bg-backgroundColor rounded-[20px] border border-borderColor opacity-100 custom-table-scrollbar';
 const tableClass = 'w-full text-left text-sm text-gray-500 dark:text-textColor';
 
 export const Table = ({
@@ -53,7 +53,7 @@ export const Table = ({
       tabIndex={0}
     >
       {heading && (
-        <div className="flex flex-col sm:flex-row justify-between items-center p-4 bg-white dark:bg-backgroundColor">
+        <div className="relative flex flex-col sm:flex-row justify-between items-center p-4 bg-white dark:bg-backgroundColor overflow-visible z-[9999]">
           <div className="mb-2 sm:mb-0 text-center sm:text-left">
             {typeof heading === 'string' ? (
               <h2 className="text-md text-headerColor font-normal">{heading}</h2>
@@ -63,11 +63,11 @@ export const Table = ({
           </div>
 
           {/* Render custom dropdown if provided */}
-          {customDropdown && <div>{customDropdown}</div>}
+          {customDropdown && <div className="relative z-10">{customDropdown}</div>}
 
           {/* Render default dropdown if showDropdown is true and no custom dropdown */}
           {showDropdown && !customDropdown && (
-            <div className="relative w-full sm:w-32">
+            <div className="relative w-full sm:w-32 z-10">
               <select className="bg-backgroundColor text-headerColor hover:bg-hoverColor border border-borderColor rounded-lg w-full opacity-100 block appearance-none px-4 py-2 pr-8 leading-tight focus:outline-none focus:shadow-none">
                 <option value="">All</option>
                 <option value="">Some</option>
@@ -91,7 +91,7 @@ export const Table = ({
           )}
         </div>
       )}
-      <div className="overflow-x-auto w-full custom-table-scrollbar">
+      <div className="w-full custom-table-scrollbar">
         <table className={tableClass}>
           <TableHeader cols={cols} />
           <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />

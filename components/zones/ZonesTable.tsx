@@ -34,6 +34,7 @@ interface ZoneViewSectionProps {
   groupedZones: Record<string, Zone[]>;
   getLocationTypeName: () => string;
   customLocationDropdown: React.ReactNode;
+  teamSlug: string; // Add teamSlug prop
   onAddZone: () => void;
   onEditZone: (zone: Zone) => void;
   onDeleteZone: (zone: Zone) => void;
@@ -53,6 +54,7 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
   groupedZones,
   getLocationTypeName,
   customLocationDropdown,
+  teamSlug, // Add teamSlug parameter
   onAddZone,
   onEditZone,
   onDeleteZone,
@@ -122,7 +124,7 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
                     element: (
                       <div className="flex items-center justify-start space-x-2">
                         <Link
-                          href={`/teams/${zone.locationId}/zones/${zone.id}/view`}
+                          href={`/teams/${teamSlug}/zones/${zone.id}/view`}
                           className="underline max-w-[150px] truncate hover:text-blue-600"
                           title={zone.name}
                         >

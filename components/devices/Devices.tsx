@@ -8,13 +8,15 @@ import { useCamerasFiltered, useAllLocationZones } from '../teamDashboard/liveMo
 import { FiFilter, FiChevronDown } from 'react-icons/fi';
 import { WithLoadingAndError } from '../shared';
 import { DeviceStatus } from '@prisma/client';
+import ZoneGridPagination from '../shared/ZoneGridPagination';
+import { EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 
 const Devices: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [locationFilter, setLocationFilter] = useState('All');
   const [zoneFilter, setZoneFilter] = useState('All');
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
-  const [isFilteringData, setIsFilteringData] = useState(false); // Add a new state to track filtering operations
+  const [isFilteringData, setIsFilteringData] = useState(false);
   const itemsPerPage = 10;
   const router = useRouter();
   const { slug, location: locationParam, zone: zoneParam } = router.query;
@@ -93,10 +95,10 @@ const Devices: React.FC = () => {
 
   // Handle filter changes
   const handleFilterChange = (location: string, zone: string) => {
-    setIsFilteringData(true); // Set filtering flag to true when filter changes
+    setIsFilteringData(true);
     setLocationFilter(location);
     setZoneFilter(zone);
-    setCurrentPage(1); // Reset to first page when filter changes
+    setCurrentPage(1);
     
     // Update URL query parameters
     const query: any = { slug };
@@ -136,40 +138,48 @@ const Devices: React.FC = () => {
   const formatDevicesForTable = (): TableBodyType[] => {
     if (!deviceData?.data) return [];
 
-    return deviceData.data.map((device) => ({
-      id: device.id,
-      cells: [
-        { text: device.name },
-        { text: typeof device.zone === 'string' ? device.zone : device.zone?.name || 'N/A' },
-        { text: typeof device.location === 'string' ? device.location : device.location?.name || 'N/A' },
-        { text: device.ipAddress || 'N/A' },
-        {
-          badge: {
-            text: device.status.toUpperCase(),
-            color: device.status === DeviceStatus.ONLINE ? 'success' : 'error'
-          }
-        },
-
-        {
-          buttons: [
-            {
-              text: 'View',
-              onClick: () => router.push({
-                pathname: `/teams/${slug}/live-monitoring`,
-                query: { device: device.id }
-              })
-            },
-            {
-              text: 'Edit',
-              onClick: () => router.push({
-                pathname: `/teams/[slug]/devices/[id]/edit`,
-                query: { slug, id: device.id }
-              })
+    return deviceData.data.map((device) => {
+      // Extract location name from nested zone structure
+      const locationName = device.zone?.location?.name || 
+                          (typeof device.location === 'string' ? device.location : device.location?.name) || 
+                          'N/A';
+      
+      return {
+        id: device.id,
+        cells: [
+          { text: device.name },
+          { text: typeof device.zone === 'string' ? device.zone : device.zone?.name || 'N/A' },
+          { text: locationName },
+          { text: device.ipAddress || 'N/A' },
+          {
+            badge: {
+              text: device.status.toUpperCase(),
+              color: device.status === DeviceStatus.ONLINE ? 'success' : 'error'
             }
-          ]
-        }
-      ]
-    }));
+          },
+          {
+            actions: [
+              {
+                text: 'View Device',
+                icon: <EyeIcon className="h-4 w-4" />,
+                onClick: () => router.push({
+                  pathname: `/teams/${slug}/live-monitoring`,
+                  query: { device: device.id }
+                })
+              },
+              {
+                text: 'Edit Device',
+                icon: <PencilIcon className="h-4 w-4" />,
+                onClick: () => router.push({
+                  pathname: `/teams/[slug]/devices/[id]/edit`,
+                  query: { slug, id: device.id }
+                })
+              }
+            ]
+          }
+        ]
+      };
+    });
   };
 
   const handlePageChange = (page: number) => {
@@ -179,9 +189,8 @@ const Devices: React.FC = () => {
   // Ensure locationsWithZones is always an array
   const safeLocationsWithZones = Array.isArray(locationsWithZones) ? locationsWithZones : [];
 
-  // Include location in the table columns
-  // const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status', 'Actions'];
-  const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status']; // Actions column commented out
+  // Remove Filter column from table columns
+  const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status', 'Actions'];
   
   const tableHeading = (
     <div className="flex w-full items-center justify-between">
@@ -206,7 +215,7 @@ const Devices: React.FC = () => {
           </button>
 
           {showFilterDropdown && (
-            <div className="absolute right-0 mt-2 w-64 rounded-lg shadow-lg bg-backgroundColor border border-borderColor hover:bg-hoverColor z-20">
+            <div className="fixed right-9 lg:right-12 mt-2 w-64 rounded-lg shadow-lg bg-white dark:bg-surfaceColor border border-borderColor">
               <div className="max-h-96 overflow-y-auto py-1">
                 {/* All Devices option */}
                 <button
@@ -323,15 +332,26 @@ const Devices: React.FC = () => {
           </Link>
         </div>
       ) : (
-        <Table
-          heading={tableHeading}
-          cols={tableColumns}
-          body={formatDevicesForTable()}
-          onPageChange={handlePageChange}
-          totalPages={totalPages}
-          showDropdown={false}
-          customDropdown={tableDropDown}
-        />
+        <>
+          <Table
+            heading={tableHeading}
+            cols={tableColumns}
+            body={formatDevicesForTable()}
+            showDropdown={false}
+            customDropdown={tableDropDown}
+          />
+          
+          {totalPages > 1 && (
+            <div className="flex justify-end w-full mt-4">
+              <ZoneGridPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                primaryColor="#17355D"
+              />
+            </div>
+          )}
+        </>
       )}
     </div>
 
