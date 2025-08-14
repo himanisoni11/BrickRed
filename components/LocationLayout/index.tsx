@@ -7,7 +7,7 @@ import { useZoneDevicesWithCompliance, DeviceWithCompliance, ZoneWithDevices } f
 import useLocations from 'hooks/useLocationHooks';
 import DeviceDetailsPanel from './DeviceDetailsPanel';
 
-export const WarehouseMapComponent: React.FC = () => {
+export const LocationLayout: React.FC = () => {
   const router = useRouter();
   const teamSlug = router.query.slug as string;
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
@@ -18,9 +18,9 @@ export const WarehouseMapComponent: React.FC = () => {
   const { tenantType } = useTenantAccess();
   const { locations } = useLocations(teamSlug);
   
-  // Get warehouse name based on tenant type
-  const getWarehouseName = (): string => {
-    if (tenantType === 'PPE') return 'Warehouse';
+  // Get location layout name based on tenant type
+  const getLocationLayoutName = (): string => {
+    if (tenantType === 'PPE') return 'Facility';
     return 'Storage';
   };
   
@@ -79,7 +79,7 @@ export const WarehouseMapComponent: React.FC = () => {
       <div className="sm:flex sm:items-center mb-6">
         <div className="sm:flex-auto">
           <h1 className="text-2xl font-light leading-6 text-gray-900 dark:text-white">
-            {getWarehouseName()} Map
+            {getLocationLayoutName()} Layout
           </h1>
           <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
             Interactive map showing devices across different zones
@@ -128,4 +128,4 @@ export const WarehouseMapComponent: React.FC = () => {
   );
 };
 
-export default WarehouseMapComponent;
+export default LocationLayout;

@@ -110,9 +110,9 @@ const handleGET = async (
       return 'locations';
     };
 
-    // Get warehouse section name based on tenant type
-    const getWarehouseName = (): string => {
-      if (tenantType === 'PPE') return 'Warehouse';
+    // Get Location Layout section name based on tenant type
+    const getLocationLayoutName = (): string => {
+      if (tenantType === 'PPE') return 'Facilities';
       if (tenantType === 'Farm') return 'Storage';
       return 'Storage';
     };
@@ -189,10 +189,10 @@ const handleGET = async (
         tenantTypes: ['PPE', 'Farm'],
       },
       {
-        name: `${getWarehouseName()} Map`,
+        name: `${getLocationLayoutName()} Layout`,
         id: 3,
-        slug: 'warehouse-map',
-        href: `/teams/${team.slug}/warehouse-map`,
+        slug: 'facilities-layout',
+        href: `/teams/${team.slug}/layout`,
         icon: 'MdOutlineMap',
         tenantTypes: ['PPE', 'Farm'],
       },

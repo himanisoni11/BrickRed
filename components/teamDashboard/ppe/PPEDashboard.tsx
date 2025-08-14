@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
 import DashboardHeader from '../../shared/DashboardHeader';
@@ -6,11 +6,8 @@ import SystemIntegrationsCard from './SystemIntegrations';
 import CameraStatusCard from './CameraStatus';
 import ViolationAnalysis from './ViolationAnalysis';
 import RealtimeAlertCard from './RealtimeAlertCard';
-import ComplianceOverview, {
-  ComplianceData as UIComplianceData,
-} from '../../shared/ComplianceOverview';
-import { useComplianceData, ComplianceData } from 'hooks/useComplianceData';
-import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
+import ComplianceOverview from '../../shared/ComplianceOverview';
+import { useComplianceData } from 'hooks/useComplianceData';
 import { useAlerts, useResolveAlert } from 'hooks/useAlerts';
 import { useTrends } from 'hooks/useTrends';
 import { useSystemStatus } from 'hooks/useSystemStatus';
@@ -27,81 +24,10 @@ const PPEDashboard: React.FC = () => {
 
   // Fetch compliance data from API with selectedDate
   const {
-    data: apiComplianceData,
+    data: complianceData,
     error: complianceError,
     isLoading: complianceLoading,
   } = useComplianceData(teamSlug, selectedDate);
-
-  // Get active team PPE items using the new hook
-  const { teamPPEItems, isLoading: ppeItemsLoading } =
-    useTeamPPEItems(teamSlug);
-
-  // Transform API data format to match UI component requirements
-  const transformedComplianceData: UIComplianceData | undefined =
-    React.useMemo(() => {
-      if (!apiComplianceData) {
-        // Return empty but valid compliance data structure when api data is undefined
-        return {
-          overall: 0,
-          ppeCompliance: {},
-          activePpeItems: [],
-        };
-      }
-
-      // Extract active PPE items from the team data
-      const activeItems =
-        teamPPEItems && teamPPEItems.length > 0
-          ? teamPPEItems
-              .filter((item) => item.active)
-              .map((item) => item.ppeItem.name)
-          : ['Not Active']; // Default items if team data is empty
-
-      // Create a dynamic mapping for all PPE items from the API response
-      const ppeCompliance: Record<string, number> = {};
-
-      // Map all PPE items from the API response - using a more comprehensive approach
-      const complianceMapping: Record<string, string> = {
-        'Hard Hat': 'hardHat',
-        Vest: 'vest',
-        'Safety Glasses': 'safetyGlasses',
-        Gloves: 'gloves',
-        'Ear Protection': 'earProtection',
-        'Steel-toe Boots': 'steelToeBoots',
-        'Respiratory Mask': 'respiratoryMask',
-      };
-
-      // Add available compliance data from the API
-      activeItems.forEach((item) => {
-        const apiField = complianceMapping[item];
-        if (apiField && apiComplianceData[apiField] !== undefined) {
-          ppeCompliance[item] = apiComplianceData[apiField];
-        } else {
-          ppeCompliance[item] = 0; // Default to 0 if data is missing
-        }
-      });
-
-      // Map any additional PPE items that might be in the API response but not in the active items
-      Object.entries(apiComplianceData).forEach(([key, value]) => {
-        if (key !== 'overall' && typeof value === 'number') {
-          // Find the display name for this field
-          const displayName = Object.entries(complianceMapping).find(
-            ([_, apiKey]) => apiKey === key
-          )?.[0];
-
-          if (displayName && !ppeCompliance[displayName]) {
-            ppeCompliance[displayName] = value;
-          }
-        }
-      });
-
-      return {
-        overall: apiComplianceData.overall || 0,
-        ppeCompliance,
-        // Ensure all active items from the team data are included
-        activePpeItems:
-          activeItems.length > 0 ? activeItems : Object.keys(ppeCompliance),
-      };
-    }, [apiComplianceData, teamPPEItems]);
 
   // Get alerts data from the updated API
   const {
@@ -116,17 +42,16 @@ const PPEDashboard: React.FC = () => {
   let numericId = 1;
 
   // Convert the new API alerts format to the legacy format for UI compatibility
-  // Ensure numeric IDs for compatibility with RealtimeAlertCard
   const alerts = apiAlerts
     ? apiAlerts.map((alert) => ({
-        id: numericId++, // Use incrementing numeric ID
-        type: `Missing PPE: ${alert.violations.join(', ')}`, // More descriptive type instead of generic "ppe_violation"
+        id: numericId++,
+        type: `Missing PPE: ${alert.violations.join(', ')}`,
         message: `Worker failed to wear required safety items: ${alert.violations.join(', ')}`,
         location: `${alert.zone}, ${alert.location}`,
         user: alert.workerId,
         time: new Date(alert.timestamp).toLocaleTimeString(),
         severity: getSeverityFromViolations(alert.violations),
-        _originalId: alert.id, // Store original ID for reference
+        _originalId: alert.id,
       }))
     : [];
 
@@ -246,8 +171,8 @@ const PPEDashboard: React.FC = () => {
     };
   }, []);
 
-  // Update loading state to include PPE items loading
-  const isLoading = complianceLoading || alertsLoading || ppeItemsLoading;
+  // Update loading state
+  const isLoading = complianceLoading || alertsLoading;
 
   return (
     <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
@@ -266,13 +191,7 @@ const PPEDashboard: React.FC = () => {
         style={{ marginTop: '-100px' }}
       >
         <ComplianceOverview
-          complianceData={
-            transformedComplianceData || {
-              overall: 0,
-              ppeCompliance: {},
-              activePpeItems: [],
-            }
-          }
+          complianceData={complianceData}
           isLoading={isLoading}
           primaryColor={primaryColor}
           teamSlug={teamSlug}
@@ -346,7 +265,7 @@ const PPEDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-6 gap-3">
           <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4">
             <div className="mb-3">
-              <ViolationAnalysis teamSlug={teamSlug} />
+              <ViolationAnalysis teamSlug={teamSlug} selectedDate={selectedDate} />
             </div>
 
             <div className="mb-3">
@@ -372,3 +291,5 @@ const PPEDashboard: React.FC = () => {
 };
 
 export default PPEDashboard;
+
+                    

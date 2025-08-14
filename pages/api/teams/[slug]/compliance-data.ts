@@ -1,35 +1,14 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
-import { ComplianceData } from 'hooks/useComplianceData';
+import type { ComplianceData } from '../../../../types/compliance';
+import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from '../../../../constants/ppe';
 
 const prisma = new PrismaClient();
 
-// The compliance field mapping between display names and DB field names
-const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  Vest: 'VestCompliance',
-  Gloves: 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance',
-};
-
-// Reverse mapping for API response fields
-const API_FIELD_MAP: Record<string, string> = {
-  VestCompliance: 'vest',
-  GlovesCompliance: 'gloves',
-  HardHatCompliance: 'hardHat',
-  EarProtectionCompliance: 'earProtection',
-  SafetyGlassesCompliance: 'safetyGlasses',
-  'Steel-toeBootsCompliance': 'steelToeBoots',
-  RespiratoryMaskCompliance: 'respiratoryMask',
-};
-
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse<ComplianceData | { error: { message: string } }>
 ) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: { message: 'Method not allowed' } });
@@ -39,12 +18,24 @@ export default async function handler(
     // Validate and authorize access
     const teamMember = await throwIfNoTeamAccess(req, res);
     const slug = req.query.slug as string;
+    
+    // Process date parameter
+    const dateParam = req.query.date as string;
+    let filterDate: Date | undefined;
+    
+    if (dateParam) {
+      filterDate = new Date(dateParam);
+      
+      // Check if date is valid
+      if (isNaN(filterDate.getTime())) {
+        return res.status(400).json({ error: { message: 'Invalid date format' } });
+      }
+    }
 
-    // Get team info
+    // Get team info with active PPE items
     const team = await prisma.team.findUnique({
       where: { slug },
-      select: {
-        id: true,
+      include: {
         teamPPEItem: {
           where: { active: true },
           include: { ppeItem: true },
@@ -56,12 +47,20 @@ export default async function handler(
       return res.status(404).json({ error: { message: 'Team not found' } });
     }
 
-    // Get active PPE item names for this team
-    const activePPEItems = team.teamPPEItem.map((item) => item.ppeItem.name);
+    // Prepare date filter for compliance records
+    const dateFilter = filterDate 
+      ? {
+          timestamp: {
+            gte: new Date(filterDate.setHours(0, 0, 0, 0)),
+            lt: new Date(filterDate.setHours(23, 59, 59, 999)),
+          }
+        } 
+      : {};
 
-    // Get compliance data for the active PPE items
+    // Get compliance data filtered by date
     const complianceRecords = await prisma.pPECompliance.findMany({
       where: {
+        ...dateFilter,
         filterDevice: {
           device: {
             zone: {
@@ -73,38 +72,30 @@ export default async function handler(
         },
       },
       orderBy: { timestamp: 'desc' },
-      take: 1000, // Limit to recent records for performance
+      take: 1000,
     });
+
+    // Get active PPE items for this team
+    const activePPEItems = team.teamPPEItem.map((item) => item.ppeItem.name);
 
     // Handle empty response
     if (complianceRecords.length === 0) {
-      // Return empty data with zeros
-      const emptyResponse: ComplianceData = {
+      return res.status(200).json({
         overall: 0,
-        hardHat: 0,
-        vest: 0,
-        safetyGlasses: 0,
-        gloves: 0,
-        earProtection: 0,
-        steelToeBoots: 0,
-        respiratoryMask: 0,
-      };
-      return res.status(200).json(emptyResponse);
+        ppeCompliance: activePPEItems.reduce((acc, item) => ({ ...acc, [item]: 0 }), {}),
+        activePpeItems: activePPEItems,
+      });
     }
 
-    // Process compliance data
-    const complianceStats: Record<
-      string,
-      { total: number; compliant: number }
-    > = {};
+    // Process compliance data using centralized mapping
+    const complianceStats: Record<string, { total: number; compliant: number }> = {};
 
-    // Initialize counts for all potential compliance fields and create lowercase lookup map
-    const complianceStatsKeys = {};
-    Object.keys(PPE_COMPLIANCE_MAP).forEach((item) => {
+    // Initialize counts for active PPE items only
+    activePPEItems.forEach((item) => {
       const dbField = PPE_COMPLIANCE_MAP[item];
-      complianceStats[dbField] = { total: 0, compliant: 0 };
-      // Create lowercase keys mapping to original keys
-      complianceStatsKeys[dbField.toLowerCase()] = dbField;
+      if (dbField) {
+        complianceStats[dbField] = { total: 0, compliant: 0 };
+      }
     });
 
     // Count compliances
@@ -112,58 +103,42 @@ export default async function handler(
       const compliances = record.compliances as Record<string, string>;
 
       Object.entries(compliances).forEach(([field, value]) => {
-        // Convert field name to lowercase for comparison
-        const fieldLower = field.toLowerCase();
-        const originalField = complianceStatsKeys[fieldLower];
-
-        if (originalField) {
-          complianceStats[originalField].total++;
+        if (complianceStats[field]) {
+          complianceStats[field].total++;
           if (value === 'Yes') {
-            complianceStats[originalField].compliant++;
+            complianceStats[field].compliant++;
           }
         }
       });
     });
 
-    // Calculate percentages and prepare response
-    const result: ComplianceData = {
-      overall: 0,
-      hardHat: 0,
-      vest: 0,
-      safetyGlasses: 0,
-      gloves: 0,
-      earProtection: 0,
-      steelToeBoots: 0,
-      respiratoryMask: 0,
-    };
-
+    // Calculate percentages and prepare response using utility function
+    const ppeCompliance: Record<string, number> = {};
     let overallTotal = 0;
     let overallCompliant = 0;
 
     Object.entries(complianceStats).forEach(([field, counts]) => {
-      if (counts.total > 0) {
-        const apiField = API_FIELD_MAP[field];
-        if (apiField) {
-          result[apiField] = (counts.compliant / counts.total) * 100;
-        }
-
-        // Add to overall totals
+      const itemName = getPPEItemFromComplianceField(field);
+      
+      if (itemName && counts.total > 0) {
+        ppeCompliance[itemName] = (counts.compliant / counts.total) * 100;
         overallTotal += counts.total;
         overallCompliant += counts.compliant;
+      } else if (itemName) {
+        ppeCompliance[itemName] = 0;
       }
     });
 
-    // Calculate overall compliance
-    result.overall =
-      overallTotal > 0 ? (overallCompliant / overallTotal) * 100 : 0;
+    const overall = overallTotal > 0 ? (overallCompliant / overallTotal) * 100 : 0;
 
-    // Return the compliance data
-    return res.status(200).json(result);
+    return res.status(200).json({
+      overall,
+      ppeCompliance,
+      activePpeItems: activePPEItems,
+    });
   } catch (error) {
     console.error('Error fetching compliance data:', error);
-    return res
-      .status(500)
-      .json({ error: { message: 'Internal server error' } });
+    return res.status(500).json({ error: { message: 'Internal server error' } });
   } finally {
     await prisma.$disconnect();
   }

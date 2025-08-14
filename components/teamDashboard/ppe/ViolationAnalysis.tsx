@@ -19,38 +19,17 @@ import {
 } from 'react-icons/fa6';
 import { useTrends, TrendDataPoint } from 'hooks/useTrends';
 import { Loading } from '../../shared';
+import { PPE_COLORS, PPE_LINE_COLORS } from '../../../constants/ppe';
 
-// PPE item icon mapping
+// PPE item icon mapping - centralized icons
 const PPE_ICONS: Record<string, React.ReactNode> = {
   'hard hat': <FaHelmetSafety className="h-3.5 w-3.5" />,
-  vest: <FaShirt className="h-3.5 w-3.5" />,
-  gloves: <FaHand className="h-3.5 w-3.5" />,
-  'respiratory mask': <FaHeadSideMask className="h-3.5 w-3.5" />,
-  'ear protection': <FaEarListen className="h-3.5 w-3.5" />,
-  'steel-toe boots': <FaBootstrap className="h-3.5 w-3.5" />,
+  'safety vest': <FaShirt className="h-3.5 w-3.5" />,
+  'safety gloves': <FaHand className="h-3.5 w-3.5" />,
   'safety glasses': <FaGlasses className="h-3.5 w-3.5" />,
-};
-
-// PPE item color mapping
-const PPE_COLORS: Record<string, { bg: string; text: string }> = {
-  'hard hat': { bg: 'bg-yellow-100', text: 'text-yellow-600' },
-  vest: { bg: 'bg-[#71D2F6]', text: 'text-[#2563EB]' },
-  gloves: { bg: 'bg-pink-100', text: 'text-pink-600' },
-  'respiratory mask': { bg: 'bg-green-100', text: 'text-green-600' },
-  'ear protection': { bg: 'bg-purple-100', text: 'text-purple-600' },
-  'steel-toe boots': { bg: 'bg-orange-100', text: 'text-orange-600' },
-  'safety glasses': { bg: 'bg-blue-100', text: 'text-blue-600' },
-};
-
-// Line color mapping
-const LINE_COLORS: Record<string, string> = {
-  'hard hat': '#EAB308',
-  vest: '#2563EB',
-  gloves: '#EC4899',
-  'respiratory mask': '#10B981',
-  'ear protection': '#8B5CF6',
-  'steel-toe boots': '#F97316',
-  'safety glasses': '#3B82F6',
+  'safety boots': <FaBootstrap className="h-3.5 w-3.5" />,
+  'ear protection': <FaEarListen className="h-3.5 w-3.5" />,
+  'face shield': <FaHeadSideMask className="h-3.5 w-3.5" />,
 };
 
 interface ViolationAnalysisProps {
@@ -60,17 +39,12 @@ interface ViolationAnalysisProps {
 
 const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug, selectedDate }) => {
   const [isVisible, setIsVisible] = useState(false);
-  // Remove selectedPeriod, always show 4 weeks before selectedDate
-  // Initialize with empty object for visible indicators
   const [visibleIndicators, setVisibleIndicators] = useState<
     Record<string, boolean>
   >({});
 
-  // Accept selectedDate prop or default to today
-  const today = new Date();
-  const effectiveSelectedDate: Date = selectedDate ?? today;
-  // Get data from API (fetch month for coverage)
-  const { data: rawTrendData, isLoading } = useTrends(teamSlug, 'month');
+  // Pass selectedDate to API for server-side filtering
+  const { data: rawTrendData, isLoading } = useTrends(teamSlug, 'month', selectedDate);
 
   // Extract available PPE items from trend data
   const availablePPEItems = useMemo(() => {
@@ -166,49 +140,11 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug, selecte
     );
   };
 
-  // Show only the 4 weeks from the previous month of the selectedDate
+  // Remove client-side date filtering - API now returns filtered data
   const trendData = useMemo(() => {
     if (!rawTrendData || rawTrendData.length === 0) return [];
-    // Get previous month and year
-    const month = effectiveSelectedDate.getMonth() === 0 ? 11 : effectiveSelectedDate.getMonth() - 1;
-    const year = effectiveSelectedDate.getMonth() === 0 ? effectiveSelectedDate.getFullYear() - 1 : effectiveSelectedDate.getFullYear();
-    // Get first and last day of previous month
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    // Build week ranges for previous month
-    const weeks: Array<{ week: string; startDate: Date; endDate: Date; [key: string]: any }> = [];
-    let currentStart = new Date(firstDay);
-    for (let i = 0; i < 4; i++) {
-      const currentEnd = new Date(currentStart);
-      currentEnd.setDate(currentStart.getDate() + 6);
-      // Clamp to last day of month
-      if (currentEnd > lastDay) currentEnd.setTime(lastDay.getTime());
-      // Filter data points in this week
-      const weekPoints = rawTrendData.filter((d: any) => {
-        const date = d.date ? new Date(d.date) : null;
-        return date && date >= currentStart && date <= currentEnd && date.getMonth() === month && date.getFullYear() === year;
-      });
-      const weekData: { week: string; startDate: Date; endDate: Date; [key: string]: any } = {
-        week: `${currentStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${currentEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
-        startDate: new Date(currentStart),
-        endDate: new Date(currentEnd),
-      };
-      if (weekPoints.length > 0) {
-        Object.keys(weekPoints[0]).forEach((key) => {
-          if (key !== 'week' && key !== 'date') {
-            weekData[key] = weekPoints.reduce((sum: number, d: any) => {
-              const val = d[key];
-              return sum + (typeof val === 'number' ? val : Number(val) || 0);
-            }, 0);
-          }
-        });
-      }
-      weeks.push(weekData);
-      currentStart.setDate(currentStart.getDate() + 7);
-      if (currentStart > lastDay) break;
-    }
-    return weeks;
-  }, [rawTrendData, effectiveSelectedDate]);
+    return rawTrendData;
+  }, [rawTrendData]);
 
   return (
     <div
@@ -282,7 +218,7 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug, selecte
                   />
                   <Tooltip content={<CustomTooltip />} />
                   {availablePPEItems.map((item, index) => {
-                    const lineColor = LINE_COLORS[item] || '#000000';
+                    const lineColor = PPE_LINE_COLORS[item] || '#000000';
 
                     // Only render line if the indicator is visible
                     return visibleIndicators[item] ? (
@@ -312,3 +248,4 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({ teamSlug, selecte
 };
 
 export default ViolationAnalysis;
+                      

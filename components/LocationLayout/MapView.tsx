@@ -1,14 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { ComplianceData } from 'hooks/useComplianceData';
+import { ComplianceData } from '../../types/compliance';
 import { ZoneWithDevices, DeviceWithCompliance } from 'hooks/useZoneDevicesWithCompliance';
 import { DeviceIcon } from './DeviceIcon';
 import { LocationSelector } from './LocationSelector';
 import { format } from 'date-fns';
-import { 
-  ClockIcon, 
-  VideoCameraIcon,
-  ExclamationTriangleIcon,
-} from '@heroicons/react/24/outline';
 import { Loading } from '../shared';
 import { ZoneGridPagination } from '../shared/ZoneGridPagination';
 
