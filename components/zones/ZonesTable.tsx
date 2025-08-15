@@ -5,19 +5,8 @@ import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
 import { BsDeviceSsd, BsCameraVideo } from 'react-icons/bs';
 import Link from 'next/link';
-
-interface Zone {
-  id: string;
-  name: string;
-  description?: string | null;
-  locationId: string;
-  createdAt: string;
-  updatedAt: string;
-  devices?: any[];
-  locationName?: string;
-  deviceCount?: number;
-  pastures?: any[];
-}
+import { Zone } from 'services/zoneService';
+import { TableBodyCell } from '../shared/table/TableBody';
 
 interface Location {
   id: string;
@@ -34,14 +23,16 @@ interface ZoneViewSectionProps {
   groupedZones: Record<string, Zone[]>;
   getLocationTypeName: () => string;
   customLocationDropdown: React.ReactNode;
-  teamSlug: string; // Add teamSlug prop
+  teamSlug: string;
+  tenantType?: string | null; // Fix: allow null type
   onAddZone: () => void;
   onEditZone: (zone: Zone) => void;
-  onDeleteZone: (zone: Zone) => void;
+  onDeleteZone: (zone: Zone, event?: React.MouseEvent) => void;
   onNavigateToDevices: (zone: Zone) => void;
   onNavigateToLiveMonitoring: (zone: Zone) => void;
   setSearchTerm: (term: string) => void;
   setLocationFilter: (id: string) => void;
+  showDeleteAction?: boolean;
 }
 
 const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
@@ -55,6 +46,7 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
   getLocationTypeName,
   customLocationDropdown,
   teamSlug, // Add teamSlug parameter
+  tenantType, // Add tenant type parameter
   onAddZone,
   onEditZone,
   onDeleteZone,
@@ -62,7 +54,21 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
   onNavigateToLiveMonitoring,
   setSearchTerm,
   setLocationFilter,
+  showDeleteAction = true, // Default to true for backward compatibility
 }) => {
+  // Check if current tenant is Farm to show pasture column
+  const isFarmTenant = tenantType === 'Farm';
+  
+  // Build table columns conditionally
+  const tableColumns = [
+    'Zone Name',
+    'Description',
+    `${getLocationTypeName()} Name`,
+    'Device Count',
+    ...(isFarmTenant ? ['Pasture Count'] : []), // Only show for Farm tenants
+    'Actions',
+  ];
+
   return (
     <div className="space-y-3 h-full flex flex-col py-5 lg:px-8 px-4 gap-4">
       <div className="flex flex-col md:flex-row justify-between md:items-center space-y-3 md:space-y-0">
@@ -102,94 +108,101 @@ const ZoneViewSection: React.FC<ZoneViewSectionProps> = ({
                 ? `Zones in ${locations?.find((l) => l.id === locationFilter)?.name || 'Selected Location'}`
                 : 'All Zones'
             }
-            cols={[
-              'Zone Name',
-              'Description',
-              `${getLocationTypeName()} Name`,
-              'Device Count',
-              'Pasture Count',
-              'Actions',
-            ]}
+            cols={tableColumns}
+            actionConditions={{
+              'Delete Zone': showDeleteAction && isAccessible
+            }}
             body={zones.map((zone) => {
-              const pastureCount =
-                Array.isArray(zone.pastures)
-                  ? zone.pastures.length
-                  : allPastures.filter((p: any) => p.zoneId === zone.id).length;
+              const pastureCount = isFarmTenant 
+                ? (Array.isArray(zone.pastures)
+                    ? zone.pastures.length
+                    : allPastures.filter((p: any) => p.zoneId === zone.id).length)
+                : 0;
+
+              // Build table cells with proper typing
+              const cells: TableBodyCell[] = [
+                {
+                  wrap: false,
+                  element: (
+                    <div className="flex items-center justify-start space-x-2">
+                      <Link
+                        href={`/teams/${teamSlug}/zones/${zone.id}/view`}
+                        className="underline max-w-[150px] truncate hover:text-blue-600"
+                        title={zone.name}
+                      >
+                        {zone.name}
+                      </Link>
+                    </div>
+                  ),
+                },
+                {
+                  wrap: false,
+                  element: (
+                    <div
+                      className="max-w-[250px] truncate"
+                      title={zone.description ?? ''}
+                    >
+                      {zone.description || '-'}
+                    </div>
+                  ),
+                },
+                {
+                  wrap: false,
+                  text: zone.locationName || '-',
+                },
+                {
+                  wrap: false,
+                  text: String(zone.deviceCount || 0),
+                },
+              ];
+
+              // Add pasture count cell only for Farm tenants
+              if (isFarmTenant) {
+                cells.push({
+                  wrap: false,
+                  text: String(pastureCount),
+                });
+              }
+
+              // Add actions cell
+              cells.push({
+                wrap: false,
+                actions: [
+                  {
+                    text: 'View Cameras',
+                    icon: (
+                      <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
+                    ),
+                    onClick: () => onNavigateToLiveMonitoring(zone),
+                  },
+                  {
+                    text: 'View Devices',
+                    icon: (
+                      <BsDeviceSsd className="text-[#606060] dark:text-textColor text-l" />
+                    ),
+                    onClick: () => onNavigateToDevices(zone),
+                  },
+                  {
+                    text: 'Edit Zone',
+                    icon: (
+                      <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />
+                    ),
+                    onClick: () => onEditZone(zone),
+                  },
+                  {
+                    text: 'Delete Zone',
+                    icon: (
+                      <MdDeleteOutline className="text-lg" />
+                    ),
+                    destructive: true,
+                    onClick: (event?: React.MouseEvent) => onDeleteZone(zone, event),
+                  },
+                ],
+              });
 
               return {
                 id: zone.id,
-                cells: [
-                  {
-                    wrap: false,
-                    element: (
-                      <div className="flex items-center justify-start space-x-2">
-                        <Link
-                          href={`/teams/${teamSlug}/zones/${zone.id}/view`}
-                          className="underline max-w-[150px] truncate hover:text-blue-600"
-                          title={zone.name}
-                        >
-                          {zone.name}
-                        </Link>
-                      </div>
-                    ),
-                  },
-                  {
-                    wrap: false,
-                    element: (
-                      <div
-                        className="max-w-[250px] truncate"
-                        title={zone.description ?? ''}
-                      >
-                        {zone.description || '-'}
-                      </div>
-                    ),
-                  },
-                  {
-                    wrap: false,
-                    text: zone.locationName || '-',
-                  },
-                  {
-                    wrap: false,
-                    text: String(zone.deviceCount || 0),
-                  },
-                  {
-                    wrap: false,
-                    text: String(pastureCount),
-                  },
-                  {
-                    wrap: false,
-                    actions: [
-                      {
-                        text: 'View Cameras',
-                        icon: (
-                          <BsCameraVideo className="text-[#606060] dark:text-textColor text-l" />
-                        ),
-                        onClick: () => onNavigateToLiveMonitoring(zone),
-                      },
-                      {
-                        text: 'View Devices',
-                        icon: (
-                          <BsDeviceSsd className="text-[#606060] dark:text-textColor text-l" />
-                        ),
-                        onClick: () => onNavigateToDevices(zone),
-                      },
-                      {
-                        text: 'Edit Zone',
-                        icon: (
-                          <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />
-                        ),
-                        onClick: () => onEditZone(zone),
-                      },
-                      {
-                        text: 'Delete Zone',
-                        icon: (
-                          <MdDeleteOutline className="text-[#606060] dark:text-textColor text-l ml-1" />
-                        ),
-                        onClick: () => onDeleteZone(zone),
-                      },
-                    ],
-                  },
-                ],
+                cells,
               };
             })}
             showDropdown={false}

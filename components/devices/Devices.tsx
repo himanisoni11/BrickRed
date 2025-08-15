@@ -10,6 +10,13 @@ import { WithLoadingAndError } from '../shared';
 import { DeviceStatus } from '@prisma/client';
 import ZoneGridPagination from '../shared/ZoneGridPagination';
 import { EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
+import { MdDeleteOutline } from 'react-icons/md';
+import DeleteModal from '../shared/DeleteModal';
+import useCanAccess from 'hooks/useCanAccess';
+import { useTenantAccess } from 'utils/tenantAccess';
+import { toast } from '@/lib/toast';
+import { mutate } from 'swr';
+import { Zone } from 'services/zoneService';
 
 const Devices: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -17,10 +24,23 @@ const Devices: React.FC = () => {
   const [zoneFilter, setZoneFilter] = useState('All');
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
   const [isFilteringData, setIsFilteringData] = useState(false);
+  
+  // Delete modal state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deviceToDelete, setDeviceToDelete] = useState<any>(null);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  
   const itemsPerPage = 10;
   const router = useRouter();
   const { slug, location: locationParam, zone: zoneParam } = router.query;
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const { canAccess } = useCanAccess();
+  const { hasAccess: hasTenantAccess } = useTenantAccess('devices');
+  
+  // Check both role-based access and tenant feature access
+  const isAccessible = canAccess('location', ['delete']) && hasTenantAccess;
 
   // Use the existing hook to fetch locations and zones
   const {
@@ -72,7 +92,8 @@ const Devices: React.FC = () => {
   const { 
     data: deviceData, 
     error: camerasError, 
-    isLoading: camerasLoading 
+    isLoading: camerasLoading,
+    mutate: mutateDevices // Get the mutate function from the hook
   } = useCamerasFiltered(
     slug as string | undefined,
     allZones || [],
@@ -134,11 +155,86 @@ const Devices: React.FC = () => {
     });
   };
 
+  // Handle delete device
+  const handleDeleteDevice = async (deviceId: string, evtOrRect?: React.MouseEvent) => {
+    // Fix: handle both array and paginated response structures
+    const deviceArray = Array.isArray(deviceData) ? deviceData : deviceData?.data || [];
+    const device = deviceArray.find(d => d.id === deviceId);
+    if (!device) return;
+
+    setDeviceToDelete(device);
+    
+    // Handle anchor rect for popover positioning
+    if (evtOrRect) {
+      const el = evtOrRect.currentTarget as HTMLElement;
+      const rect = el ? el.getBoundingClientRect() : null;
+      setAnchorRect(rect);
+    } else {
+      setAnchorRect(null);
+    }
+    
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deviceToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      // Fix the API endpoint - use zoneId directly from the device data
+      const response = await fetch(
+        `/api/teams/${slug}/locations/${deviceToDelete.zone?.locationId || deviceToDelete.locationId}/zones/${deviceToDelete.zone?.id || deviceToDelete.zoneId}/devices/${deviceToDelete.id}`,
+        {
+          method: 'DELETE',
+        }
+      );
+
+      if (response.ok) {
+        toast.success('Device deleted successfully');
+        setShowDeleteModal(false);
+        setDeviceToDelete(null);
+        setAnchorRect(null);
+        
+        // Use the specific mutate function from the hook to refetch devices
+        if (mutateDevices) {
+          await mutateDevices();
+        }
+        
+        // Also invalidate any related cache keys
+        mutate(key => 
+          typeof key === 'string' && (
+            key.includes(`/api/teams/${slug}/devices`) ||
+            key.includes(`/api/teams/${slug}/locations`) ||
+            key.includes('cameras') ||
+            key.includes('devices')
+          )
+        );
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error?.message || 'Failed to delete device');
+      }
+    } catch (error) {
+      console.error('Error deleting device:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to delete device');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setShowDeleteModal(false);
+    setDeviceToDelete(null);
+    setAnchorRect(null);
+  };
+
   // Map camera/device data to the format expected by the Table component
   const formatDevicesForTable = (): TableBodyType[] => {
-    if (!deviceData?.data) return [];
+    // Fix: handle both array and paginated response structures
+    const deviceArray = Array.isArray(deviceData) ? deviceData : deviceData?.data || [];
+    
+    if (!deviceArray || deviceArray.length === 0) return [];
 
-    return deviceData.data.map((device) => {
+    return deviceArray.map((device) => {
       // Extract location name from nested zone structure
       const locationName = device.zone?.location?.name || 
                           (typeof device.location === 'string' ? device.location : device.location?.name) || 
@@ -147,17 +243,19 @@ const Devices: React.FC = () => {
       return {
         id: device.id,
         cells: [
-          { text: device.name },
-          { text: typeof device.zone === 'string' ? device.zone : device.zone?.name || 'N/A' },
-          { text: locationName },
-          { text: device.ipAddress || 'N/A' },
+          { wrap: false, text: device.name },
+          { wrap: false, text: typeof device.zone === 'string' ? device.zone : device.zone?.name || 'N/A' },
+          { wrap: false, text: locationName },
+          { wrap: false, text: device.ipAddress || 'N/A' },
           {
+            wrap: false,
             badge: {
               text: device.status.toUpperCase(),
               color: device.status === DeviceStatus.ONLINE ? 'success' : 'error'
             }
           },
           {
+            wrap: false,
             actions: [
               {
                 text: 'View Device',
@@ -174,6 +272,12 @@ const Devices: React.FC = () => {
                   pathname: `/teams/[slug]/devices/[id]/edit`,
                   query: { slug, id: device.id }
                 })
+              },
+              {
+                text: 'Delete Device',
+                icon: <MdDeleteOutline className="text-lg" />,
+                destructive: true,
+                onClick: (event?: React.MouseEvent) => handleDeleteDevice(device.id, event),
               }
             ]
           }
@@ -305,56 +409,80 @@ const Devices: React.FC = () => {
       </div>
   )
 
-  const totalPages = deviceData?.meta?.totalPages || 1;
-  const devices = deviceData?.data || [];
+  // Fix: handle both array and paginated response structures
+  const deviceArray = Array.isArray(deviceData) ? deviceData : deviceData?.data || [];
+  const totalPages = Array.isArray(deviceData) ? 1 : deviceData?.meta?.totalPages || 1;
+  const devices = deviceArray;
+
+  // Ensure we have both access permissions and devices exist
+  const shouldShowDeleteAction = isAccessible && devices.length > 0;
 
   return (
     <WithLoadingAndError
-          isLoading={zonesLoading || camerasLoading}
-          error={zonesError || camerasError}
-        >
-    <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-semibold">Devices</h1>
-        <Link href={`/teams/${slug}/devices/new`} passHref>
-          <ButtonFromTheme>Add Device</ButtonFromTheme>
-        </Link>
-      </div>
-
-      {devices.length === 0 ? (
-        <div className="bg-surfaceColor p-8 rounded-lg shadow-sm text-center border border-borderColor">
-          <h2 className="text-xl font-medium mb-4">No devices found</h2>
-          <p className="text-textColor mb-6">
-            Start by adding your first device to monitor your equipment.
-          </p>
+      isLoading={zonesLoading || camerasLoading}
+      error={zonesError || camerasError}
+    >
+      <div className="space-y-3 h-full flex flex-col py-5 lg:px-8">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-semibold">Devices</h1>
           <Link href={`/teams/${slug}/devices/new`} passHref>
-            <ButtonFromTheme>Add Your First Device</ButtonFromTheme>
+            <ButtonFromTheme>Add Device</ButtonFromTheme>
           </Link>
         </div>
-      ) : (
-        <>
-          <Table
-            heading={tableHeading}
-            cols={tableColumns}
-            body={formatDevicesForTable()}
-            showDropdown={false}
-            customDropdown={tableDropDown}
-          />
-          
-          {totalPages > 1 && (
-            <div className="flex justify-end w-full mt-4">
-              <ZoneGridPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-                primaryColor="#17355D"
-              />
-            </div>
-          )}
-        </>
-      )}
-    </div>
 
+        {devices.length === 0 ? (
+          <div className="bg-surfaceColor p-8 rounded-lg shadow-sm text-center border border-borderColor">
+            <h2 className="text-xl font-medium mb-4">No devices found</h2>
+            <p className="text-textColor mb-6">
+              Start by adding your first device to monitor your equipment.
+            </p>
+            <Link href={`/teams/${slug}/devices/new`} passHref>
+              <ButtonFromTheme>Add Your First Device</ButtonFromTheme>
+            </Link>
+          </div>
+        ) : (
+          <>
+            <Table
+              heading={tableHeading}
+              cols={tableColumns}
+              body={formatDevicesForTable()}
+              showDropdown={false}
+              customDropdown={tableDropDown}
+              actionConditions={{
+                'Delete Device': shouldShowDeleteAction
+              }}
+            />
+            
+            {totalPages > 1 && (
+              <div className="flex justify-end w-full mt-4">
+                <ZoneGridPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  primaryColor="#17355D"
+                />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Delete Modal */}
+      <DeleteModal
+        isOpen={showDeleteModal}
+        onClose={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        title="Delete Device"
+        description={`Are you sure you want to delete "${deviceToDelete?.name}"? This action cannot be undone and will permanently remove the device and all its data.`}
+        resourceName={deviceToDelete?.name || ''}
+        isDeleting={isDeleting}
+        confirmText="Delete Device"
+        allowTypedConfirmation={false}
+        variant="popover"
+        anchorRect={anchorRect}
+        offset={12}
+        backdrop="transparent"
+      />
     </WithLoadingAndError>
   );
 };

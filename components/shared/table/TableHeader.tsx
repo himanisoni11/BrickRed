@@ -8,7 +8,13 @@ export const TableHeader = ({ cols }: { cols: string[] }) => {
     <thead className={theadClass}>
       <tr className={trHeadClass}>
         {cols.map((col, index) => (
-          <th key={index} scope="col" className={thClass}>
+          <th
+            key={index}
+            scope="col"
+            className={`${thClass} ${
+              col === 'Actions' ? 'text-center w-48' : index === 0 ? 'w-1/5' : 'w-1/6'
+            }`}
+          >
             {col}
           </th>
         ))}
