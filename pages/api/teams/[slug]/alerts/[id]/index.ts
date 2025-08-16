@@ -3,18 +3,9 @@ import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { getSession } from '@/lib/session';
 import type { Alert } from 'hooks/useAlerts';
+import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from 'constants/ppe';
 
 const prisma = new PrismaClient();
-
-const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  Vest: 'VestCompliance',
-  Gloves: 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance',
-};
 
 export default async function handler(
   req: NextApiRequest,
@@ -82,11 +73,11 @@ export default async function handler(
     const activeComplianceFields = new Set<string>();
     const ppeItemMap = new Map<string, string>();
     team.teamPPEItem.forEach((item) => {
-      // Convert both key and value to lowercase for robust matching
-      const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name] || '';
+      // Use the centralized mapping
+      const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
       if (complianceField) {
-        activeComplianceFields.add(complianceField.toLowerCase());
-        ppeItemMap.set(complianceField.toLowerCase(), item.ppeItem.name);
+        activeComplianceFields.add(complianceField);
+        ppeItemMap.set(complianceField, item.ppeItem.name);
       }
     });
 
@@ -134,10 +125,27 @@ export default async function handler(
       compliancesLower[key.toLowerCase()] = value;
     });
 
-    // Find violations (non-compliant items) and filter by active PPE items (case-insensitive)
-    const violations = Array.from(activeComplianceFields)
-      .filter(fieldLower => compliancesLower[fieldLower] === 'No')
-      .map(fieldLower => ppeItemMap.get(fieldLower) || fieldLower.replace('compliance', ''));
+    // Find ALL violations (non-compliant items) and filter by active PPE items (case-insensitive)
+    const violations: string[] = [];
+    
+    Array.from(activeComplianceFields).forEach(field => {
+      // Check if this field has a violation
+      const variations = [
+        field,
+        field.charAt(0).toLowerCase() + field.slice(1),
+        field.charAt(0).toUpperCase() + field.slice(1),
+      ];
+      
+      const hasViolation = variations.some(variation => 
+        compliancesLower[variation.toLowerCase()] === 'No'
+      );
+      
+      if (hasViolation) {
+        // Use the centralized utility function
+        const displayName = getPPEItemFromComplianceField(field) || field.replace('Compliance', '');
+        violations.push(displayName);
+      }
+    });
 
     // If no violations or no valid filter info, treat as not found
     const filter = filterInfo[record.filterId];
@@ -188,3 +196,4 @@ export default async function handler(
     return res.status(500).json({ message: 'Internal server error' });
   }
 }
+       

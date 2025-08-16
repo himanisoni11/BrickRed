@@ -9,7 +9,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { GrDocumentText } from "react-icons/gr";
 import { IoNewspaperOutline } from 'react-icons/io5';
 import { MdLiveTv, MdOutlineAnalytics } from 'react-icons/md';
-import { BsClipboard2Data } from "react-icons/bs";
+import { BsCameraVideo, BsClipboard2Data } from "react-icons/bs";
 import { GrHomeRounded } from "react-icons/gr";
 import { BsFileEarmarkBarGraph } from 'react-icons/bs';
 import { GrMultiple } from "react-icons/gr";
@@ -113,6 +113,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
     GrDocumentText,
     ShieldCheckIcon,
     Cog6ToothIcon,
+    BsCameraVideo
   }), []);
 
   // Helper function to get icon component from string - memoize the function

@@ -2,21 +2,10 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import { getSession } from '@/lib/session';
-// Import Alert type from hooks/useAlerts for consistency
 import type { Alert } from 'hooks/useAlerts';
+import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from 'constants/ppe';
 
 const prisma = new PrismaClient();
-
-// Mapping between PPE item names and compliance field names
-const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  Vest: 'VestCompliance',
-  Gloves: 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Steel-toe Boots': 'Steel-toeBootsCompliance',
-  'Respiratory Mask': 'RespiratoryMaskCompliance',
-};
 
 // Update the ViolationStats interface to allow numeric operations
 interface ViolationStats {
@@ -25,20 +14,23 @@ interface ViolationStats {
 
 // Helper function for consistent case-insensitive violation checking
 function hasViolation(compliancesLower: Record<string, string>, field: string): boolean {
-  // Ensure we do case-insensitive lookup by converting field name to lowercase
+  // Convert field to lowercase for comparison
   const fieldLower = field.toLowerCase();
   
-  // Check all possible capitalization variations
-  // 1. Direct lowercase match
-  if (compliancesLower[fieldLower] === 'No') return true;
+  // Check all possible variations of the field name
+  const variations = [
+    fieldLower,
+    fieldLower.charAt(0).toLowerCase() + fieldLower.slice(1), // camelCase
+    fieldLower.charAt(0).toUpperCase() + fieldLower.slice(1), // PascalCase
+    field, // Original case
+  ];
   
-  // 2. Try camelCase variation (first letter lowercase)
-  const camelCaseField = fieldLower.charAt(0).toLowerCase() + fieldLower.slice(1);
-  if (compliancesLower[camelCaseField] === 'No') return true;
-  
-  // 3. Try PascalCase variation (first letter uppercase)
-  const pascalCaseField = fieldLower.charAt(0).toUpperCase() + fieldLower.slice(1);
-  if (compliancesLower[pascalCaseField] === 'No') return true;
+  // Check if any variation exists and equals 'No'
+  for (const variation of variations) {
+    if (compliancesLower[variation.toLowerCase()] === 'No') {
+      return true;
+    }
+  }
   
   return false;
 }
@@ -138,6 +130,7 @@ export default async function handler(
 
     team.teamPPEItem.forEach((item) => {
       const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
+      
       if (complianceField) {
         activeComplianceFields.add(complianceField);
         ppeItemMap.set(complianceField, item.ppeItem.name);
@@ -379,19 +372,27 @@ export default async function handler(
         compliancesLower[key.toLowerCase()] = value;
       });
 
-      // Find violations using our helper function
-      const violations = Array.from(activeComplianceFields)
-        .filter(field => hasViolation(compliancesLower, field))
-        .map(field => {
-          // Get the item name for display
-          return ppeItemMap.get(field) || field.replace('Compliance', '');
-        });
+      // Find ALL violations using our helper function
+      const violations: string[] = [];
+      
+      // Check each active compliance field for violations
+      Array.from(activeComplianceFields).forEach(field => {
+        if (hasViolation(compliancesLower, field)) {
+          // Get the display name for this PPE item using the centralized utility
+          const displayName = getPPEItemFromComplianceField(field) || field.replace('Compliance', '');
+          violations.push(displayName);
+        }
+      });
 
-      // We already know these records have violations, but double-check
-      if (violations.length === 0) continue;
+      // Skip records with no violations
+      if (violations.length === 0) {
+        continue;
+      }
       
       const filter = filterInfo[record.filterId];
-      if (!filter) continue;
+      if (!filter) {
+        continue;
+      }
 
       // Determine status
       let alertStatus;

@@ -15,21 +15,16 @@
  * @description Maps the exact PPE item names from the database `PPEItem.name` field 
  * to their corresponding compliance field names in the `PPECompliance.compliances` JSON field.
  * 
- * @example
- * // Database PPE item name -> Compliance JSON field name
- * 'Hard Hat' -> 'HardHatCompliance'
- * 'Safety Vest' -> 'VestCompliance'
- * 
- * @constant {Record<string, string>}
+ * Updated to match actual database values from Prisma Studio
  */
 export const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Hard Hat': 'HardHatCompliance',
   'Safety Vest': 'VestCompliance',
-  'Safety Gloves': 'GlovesCompliance',
+  'Safety Gloves': 'GlovesCompliance', 
+  'Hard Hat': 'HardHatCompliance',
+  'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Safety Boots': 'Steel-toeBootsCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Face Shield': 'RespiratoryMaskCompliance', // Note: Reusing RespiratoryMask field for Face Shield
+  'Face Shield': 'RespiratoryMaskCompliance',
 };
 
 /**

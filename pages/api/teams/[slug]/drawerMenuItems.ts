@@ -180,14 +180,14 @@ const handleGET = async (
         icon: 'TbAlertSquareRounded',
         tenantTypes: ['PPE', 'Farm'],
       },
-      {
-        name: 'Alert Details',
-        id: 2,
-        slug: 'incidents',
-        href: `/teams/${team.slug}/incidents`,
-        icon: 'TbReportAnalytics',
-        tenantTypes: ['PPE', 'Farm'],
-      },
+      // {
+      //   name: 'Alert Details',
+      //   id: 2,
+      //   slug: 'incidents',
+      //   href: `/teams/${team.slug}/incidents`,
+      //   icon: 'TbReportAnalytics',
+      //   tenantTypes: ['PPE', 'Farm'],
+      // },
       {
         name: `${getLocationLayoutName()} Layout`,
         id: 3,
@@ -213,6 +213,13 @@ const handleGET = async (
         slug: 'zones',
         href: `/teams/${team.slug}/zones`,
         icon: 'IoLocationOutline',
+      },
+      {
+        name: 'Devices',
+        id: 2,
+        slug: 'devices',
+        href: `/teams/${team.slug}/devices`,
+        icon: 'BsCameraVideo',
       },
     ];
 
