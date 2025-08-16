@@ -75,6 +75,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 onDateRangeChange={onDateRangeChange}
                 formatDateForDisplay={formatDateForDisplay}
                 enableRangeSelection={enableRangeSelection}
+                dropdownPosition="right"
               />
             ) : (
               currentTime && (

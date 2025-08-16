@@ -197,32 +197,6 @@ export default async function handler(
       dateFilter.lte = new Date(endDate);
     }
 
-    // Build where clause for filtering
-    const where: any = {
-      filterId: { in: filterIds },
-      timestamp: dateFilter,
-    };
-
-    // Filter by severity if provided
-    if (severity && typeof severity === 'string') {
-      // Cast the string value to Severity enum using type assertion
-      // This is safe because we validated that severity is a valid enum value
-      // by checking it exists in Severity enum
-      if (Object.values(Severity).includes(severity as Severity)) {
-        where.severity = severity as Severity;
-      }
-    }
-
-    // Filter by status if provided
-    if (status && typeof status === 'string') {
-      // If we're filtering by the default status, include both that status ID and null values
-      if (defaultStatus && status === defaultStatus.id) {
-        where.OR = [{ statusId: status }, { statusId: null }];
-      } else {
-        where.statusId = status;
-      }
-    }
-
     // Filter by zone if provided
     let zoneFilterIds: string[] = filterIds;
     if (zone && typeof zone === 'string') {
@@ -250,26 +224,20 @@ export default async function handler(
           statuses: team.complianceStatuses,
         });
       }
-
-      where.filterId = { in: zoneFilterIds };
     }
 
-    // For pagination, we need to get all valid records with violations efficiently
-    // First, get all records that match our filters
+    // Step 1: Get ALL compliance records that match basic filters (date, zone, severity)
+    // This is for calculating accurate status counts
+    const baseFilter = {
+      filterId: { in: zoneFilterIds },
+      timestamp: dateFilter,
+      ...(severity && typeof severity === 'string' && Object.values(Severity).includes(severity as Severity)
+          ? { severity: severity as Severity }
+          : {})
+    };
+
     const allComplianceRecords = await prisma.pPECompliance.findMany({
-      where: {
-        filterId: { in: filterIds },
-        timestamp: dateFilter,
-        ...(severity && typeof severity === 'string' && Object.values(Severity).includes(severity as Severity)
-            ? { severity: severity as Severity }
-            : {}),
-        ...(zone && { filterId: { in: zoneFilterIds } }),
-        ...(status && typeof status === 'string' && {
-          ...(defaultStatus && status === defaultStatus.id 
-            ? { OR: [{ statusId: status }, { statusId: null }] } 
-            : { statusId: status })
-        })
-      },
+      where: baseFilter,
       include: {
         complianceStatus: true,
       },
@@ -280,12 +248,9 @@ export default async function handler(
 
     // Initialize status counts and process all records to identify valid ones with violations
     const statusCounts: Record<string, number> = {};
-    let validRecordsCount = 0;
+    let validRecordsWithViolations: string[] = [];
     
-    // This array will hold IDs of all valid records with violations in correct order
-    const validRecordIds: string[] = [];
-
-    // Process each record to check for violations
+    // Process each record to check for violations and count by status
     for (const record of allComplianceRecords) {
       const compliances = record.compliances as Record<string, string>;
       
@@ -305,41 +270,64 @@ export default async function handler(
       
       // Only count and track records that have actual violations
       if (hasViolations && hasValidFilter) {
-        validRecordsCount++;
-        validRecordIds.push(record.id);
+        validRecordsWithViolations.push(record.id);
         
-        // Get status ID - either the record's status or default status
-        const statusId = record.statusId || (defaultStatus ? defaultStatus.id : null);
+        // Determine which status this record belongs to
+        let recordStatusId: string;
         
-        if (statusId) {
-          statusCounts[statusId] = (statusCounts[statusId] || 0) + 1;
+        if (record.statusId) {
+          // Record has an explicit status
+          recordStatusId = record.statusId;
+        } else if (defaultStatus) {
+          // Record has no status, use default status
+          recordStatusId = defaultStatus.id;
+        } else {
+          // No status and no default, skip this record
+          continue;
         }
         
-        // Track null status count separately
-        if (!record.statusId && defaultStatus) {
-          statusCounts._pending = (statusCounts._pending || 0) + 1;
-        }
+        // Increment count for this status
+        statusCounts[recordStatusId] = (statusCounts[recordStatusId] || 0) + 1;
       }
     }
+
+    // Step 2: Apply status filter if provided and get the final list
+    let finalValidRecords: string[] = validRecordsWithViolations;
     
-    // Use validRecordsCount for pagination calculations
-    const totalComplianceRecords = validRecordsCount;
+    if (status && typeof status === 'string') {
+      // Filter the valid records by status
+      const statusFilteredRecords = allComplianceRecords.filter(record => {
+        // Only include records that are in our valid violations list
+        if (!validRecordsWithViolations.includes(record.id)) {
+          return false;
+        }
+        
+        // Apply status filter
+        if (defaultStatus && status === defaultStatus.id) {
+          // For default status, include records with this status OR null status
+          return record.statusId === status || record.statusId === null;
+        } else {
+          // For other statuses, exact match
+          return record.statusId === status;
+        }
+      });
+      
+      finalValidRecords = statusFilteredRecords.map(r => r.id);
+    }
 
     // Calculate total alerts across all statuses for the "All" tab
     const totalAllAlerts = Object.values(statusCounts).reduce((sum, count) => {
-      if (typeof count === 'number') {
-        return sum + count;
-      }
-      return sum;
-    }, 0) - (statusCounts._pending || 0); // Subtract _pending to avoid double counting
+      return sum + (typeof count === 'number' ? count : 0);
+    }, 0);
 
-    // Add the total count to stats for use in UI
+    // Create violation stats object
     const violationStats: ViolationStats = {};
     violationStats._statusCounts = statusCounts;
     violationStats._totalAlerts = totalAllAlerts;
 
-    // Now get just the current page of records using the validRecordIds
-    const pageRecordIds = validRecordIds.slice(offsetNum, offsetNum + limitNum);
+    // Step 3: Apply pagination to the final filtered results
+    const totalComplianceRecords = finalValidRecords.length;
+    const pageRecordIds = finalValidRecords.slice(offsetNum, offsetNum + limitNum);
     
     // If there are no records for this page, return an empty array
     if (pageRecordIds.length === 0) {
@@ -366,7 +354,7 @@ export default async function handler(
       });
     }
     
-    // Fetch just the records for this page
+    // Step 4: Fetch just the records for this page
     const pageComplianceRecords = await prisma.pPECompliance.findMany({
       where: {
         id: { in: pageRecordIds }

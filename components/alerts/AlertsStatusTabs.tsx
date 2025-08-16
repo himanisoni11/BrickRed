@@ -1,5 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
+import AlertsFilters from './AlertsFilters';
 
 const AlertsStatusTabs = ({
   activeTab,
@@ -8,60 +9,105 @@ const AlertsStatusTabs = ({
   total,
   primaryColor,
   handleTabChange,
+  // Filter props
+  startDate,
+  endDate,
+  selectedLocation,
+  selectedZone,
+  selectedStatus,
+  selectedSeverity,
+  locations,
+  severities,
+  onStartDateChange,
+  onEndDateChange,
+  onLocationChange,
+  onZoneChange,
+  onStatusChange,
+  onSeverityChange,
+  onResetFilters,
+  formatDateForDisplay,
 }) => (
-  <div className="border-b border-gray-200 dark:border-gray-700">
-    <nav className="-mb-px flex space-x-8 overflow-x-auto scrollbar-hide">
-      <button
-        className={classNames(
-          activeTab === 'all'
-            ? 'border-b-2 text-gray-900 dark:text-white font-medium'
-            : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300',
-          'whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm'
-        )}
-        onClick={() => handleTabChange('all')}
-        style={activeTab === 'all' ? { borderColor: primaryColor || '#3B82F6' } : {}}
-      >
-        All Alerts
-        <span
-          className="ml-2 text-xs font-medium align-middle"
-          style={{ color: primaryColor || '#3B82F6' }}
+  <div className="bg-white dark:bg-gray-900">
+    <div className="flex items-center justify-between px-4">
+      {/* Status Tabs */}
+      <nav className="flex space-x-8 overflow-x-auto scrollbar-hide">
+        <button
+          className={classNames(
+            activeTab === 'all'
+              ? 'border-b-2 text-gray-900 dark:text-white font-medium'
+              : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300',
+            'whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm'
+          )}
+          onClick={() => handleTabChange('all')}
+          style={activeTab === 'all' ? { borderColor: primaryColor || '#3B82F6' } : {}}
         >
-          ({(stats._totalAlerts !== undefined) ? stats._totalAlerts : total})
-        </span>
-      </button>
-      {sortedStatuses.map((status) => {
-        let count = 0;
-        if (stats._statusCounts && typeof stats._statusCounts === 'object') {
-          count = stats._statusCounts[status.id] || 0;
-        }
-        return (
-          <button
-            key={status.id}
-            className={classNames(
-              activeTab === status.id
-                ? 'border-b-2 font-medium'
-                : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300',
-              'whitespace-nowrap py-4 px-1 border-b-2 text-sm'
-            )}
-            onClick={() => handleTabChange(status.id)}
-            style={{
-              borderColor: activeTab === status.id ? (status.color || '#3B82F6') : 'transparent',
-              color: activeTab === status.id 
-                ? status.color || (primaryColor || '#3B82F6') 
-                : undefined
-            }}
+          All Alerts
+          <span
+            className="ml-2 text-xs font-medium align-middle"
+            style={{ color: primaryColor || '#3B82F6' }}
           >
-            {status.name}
-            <span
-              className="ml-2 text-xs font-medium align-middle"
-              style={{ color: status.color || '#3B82F6' }}
+            ({(stats._totalAlerts !== undefined) ? stats._totalAlerts : total})
+          </span>
+        </button>
+        {sortedStatuses.map((status) => {
+          let count = 0;
+          if (stats._statusCounts && typeof stats._statusCounts === 'object') {
+            count = stats._statusCounts[status.id] || 0;
+          }
+          return (
+            <button
+              key={status.id}
+              className={classNames(
+                activeTab === status.id
+                  ? 'border-b-2 font-medium'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300',
+                'whitespace-nowrap py-3 px-1 border-b-2 text-sm'
+              )}
+              onClick={() => handleTabChange(status.id)}
+              style={{
+                borderColor: activeTab === status.id ? (status.color || '#3B82F6') : 'transparent',
+                color: activeTab === status.id 
+                  ? status.color || (primaryColor || '#3B82F6') 
+                  : undefined
+              }}
             >
-              ({count})
-            </span>
-          </button>
-        );
-      })}
-    </nav>
+              {status.name}
+              <span
+                className="ml-2 text-xs font-medium align-middle"
+                style={{ color: status.color || '#3B82F6' }}
+              >
+                ({count})
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Filter Icons on the Right */}
+      <div className="flex-shrink-0 py-3">
+        <AlertsFilters
+          startDate={startDate}
+          endDate={endDate}
+          selectedLocation={selectedLocation}
+          selectedZone={selectedZone}
+          selectedStatus={selectedStatus}
+          selectedSeverity={selectedSeverity}
+          activeTab={activeTab}
+          locations={locations}
+          sortedStatuses={sortedStatuses}
+          severities={severities}
+          primaryColor={primaryColor}
+          onStartDateChange={onStartDateChange}
+          onEndDateChange={onEndDateChange}
+          onLocationChange={onLocationChange}
+          onZoneChange={onZoneChange}
+          onStatusChange={onStatusChange}
+          onSeverityChange={onSeverityChange}
+          onResetFilters={onResetFilters}
+          formatDateForDisplay={formatDateForDisplay}
+        />
+      </div>
+    </div>
   </div>
 );
 

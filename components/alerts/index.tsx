@@ -17,6 +17,7 @@ import { useTenantAccess } from 'utils/tenantAccess';
 import AlertsFilters from './AlertsFilters';
 import AlertsActiveFilters from './AlertsActiveFilters';
 import AlertsStatusTabs from './AlertsStatusTabs';
+import classNames from 'classnames';
 
 // Update the interface for zones to include locationName and locationId properties
 interface Zone {
@@ -41,9 +42,8 @@ export const AlertsComponent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [limit] = useState(10);
   const [isAddingDefaultStatuses, setIsAddingDefaultStatuses] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
   
-  // Filter states
+  // Filter states with persistence
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<string>('');
@@ -51,7 +51,64 @@ export const AlertsComponent: React.FC = () => {
   const [selectedStatus, setSelectedStatus] = useState<string>('');
   const [selectedSeverity, setSelectedSeverity] = useState<string>('');
   const [activeTab, setActiveTab] = useState<string>('all');
-  
+
+  // Load persisted filters on component mount
+  useEffect(() => {
+    if (typeof window !== 'undefined' && teamSlug) {
+      const persistedFilters = localStorage.getItem(`alerts-filters-${teamSlug}`);
+      if (persistedFilters) {
+        try {
+          const filters = JSON.parse(persistedFilters);
+          const now = Date.now();
+          const filterAge = now - (filters.timestamp || 0);
+          const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+
+          // Only restore if filters are less than 24 hours old
+          if (filterAge < maxAge) {
+            if (filters.startDate) setStartDate(new Date(filters.startDate));
+            if (filters.endDate) setEndDate(new Date(filters.endDate));
+            if (filters.selectedLocation) setSelectedLocation(filters.selectedLocation);
+            if (filters.selectedZone) setSelectedZone(filters.selectedZone);
+            if (filters.selectedStatus) setSelectedStatus(filters.selectedStatus);
+            if (filters.selectedSeverity) setSelectedSeverity(filters.selectedSeverity);
+            if (filters.activeTab) setActiveTab(filters.activeTab);
+          } else {
+            // Remove expired filters
+            localStorage.removeItem(`alerts-filters-${teamSlug}`);
+          }
+        } catch (error) {
+          console.error('Error loading persisted filters:', error);
+          localStorage.removeItem(`alerts-filters-${teamSlug}`);
+        }
+      }
+    }
+  }, [teamSlug]);
+
+  // Persist filters whenever they change
+  useEffect(() => {
+    if (typeof window !== 'undefined' && teamSlug) {
+      const filtersToSave = {
+        startDate: startDate?.toISOString() || null,
+        endDate: endDate?.toISOString() || null,
+        selectedLocation,
+        selectedZone,
+        selectedStatus,
+        selectedSeverity,
+        activeTab,
+        timestamp: Date.now(),
+      };
+
+      // Only save if there are actual filters applied
+      const hasFilters = startDate || endDate || selectedLocation || selectedZone || selectedStatus || selectedSeverity || activeTab !== 'all';
+      
+      if (hasFilters) {
+        localStorage.setItem(`alerts-filters-${teamSlug}`, JSON.stringify(filtersToSave));
+      } else {
+        localStorage.removeItem(`alerts-filters-${teamSlug}`);
+      }
+    }
+  }, [startDate, endDate, selectedLocation, selectedZone, selectedStatus, selectedSeverity, activeTab, teamSlug]);
+
   // Calculate offset based on current page and limit
   const offset = (currentPage - 1) * limit;
 
@@ -267,7 +324,7 @@ export const AlertsComponent: React.FC = () => {
     setCurrentPage(newPage);
   };
 
-  // Reset all filters
+  // Reset all filters and clear persistence
   const resetFilters = () => {
     setStartDate(null);
     setEndDate(null);
@@ -276,14 +333,13 @@ export const AlertsComponent: React.FC = () => {
     setSelectedStatus('');
     setSelectedSeverity('');
     setCurrentPage(1);
+    
+    // Clear persisted filters
+    if (typeof window !== 'undefined' && teamSlug) {
+      localStorage.removeItem(`alerts-filters-${teamSlug}`);
+    }
   };
   
-  // Apply filters
-  const applyFilters = () => {
-    setCurrentPage(1); // Reset to first page when applying filters
-    setShowFilters(false); // Hide filter panel after applying
-  };
-
   // Handle tab change
   const handleTabChange = (statusId: string) => {
     setActiveTab(statusId);
@@ -427,6 +483,36 @@ export const AlertsComponent: React.FC = () => {
     );
   }
 
+  // Handle combined location/zone selection
+  const handleLocationZoneChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    if (!value) {
+      // "All Locations" selected
+      setSelectedLocation('');
+      setSelectedZone('');
+      return;
+    }
+
+    // Check if it's a location (facility) or zone
+    const selectedLocationObj = locations.find(loc => loc.id === value);
+    if (selectedLocationObj) {
+      // It's a location, select all zones in that location
+      setSelectedLocation(value);
+      setSelectedZone('');
+    } else {
+      // It's a zone, find which location it belongs to and set both
+      for (const location of locations) {
+        const zone = location.zones.find(z => z.id === value);
+        if (zone) {
+          setSelectedLocation(location.id);
+          setSelectedZone(value);
+          break;
+        }
+      }
+    }
+    setCurrentPage(1); // Reset to first page when changing location/zone
+  };
+
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
       <div className="px-4 sm:px-6 lg:px-8 py-8">
@@ -439,48 +525,38 @@ export const AlertsComponent: React.FC = () => {
               View and manage {getAlertTerminology()}
             </p>
           </div>
-          <div className="mt-4 sm:mt-0">
-            <ButtonFromTheme
-              onClick={() => setShowFilters(!showFilters)}
-              className="gap-2"
-              icon={<FunnelIcon className="h-5 w-5" aria-hidden="true" />}
-            >
-              {showFilters ? 'Hide Filters' : 'Show Filters'}
-            </ButtonFromTheme>
-          </div>
         </div>
         
-        {/* Filters Panel */}
-        {showFilters && (
-          <Card>
-            <Card.Body>
-              <AlertsFilters
-                startDate={startDate}
-                endDate={endDate}
-                selectedLocation={selectedLocation}
-                selectedZone={selectedZone}
-                selectedStatus={selectedStatus}
-                selectedSeverity={selectedSeverity}
-                activeTab={activeTab}
-                locations={locations}
-                sortedStatuses={sortedStatuses}
-                severities={severities}
-                primaryColor={primaryColor}
-                onStartDateChange={setStartDate}
-                onEndDateChange={setEndDate}
-                onLocationChange={e => setSelectedLocation(e.target.value)}
-                onZoneChange={e => setSelectedZone(e.target.value)}
-                onStatusChange={e => setSelectedStatus(e.target.value)}
-                onSeverityChange={e => setSelectedSeverity(e.target.value)}
-                onResetFilters={resetFilters}
-                onApplyFilters={applyFilters}
-                formatDateForDisplay={formatDateForDisplay}
-              />
-            </Card.Body>
-          </Card>
-        )}
-        
-        {/* Active Filters Display */}
+        {/* Status Tabs with Filters */}
+        <div className="mt-6">
+          <AlertsStatusTabs
+            activeTab={activeTab}
+            sortedStatuses={sortedStatuses}
+            stats={stats}
+            total={total}
+            primaryColor={primaryColor}
+            handleTabChange={handleTabChange}
+            // Filter props
+            startDate={startDate}
+            endDate={endDate}
+            selectedLocation={selectedLocation}
+            selectedZone={selectedZone}
+            selectedStatus={selectedStatus}
+            selectedSeverity={selectedSeverity}
+            locations={locations}
+            severities={severities}
+            onStartDateChange={setStartDate}
+            onEndDateChange={setEndDate}
+            onLocationChange={handleLocationZoneChange}
+            onZoneChange={e => setSelectedZone(e.target.value)}
+            onStatusChange={e => setSelectedStatus(e.target.value)}
+            onSeverityChange={e => setSelectedSeverity(e.target.value)}
+            onResetFilters={resetFilters}
+            formatDateForDisplay={formatDateForDisplay}
+          />
+        </div>
+
+        {/* Active Filters Display - Now below status tabs */}
         <AlertsActiveFilters
           startDate={startDate}
           endDate={endDate}
@@ -496,18 +572,6 @@ export const AlertsComponent: React.FC = () => {
           removeFilter={removeFilter}
           resetFilters={resetFilters}
         />
-        
-        {/* Status Tabs */}
-        <div className="mt-6">
-          <AlertsStatusTabs
-            activeTab={activeTab}
-            sortedStatuses={sortedStatuses}
-            stats={stats}
-            total={total}
-            primaryColor={primaryColor}
-            handleTabChange={handleTabChange}
-          />
-        </div>
         
         {/* Alerts List */}
         <div className="mt-4 overflow-hidden sm:rounded-md">

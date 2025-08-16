@@ -78,76 +78,338 @@ Each documented component or feature should include:
 
 ## Page 2: Architecture & Design Definitions
 
-### Centralized Data Structure Definitions
+### Multi-Tenant Architecture Pattern
+
+#### Tenant-Based Feature Access System
+**Source Location:** `/utils/tenantAccess.ts`
+**Purpose:** Centralized tenant type management and feature access control across the application
+
+**Definition:** A comprehensive system that manages different tenant types (PPE, VisualInspection, Farm, DEFAULT) and controls feature access based on tenant capabilities. This system ensures that teams only access features relevant to their business model.
+
+**Key Tenant Types:**
+- **PPE**: Safety compliance monitoring with features like dashboard, live-monitoring, analytics, reports, configure-ppe, alerts, devices
+- **VisualInspection**: Inventory and POS management with inventory, pos, customers, dashboard, devices
+- **Farm**: Livestock management with dashboard, records, alerts, live-monitoring, configure-livestock, vendors, devices
+- **DEFAULT**: Basic functionality with dashboard and devices only
+
+**Access Control Patterns:**
+```typescript
+// Feature access checking pattern
+const { hasAccess, tenantType, features } = useTenantAccess('alerts');
+
+// Route protection pattern
+export default withTenantAccess(ComponentName, 'requiredFeature');
+
+// Server-side protection pattern
+export async function getServerSideProps(context) {
+  return await checkTenantAccessServerSide(context, 'requiredFeature', prisma);
+}
+```
+
+**Dynamic Feature Management:**
+- **Vendor Settings Integration**: Farm tenants can disable vendor features dynamically
+- **Herd Management Integration**: Additional livestock management controls
+- **Real-Time Access Updates**: Feature access updates without requiring restarts
+
+#### Centralized Data Structure Definitions
+
+#### Alert System Interface Definition
+**Source Location:** `/hooks/useAlerts.ts`
+**Purpose:** Standardized data structure for alert management across all tenant types
+
+**Core Alert Interface:**
+```typescript
+interface Alert {
+  id: string;
+  workerId: string;
+  timestamp: Date;
+  zone: string;
+  location: string;
+  violations: string[];
+  severity: 'NOT_SET' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  status?: ComplianceStatusInfo;
+  comments?: AlertComment[];
+  imageUrl?: string;
+}
+
+interface ComplianceStatusInfo {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  color?: string;
+  icon?: string;
+  order?: number;
+  isDefault?: boolean;
+}
+```
+
+**Integration Patterns:**
+- **Real-Time Updates**: 30-second refresh intervals with SWR caching
+- **Pagination Support**: Built-in limit/offset pagination
+- **Filter Integration**: Comprehensive filtering by date, zone, status, severity
+- **Multi-Tenant Support**: Adapts violation types based on tenant configuration
 
 #### Zone Interface Definition
-**Source Location:** `/services/zoneService.ts`
+**Source Location:** Multiple locations (needs centralization)
 **Purpose:** Standardized data structure for representing zones across all team tenant types
 
-**Definition:** A zone represents a logical area within a location where devices can be deployed and animals can be managed. Zones serve as organizational units that help teams manage their physical spaces effectively.
+**Definition:** A zone represents a logical area within a location where devices can be deployed and monitoring can occur. Zones serve as organizational units that help teams manage their physical spaces effectively.
 
-**Key Properties:**
-- **Identity Fields**: Unique identifiers and naming for zone recognition
-- **Location Association**: Links zones to their parent locations
-- **Device Management**: Tracks devices deployed within the zone
-- **Tenant-Specific Extensions**: Optional fields for specific tenant types (e.g., pastures for Farm tenants)
-- **Audit Information**: Creation and modification timestamps
+**Proposed Centralized Interface:**
+```typescript
+interface Zone {
+  id: string;
+  name: string;
+  locationId: string;
+  locationName?: string;
+  devices?: Device[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface Location {
+  id: string;
+  name: string;
+  zones: Zone[];
+  teamId: string;
+}
+```
 
 **Usage Guidelines:**
-- **Import Source**: Always import from the centralized service location
-- **Consistency Requirement**: Do not create duplicate zone interfaces in other files
-- **Extension Pattern**: Extend this interface for additional fields rather than creating new ones
+- **Import Source**: Should be centralized in `/types/common.ts`
+- **Consistency Requirement**: All components should use this centralized definition
+- **Extension Pattern**: Extend this interface for tenant-specific fields
 - **Tenant Awareness**: Handle optional tenant-specific properties appropriately
 
-**Integration Points:**
-- **Device Management**: Zones contain and organize devices
-- **Location Hierarchy**: Zones belong to locations within the organizational structure
-- **Tenant Features**: Different tenant types may utilize zone properties differently
+---
+
+## Page 6: API Endpoint Definitions
+
+### Alert Management API Pattern
+
+#### Alert Retrieval Endpoints
+**Source Locations:** 
+- `/pages/api/teams/[slug]/alerts/index.ts` - Recent alerts with statistics
+- `/pages/api/teams/[slug]/alerts/all-alerts.ts` - Comprehensive alerts with filtering
+- `/pages/api/teams/[slug]/alerts/[id]/index.ts` - Individual alert details
+
+**Purpose:** Comprehensive alert management system supporting real-time monitoring, filtering, and status management
+
+**Core API Patterns:**
+
+**Recent Alerts Endpoint:**
+```typescript
+GET /api/teams/[slug]/alerts?limit=10&offset=0
+Response: {
+  alerts: Alert[];
+  total: number;
+  limit: number;
+  offset: number;
+  stats: ViolationStats;
+}
+```
+
+**Filtered Alerts Endpoint:**
+```typescript
+GET /api/teams/[slug]/alerts/all-alerts?startDate=...&endDate=...&zone=...&status=...&severity=...
+Response: {
+  alerts: Alert[];
+  total: number;
+  stats: ViolationStats;
+  zones: Zone[];
+  statuses: ComplianceStatusInfo[];
+  severities: string[];
+}
+```
+
+**Key Implementation Patterns:**
+- **PPE Compliance Mapping**: Uses centralized `PPE_COMPLIANCE_MAP` for field mapping
+- **Case-Insensitive Matching**: Robust violation detection across different data formats
+- **Active PPE Filtering**: Only processes PPE items configured for the team
+- **Real-Time Data**: One-hour rolling window for recent alerts
+- **Status Management**: Integrates with team-specific compliance statuses
+
+#### Alert Status Management Endpoints
+**Source Locations:**
+- `/pages/api/teams/[slug]/alerts/[id]/update-status.ts` - Status and severity updates
+- `/pages/api/teams/[slug]/alerts/[id]/resolve.ts` - Alert resolution
+
+**Status Update Pattern:**
+```typescript
+POST /api/teams/[slug]/alerts/[id]/update-status
+Body: {
+  statusId: string;
+  comment: string;
+  severity?: string;
+}
+```
+
+**Key Features:**
+- **Comment History**: Maintains audit trail of status changes
+- **User Attribution**: Tracks who made status changes
+- **Severity Updates**: Optional severity modification during status changes
+- **Validation**: Ensures status belongs to the team and user has access
+
+### PPE Compliance Data Flow
+
+#### Violation Detection Algorithm
+**Implementation Location:** All alert endpoints
+**Purpose:** Consistent violation detection across different data formats and team configurations
+
+**Algorithm Pattern:**
+```typescript
+// Case-insensitive violation checking
+function hasViolation(compliancesLower: Record<string, string>, field: string): boolean {
+  const fieldLower = field.toLowerCase();
+  
+  // Check multiple capitalization variations
+  if (compliancesLower[fieldLower] === 'No') return true;
+  
+  const camelCaseField = fieldLower.charAt(0).toLowerCase() + fieldLower.slice(1);
+  if (compliancesLower[camelCaseField] === 'No') return true;
+  
+  const pascalCaseField = fieldLower.charAt(0).toUpperCase() + fieldLower.slice(1);
+  if (compliancesLower[pascalCaseField] === 'No') return true;
+  
+  return false;
+}
+```
+
+**Centralized PPE Mapping:**
+```typescript
+const PPE_COMPLIANCE_MAP: Record<string, string> = {
+  Vest: 'VestCompliance',
+  Gloves: 'GlovesCompliance',
+  'Hard Hat': 'HardHatCompliance',
+  'Ear Protection': 'EarProtectionCompliance',
+  'Safety Glasses': 'SafetyGlassesCompliance',
+  'Steel-toe Boots': 'Steel-toeBootsCompliance',
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
+};
+```
+
+#### Filter and Location Integration
+**Purpose:** Connects alerts to physical locations and zones through device filters
+
+**Integration Pattern:**
+```typescript
+// Build filter-to-location mapping
+const filterInfo: Record<string, {
+  zoneId: string;
+  zoneName: string;
+  locationName: string;
+  locationId: string;
+}> = {};
+
+// Map devices to zones and locations
+for (const location of team.locations) {
+  for (const zone of location.Zone) {
+    for (const device of zone.devices) {
+      if (device.filterDevice) {
+        filterInfo[device.filterDevice.filterId] = {
+          zoneId: zone.id,
+          zoneName: zone.name,
+          locationName: location.name,
+          locationId: location.id,
+        };
+      }
+    }
+  }
+}
+```
 
 ---
 
 ## Page 7: Frontend Component Definitions
 
-### PPE Dashboard Component Definition
-**Source Location:** `/components/teamDashboard/ppe/PPEDashboard.tsx`
-**Purpose:** Main dashboard interface for PPE compliance monitoring and management
+### Alert Management Components
 
-**Definition:** A comprehensive dashboard that provides real-time visibility into PPE compliance status, violation trends, and system health for teams focused on safety management.
+#### AlertsComponent Definition
+**Source Location:** `/components/alerts/index.tsx`
+**Purpose:** Main alert management interface with comprehensive filtering, status management, and pagination
+
+**Definition:** A sophisticated alert management dashboard that provides filtering, status-based organization, and bulk operations for compliance violations.
 
 **Key Capabilities:**
-- **Real-Time Monitoring**: Displays live PPE compliance data and violation alerts
-- **Date Range Analysis**: Supports both single date and date range filtering for compliance data analysis
-- **Team-Specific Configuration**: Adapts to show only PPE items configured for the specific team
-- **Integrated Analytics**: Combines compliance metrics, violation analysis, and system status
+- **Multi-Level Filtering**: Date range, location, zone, status, and severity filtering
+- **Status-Based Tabs**: Dynamic tabs based on team's configured compliance statuses
+- **Real-Time Updates**: Auto-refresh with SWR for live alert monitoring
+- **Tenant-Aware Display**: Adapts terminology and features based on tenant type
+- **Default Status Integration**: Automatic setup for teams without configured statuses
 
-**Date Range Features:**
-- **Dual Mode Support**: Toggle between single date and date range selection
-- **Dynamic Initialization**: Always starts with single date mode and today's date
-- **Consistent Date Handling**: Proper date range filtering across all dashboard components
-- **API Integration**: Seamless date parameter passing to backend APIs
-
-**Usage Pattern:** Used as the primary interface for teams with PPE tenant type to monitor safety compliance across their locations and zones.
+**State Management Pattern:**
+```typescript
+// Filter state management
+const [startDate, setStartDate] = useState<Date | null>(null);
+const [endDate, setEndDate] = useState<Date | null>(null);
+const [selectedLocation, setSelectedLocation] = useState<string>('');
+const [selectedZone, setSelectedZone] = useState<string>('');
+const [activeTab, setActiveTab] = useState<string>('all');
+```
 
 **Integration Dependencies:**
-- **ComplianceData Hook**: Fetches team-specific compliance metrics with date filtering
-- **Alerts System**: Displays and manages real-time violation alerts
-- **Theme System**: Applies team-specific branding and colors
-- **Trends API**: Provides violation trend data with date range support
+- **useAllAlerts Hook**: Comprehensive alert fetching with filtering
+- **useTeamStatus Hook**: Team compliance status management
+- **useResolveAlert Hook**: Alert resolution functionality
+- **Tenant Access Control**: Feature access based on tenant type
 
-### Calendar Component Definition
+#### AlertsFilters Component Definition
+**Source Location:** `/components/alerts/AlertsFilters.tsx`
+**Purpose:** Comprehensive filtering interface for alert management
+
+**Definition:** A structured filter panel that provides date range selection, location/zone filtering, and classification options for alerts.
+
+**Filter Categories:**
+- **Date Range Section**: Start and end date selection with Calendar component
+- **Location Section**: Hierarchical facility and zone selection
+- **Classification Section**: Status and severity filtering with tab awareness
+
+**Dynamic Behavior:**
+- **Zone Dependency**: Zone options update based on selected location
+- **Status Integration**: Disables status filter when using status tabs
+- **Reset Functionality**: Individual filter removal and bulk reset options
+
+#### AlertsStatusTabs Component Definition
+**Source Location:** `/components/alerts/AlertsStatusTabs.tsx`
+**Purpose:** Dynamic status-based navigation with real-time count display
+
+**Definition:** A tab navigation system that displays team-configured compliance statuses with real-time violation counts.
+
+**Key Features:**
+- **Dynamic Tab Generation**: Creates tabs based on team's compliance statuses
+- **Real-Time Counts**: Displays current violation counts per status
+- **Color Coordination**: Uses status-specific colors for visual consistency
+- **All Alerts Tab**: Special tab showing total violations across all statuses
+
+#### AlertsActiveFilters Component Definition
+**Source Location:** `/components/alerts/AlertsActiveFilters.tsx`
+**Purpose:** Visual representation of currently applied filters with removal controls
+
+**Definition:** A compact display showing active filters as removable badges with appropriate styling and clear all functionality.
+
+**Badge Categories:**
+- **Date Badges**: Blue styling for date range filters
+- **Location Badges**: Green styling for facility and zone filters
+- **Status Badges**: Purple styling for status filters
+- **Severity Badges**: Dynamic styling based on severity colors
+
+### Calendar Component Enhancement
+
+#### Advanced Calendar Component Definition
 **Source Location:** `/components/shared/calendar.tsx`
-**Purpose:** Unified date and date range selector with range mode toggle functionality
+**Purpose:** Unified date and date range selector with mode toggle and visual feedback
 
-**Definition:** A flexible calendar component that supports both single date selection and date range selection with seamless mode switching.
+**Enhanced Definition:** A comprehensive calendar component supporting both single date and date range selection with intelligent mode switching and consistent visual feedback.
 
-**Key Capabilities:**
-- **Mode Toggle**: Switch between single date and date range selection
-- **Range Selection**: Interactive date range picking with visual feedback
-- **Consistent Initialization**: Always starts in single date mode with today's date
-- **Visual Indicators**: Clear range highlighting and selection feedback
-- **Responsive Design**: Adapts to different screen sizes and contexts
+**Advanced Capabilities:**
+- **Mode Toggle Switch**: Visual toggle between single date and range modes
+- **Range Selection Flow**: Two-click range selection with visual feedback
+- **Smart Initialization**: Always starts with single date mode and current date
+- **Range Visual Indicators**: Clear start, end, and in-range date highlighting
+- **Month Navigation**: Smooth month switching with proper state management
 
-**Implementation Pattern:**
+**Behavioral Standards:**
 ```typescript
 interface CalendarProps {
   selectedDate?: Date;
@@ -155,405 +417,466 @@ interface CalendarProps {
   onDateChange?: (date: Date) => void;
   onDateRangeChange?: (dateRange: DateRange) => void;
   formatDateForDisplay: (date: Date | DateRange) => string;
-  enableRangeSelection?: boolean; // Toggle for range functionality
+  backgroundColor?: string;
+  textColor?: string;
+  enableRangeSelection?: boolean;
 }
 ```
 
-**Behavioral Standards:**
-- **Default State**: Single date mode with current date selected
-- **Mode Persistence**: Maintains selected mode during user session
-- **Range Validation**: Ensures valid start and end date combinations
-- **Display Consistency**: Uniform date formatting across all contexts
+**Visual States:**
+- **Range Start/End**: Primary color background with white text
+- **In-Range Dates**: Primary color background with 20% opacity
+- **Today Indicator**: Border highlight when not selected
+- **Hover States**: Appropriate feedback for interactive elements
 
-### ViolationAnalysis Component Definition
-**Source Location:** `/components/teamDashboard/ppe/ViolationAnalysis.tsx`
-**Purpose:** Advanced violation trend visualization with date range support and team-specific PPE tracking
+### Team Status Management Components
 
-**Definition:** A sophisticated analytics component that displays violation trends over time with support for both single date and date range analysis, automatically adapting to team's configured PPE items.
+#### useTeamStatus Hook Definition
+**Source Location:** `/hooks/useTeamStatus.ts`
+**Purpose:** Comprehensive team compliance status management with CRUD operations and modal control
 
-**Enhanced Capabilities:**
-- **Date Range Analytics**: Comprehensive trend analysis across specified date ranges
-- **Dynamic PPE Mapping**: Automatically displays only team's active PPE items with proper color coding
-- **Consistent Visual Identity**: PPE badges and chart lines use matching colors from centralized constants
-- **Intelligent Period Selection**: Auto-determines weekly vs monthly periods based on date range size
-- **Meaningful Labels**: Shows actual date ranges instead of generic week numbers
+**Definition:** A specialized hook that manages team compliance statuses including creation, updates, deletion, and UI state management for status-related modals.
 
-**Color Consistency Pattern:**
+**Core Operations:**
+- **CRUD Operations**: Create, read, update, delete compliance statuses
+- **Default Status Creation**: Batch creation of standard compliance statuses
+- **Modal State Management**: Controls for create, edit, and delete modals
+- **Error Handling**: Comprehensive error handling with user feedback
+
+**Modal Management Pattern:**
 ```typescript
-// Badge and line colors synchronized
-const lineColor = PPE_LINE_COLORS[originalPPEName] || '#2563eb';
-// Badge background matches line color with opacity
-backgroundColor: lineColor + '20', // 20% opacity
-color: lineColor // Icon color matches line
+const {
+  statuses,
+  selectedStatus,
+  isModalOpen,
+  isDeleteModalOpen,
+  isEditing,
+  openCreateModal,
+  openEditModal,
+  openDeleteModal,
+  closeModal,
+  closeDeleteModal,
+} = useTeamStatus(teamSlug);
 ```
 
-**API Integration Standards:**
-- **Date Range Parameters**: Supports both `date` and `startDate`/`endDate` parameters
-- **Trend Period Logic**: Auto-selects appropriate time granularity based on range size
-- **Data Filtering**: Server-side filtering ensures only relevant data is returned
-
-### RealtimeAlertCard Component Definition
-**Source Location:** `/components/teamDashboard/ppe/RealtimeAlertCard.tsx`
-**Purpose:** Displays real-time PPE violation alerts with team-specific violation indicators
-
-**Definition:** A specialized alert display component that shows current PPE violations and provides visual indicators for missing safety equipment specific to the team's configuration.
-
-**Key Capabilities:**
-- **Team-Aware Display**: Shows only PPE items that are configured and active for the team
-- **Missing Equipment Indicators**: Visual representation of violation counts with appropriate PPE icons
-- **Alert Filtering**: Provides filtering options for different alert states and priorities
-- **Real-Time Updates**: Automatically refreshes with new violation data
-- **Pagination Support**: Handles large volumes of alerts with pagination controls
-
-**Behavioral Patterns:**
-- **Zero-Count Display**: Shows team PPE items even when violation count is zero to maintain awareness
-- **Dynamic Content**: Adapts the number and type of PPE indicators based on team configuration
-- **Interactive Elements**: Allows users to resolve alerts and filter by different criteria
-
-**Integration Points:**
-- **ViolationStats Data**: Receives violation statistics from the alerts system
-- **Team Configuration**: Uses active PPE items from compliance data to determine what to display
-- **Alert Resolution**: Integrates with alert management system for resolving violations
-
-### ComplianceOverview Component Definition
-**Source Location:** `/components/shared/ComplianceOverview.tsx`
-**Purpose:** Provides comprehensive compliance metrics overview with dynamic PPE item cards and date range support
-
-**Definition:** A dashboard section that displays overall compliance percentages and individual PPE item compliance rates, dynamically generating cards based on the team's active PPE configuration with full date range filtering support.
-
-**Enhanced Capabilities:**
-- **Dynamic Card Generation**: Creates compliance cards automatically based on team's configured PPE items
-- **Date Range Metrics**: Provides compliance metrics for both single dates and date ranges
-- **Individual PPE Tracking**: Displays separate compliance rates for each configured PPE type
-- **Responsive Layout**: Automatically adjusts grid layout based on the number of PPE items
-- **Real-Time Data**: Integrates with date-aware compliance data hooks
-
-**Layout Intelligence:**
-- **Grid Calculation**: Determines optimal column distribution for balanced card display
-- **Card Count Adaptation**: Adjusts layout based on the number of active PPE items
-- **Responsive Behavior**: Maintains proper spacing and alignment across different screen sizes
-
-**Data Integration:**
-- **Date-Aware API**: Supports both single date and date range parameters
-- **Count Aggregation**: Combines compliance percentages with total compliance counts
-- **Team Context**: Uses team-specific PPE configuration to determine which metrics to display
+**Default Status Creation:**
+```typescript
+const defaultStatuses = [
+  {
+    name: 'Pending',
+    code: 'PENDING',
+    color: '#F59E0B',
+    icon: 'clock',
+    order: 0,
+    isDefault: true,
+  },
+  // ... additional statuses
+];
+```
 
 ---
 
 ## Page 8: Utilities & Helper Definitions
 
-### PPE Constants and Color Management
-**Source Location:** `/constants/ppe.ts`
-**Purpose:** Centralized PPE configuration including colors, icons, and database field mappings
+### Tenant Access Control System
 
-**Definition:** A comprehensive constants file that maintains consistency across all PPE-related UI components and API integrations.
-
-**Key Constants:**
-- **PPE_COLORS**: Badge background and text colors for each PPE type
-- **PPE_LINE_COLORS**: Chart line colors matching the visual identity
-- **PPE_COMPLIANCE_MAP**: Database field mappings for API queries
-- **PPE_ICONS**: Standardized icon mappings (referenced, not defined in constants)
-
-**Color Consistency Standards:**
-```typescript
-// Synchronized color usage across components
-const colorConfig = PPE_COLORS[ppeItemName];
-const lineColor = PPE_LINE_COLORS[ppeItemName];
-
-// Badge styling matches chart colors
-style={{
-  backgroundColor: lineColor + '20', // 20% opacity
-  color: lineColor // Full opacity for icons/text
-}}
-```
-
-### Date Range API Pattern
-**Purpose:** Standardized approach for handling date parameters in API endpoints
-
-**Implementation Pattern:**
-```typescript
-// API parameter handling
-const dateParam = req.query.date as string;
-const startDateParam = req.query.startDate as string;
-const endDateParam = req.query.endDate as string;
-
-if (startDateParam && endDateParam) {
-  // Date range mode
-  dateFilter = {
-    timestamp: {
-      gte: new Date(startDate.setHours(0, 0, 0, 0)),
-      lte: new Date(endDate.setHours(23, 59, 59, 999)),
-    }
-  };
-} else if (dateParam) {
-  // Single date mode
-  dateFilter = {
-    timestamp: {
-      gte: new Date(filterDate.setHours(0, 0, 0, 0)),
-      lt: new Date(filterDate.setHours(23, 59, 59, 999)),
-    }
-  };
-}
-```
-
-**Backward Compatibility:**
-- **Dual Parameter Support**: APIs accept both legacy single date and new date range parameters
-- **Graceful Fallbacks**: Proper handling when date parameters are missing
-- **Consistent Time Boundaries**: Standardized hour setting for date range boundaries
-
-### Trends API Pattern Definition
-**Source Location:** `/pages/api/teams/[slug]/trends.ts`
-**Purpose:** Intelligent trend data generation with consistent date range handling
-
-**Key Features:**
-- **Consistent Week Boundaries**: 7-day periods starting from range start date
-- **Meaningful Labels**: Descriptive date range labels instead of generic week numbers
-- **Period Auto-Selection**: Chooses weekly vs monthly based on date range size
-- **Team PPE Filtering**: Returns only data for team's configured PPE items
-
-**Label Generation Logic:**
-```typescript
-// Consistent 7-day periods
-periods = Array.from({ length: weekCount }, (_, index) => {
-  const weekStart = new Date(rangeStart);
-  weekStart.setDate(weekStart.getDate() + (index * 7));
-  
-  const weekEnd = new Date(weekStart);
-  weekEnd.setDate(weekEnd.getDate() + 6);
-  
-  // Smart labeling based on month boundaries
-  if (clampedStart.getMonth() === clampedEnd.getMonth()) {
-    label = `${format(clampedStart, 'MMM d')}-${format(clampedEnd, 'd')}`;
-  } else {
-    label = `${format(clampedStart, 'MMM d')} - ${format(clampedEnd, 'MMM d')}`;
-  }
-});
-```
-
-### Team-Aware Component Pattern Definition
-
-#### Enhanced PPE Component Standards
-**Purpose:** Defines advanced patterns for PPE components that adapt to team configuration and date ranges
-
-**Core Principles:**
-- **Team Context Awareness**: Components must consider the specific team's PPE configuration
-- **Date Range Integration**: All components support both single date and date range analysis
-- **Color Consistency**: PPE indicators must use consistent colors from centralized constants
-- **Real-Time Adaptation**: Components respond to configuration and date changes
-
-**Implementation Standards:**
-```typescript
-interface PPEComponentProps {
-  teamSlug?: string;
-  selectedDate?: Date;
-  selectedDateRange?: DateRange;
-  trendFilter?: string;
-}
-
-// Color mapping pattern
-const ppeNameMap: Record<string, string> = {
-  'hardhat': 'hard hat',
-  'safetyvest': 'safety vest',
-  'safetygloves': 'safety gloves',
-  // ... other mappings
-};
-
-const originalPPEName = ppeNameMap[normalizedItem] || item.toLowerCase();
-const lineColor = PPE_LINE_COLORS[originalPPEName] || fallbackColor;
-```
-
-**Data Consistency Requirements:**
-- **API Key Normalization**: Handle cleaned API keys and map back to original PPE names
-- **Fallback Handling**: Provide defaults for unmapped PPE items
-- **Visual Harmony**: Ensure badges and chart elements use matching colors
-- **Performance Optimization**: Minimize re-renders when switching between date modes
-
-#### Date Range Component Pattern
-**Purpose:** Standard implementation for components that support date range functionality
-
-**Integration Guidelines:**
-- **Mode Detection**: Components detect whether they're in single date or range mode
-- **Parameter Passing**: Proper handling of date vs dateRange parameters
-- **Loading States**: Appropriate loading indicators during date range changes
-- **Empty States**: Meaningful messages when no data exists for selected ranges
-
-**Hooks Integration:**
-```typescript
-// Standard date range hook usage
-const { data: trendData, isLoading } = useTrends(
-  teamSlug,
-  period,
-  selectedDateRange ? undefined : selectedDate, // Conditional parameter
-  selectedDateRange // Range parameter
-);
-```
-
-### PPE Icon and Color Mapping System
-**Purpose:** Provides consistent visual representation with synchronized colors
+#### Comprehensive Tenant Management
+**Source Location:** `/utils/tenantAccess.ts`
+**Purpose:** Multi-faceted tenant access control with dynamic feature management
 
 **Enhanced System Definition:**
-- **Centralized Color Authority**: All colors defined in `/constants/ppe.ts`
-- **Icon Consistency**: Standardized icon usage across all components
-- **Color Synchronization**: Badge colors match chart line colors
-- **Fallback Strategy**: Graceful degradation for unmapped PPE types
+- **Feature Mapping Authority**: Central definition of tenant-specific features
+- **Dynamic Setting Integration**: Real-time feature enabling/disabling
+- **Caching Strategy**: Performance optimization with TTL-based caching
+- **HOC Protection**: Component-level access control
+- **Server-Side Protection**: Route protection at the server level
 
-**Usage Guidelines:**
-- **Primary Source**: Always use PPE_LINE_COLORS for chart elements
-- **Badge Styling**: Apply line color with opacity for badge backgrounds
-- **Icon Color**: Use full line color for icon elements
-- **Mapping Strategy**: Support both original and cleaned PPE name formats
+**Dynamic Feature Control:**
+```typescript
+// Vendor settings integration for Farm tenants
+if (tenantType === 'Farm' && isTeamUsingVendors === false) {
+  allowedFeatures = allowedFeatures.filter(f => f !== 'vendors');
+}
 
-### Violation Statistics Enhanced Pattern
-**Purpose:** Advanced violation data handling with color consistency and team awareness
+// Herd management integration
+const { isTeamUsingHerdManagement } = useHerdManagement({ teamSlug });
+```
 
-**Enhanced Pattern Definition:**
-- **Color-Coded Statistics**: Violation indicators use PPE-specific colors
-- **Team Configuration Filtering**: Only show violations for team's active PPE items
-- **Real-Time Color Updates**: Colors update automatically with configuration changes
-- **Multi-Component Consistency**: Same violation data displays consistently across components
+**Access Control Patterns:**
+- **useTenantAccess**: Feature-specific access checking
+- **useTenantType**: Tenant type validation
+- **withTenantAccess**: Component protection HOC
+- **TenantFeature**: Conditional rendering component
 
-**Visual Standards:**
-- **Top Violation Display**: Show most common violations with appropriate colors
-- **Missing Indicator Pattern**: Use "Missing:" prefix with color-coded icons
-- **Zero State Handling**: Display all team PPE items, even with zero violations
-- **Interactive Elements**: Consistent hover and selection states
+#### Settings Integration Hooks
+
+**Vendor Settings Hook:**
+```typescript
+interface VendorSettingsHook {
+  isTeamUsingVendors: boolean | null;
+  isLoading: boolean;
+  error: string | null;
+  updateVendorSettings: (useVendors: boolean) => Promise<void>;
+}
+```
+
+**Herd Management Hook:**
+```typescript
+interface HerdManagementHook {
+  isTeamUsingHerdManagement: boolean | null;
+  isLoading: boolean;
+  error: string | null;
+  updateHerdManagementSettings: (useHerdManagement: boolean) => Promise<void>;
+}
+```
+
+### Alert System Hooks
+
+#### useAlerts Hook Definition
+**Source Location:** `/hooks/useAlerts.ts`
+**Purpose:** Comprehensive alert data management with real-time updates and filtering
+
+**Hook Variants:**
+- **useAlerts**: Recent alerts with basic pagination
+- **useAllAlerts**: Comprehensive alerts with advanced filtering
+- **useResolveAlert**: Alert resolution functionality
+- **useTeamComplianceStatuses**: Status configuration management
+
+**Real-Time Configuration:**
+```typescript
+const swr_config = {
+  refreshInterval: 30000, // 30-second refresh
+  revalidateOnFocus: false,
+  revalidateOnReconnect: false,
+  dedupingInterval: 15000, // 15-second deduplication
+}
+```
+
+**Filter Integration:**
+```typescript
+interface AllAlertsFilters {
+  startDate?: Date;
+  endDate?: Date;
+  zone?: string;
+  status?: string;
+  severity?: string;
+  limit?: number;
+  offset?: number;
+}
+```
+
+### PPE Constants and Mapping System
+
+#### Centralized PPE Configuration
+**Source Location:** Should be `/constants/ppe.ts` (referenced but not provided)
+**Purpose:** Centralized PPE configuration including colors, icons, and database mappings
+
+**Required Constants Structure:**
+```typescript
+export const PPE_COMPLIANCE_MAP: Record<string, string> = {
+  'Vest': 'VestCompliance',
+  'Gloves': 'GlovesCompliance',
+  'Hard Hat': 'HardHatCompliance',
+  'Ear Protection': 'EarProtectionCompliance',
+  'Safety Glasses': 'SafetyGlassesCompliance',
+  'Steel-toe Boots': 'Steel-toeBootsCompliance',
+  'Respiratory Mask': 'RespiratoryMaskCompliance',
+};
+
+export const PPE_COLORS: Record<string, {
+  background: string;
+  text: string;
+}> = {
+  'Hard Hat': { background: '#FEF3C7', text: '#92400E' },
+  'Safety Vest': { background: '#DBEAFE', text: '#1E40AF' },
+  // ... other PPE colors
+};
+
+export const PPE_LINE_COLORS: Record<string, string> = {
+  'Hard Hat': '#F59E0B',
+  'Safety Vest': '#3B82F6',
+  // ... other line colors
+};
+
+export function getPPEItemFromComplianceField(field: string): string | null {
+  const reverseMap = Object.fromEntries(
+    Object.entries(PPE_COMPLIANCE_MAP).map(([key, value]) => [value, key])
+  );
+  return reverseMap[field] || null;
+}
+```
 
 ---
 
 ## Page 9: Configuration & Environment Definitions
 
-### Date Range Configuration Standards
+### Alert System Configuration
 
-#### API Endpoint Date Parameter Standards
-**Purpose:** Consistent date parameter handling across all API endpoints
+#### Status Configuration Standards
+**Purpose:** Consistent compliance status setup across teams
 
-**Standard Parameters:**
-- **date**: Single date parameter (ISO date string)
-- **startDate**: Range start date (ISO date string)  
-- **endDate**: Range end date (ISO date string)
-
-**Validation Requirements:**
-- **Date Format**: ISO date string format (YYYY-MM-DD)
-- **Range Validation**: End date must be after or equal to start date
-- **Time Boundaries**: Consistent hour setting (start: 00:00:00, end: 23:59:59)
-- **Backward Compatibility**: Support legacy single date parameters
-
-#### Frontend Date State Management
-**Purpose:** Standardized state management for date range functionality
-
-**State Structure:**
+**Default Status Configuration:**
 ```typescript
-const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
-const [isRangeMode, setIsRangeMode] = useState<boolean>(false);
+interface ComplianceStatusConfig {
+  name: string;
+  code: string;
+  description?: string;
+  color: string;
+  icon: string;
+  order: number;
+  isDefault: boolean;
+}
+
+const defaultStatuses: ComplianceStatusConfig[] = [
+  {
+    name: 'Pending',
+    code: 'PENDING',
+    color: '#F59E0B', // Amber
+    icon: 'clock',
+    order: 0,
+    isDefault: true,
+  },
+  {
+    name: 'In Progress',
+    code: 'IN_PROGRESS',
+    color: '#3498DB', // Blue
+    icon: 'alert-circle',
+    order: 1,
+    isDefault: false,
+  },
+  {
+    name: 'Resolved',
+    code: 'RESOLVED',
+    color: '#22C55E', // Green
+    icon: 'check-circle',
+    order: 2,
+    isDefault: false,
+  },
+];
 ```
 
-**Initialization Standards:**
-- **Default Mode**: Always start in single date mode
-- **Default Date**: Initialize with current date
-- **Mode Persistence**: Maintain user's mode selection during session
-- **Clear State**: Clear range when switching to single date mode
+#### Severity Configuration
+**Purpose:** Standardized severity levels across the application
 
-### PPE Configuration Environment
+**Severity Enum and Colors:**
+```typescript
+enum Severity {
+  NOT_SET = 'NOT_SET',
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  CRITICAL = 'CRITICAL'
+}
 
-#### Team PPE Configuration Pattern
-**Purpose:** Environment-agnostic team PPE setup
+const SeverityColors: Record<string, string> = {
+  'LOW': '#FBBF24', // amber-500
+  'MEDIUM': '#F97316', // orange-500
+  'HIGH': '#EF4444', // red-500
+  'CRITICAL': '#8B5CF6', // purple-500
+  'NOT_SET': '#6B7280', // gray-500
+};
+```
 
-**Configuration Requirements:**
-- **Active PPE Items**: Team-specific list of monitored PPE types
-- **Color Consistency**: Use centralized color constants
-- **Dynamic Updates**: Support real-time configuration changes
-- **Tenant Awareness**: Respect tenant-specific PPE requirements
+### Tenant Configuration Environment
 
-**Database Integration:**
-- **Team PPE Relationships**: Proper foreign key relationships
-- **Active Status Tracking**: Boolean flags for enabled/disabled items
-- **Audit Trail**: Track configuration changes over time
+#### Feature Configuration Matrix
+**Purpose:** Define available features per tenant type
+
+**Configuration Structure:**
+```typescript
+export const TENANT_FEATURES: TenantFeatureMap = {
+  PPE: [
+    'dashboard',
+    'live-monitoring',
+    'analytics',
+    'reports',
+    'configure-ppe',
+    'alerts',
+    'devices'
+  ],
+  VisualInspection: [
+    'inventory',
+    'pos',
+    'customers',
+    'dashboard',
+    'devices'
+  ],
+  Farm: [
+    'dashboard',
+    'records',
+    'alerts',
+    'live-monitoring',
+    'configure-livestock',
+    'vendors', // Can be disabled dynamically
+    'devices'
+  ],
+  DEFAULT: [
+    'dashboard',
+    'devices'
+  ],
+};
+```
+
+#### Dynamic Settings Configuration
+**Purpose:** Runtime feature modification based on team settings
+
+**Settings Integration:**
+- **Vendor Settings**: Enable/disable vendor management for Farm tenants
+- **Herd Management**: Additional livestock management features
+- **PPE Configuration**: Team-specific PPE item activation
+- **Compliance Statuses**: Custom status workflows per team
 
 ---
 
 ## Page 10: Testing & Quality Assurance Definitions
 
-### Date Range Testing Patterns
+### Alert System Testing Patterns
 
 #### Component Testing Standards
-**Purpose:** Comprehensive testing approach for date range functionality
+**Purpose:** Comprehensive testing for alert management components
 
 **Test Coverage Requirements:**
-- **Mode Switching**: Test toggle between single date and range modes
-- **Date Validation**: Test invalid date range scenarios
-- **API Integration**: Test proper parameter passing to backend APIs
-- **Edge Cases**: Test month/year boundary conditions
+- **Filter Combinations**: Test all filter combinations and interactions
+- **Status Tab Navigation**: Validate tab switching and count accuracy
+- **Real-Time Updates**: Test SWR refresh and data consistency
+- **Tenant Adaptation**: Verify tenant-specific behavior
 
 **Mock Data Patterns:**
 ```typescript
-// Standard test data structure
+const mockAlert: Alert = {
+  id: 'alert-1',
+  workerId: 'worker-123',
+  timestamp: new Date('2024-01-15T10:30:00Z'),
+  zone: 'Zone A',
+  location: 'Facility 1',
+  violations: ['Hard Hat', 'Safety Vest'],
+  severity: 'HIGH',
+  status: {
+    id: 'status-1',
+    name: 'Pending',
+    code: 'PENDING',
+    color: '#F59E0B',
+    icon: 'clock',
+  },
+  comments: [],
+};
+
+const mockComplianceStats = {
+  _statusCounts: {
+    'status-1': 5,
+    'status-2': 3,
+  },
+  _totalAlerts: 8,
+};
+```
+
+#### API Testing Standards
+**Purpose:** Validate alert API endpoints and data integrity
+
+**Test Scenarios:**
+- **Pagination Testing**: Verify limit/offset behavior
+- **Filter Validation**: Test all filter parameter combinations
+- **Status Updates**: Validate status change workflows
+- **Permission Testing**: Ensure proper access control
+
+#### Integration Testing Patterns
+**Purpose:** Test complete alert management workflows
+
+**Workflow Testing:**
+- **Alert Creation to Resolution**: Full lifecycle testing
+- **Filter Application**: End-to-end filtering validation
+- **Status Management**: Complete status change workflows
+- **Real-Time Updates**: Multi-user concurrent access testing
+
+### Tenant Access Testing
+
+#### Feature Access Testing
+**Purpose:** Validate tenant-specific feature access control
+
+**Test Categories:**
+- **Static Feature Access**: Test base tenant feature availability
+- **Dynamic Feature Control**: Test runtime feature enabling/disabling
+- **Route Protection**: Validate HOC and server-side protection
+- **Conditional Rendering**: Test TenantFeature component behavior
+
+#### Settings Integration Testing
+**Purpose:** Test dynamic feature control based on team settings
+
+**Integration Points:**
+- **Vendor Settings**: Test Farm tenant vendor feature control
+- **Herd Management**: Test additional livestock features
+- **Cache Invalidation**: Test access control cache updates
+- **Error Handling**: Test network failures and recovery
+
+### Calendar Component Testing
+
+#### Date Range Testing Standards
+**Purpose:** Comprehensive testing for calendar functionality
+
+**Test Scenarios:**
+- **Mode Switching**: Single date to range mode transitions
+- **Range Selection**: Two-click range selection workflow
+- **Date Validation**: Invalid date and range combinations
+- **Visual States**: Proper highlighting and feedback
+- **Edge Cases**: Month boundaries and leap year handling
+
+**Mock Date Patterns:**
+```typescript
 const mockDateRange = {
   startDate: new Date('2024-01-01'),
   endDate: new Date('2024-01-31')
 };
 
-const mockTrendData = [
-  {
-    week: 'Jan 1-7',
-    date: '2024-01-01',
-    startDate: '2024-01-01',
-    endDate: '2024-01-07',
-    hardhat: 5,
-    safetyvest: 3
-  }
-];
+const mockCalendarProps = {
+  selectedDate: new Date('2024-01-15'),
+  onDateChange: jest.fn(),
+  formatDateForDisplay: (date) => format(date, 'MMM dd, yyyy'),
+  enableRangeSelection: true,
+};
 ```
 
-### PPE Component Testing Standards
+---
 
-#### Team Configuration Testing
-**Purpose:** Ensure PPE components work correctly with different team configurations
+## Missing Implementation Requirements
 
-**Test Scenarios:**
-- **Different PPE Sets**: Test components with varying numbers of active PPE items
-- **Color Consistency**: Verify badge and chart colors match
-- **Zero State Handling**: Test display when no violations exist
-- **Dynamic Updates**: Test real-time configuration changes
+### Required New Files
 
-#### Visual Consistency Testing
-**Purpose:** Ensure consistent PPE representation across components
+#### 1. Centralized Constants File
+**Location:** `/constants/ppe.ts`
+**Purpose:** Centralize all PPE-related constants referenced throughout the codebase
 
-**Validation Points:**
-- **Icon Mapping**: Verify correct icons for all PPE types
-- **Color Synchronization**: Confirm badge and chart color matching
-- **Layout Adaptation**: Test responsive behavior with different PPE counts
-- **Accessibility**: Ensure proper contrast ratios for all color combinations
+#### 2. Common Types File
+**Location:** `/types/common.ts`
+**Purpose:** Centralize shared interfaces and types
 
-### API Testing Patterns
+#### 3. Alert Status API Endpoints
+**Location:** `/pages/api/teams/[slug]/compliance-statuses/`
+**Purpose:** CRUD operations for team compliance statuses
 
-#### Date Range API Testing
-**Purpose:** Comprehensive testing for date-aware API endpoints
+### Required Interface Standardization
 
-**Test Categories:**
-- **Parameter Validation**: Test various date parameter combinations
-- **Data Filtering**: Verify correct data filtering by date ranges
-- **Performance Testing**: Test response times for large date ranges
-- **Error Handling**: Test invalid date parameter scenarios
+#### 1. Zone Interface Centralization
+**Issue:** Zone interfaces are defined inconsistently across components
+**Solution:** Create centralized Zone and Location interfaces in `/types/common.ts`
 
-**Standard Test Cases:**
-```typescript
-// Test single date parameter
-GET /api/teams/test-team/trends?date=2024-01-15
+#### 2. PPE Constants Centralization
+**Issue:** PPE mappings and colors are defined inline in multiple files
+**Solution:** Create `/constants/ppe.ts` with all PPE-related constants
 
-// Test date range parameters  
-GET /api/teams/test-team/trends?startDate=2024-01-01&endDate=2024-01-31
+#### 3. Alert Comment Interface
+**Issue:** Comment structure is defined inline
+**Solution:** Add to centralized Alert interface definition
 
-// Test backward compatibility
-GET /api/teams/test-team/compliance-data?date=2024-01-15
-GET /api/teams/test-team/compliance-data?startDate=2024-01-01&endDate=2024-01-31
-```
+### Architecture Improvements
 
-#### PPE Data Testing
-**Purpose:** Validate PPE-specific data handling and team configuration
+#### 1. Error Boundary Integration
+**Purpose:** Consistent error handling across alert management
+**Implementation:** Add error boundaries to main alert components
 
-**Validation Requirements:**
-- **Team PPE Filtering**: Ensure only team's active PPE items are returned
-- **Color Data Integrity**: Verify color constants are properly applied
-- **Violation Statistics**: Test accurate violation counting and categorization
-- **Real-Time Updates**: Test data refresh patterns and consistency
+#### 2. Loading State Standardization
+**Purpose:** Consistent loading indicators
+**Implementation:** Standardize loading component usage
+
+#### 3. Cache Management Strategy
+**Purpose:** Optimize performance for real-time updates
+**Implementation:** Enhance SWR configuration and cache invalidation
