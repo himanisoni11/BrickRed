@@ -431,14 +431,84 @@ const Devices: React.FC = () => {
         </div>
 
         {devices.length === 0 ? (
-          <div className="bg-surfaceColor p-8 rounded-lg shadow-sm text-center border border-borderColor">
-            <h2 className="text-xl font-medium mb-4">No devices found</h2>
-            <p className="text-textColor mb-6">
-              Start by adding your first device to monitor your equipment.
-            </p>
-            <Link href={`/teams/${slug}/devices/new`} passHref>
-              <ButtonFromTheme>Add Your First Device</ButtonFromTheme>
-            </Link>
+          <div className="bg-white dark:bg-surfaceColor rounded-[20px] border border-borderColor overflow-hidden">
+            {/* Keep the table header with dropdown even when no devices */}
+            <div className="relative flex flex-col sm:flex-row justify-between items-center p-4 bg-white dark:bg-backgroundColor overflow-visible z-[9999]">
+              <div className="mb-2 sm:mb-0 text-center sm:text-left">
+                <h2 className="text-md text-headerColor font-normal">
+                  {getFilterDisplayText()}
+                </h2>
+              </div>
+              <div className="relative z-10">{tableDropDown}</div>
+            </div>
+            
+            {/* Beautiful empty state */}
+            <div className="flex flex-col items-center justify-center py-16 px-8">
+              <div className="text-center max-w-md mx-auto">
+                {/* Icon */}
+                <div className="w-24 h-24 mx-auto mb-6 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center">
+                  <svg
+                    className="w-12 h-12 text-gray-400 dark:text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
+                  </svg>
+                </div>
+                
+                {/* Title and description */}
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
+                  {locationFilter === 'All' && zoneFilter === 'All' 
+                    ? 'No devices found'
+                    : `No devices in ${getFilterDisplayText()}`
+                  }
+                </h3>
+                
+                <p className="text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">
+                  {locationFilter === 'All' && zoneFilter === 'All' 
+                    ? 'Start by adding your first device to monitor your equipment across all locations.'
+                    : `There are no devices in the selected ${zoneFilter !== 'All' ? 'zone' : 'location'}. Try selecting a different ${zoneFilter !== 'All' ? 'zone' : 'location'} or add a new device.`
+                  }
+                </p>
+                
+                {/* Action buttons */}
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Link href={`/teams/${slug}/devices/new`} passHref>
+                    <ButtonFromTheme className="inline-flex items-center px-4 py-2 text-sm font-medium">
+                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      </svg>
+                      Add Device
+                    </ButtonFromTheme>
+                  </Link>
+                  
+                  {(locationFilter !== 'All' || zoneFilter !== 'All') && (
+                    <ButtonFromTheme
+                      outline={true}
+                      onClick={() => {
+                        handleFilterChange('All', 'All');
+                        setShowFilterDropdown(false);
+                      }}
+                      className="inline-flex items-center px-4 py-2 text-sm font-medium"
+                    >
+                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                      </svg>
+                      View All Devices
+                    </ButtonFromTheme>
+                  )}
+                </div>
+                
+                
+              </div>
+            </div>
           </div>
         ) : (
           <>

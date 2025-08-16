@@ -19,17 +19,42 @@ export default async function handler(
     const teamMember = await throwIfNoTeamAccess(req, res);
     const slug = req.query.slug as string;
     
-    // Process date parameter
+    // Process date parameters (single date or date range)
     const dateParam = req.query.date as string;
-    let filterDate: Date | undefined;
+    const startDateParam = req.query.startDate as string;
+    const endDateParam = req.query.endDate as string;
     
-    if (dateParam) {
-      filterDate = new Date(dateParam);
+    let dateFilter: any = {};
+    
+    if (startDateParam && endDateParam) {
+      // Date range mode
+      const startDate = new Date(startDateParam);
+      const endDate = new Date(endDateParam);
       
-      // Check if date is valid
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        return res.status(400).json({ error: { message: 'Invalid date range format' } });
+      }
+      
+      dateFilter = {
+        timestamp: {
+          gte: new Date(startDate.setHours(0, 0, 0, 0)),
+          lte: new Date(endDate.setHours(23, 59, 59, 999)),
+        }
+      };
+    } else if (dateParam) {
+      // Single date mode
+      const filterDate = new Date(dateParam);
+      
       if (isNaN(filterDate.getTime())) {
         return res.status(400).json({ error: { message: 'Invalid date format' } });
       }
+      
+      dateFilter = {
+        timestamp: {
+          gte: new Date(filterDate.setHours(0, 0, 0, 0)),
+          lt: new Date(filterDate.setHours(23, 59, 59, 999)),
+        }
+      };
     }
 
     // Get team info with active PPE items
@@ -46,16 +71,6 @@ export default async function handler(
     if (!team) {
       return res.status(404).json({ error: { message: 'Team not found' } });
     }
-
-    // Prepare date filter for compliance records
-    const dateFilter = filterDate 
-      ? {
-          timestamp: {
-            gte: new Date(filterDate.setHours(0, 0, 0, 0)),
-            lt: new Date(filterDate.setHours(23, 59, 59, 999)),
-          }
-        } 
-      : {};
 
     // Get compliance data filtered by date
     const complianceRecords = await prisma.pPECompliance.findMany({

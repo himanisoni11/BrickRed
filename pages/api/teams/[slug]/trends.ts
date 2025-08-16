@@ -7,13 +7,19 @@ import {
   endOfMonth,
   eachWeekOfInterval,
   endOfWeek,
+  startOfWeek,
+  eachDayOfInterval,
+  startOfDay,
+  endOfDay,
 } from 'date-fns';
 import { PPE_COMPLIANCE_MAP } from '../../../../constants/ppe';
 
 export interface TrendDataPoint {
   week: string;
   date: string;
-  [key: string]: string | number; // Allow dynamic PPE type keys
+  startDate?: string;
+  endDate?: string;
+  [key: string]: string | number | undefined;
 }
 
 export default async function handler(
@@ -28,11 +34,49 @@ export default async function handler(
 
     // Authenticate request
     const teamMember = await throwIfNoTeamAccess(req, res);
-    const { slug, period = 'week', date } = req.query;
+    const { 
+      slug, 
+      period = 'week', 
+      date,
+      startDate: startDateParam,
+      endDate: endDateParam 
+    } = req.query;
 
-    // Determine target date - use selected date or default to current date
-    const selectedDate = date ? new Date(date as string) : new Date();
-    const targetMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+    let rangeStart: Date;
+    let rangeEnd: Date;
+
+    // Handle date range parameters properly
+    if (startDateParam && endDateParam) {
+      // Date range mode - use exact dates provided
+      rangeStart = startOfDay(new Date(startDateParam as string));
+      rangeEnd = endOfDay(new Date(endDateParam as string));
+      
+      if (isNaN(rangeStart.getTime()) || isNaN(rangeEnd.getTime())) {
+        return res.status(400).json({ error: 'Invalid date range format' });
+      }
+    } else if (date) {
+      // Single date mode - show data around that date
+      const selectedDate = new Date(date as string);
+      
+      if (isNaN(selectedDate.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+      
+      if (period === 'month') {
+        // Show 6 months around the selected date
+        rangeStart = startOfMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth() - 3, 1));
+        rangeEnd = endOfMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 3, 1));
+      } else {
+        // Show the month containing the selected date
+        rangeStart = startOfMonth(selectedDate);
+        rangeEnd = endOfMonth(selectedDate);
+      }
+    } else {
+      // Default: current month
+      const today = new Date();
+      rangeStart = startOfMonth(today);
+      rangeEnd = endOfMonth(today);
+    }
 
     // Get team and active PPE items
     const team = await prisma.team.findUnique({
@@ -58,7 +102,7 @@ export default async function handler(
       }
     });
 
-    // Get compliance records filtered by the selected month
+    // Get compliance records filtered by the exact date range
     const complianceRecords = await prisma.pPECompliance.findMany({
       where: {
         filterDevice: {
@@ -73,8 +117,8 @@ export default async function handler(
           },
         },
         timestamp: { 
-          gte: startOfMonth(targetMonth),
-          lte: endOfMonth(targetMonth),
+          gte: rangeStart,
+          lte: rangeEnd,
         },
       },
       select: {
@@ -83,51 +127,106 @@ export default async function handler(
       },
     });
 
+    console.log(`Date range: ${rangeStart.toISOString()} to ${rangeEnd.toISOString()}`);
     console.log('Compliance records found:', complianceRecords.length);
-    if (complianceRecords.length > 0) {
-      console.log('Sample compliance record:', complianceRecords[0].compliances);
+
+    // Generate time periods based on the actual date range
+    let periods: Array<{
+      start: Date;
+      end: Date;
+      label: string;
+    }> = [];
+
+    if (period === 'month') {
+      // Monthly periods within the range
+      const months = eachDayOfInterval({ start: rangeStart, end: rangeEnd })
+        .filter((date, index, array) => {
+          // Get first day of each month in the range
+          return date.getDate() === 1 || (index === 0) || (index === array.length - 1);
+        });
+
+      months.forEach((monthStart, index) => {
+        const monthEnd = index === months.length - 1 ? rangeEnd : endOfMonth(monthStart);
+        periods.push({
+          start: monthStart,
+          end: monthEnd,
+          label: format(monthStart, 'MMM yyyy'),
+        });
+      });
+    } else {
+      // Weekly periods within the exact range - create consistent 7-day periods
+      const totalDays = Math.ceil((rangeEnd.getTime() - rangeStart.getTime()) / (1000 * 60 * 60 * 24));
+      const weekCount = Math.ceil(totalDays / 7);
+
+      periods = Array.from({ length: weekCount }, (_, index) => {
+        const weekStart = new Date(rangeStart);
+        weekStart.setDate(weekStart.getDate() + (index * 7));
+        
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        
+        // Clamp to the actual range
+        const clampedStart = weekStart < rangeStart ? rangeStart : weekStart;
+        const clampedEnd = weekEnd > rangeEnd ? rangeEnd : weekEnd;
+        
+        // Create consistent labels based on date range
+        let label: string;
+        if (clampedStart.getTime() === clampedEnd.getTime()) {
+          // Single day
+          label = format(clampedStart, 'MMM d');
+        } else if (clampedStart.getMonth() === clampedEnd.getMonth()) {
+          // Same month: "Aug 1-7"
+          label = `${format(clampedStart, 'MMM d')}-${format(clampedEnd, 'd')}`;
+        } else if (clampedStart.getFullYear() === clampedEnd.getFullYear()) {
+          // Different months, same year: "Jul 29 - Aug 4"
+          label = `${format(clampedStart, 'MMM d')} - ${format(clampedEnd, 'MMM d')}`;
+        } else {
+          // Different years: "Dec 26, 23 - Jan 1, 24"
+          label = `${format(clampedStart, 'MMM d, yy')} - ${format(clampedEnd, 'MMM d, yy')}`;
+        }
+
+        return {
+          start: clampedStart,
+          end: clampedEnd,
+          label,
+        };
+      });
     }
 
-    // Always show weeks of the selected month
-    const monthStart = startOfMonth(targetMonth);
-    const monthEnd = endOfMonth(targetMonth);
-    
-    const weeks = eachWeekOfInterval({
-      start: monthStart,
-      end: monthEnd,
-    });
-
-    let trendData: TrendDataPoint[] = weeks.map((weekStart, index) => {
-      const weekEnd = endOfWeek(weekStart);
-      const clampedWeekEnd = weekEnd > monthEnd ? monthEnd : weekEnd;
-
-      const weekRecords = complianceRecords.filter((record) => {
+    // Generate trend data for each period
+    const trendData: TrendDataPoint[] = periods.map((periodInfo, index) => {
+      const periodRecords = complianceRecords.filter((record) => {
         const recordDate = new Date(record.timestamp);
-        return recordDate >= weekStart && recordDate <= clampedWeekEnd;
+        return recordDate >= periodInfo.start && recordDate <= periodInfo.end;
       });
 
       const dataPoint: TrendDataPoint = {
-        week: `Week ${index + 1}`,
-        date: format(weekStart, 'yyyy-MM-dd'),
+        week: periodInfo.label,
+        date: format(periodInfo.start, 'yyyy-MM-dd'),
+        startDate: format(periodInfo.start, 'yyyy-MM-dd'),
+        endDate: format(periodInfo.end, 'yyyy-MM-dd'),
       };
 
       // Count violations for each active PPE item type
       for (const [complianceField, itemName] of activePPEItems.entries()) {
-        const shortName = itemName.toLowerCase();
+        // Use lowercase item name to ensure consistency
+        const keyName = itemName.toLowerCase().replace(/[^a-z0-9]/g, ''); // Remove special characters
         let violations = 0;
 
-        weekRecords.forEach((record) => {
+        periodRecords.forEach((record) => {
           const compliances = record.compliances as Record<string, string>;
           if (compliances[complianceField] === 'No') {
             violations++;
           }
         });
 
-        dataPoint[shortName] = violations;
+        dataPoint[keyName] = violations;
       }
 
       return dataPoint;
     });
+
+    console.log('Final trend data sample:', trendData[0]); // Debug log
 
     return res.status(200).json(trendData);
   } catch (error) {
@@ -135,4 +234,3 @@ export default async function handler(
     res.status(500).json({ error: 'Failed to fetch trend data' });
   }
 }
-       
