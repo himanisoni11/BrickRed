@@ -1,7 +1,7 @@
 import fetcher from '@/lib/fetcher';
 import { DeviceData } from 'hooks/useZoneDevice';
 
-// Update the Zone interface to match the Prisma schema
+// Update the Zone interface to match the actual data structure
 export interface Zone {
   id: string;
   name: string;
@@ -10,6 +10,9 @@ export interface Zone {
   createdAt: string;
   updatedAt: string;
   devices?: DeviceData[];
+  locationName?: string | null; // Allow null values
+  deviceCount?: number;
+  pastures?: any[]; // Add this property for Farm tenants
 }
 
 export const getDevicesByZone = async (

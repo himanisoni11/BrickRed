@@ -17,12 +17,14 @@ interface Device {
 interface DeviceTableProps {
   devices: Device[];
   onEditDevice?: (id: string) => void;
-  onDeleteDevice?: (id: string) => void;
+  onDeleteDevice?: (id: string, event?: React.MouseEvent) => void; // Updated to accept event
   onViewDevice?: (device: Device) => void;
   totalRecords: number;
   currentPage: number;
   recordsPerPage: number;
   onPageChange: (page: number) => void;
+  showDeleteAction?: boolean; // New prop to control delete button visibility
+  isAccessible?: boolean; // New prop for access control
 }
 
 const DeviceTable: React.FC<DeviceTableProps> = ({
@@ -34,6 +36,8 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
   currentPage,
   recordsPerPage,
   onPageChange,
+  showDeleteAction = true,
+  isAccessible = true,
 }) => {
   const cols = [
     'Device Name',
@@ -45,6 +49,14 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
   ];
 
   const totalPages = Math.ceil(totalRecords / recordsPerPage);
+
+  // Add debug logging
+  console.log('DeviceTable props:', {
+    showDeleteAction,
+    isAccessible,
+    devicesLength: devices.length,
+    shouldShowDelete: showDeleteAction && isAccessible
+  });
 
   const body = devices.map((device: Device) => ({
     id: device.id,
@@ -77,6 +89,7 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
         text: device.model || 'N/A',
       },
       {
+        wrap: false,
         actions: [
           {
             text: 'View Live Feed',
@@ -92,16 +105,13 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
                 },
               ]
             : []),
-          ...(onDeleteDevice
-            ? [
-                {
-                  text: 'Delete Device',
-                  icon: <MdDeleteOutline className="text-[#606060] dark:text-textColor text-l ml-1" />,
-                  onClick: () => onDeleteDevice(device.id),
-                  destructive: true,
-                },
-              ]
-            : []),
+          {
+            text: 'Delete Device',
+            icon: <MdDeleteOutline className="text-lg" />,
+            destructive: true,
+            onClick: (event?: React.MouseEvent) => onDeleteDevice && onDeleteDevice(device.id, event),
+            // Don't set condition here - let the Table component handle it via actionConditions
+          },
         ],
       },
     ],
@@ -113,7 +123,14 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
         <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
           <div className="p-0">
             {devices.length > 0 ? (
-              <Table cols={cols} body={body} showDropdown={false} />
+              <Table 
+                cols={cols} 
+                body={body} 
+                showDropdown={false}
+                actionConditions={{
+                  'Delete Device': showDeleteAction && isAccessible
+                }}
+              />
             ) : (
               <div className="flex flex-col items-center justify-center py-12">
                 <div className="text-center">

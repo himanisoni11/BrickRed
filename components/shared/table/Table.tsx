@@ -5,7 +5,7 @@ import ButtonFromTheme from '../ButtonFromTheme';
 
 const tableWrapperClass =
   'relative bg-backgroundColor rounded-[20px] border border-borderColor opacity-100 custom-table-scrollbar';
-const tableClass = 'w-full text-left text-sm text-gray-500 dark:text-textColor';
+const tableClass = 'w-full text-left text-sm text-gray-500 dark:text-textColor table-fixed';
 
 export const Table = ({
   heading,
@@ -17,6 +17,7 @@ export const Table = ({
   currentPage: externalCurrentPage, // Accept current page from parent
   showDropdown = true,
   customDropdown = null,
+  actionConditions = {}, // New: conditions for actions
 }: {
   heading?: string | ReactNode;
   cols: string[];
@@ -27,6 +28,7 @@ export const Table = ({
   currentPage?: number; // New prop to control pagination from outside
   showDropdown?: boolean;
   customDropdown?: ReactNode;
+  actionConditions?: Record<string, boolean>; // New: action visibility conditions
 }) => {
   // Use external current page if provided, otherwise manage internally
   const [internalCurrentPage, setInternalCurrentPage] = useState(1);
@@ -43,6 +45,29 @@ export const Table = ({
       onPageChange(newPage);
     }
   };
+
+  // Process body to apply action conditions
+  const processedBody = body.map(row => ({
+    ...row,
+    cells: row.cells.map(cell => {
+      if (cell.actions) {
+        const processedActions = cell.actions.map(action => {
+          const conditionResult = actionConditions[action.text] !== false && action.condition !== false;
+          
+          return {
+            ...action,
+            condition: conditionResult
+          };
+        });
+        
+        return {
+          ...cell,
+          actions: processedActions
+        };
+      }
+      return cell;
+    })
+  }));
 
   return (
     /* eslint-disable i18next/no-literal-string */
@@ -91,10 +116,10 @@ export const Table = ({
           )}
         </div>
       )}
-      <div className="w-full custom-table-scrollbar">
-        <table className={tableClass}>
+      <div className="w-full custom-table-scrollbar overflow-hidden">
+        <table className={tableClass} style={{ tableLayout: "fixed", width: "100%" }}>
           <TableHeader cols={cols} />
-          <TableBody cols={cols} body={body} noMoreResults={noMoreResults} />
+          <TableBody cols={cols} body={processedBody} noMoreResults={noMoreResults} />
         </table>
       </div>
       {onPageChange && totalPages && totalPages > 1 && (

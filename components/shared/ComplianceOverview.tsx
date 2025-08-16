@@ -14,6 +14,7 @@ import { MdSafetyDivider } from 'react-icons/md';
 import DashboardCard from './DashboardCard';
 import DashboardSection from '../shared/DashboardSection';
 import { useComplianceTotalCount } from 'hooks/useComplianceData';
+import { DateRange } from './calendar';
 import { useRouter } from 'next/router';
 import type { ComplianceData, ComplianceCard } from '../../types/compliance';
 
@@ -22,7 +23,8 @@ interface ComplianceOverviewProps {
   isLoading: boolean;
   primaryColor: string;
   teamSlug?: string;
-  selectedDate: Date;
+  selectedDate?: Date;
+  selectedDateRange?: DateRange;
 }
 
 const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
@@ -31,15 +33,16 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
   primaryColor,
   teamSlug: propTeamSlug,
   selectedDate,
+  selectedDateRange,
 }) => {
   // Get team slug from props or router
   const router = useRouter();
   const routeTeamSlug = router.query.slug as string;
   const teamSlug = propTeamSlug || routeTeamSlug;
 
-  // Use the hook to fetch total compliances count with selected date
+  // Use the hook to fetch total compliances count with selected date or range
   const { data: complianceCountData, isLoading: countLoading } =
-    useComplianceTotalCount(teamSlug, selectedDate);
+    useComplianceTotalCount(teamSlug, selectedDate, selectedDateRange);
 
   // Get the total compliances count from the API or use fallback
   const totalCompliances = complianceCountData?.count || 0;

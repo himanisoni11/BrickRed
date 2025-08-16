@@ -19,18 +19,19 @@ import { GetServerSidePropsContext } from 'next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import type { NextPageWithLayout } from 'types';
 import DeleteModal from '@/components/shared/DeleteModal';
+import { Zone } from 'services/zoneService';
 
 // Define Zone type similar to the one in zoneService
-interface Zone {
-  id: string;
-  name: string;
-  description?: string | null;
-  locationId: string;
-  createdAt: string;
-  updatedAt: string;
-  devices?: any[];
-  locationName?: string;
-}
+// interface Zone {
+//   id: string;
+//   name: string;
+//   description?: string | null;
+//   locationId: string;
+//   createdAt: string;
+//   updatedAt: string;
+//   devices?: any[];
+//   locationName?: string;
+// }
 
 const AllZones: NextPageWithLayout = () => {
   const router = useRouter();
@@ -65,6 +66,11 @@ const AllZones: NextPageWithLayout = () => {
   // Simplified deletion modal state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [zoneToDelete, setZoneToDelete] = useState<Zone | null>(null);
+  // Anchor for tooltip-like popover
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+
+  // Local zones state to avoid full page reload and enable animated refresh
+  const [zonesState, setZonesState] = useState<Zone[]>([]);
 
   const { canAccess } = useCanAccess();
   const isAccessible = canAccess('location', ['update']);
@@ -78,6 +84,11 @@ const AllZones: NextPageWithLayout = () => {
     }
   }, [locations, selectedLocationId]);
 
+  useEffect(() => {
+    // Sync local state whenever hook data changes (initial load / server updates)
+    setZonesState(zones || []);
+  }, [zones]);
+
   const handleAddZone = () => {
     // Navigate to the new zone page
     router.push(`/teams/${slug}/zones/new`);
@@ -88,8 +99,19 @@ const AllZones: NextPageWithLayout = () => {
     router.push(`/teams/${slug}/zones/${zone.id}/edit`);
   };
 
-  const handleDeleteZone = async (zone: Zone) => {
+  // Accept optional event or DOMRect from the delete button to anchor the popover
+  const handleDeleteZone = async (zone: Zone, evtOrRect?: MouseEvent | React.MouseEvent | DOMRect | null) => {
     setZoneToDelete(zone);
+    // Derive the rect if a mouse event is provided
+    if (evtOrRect && !(evtOrRect as any).toJSON && 'target' in (evtOrRect as any)) {
+      const el = (evtOrRect as React.MouseEvent).currentTarget as HTMLElement | null;
+      const rect = el ? el.getBoundingClientRect() : null;
+      setAnchorRect(rect);
+    } else if (evtOrRect instanceof DOMRect) {
+      setAnchorRect(evtOrRect);
+    } else {
+      setAnchorRect(null);
+    }
     setShowDeleteModal(true);
   };
 
@@ -107,10 +129,13 @@ const AllZones: NextPageWithLayout = () => {
 
       if (response.ok) {
         console.log('Zone deleted successfully');
+
+        // Update local list instead of full reload
+        setZonesState((prev) => prev.filter((z) => z.id !== zoneToDelete.id));
+
         setShowDeleteModal(false);
         setZoneToDelete(null);
-        // Force page refresh to update the zones list
-        router.reload();
+        setAnchorRect(null);
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error?.message || 'Failed to delete zone');
@@ -125,6 +150,7 @@ const AllZones: NextPageWithLayout = () => {
   const handleCancelDelete = () => {
     setShowDeleteModal(false);
     setZoneToDelete(null);
+    setAnchorRect(null);
   };
 
   const navigateToDevices = (zone: Zone) => {
@@ -146,7 +172,7 @@ const AllZones: NextPageWithLayout = () => {
     }
   };
 
-  const filteredZones = zones.filter((zone) => {
+  const filteredZones = zonesState.filter((zone) => {
     const matchesSearch =
       zone.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (zone.description &&
@@ -202,7 +228,9 @@ const AllZones: NextPageWithLayout = () => {
     </div>
   );
 
-  // Move all table logic to ZoneViewSection
+  // Example condition - you can modify this based on your requirements
+  const shouldShowDeleteAction = isAccessible && filteredZones && filteredZones.length > 0;
+
   return (
     <WithLoadingAndError
       isLoading={isLocationsLoading || isZonesLoading || isTenantLoading}
@@ -219,6 +247,8 @@ const AllZones: NextPageWithLayout = () => {
         getLocationTypeName={getLocationTypeName}
         customLocationDropdown={customLocationDropdown}
         teamSlug={slug as string}
+        tenantType={tenantType} // Pass tenant type
+        showDeleteAction={shouldShowDeleteAction}
         onAddZone={handleAddZone}
         onEditZone={handleEditZone}
         onDeleteZone={handleDeleteZone}
@@ -234,11 +264,15 @@ const AllZones: NextPageWithLayout = () => {
         onClose={handleCancelDelete}
         onConfirm={handleConfirmDelete}
         title="Delete Zone"
-        description={`Are you sure you want to delete the zone "${zoneToDelete?.name}"? This action cannot be undone.`}
+        description={`Are you sure you want to delete "${zoneToDelete?.name}"? This action cannot be undone and will permanently remove all associated data.`}
         resourceName={zoneToDelete?.name || ''}
         isDeleting={isDeleting}
         confirmText="Delete Zone"
-        allowTypedConfirmation={true}
+        allowTypedConfirmation={false}
+        variant="popover"
+        anchorRect={anchorRect}
+        offset={12}
+        backdrop="transparent"
       />
     </WithLoadingAndError>
   );
@@ -255,3 +289,4 @@ export async function getServerSideProps({
 }
 
 export default AllZones;
+
