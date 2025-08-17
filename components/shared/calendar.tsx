@@ -25,7 +25,9 @@ interface CalendarProps {
   formatDateForDisplay: (date: Date | DateRange) => string;
   backgroundColor?: string;
   textColor?: string;
-  enableRangeSelection?: boolean; // New prop to enable range selection
+  enableRangeSelection?: boolean; // When true, forces range mode
+  showButton?: boolean; // New prop to control button display, defaults to true
+  dropdownPosition?: 'left' | 'right'; // Control dropdown positioning
 }
 
 const Calendar: React.FC<CalendarProps> = ({
@@ -37,12 +39,18 @@ const Calendar: React.FC<CalendarProps> = ({
   backgroundColor,
   textColor,
   enableRangeSelection = false,
+  showButton = true, // Default to true for backward compatibility
+  dropdownPosition = 'left', // Default to left positioning
 }) => {
   const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
-  const [isRangeMode, setIsRangeMode] = useState(false); // Always start with single date mode
+  // Only force range mode when enableRangeSelection is true, otherwise allow toggle
+  const [isRangeMode, setIsRangeMode] = useState(enableRangeSelection || false);
   const [tempRangeStart, setTempRangeStart] = useState<Date | null>(null);
   const [viewedMonth, setViewedMonth] = useState(() => {
-    // Always initialize with current date or selectedDate
+    // Initialize with current date or selectedDate/selectedDateRange
+    if (isRangeMode && selectedDateRange) {
+      return new Date(selectedDateRange.startDate);
+    }
     return selectedDate ? new Date(selectedDate) : new Date();
   });
   
@@ -143,17 +151,24 @@ const Calendar: React.FC<CalendarProps> = ({
           onDateRangeChange({ startDate, endDate });
         }
         setTempRangeStart(null);
-        setIsDatePickerVisible(false);
+        if (showButton) {
+          setIsDatePickerVisible(false);
+        }
       }
     } else {
       if (onDateChange) {
         onDateChange(date);
       }
-      setIsDatePickerVisible(false);
+      if (showButton) {
+        setIsDatePickerVisible(false);
+      }
     }
   };
 
   const handleModeToggle = () => {
+    // Don't allow mode toggle if enableRangeSelection is true
+    if (enableRangeSelection) return;
+    
     setIsRangeMode(!isRangeMode);
     setTempRangeStart(null);
     
@@ -174,9 +189,13 @@ const Calendar: React.FC<CalendarProps> = ({
     if (isRangeMode && selectedDateRange) {
       return formatDateForDisplay(selectedDateRange);
     }
-    // Always show selectedDate or today if no date is selected
-    const dateToDisplay = selectedDate || new Date();
-    return formatDateForDisplay(dateToDisplay);
+    // Always show selectedDate or today if no date is selected and not in forced range mode
+    if (!enableRangeSelection) {
+      const dateToDisplay = selectedDate || new Date();
+      return formatDateForDisplay(dateToDisplay);
+    }
+    // For forced range mode without selection, show today's date
+    return formatDateForDisplay(new Date());
   };
 
   useEffect(() => {
@@ -189,11 +208,18 @@ const Calendar: React.FC<CalendarProps> = ({
         setTempRangeStart(null);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
+    
+    // Only add event listener if showButton is true
+    if (showButton) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      if (showButton) {
+        document.removeEventListener('mousedown', handleClickOutside);
+      }
     };
-  }, []);
+  }, [showButton]);
 
   const calendarDays = generateCalendarDays(viewedMonth);
   const monthYearDisplay = viewedMonth.toLocaleString('en-US', {
@@ -235,121 +261,138 @@ const Calendar: React.FC<CalendarProps> = ({
     inlineStyle.color = textColor;
   }
 
+  // Calendar picker component
+  const calendarPicker = (
+    <div
+      ref={datePickerRef}
+      className="bg-white dark:bg-surfaceColor rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 w-[18rem] py-2"
+      style={{ maxHeight: '500px' }}
+    >
+      {/* Range Mode Toggle Switch - Hide if enableRangeSelection is forced */}
+      {!enableRangeSelection && (
+        <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            {isRangeMode ? 'Date Range' : 'Single Date'}
+          </span>
+          <button
+            onClick={handleModeToggle}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+              isRangeMode 
+                ? 'bg-blue-600' 
+                : 'bg-gray-200 dark:bg-gray-600'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                isRangeMode ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+      )}
+
+      {/* Calendar Header */}
+      <div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+        <button
+          onClick={prevMonth}
+          className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
+        >
+          <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h2 className="text-sm font-medium text-gray-900 dark:text-white">
+          {monthYearDisplay}
+        </h2>
+        <button
+          onClick={nextMonth}
+          className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
+        >
+          <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Range Selection Instructions */}
+      {isRangeMode && (
+        <div className="px-4 py-2 text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+          {tempRangeStart ? 'Select end date' : 'Select start date'}
+        </div>
+      )}
+
+      {/* Calendar Grid */}
+      <div className="grid grid-cols-7 gap-0 text-center my-1">
+        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
+          <div
+            key={day}
+            className="text-xs font-medium text-gray-500 dark:text-gray-400 py-1"
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-0 text-center">
+        {calendarDays.map((day: CalendarDay, index: number) => {
+          const isHovered = tempRangeStart && day.date > tempRangeStart;
+          
+          return (
+            <div
+              key={index}
+              onClick={() => handleDateSelect(day.date)}
+              className={`
+                cursor-pointer text-sm py-2 leading-none
+                ${day.isCurrentMonth ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-600'}
+                ${day.isSelected || day.isRangeStart || day.isRangeEnd ? 'bg-primary text-white rounded-full' : ''}
+                ${day.isInRange && !day.isSelected ? 'bg-primary/20' : ''}
+                ${day.isToday && !day.isSelected && !day.isInRange ? 'border border-primary rounded-full' : ''}
+                ${isHovered ? 'bg-primary/10' : ''}
+                hover:bg-gray-100 dark:hover:bg-gray-800
+              `}
+              style={{
+                width: '32px',
+                height: '32px',
+                margin: '1px auto',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {day.date.getDate()}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  // Return the appropriate layout based on showButton
+  if (!showButton) {
+    // Direct calendar mode - no button wrapper
+    return <div className="relative flex items-center">{calendarPicker}</div>;
+  }
+
+  // Original button mode with dropdown - now with positioning control
   return (
     <div className="relative flex items-center">
-      <div
+      <button
         className={calendarButtonClasses}
         onClick={handleCalendarClick}
         style={inlineStyle}
       >
         <FiCalendar className={iconClasses} />
-        <span className={textClasses}>
-          {getDisplayValue()}
-        </span>
+        <span className={textClasses}>{getDisplayValue()}</span>
         <FiChevronDown className={chevronClasses} />
-      </div>
+      </button>
 
       {isDatePickerVisible && (
         <div
-          ref={datePickerRef}
-          className="absolute top-12 right-0 z-50 bg-white dark:bg-surfaceColor rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 w-[18rem] py-2"
-          style={{ maxHeight: '500px' }}
+          className={classNames(
+            "absolute top-full mt-2 z-50",
+            dropdownPosition === 'right' ? 'right-0' : 'left-0'
+          )}
         >
-          {/* Range Mode Toggle Switch */}
-          {enableRangeSelection && (
-            <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-              <span className="text-sm text-gray-700 dark:text-gray-300">
-                {isRangeMode ? 'Date Range' : 'Single Date'}
-              </span>
-              <button
-                onClick={handleModeToggle}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                  isRangeMode 
-                    ? 'bg-blue-600' 
-                    : 'bg-gray-200 dark:bg-gray-600'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    isRangeMode ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </button>
-            </div>
-          )}
-
-          {/* Calendar Header */}
-          <div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-            <button
-              onClick={prevMonth}
-              className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
-            >
-              <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <h2 className="text-sm font-medium text-gray-900 dark:text-white">
-              {monthYearDisplay}
-            </h2>
-            <button
-              onClick={nextMonth}
-              className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus:outline-none"
-            >
-              <svg className="h-5 w-[1.25rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Range Selection Instructions */}
-          {isRangeMode && (
-            <div className="px-4 py-2 text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
-              {tempRangeStart ? 'Select end date' : 'Select start date'}
-            </div>
-          )}
-
-          {/* Calendar Grid */}
-          <div className="grid grid-cols-7 gap-0 text-center my-1">
-            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-              <div
-                key={day}
-                className="text-xs font-medium text-gray-500 dark:text-gray-400 py-1"
-              >
-                {day}
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7 gap-0 text-center">
-            {calendarDays.map((day: CalendarDay, index: number) => {
-              const isHovered = tempRangeStart && day.date > tempRangeStart;
-              
-              return (
-                <div
-                  key={index}
-                  onClick={() => handleDateSelect(day.date)}
-                  className={`
-                    cursor-pointer text-sm py-2 leading-none
-                    ${day.isCurrentMonth ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-600'}
-                    ${day.isSelected || day.isRangeStart || day.isRangeEnd ? 'bg-primary text-white rounded-full' : ''}
-                    ${day.isInRange && !day.isSelected ? 'bg-primary/20' : ''}
-                    ${day.isToday && !day.isSelected && !day.isInRange ? 'border border-primary rounded-full' : ''}
-                    ${isHovered ? 'bg-primary/10' : ''}
-                    hover:bg-gray-100 dark:hover:bg-gray-800
-                  `}
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    margin: '1px auto',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {day.date.getDate()}
-                </div>
-              );
-            })}
-          </div>
+          {calendarPicker}
         </div>
       )}
     </div>

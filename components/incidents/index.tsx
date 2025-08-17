@@ -116,7 +116,7 @@ export const IncidentsComponent: React.FC = () => {
 
   // Navigate back to incidents list by clearing the alert ID
   const handleBackToIncidents = () => {
-    router.push(`/teams/${teamSlug}/incidents`);
+    router.push(`/teams/${teamSlug}/alerts`);
   };
 
   // If alertId is present, show the alert detail view instead of the regular incidents UI
