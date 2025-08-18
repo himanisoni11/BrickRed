@@ -44,10 +44,8 @@ const Dashboard: NextPageWithLayout = () => {
     // Normal authenticated flow
     if (status === 'authenticated' && session && !isLoading && teams) {
       if (teams.length > 0) {
-        router.push(`/teams/${teams[0].slug}/settings`);
-      } else {
-        router.push('teams?newTeam=true');
-      }
+        router.push(`/teams/${teams[0].slug}/home`);
+      } 
     }
   }, [status, session, isLoading, teams, router.query.logout, mutateTeams]);
 

@@ -268,7 +268,7 @@ const Login: NextPageWithLayout<
           )} */}
         </div>
       </div>
-      <p className="text-center text-sm text-white mt-3 dark:border-white dark:text-white">
+      {/* <p className="text-center text-sm text-white mt-3 dark:border-white dark:text-white">
         {t('dont-have-an-account')}
         <Link
           href={`/auth/join${params}`}
@@ -276,7 +276,7 @@ const Login: NextPageWithLayout<
         >
           {t('create-a-free-account')}
         </Link>
-      </p>
+      </p> */}
     </>
   );
 };
