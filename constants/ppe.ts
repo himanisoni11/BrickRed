@@ -182,3 +182,97 @@ export function isValidPPEItemName(ppeItemName: string): boolean {
 export function isValidComplianceField(complianceField: string): boolean {
   return Object.values(PPE_COMPLIANCE_MAP).includes(complianceField);
 }
+
+/**
+ * Validate if a compliance value represents a compliant state
+ * 
+ * @description Checks if a compliance field value indicates that PPE was worn correctly.
+ * Accepts: "Yes", "yes", "True", "true", true (boolean)
+ * 
+ * @param {string | boolean | null | undefined} value - The compliance field value
+ * @returns {boolean} True if the value indicates compliance (wearing PPE)
+ * 
+ * @example
+ * isCompliantValue('Yes') // Returns true
+ * isCompliantValue('yes') // Returns true
+ * isCompliantValue('True') // Returns true  
+ * isCompliantValue('true') // Returns true
+ * isCompliantValue(true) // Returns true
+ * isCompliantValue('No') // Returns false
+ * isCompliantValue(null) // Returns false
+ * isCompliantValue('') // Returns false
+ */
+export function isCompliantValue(value: string | boolean | null | undefined): boolean {
+  if (value === null || value === undefined) return false;
+  
+  // Handle boolean values directly
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  
+  // Handle string values - case insensitive
+  if (typeof value === 'string') {
+    const normalizedValue = value.toLowerCase().trim();
+    return normalizedValue === 'yes' || normalizedValue === 'true';
+  }
+  
+  return false;
+}
+
+/**
+ * Validate if a compliance value represents a violation state
+ * 
+ * @description Checks if a compliance field value indicates a PPE violation.
+ * Accepts as violations: "No", "no", "False", "false", false (boolean), null, undefined, empty string
+ * 
+ * @param {string | boolean | null | undefined} value - The compliance field value
+ * @returns {boolean} True if the value indicates a violation (not wearing PPE)
+ * 
+ * @example
+ * isViolationValue('No') // Returns true
+ * isViolationValue('no') // Returns true
+ * isViolationValue('False') // Returns true
+ * isViolationValue('false') // Returns true
+ * isViolationValue(false) // Returns true
+ * isViolationValue(null) // Returns true
+ * isViolationValue('Yes') // Returns false
+ * isViolationValue(true) // Returns false
+ */
+export function isViolationValue(value: string | boolean | null | undefined): boolean {
+  return !isCompliantValue(value);
+}
+
+/**
+ * Normalize compliance value for consistent processing
+ * 
+ * @description Converts compliance values to a standardized format for processing.
+ * Uses the same logic as the external API transformation.
+ * 
+ * @param {string | boolean | null | undefined} value - The compliance field value
+ * @returns {'compliant' | 'violation'} Normalized compliance state
+ * 
+ * @example
+ * normalizeComplianceValue('Yes') // Returns 'compliant'
+ * normalizeComplianceValue('true') // Returns 'compliant'
+ * normalizeComplianceValue(true) // Returns 'compliant'
+ * normalizeComplianceValue('No') // Returns 'violation'
+ * normalizeComplianceValue(false) // Returns 'violation'
+ * normalizeComplianceValue(null) // Returns 'violation'
+ */
+export function normalizeComplianceValue(value: string | boolean | null | undefined): 'compliant' | 'violation' {
+  return isCompliantValue(value) ? 'compliant' : 'violation';
+}
+
+/**
+ * Get compliance percentage from counts
+ * 
+ * @description Calculates compliance percentage with proper null handling
+ * 
+ * @param {number} compliant - Number of compliant records
+ * @param {number} total - Total number of records
+ * @returns {number} Compliance percentage (0-100)
+ */
+export function calculateCompliancePercentage(compliant: number, total: number): number {
+  if (total === 0) return 0;
+  return Math.min(99.9, (compliant / total) * 100);
+}
