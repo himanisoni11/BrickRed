@@ -80,13 +80,38 @@ Each documented component or feature should include:
 
 ### SaaS Multi-Tenant Platform
 **Architecture Type:** Multi-tenant SaaS platform with tenant-specific feature access control
-**Primary Domain:** Compliance monitoring and safety management systems
+**Primary Domain:** Comprehensive business management systems with specialized industry modules
 
 **Core Tenant Types:**
 - **PPE (Personal Protective Equipment)**: Safety compliance monitoring for workplace environments
 - **VisualInspection**: Inventory and point-of-sale management systems
-- **Farm**: Livestock monitoring and agricultural management
+- **Farm**: Comprehensive livestock and agricultural management platform
 - **DEFAULT**: Basic functionality fallback for unconfigured tenants
+
+### Farm Tenant Comprehensive Feature Set
+
+#### Livestock Management System
+**Core Purpose:** Complete livestock lifecycle management from birth to sale/processing
+**Key Modules:**
+- **Animal Management**: Individual animal tracking with classification (Calves, Stockers)
+- **Breeding Records**: Comprehensive breeding program management
+- **Health Records**: Vaccination, treatment, and medical history tracking
+- **Weight Records**: Growth tracking and performance monitoring
+- **Financial Tracking**: Cost analysis and profit/loss calculations
+
+#### Herd Management Infrastructure
+**Organizational Structure:**
+- **Herds**: Logical groupings of animals for management purposes
+- **Breeds**: Genetic lineage tracking and breed-specific management
+- **Pastures**: Physical location management with capacity tracking
+- **Medications**: Inventory management for veterinary supplies
+
+#### Events and Timeline System
+**Event Types Supported:**
+- **Health Events**: VACCINATION, TREATMENT, ILLNESS, INJURY
+- **Breeding Events**: BREEDING, CALVING, PREGNANCY_CHECK
+- **Movement Events**: MOVEMENT, TRANSFER between pastures
+- **Other Events**: Custom event types for farm-specific needs
 
 ### Technology Stack Overview
 
@@ -123,34 +148,167 @@ Each documented component or feature should include:
 **Source Location:** `/utils/tenantAccess.ts`
 **Purpose:** Centralized tenant type management and feature access control across the application
 
-**Definition:** A comprehensive system that manages different tenant types (PPE, VisualInspection, Farm, DEFAULT) and controls feature access based on tenant capabilities. This system ensures that teams only access features relevant to their business model.
+**Definition:** A comprehensive system that manages different tenant types and controls feature access based on tenant capabilities. This system ensures that teams only access features relevant to their business model.
 
-**Key Tenant Types:**
+**Enhanced Tenant Types:**
 - **PPE**: Safety compliance monitoring with features like dashboard, live-monitoring, analytics, reports, configure-ppe, alerts, devices
 - **VisualInspection**: Inventory and POS management with inventory, pos, customers, dashboard, devices
-- **Farm**: Livestock management with dashboard, records, alerts, live-monitoring, configure-livestock, vendors, devices
+- **Farm**: Comprehensive livestock management with dashboard, records, alerts, live-monitoring, configure-livestock, vendors, devices, animals, herds, breeding-records, health-records, weight-records, medications, pastures, events, analytics, financial
 - **DEFAULT**: Basic functionality with dashboard and devices only
 
-**Access Control Patterns:**
+#### Centralized Data Structure Definitions
+
+#### Farm-Specific Interface Definitions
+
+**Animal Interface Definition:**
 ```typescript
-// Feature access checking pattern
-const { hasAccess, tenantType, features } = useTenantAccess('alerts');
+interface Animal {
+  id: string;
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: Date;
+  status: 'Active' | 'Sold' | 'Deceased' | 'Cull';
+  classification?: 'CALF' | 'STOCKER' | 'BREEDER' | 'BULL';
+  breedId?: string;
+  herdId?: string;
+  damId?: string; // Mother's ID
+  sireId?: string; // Father's ID
+  currentPastureId?: string;
+  acquisitionDate?: Date;
+  acquisitionCost?: number;
+  saleDate?: Date;
+  salePrice?: number;
+  causeOfDeath?: string;
+  birthWeight?: number;
+  weaningWeight?: number;
+  yearlingWeight?: number;
+  currentWeight?: number;
+  notes?: string;
+  imageUrl?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
-// Route protection pattern
-export default withTenantAccess(ComponentName, 'requiredFeature');
-
-// Server-side protection pattern
-export async function getServerSideProps(context) {
-  return await checkTenantAccessServerSide(context, 'requiredFeature', prisma);
+interface ExtendedAnimal extends Animal {
+  breed?: { id: string; name: string };
+  herd?: { id: string; name: string };
+  dam?: { id: string; tagNumber: string; name?: string };
+  sire?: { id: string; tagNumber: string; name?: string };
+  currentPasture?: { id: string; name: string };
 }
 ```
 
-**Dynamic Feature Management:**
-- **Vendor Settings Integration**: Farm tenants can disable vendor features dynamically
-- **Herd Management Integration**: Additional livestock management controls
-- **Real-Time Access Updates**: Feature access updates without requiring restarts
+**Breeding Record Interface Definition:**
+```typescript
+interface BreedingRecord {
+  id: string;
+  cowId: string; // Female animal ID
+  sireId: string; // Male animal ID
+  breedingDate: Date;
+  breedingType: 'NATURAL' | 'AI' | 'ET'; // Artificial Insemination, Embryo Transfer
+  pregnancyCheckDate?: Date;
+  pregnancyStatus?: 'CONFIRMED' | 'OPEN' | 'UNKNOWN';
+  expectedCalvingDate?: Date;
+  calvingDate?: Date;
+  calfId?: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
 
-#### Centralized Data Structure Definitions
+**Health Record Interface Definition:**
+```typescript
+interface HealthRecord {
+  id: string;
+  animalId: string;
+  date: Date;
+  recordType: 'VACCINATION' | 'TREATMENT' | 'ILLNESS' | 'INJURY' | 'CHECKUP';
+  description: string;
+  treatmentGiven?: string;
+  medication?: string;
+  dosage?: string;
+  performedBy?: string;
+  outcome?: string;
+  followUpDate?: Date;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**Weight Record Interface Definition:**
+```typescript
+interface WeightRecord {
+  id: string;
+  animalId: string;
+  recordDate: Date;
+  weightLbs: number;
+  weightType?: 'BIRTH' | 'WEANING' | 'YEARLING' | 'STANDARD';
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**Animal Event Interface Definition:**
+```typescript
+interface AnimalEvent {
+  id: string;
+  animalId: string;
+  eventDate: Date;
+  eventType: AnimalEventType;
+  notes?: string;
+  cost?: number;
+  pastureId?: string;
+  batchEventId?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+enum AnimalEventType {
+  VACCINATION = 'VACCINATION',
+  TREATMENT = 'TREATMENT',
+  ILLNESS = 'ILLNESS',
+  INJURY = 'INJURY',
+  BREEDING = 'BREEDING',
+  CALVING = 'CALVING',
+  PREGNANCY_CHECK = 'PREGNANCY_CHECK',
+  MOVEMENT = 'MOVEMENT',
+  TRANSFER = 'TRANSFER',
+  OTHER = 'OTHER'
+}
+```
+
+**Financial Interface Definitions:**
+```typescript
+interface BalanceSheetEntry {
+  id: string;
+  teamId: string;
+  date: Date;
+  accountName: string;
+  accountType: 'ASSET' | 'LIABILITY' | 'EQUITY';
+  amount: number;
+  description?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface AssetValuationEntry {
+  id: string;
+  teamId: string;
+  date: Date;
+  assetName: string;
+  assetType: string;
+  quantity: number;
+  unitValue: number;
+  totalValue: number;
+  description?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
 
 #### Alert System Interface Definition
 **Source Location:** `/hooks/useAlerts.ts`
@@ -182,12 +340,6 @@ interface ComplianceStatusInfo {
   isDefault?: boolean;
 }
 ```
-
-**Integration Patterns:**
-- **Real-Time Updates**: 30-second refresh intervals with SWR caching
-- **Pagination Support**: Built-in limit/offset pagination
-- **Filter Integration**: Comprehensive filtering by date, zone, status, severity
-- **Multi-Tenant Support**: Adapts violation types based on tenant configuration
 
 #### Zone Interface Definition
 **Source Location:** Multiple locations (centralization needed)
@@ -251,6 +403,8 @@ interface Location {
 - **Alert Comments**: User attribution in alert status changes
 - **Status Updates**: User identification in compliance status modifications
 - **Access Logging**: User activity tracking for security and compliance
+- **Animal Events**: User attribution in livestock event creation and updates
+- **Health Records**: Veterinarian/staff attribution in medical records
 
 ---
 
@@ -266,6 +420,38 @@ interface Location {
 - **Zone**: Logical areas within locations
 - **Device**: Hardware units deployed in zones
 - **PPECompliance**: Compliance records with violation data
+
+#### Farm-Specific Entity Relationships
+**Livestock Management Entities:**
+```typescript
+// Core Animal Management
+Team -> animals -> Animal
+Animal -> breed -> Breed
+Animal -> herd -> Herd
+Animal -> currentPasture -> Pasture
+
+// Breeding System
+Animal (as cow) -> breedingRecordsAsCow -> BreedingRecord
+Animal (as sire) -> breedingRecordsAsSire -> BreedingRecord
+Animal (as calf) -> breedingRecordAsCalf -> BreedingRecord
+
+// Health Management
+Animal -> healthRecords -> HealthRecord
+Team -> medications -> Medication
+HealthRecord -> medication (reference)
+
+// Weight Tracking
+Animal -> weightRecords -> WeightRecord
+
+// Event System
+Animal -> events -> AnimalEvent
+Team -> batchEvents -> BatchEvent
+BatchEvent -> events -> AnimalEvent
+
+// Financial Tracking
+Team -> balanceSheetEntries -> BalanceSheetEntry
+Team -> assetValuationEntries -> AssetValuationEntry
+```
 
 #### PPE Compliance Data Structure
 **Source Table:** `PPECompliance`
@@ -298,6 +484,42 @@ Team -> locations -> Location -> Zone -> devices -> filterDevice (filterId)
 ```
 
 ### Data Access Patterns
+
+#### Animal Management Patterns
+
+**Animal Classification System:**
+```typescript
+// Classification-based filtering
+const calvesFilter = { classification: 'CALF' };
+const stockersFilter = { classification: 'STOCKER' };
+
+// Multi-field search pattern
+const searchAnimals = {
+  OR: [
+    { tagNumber: { contains: searchTerm, mode: 'insensitive' } },
+    { name: { contains: searchTerm, mode: 'insensitive' } }
+  ]
+};
+```
+
+**Breeding Management Patterns:**
+```typescript
+// Pregnancy status tracking
+const pregnantCows = await prisma.breedingRecord.findMany({
+  where: { pregnancyStatus: 'CONFIRMED' },
+  include: { cow: true, sire: true }
+});
+
+// Expected calving calculations
+const upcomingBirths = await prisma.breedingRecord.findMany({
+  where: {
+    expectedCalvingDate: {
+      gte: new Date(),
+      lte: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Next 30 days
+    }
+  }
+});
+```
 
 #### Violation Detection Algorithm
 **Implementation:** Case-insensitive field matching with multiple naming convention support
@@ -336,162 +558,100 @@ team.teamPPEItem.forEach((item) => {
 
 ## Page 6: API Endpoint Definitions
 
-### Alert Management API Pattern
+### External PPE Compliance API System
 
-#### Alert Retrieval Endpoints
-**Source Locations:** 
-- `/pages/api/teams/[slug]/alerts/index.ts` - Recent alerts with statistics
-- `/pages/api/teams/[slug]/alerts/all-alerts.ts` - Comprehensive alerts with filtering
-- `/pages/api/teams/[slug]/alerts/[id]/index.ts` - Individual alert details
-
-**Purpose:** Comprehensive alert management system supporting real-time monitoring, filtering, and status management
-
-**Core API Patterns:**
-
-**Recent Alerts Endpoint:**
-```typescript
-GET /api/teams/[slug]/alerts?limit=10&offset=0
-Response: {
-  alerts: Alert[];
-  total: number;
-  limit: number;
-  offset: number;
-  stats: ViolationStats;
-}
-```
-
-**Filtered Alerts Endpoint:**
-```typescript
-GET /api/teams/[slug]/alerts/all-alerts?startDate=...&endDate=...&zone=...&status=...&severity=...
-Response: {
-  alerts: Alert[];
-  total: number;
-  stats: ViolationStats;
-  zones: Zone[];
-  statuses: ComplianceStatusInfo[];
-  severities: string[];
-}
-```
-
-**Key Implementation Patterns:**
-- **PPE Compliance Mapping**: Uses centralized `PPE_COMPLIANCE_MAP` for field mapping
-- **Case-Insensitive Matching**: Robust violation detection across different data formats
-- **Active PPE Filtering**: Only processes PPE items configured for the team
-- **Real-Time Data**: One-hour rolling window for recent alerts endpoint
-- **Status Management**: Integrates with team-specific compliance statuses
-
-#### Alert Status Management Endpoints
+#### External Data Ingestion Endpoints
 **Source Locations:**
-- `/pages/api/teams/[slug]/alerts/[id]/update-status.ts` - Status and severity updates
-- `/pages/api/teams/[slug]/alerts/[id]/resolve.ts` - Alert resolution
+- `/pages/api/external/addCompliance.ts` - Single compliance record ingestion
+- `/pages/api/external/addPPEHelper.ts` - Shared compliance processing logic
 
-**Status Update Pattern:**
+**Purpose:** Secure external API system for ingesting PPE compliance data from third-party monitoring systems, with automatic device provisioning and data transformation capabilities.
+
+**Core API Pattern:**
+
+**Single Compliance Record Endpoint:**
 ```typescript
-POST /api/teams/[slug]/alerts/[id]/update-status
+POST /api/external/addCompliance
+Headers: {
+  'x-api-key': 'team-specific-api-key'
+}
 Body: {
-  statusId: string;
-  comment: string;
-  severity?: string;
+  workerid: string;
+  filterid: string; // Format: "device_location_environment|filter_type"
+  timestamp: string | Date;
+  compliances?: Record<string, any>;
+  event_image_perma_url?: string | null;
+}
+Response: {
+  success: boolean;
+  message: string;
+  data: PPECompliance;
 }
 ```
 
-**Key Features:**
-- **Comment History**: Maintains audit trail of status changes
-- **User Attribution**: Tracks who made status changes
-- **Severity Updates**: Optional severity modification during status changes
-- **Validation**: Ensures status belongs to the team and user has access
+#### Data Transformation and Processing Pipeline
 
-### PPE Compliance Data Flow
-
-#### Violation Detection Algorithm Implementation
-**Purpose:** Consistent violation detection across different data formats and team configurations
-
-**Two-Step Processing:**
-1. **Status Count Calculation**: Process all records to calculate accurate status counts
-2. **Filtered Results**: Apply status filter for pagination while maintaining count accuracy
-
-**Algorithm Pattern:**
+**Compliance Value Transformation Logic:**
 ```typescript
-// Step 1: Get all compliance records with basic filters
-const allComplianceRecords = await prisma.pPECompliance.findMany({
-  where: {
-    filterId: { in: zoneFilterIds },
-    timestamp: dateFilter,
-    ...(severity ? { severity } : {})
-  }
-});
-
-// Step 2: Process records to identify violations and count by status
-const statusCounts: Record<string, number> = {};
-let validRecordsWithViolations: string[] = [];
-
-for (const record of allComplianceRecords) {
-  const hasViolations = Array.from(activeComplianceFields).some(field => 
-    hasViolation(compliancesLower, field)
-  );
-  
-  if (hasViolations && hasValidFilter) {
-    validRecordsWithViolations.push(record.id);
-    // Count by status
-    statusCounts[recordStatusId] = (statusCounts[recordStatusId] || 0) + 1;
-  }
-}
-
-// Step 3: Apply status filter for final results
-if (status) {
-  finalValidRecords = allComplianceRecords.filter(record => {
-    return validRecordsWithViolations.includes(record.id) && 
-           matchesStatusFilter(record, status);
-  });
+function transformComplianceValues(compliances: Record<string, any>): Record<string, string> {
+  // Transformation rules:
+  // - null values → "No" (violation)
+  // - "false" values → "No" (violation)  
+  // - "true"/true values → "Yes" (compliant)
+  // - Other values → String conversion
 }
 ```
 
-#### Centralized PPE Mapping Integration
-**Source Location:** `/constants/ppe.ts`
-**Purpose:** Consistent PPE item mapping across all API endpoints
+**Device Auto-Provisioning System:**
+The system automatically handles device registration during compliance data ingestion:
 
-**Database-to-Display Mapping:**
-```typescript
-export const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Safety Vest': 'VestCompliance',
-  'Safety Gloves': 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Safety Boots': 'Steel-toeBootsCompliance',
-  'Face Shield': 'RespiratoryMaskCompliance',
-};
-```
+1. **Filter ID Parsing**: Extracts device serial number from filter ID format
+   - Input: `"db8cam13_lehighhansonteh_prd|saferack_person"`
+   - Extracted: `"db8cam13"`
 
-#### Filter and Location Integration
-**Purpose:** Connects alerts to physical locations and zones through device filters
+2. **Device Lookup**: Searches for existing device by serial number
+3. **FilterDevice Creation**: Creates linking record between device and filter ID
+4. **Error Handling**: Throws descriptive errors if device not found
 
-**Integration Pattern:**
-```typescript
-// Build filter-to-location mapping
-const filterInfo: Record<string, {
-  zoneId: string;
-  zoneName: string;
-  locationName: string;
-  locationId: string;
-}> = {};
+**Data Flow During Retrieval Call:**
 
-// Map devices to zones and locations
-for (const location of team.locations) {
-  for (const zone of location.Zone) {
-    for (const device of zone.devices) {
-      if (device.filterDevice) {
-        filterInfo[device.filterDevice.filterId] = {
-          zoneId: zone.id,
-          zoneName: zone.name,
-          locationName: location.name,
-          locationId: location.id,
-        };
-      }
-    }
-  }
-}
-```
+1. **Authentication Phase:**
+   - API key validation using `withApiKeyAuth` middleware
+   - Team-specific access control verification
+
+2. **Data Validation:**
+   - Required field validation (workerid, filterid, timestamp)
+   - Input sanitization and type checking
+
+3. **Device Resolution:**
+   - Filter device lookup by filterId
+   - Auto-creation if not found (with device existence check)
+   - Serial number extraction and device matching
+
+4. **Data Transformation:**
+   - Compliance values normalized to "Yes"/"No" format
+   - Image URL processing and validation
+   - Timestamp conversion to Date object
+
+5. **Database Insertion:**
+   - PPECompliance record creation with:
+     - Worker identification
+     - Device/filter association
+     - Transformed compliance data
+     - Default severity setting (NOT_SET)
+     - Optional image URL attachment
+
+6. **Response Generation:**
+   - Success confirmation with created record data
+   - Error handling with descriptive messages
+
+**Enhanced Compliance Logic Integration:**
+The external API integrates with the enhanced compliance validation system:
+
+- **Incoming Data**: External systems can send various formats
+- **Normalization**: All values converted to standardized "Yes"/"No" format
+- **Downstream Processing**: Dashboard and analytics consume normalized data
+- **Consistency**: Ensures uniform compliance state representation
 
 ---
 
@@ -512,39 +672,6 @@ for (const location of team.locations) {
 - **Tenant-Aware Display**: Adapts terminology and features based on tenant type
 - **Default Status Integration**: Automatic setup for teams without configured statuses
 - **Filter Persistence**: LocalStorage-based filter persistence with 24-hour expiration
-
-**State Management Pattern:**
-```typescript
-// Filter state with persistence
-const [startDate, setStartDate] = useState<Date | null>(null);
-const [endDate, setEndDate] = useState<Date | null>(null);
-const [selectedLocation, setSelectedLocation] = useState<string>('');
-const [selectedZone, setSelectedZone] = useState<string>('');
-const [activeTab, setActiveTab] = useState<string>('all');
-
-// Persistence pattern
-useEffect(() => {
-  const persistedFilters = localStorage.getItem(`alerts-filters-${teamSlug}`);
-  if (persistedFilters) {
-    const filters = JSON.parse(persistedFilters);
-    const now = Date.now();
-    const filterAge = now - (filters.timestamp || 0);
-    const maxAge = 24 * 60 * 60 * 1000; // 24 hours
-    
-    if (filterAge < maxAge) {
-      // Restore filters
-    } else {
-      localStorage.removeItem(`alerts-filters-${teamSlug}`);
-    }
-  }
-}, [teamSlug]);
-```
-
-**Integration Dependencies:**
-- **useAllAlerts Hook**: Comprehensive alert fetching with filtering
-- **useTeamStatus Hook**: Team compliance status management
-- **useResolveAlert Hook**: Alert resolution functionality
-- **Tenant Access Control**: Feature access based on tenant type
 
 #### AlertsFilters Component Definition
 **Source Location:** `/components/alerts/AlertsFilters.tsx`
@@ -591,6 +718,183 @@ useEffect(() => {
 - **Clear All Option**: Text link to remove all filters at once
 - **Compact Layout**: Efficient use of horizontal space
 
+### Farm Management Components
+
+#### Animal Management Components
+
+**AnimalsPageHeader Component Definition:**
+**Source Location:** `/components/animals/AnimalsPageHeader.tsx`
+**Purpose:** Specialized header for animal management with quick actions
+
+**Key Features:**
+- **Add Animal Button**: Direct animal creation with modal trigger
+- **Add Breed Button**: Quick breed creation for animal classification
+- **Navigation Breadcrumbs**: Clear navigation context within herd management
+
+**AnimalTable Component Definition:**
+**Source Location:** `/components/animals/AnimalTable.tsx`
+**Purpose:** Comprehensive animal listing with advanced filtering and pagination
+
+**Key Capabilities:**
+- **Multi-Column Display**: Tag number, name, sex, date of birth, status, breed, herd
+- **Inline Actions**: Edit, delete, view timeline actions per animal
+- **Classification Support**: Adapts display based on animal type (calf, stocker, general)
+- **Pagination Integration**: Server-side pagination with configurable page sizes
+- **Empty State Handling**: Context-aware empty states with appropriate actions
+- **Timeline Integration**: Quick access to animal history and events
+
+**AnimalFormModal Component Definition:**
+**Source Location:** `/components/animals/AnimalFormModal.tsx`
+**Purpose:** Comprehensive animal creation and editing modal
+
+**Form Structure:**
+```typescript
+interface AnimalFormValues {
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: string;
+  status: string;
+  classification?: string;
+  breedId?: string;
+  herdId?: string;
+  damId?: string;
+  sireId?: string;
+  currentPastureId?: string;
+  acquisitionDate?: string;
+  acquisitionCost: string;
+  saleDate?: string;
+  salePrice: string;
+  causeOfDeath?: string;
+  birthWeight: string;
+  weaningWeight: string;
+  yearlingWeight: string;
+  currentWeight: string;
+  notes?: string;
+  imageUrl?: string;
+}
+```
+
+**AnimalFilters Component Definition:**
+**Source Location:** `/components/animals/AnimalFilters.tsx`
+**Purpose:** Advanced filtering interface for animal management
+
+**Filter Options:**
+- **Search Filter**: Tag number and name search with debouncing
+- **Status Filter**: Active, Sold, Deceased, Cull status filtering
+- **Sex Filter**: Male/Female filtering
+- **Breed Filter**: Breed-specific filtering with dynamic breed list
+- **Herd Filter**: Herd-specific filtering with dynamic herd list
+- **Classification Filter**: CALF, STOCKER, BREEDER, BULL classification filtering
+
+**AnimalAssignModal Component Definition:**
+**Source Location:** `/components/animals/AnimalAssignModal.tsx`
+**Purpose:** Bulk animal assignment to classifications (Calves, Stockers)
+
+**Key Features:**
+- **Multi-Select Interface**: Checkbox-based animal selection
+- **Classification Target**: Assign animals to specific classifications
+- **Search and Filter**: Find animals quickly within large herds
+- **Batch Operations**: Efficient bulk updates for classification changes
+
+#### Breeding Management Components
+
+**BreedingRecordsTable Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordsTable.tsx`
+**Purpose:** Comprehensive breeding record management with pregnancy tracking
+
+**Key Columns:**
+- **Dam Information**: Female animal details with lineage
+- **Sire Information**: Male animal details with lineage
+- **Breeding Details**: Date, type (Natural, AI, ET), status
+- **Pregnancy Tracking**: Check dates, expected calving, actual calving
+- **Offspring Tracking**: Calf registration and linking
+
+**BreedingRecordFormModal Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordFormModal.tsx`
+**Purpose:** Detailed breeding record creation and management
+
+**Form Sections:**
+- **Parent Selection**: Dam and sire selection with animal lookup
+- **Breeding Details**: Date, type, and method recording
+- **Pregnancy Management**: Check dates and status tracking
+- **Calving Information**: Expected and actual calving dates
+- **Offspring Registration**: Calf linking and registration
+
+#### Health Management Components
+
+**HealthRecordsTable Component Definition:**
+**Source Location:** `/components/health/HealthRecordsTable.tsx`
+**Purpose:** Medical record management for livestock health tracking
+
+**Key Features:**
+- **Record Type Classification**: Vaccination, treatment, illness, injury, checkup
+- **Medication Tracking**: Dosage, administration, and withdrawal periods
+- **Veterinarian Attribution**: Professional service tracking
+- **Follow-up Management**: Scheduled follow-up appointments and care
+
+**HealthRecordFormModal Component Definition:**
+**Source Location:** `/components/health/HealthRecordFormModal.tsx`
+**Purpose:** Comprehensive health record creation with medical details
+
+**Medical Information Tracking:**
+- **Diagnosis and Treatment**: Detailed medical descriptions
+- **Medication Administration**: Drug names, dosages, administration routes
+- **Professional Services**: Veterinarian information and costs
+- **Outcome Tracking**: Treatment effectiveness and recovery notes
+
+#### Event Management Components
+
+**EventPageHeader Component Definition:**
+**Source Location:** `/components/events/EventPageHeader.tsx`
+**Purpose:** Event management interface with batch operation support
+
+**EventTable Component Definition:**
+**Source Location:** `/components/events/EventTable.tsx`
+**Purpose:** Comprehensive event listing with filtering and timeline integration
+
+**BatchEvent Component Definition:**
+**Source Location:** `/components/events/BatchEvent.tsx`
+**Purpose:** Bulk event creation for multiple animals simultaneously
+
+**Key Capabilities:**
+- **Multi-Animal Selection**: Herd-based or individual animal selection
+- **Event Type Configuration**: Consistent event application across animals
+- **Cost Distribution**: Optional cost tracking per event
+- **Timeline Integration**: Automatic timeline entry creation
+
+#### Financial Management Components
+
+**BalanceSheetTable Component Definition:**
+**Source Location:** `/components/financial/BalanceSheetTable.tsx`
+**Purpose:** Financial tracking and balance sheet management
+
+**AssetValuationTable Component Definition:**
+**Source Location:** `/components/financial/AssetValuationTable.tsx`
+**Purpose:** Asset valuation tracking for livestock and equipment
+
+**UploadSheet Component Definition:**
+**Source Location:** `/components/financial/UploadSheet.tsx`
+**Purpose:** CSV upload interface for bulk financial data import
+
+#### Dashboard Components
+
+**StatCard Component Definition:**
+**Source Location:** `/components/dashboard/StatCard.tsx`
+**Purpose:** Key metric display with navigation integration
+
+**SummaryCard Component Definition:**
+**Source Location:** `/components/dashboard/SummaryCard.tsx`
+**Purpose:** Grid-based data overview with action links
+
+**ListCard Component Definition:**
+**Source Location:** `/components/dashboard/ListCard.tsx`
+**Purpose:** Compact list display for related data items
+
+**ExtendedListCard Component Definition:**
+**Source Location:** `/components/dashboard/ExtendedListCard.tsx`
+**Purpose:** Enhanced list display with icons and detailed information
+
 ### Calendar Component Enhancement
 
 #### Advanced Calendar Component Definition
@@ -606,26 +910,369 @@ useEffect(() => {
 - **Button Control**: `showButton` prop toggles between button and direct calendar
 - **Smart Date Display**: Shows today's date instead of placeholder text
 
-**Behavioral Standards:**
+### Team Status Management Components
+
+#### useTeamStatus Hook Definition
+**Source Location:** `/hooks/useTeamStatus.ts`
+**Purpose:** Comprehensive team compliance status management with CRUD operations and modal control
+
+**Definition:** A specialized hook that manages team compliance statuses including creation, updates, deletion, and UI state management for status-related modals.
+
+---
+
+## Page 6: API Endpoint Definitions
+
+### External PPE Compliance API System
+
+#### External Data Ingestion Endpoints
+**Source Locations:**
+- `/pages/api/external/addCompliance.ts` - Single compliance record ingestion
+- `/pages/api/external/addPPEHelper.ts` - Shared compliance processing logic
+
+**Purpose:** Secure external API system for ingesting PPE compliance data from third-party monitoring systems, with automatic device provisioning and data transformation capabilities.
+
+**Core API Pattern:**
+
+**Single Compliance Record Endpoint:**
 ```typescript
-interface CalendarProps {
-  selectedDate?: Date;
-  selectedDateRange?: DateRange;
-  onDateChange?: (date: Date) => void;
-  onDateRangeChange?: (dateRange: DateRange) => void;
-  formatDateForDisplay: (date: Date | DateRange) => string;
-  backgroundColor?: string;
-  textColor?: string;
-  enableRangeSelection?: boolean; // Forces range mode
-  showButton?: boolean; // Controls button display
-  dropdownPosition?: 'left' | 'right'; // Dropdown positioning
+POST /api/external/addCompliance
+Headers: {
+  'x-api-key': 'team-specific-api-key'
+}
+Body: {
+  workerid: string;
+  filterid: string; // Format: "device_location_environment|filter_type"
+  timestamp: string | Date;
+  compliances?: Record<string, any>;
+  event_image_perma_url?: string | null;
+}
+Response: {
+  success: boolean;
+  message: string;
+  data: PPECompliance;
 }
 ```
 
-**Usage Patterns:**
-- **Dashboard Header**: `<Calendar dropdownPosition="right" />` for right-edge positioning
-- **AlertsFilters**: `<Calendar showButton={false} enableRangeSelection={true} />` for direct calendar
-- **General Forms**: Default props for standard date selection
+#### Data Transformation and Processing Pipeline
+
+**Compliance Value Transformation Logic:**
+```typescript
+function transformComplianceValues(compliances: Record<string, any>): Record<string, string> {
+  // Transformation rules:
+  // - null values → "No" (violation)
+  // - "false" values → "No" (violation)  
+  // - "true"/true values → "Yes" (compliant)
+  // - Other values → String conversion
+}
+```
+
+**Device Auto-Provisioning System:**
+The system automatically handles device registration during compliance data ingestion:
+
+1. **Filter ID Parsing**: Extracts device serial number from filter ID format
+   - Input: `"db8cam13_lehighhansonteh_prd|saferack_person"`
+   - Extracted: `"db8cam13"`
+
+2. **Device Lookup**: Searches for existing device by serial number
+3. **FilterDevice Creation**: Creates linking record between device and filter ID
+4. **Error Handling**: Throws descriptive errors if device not found
+
+**Data Flow During Retrieval Call:**
+
+1. **Authentication Phase:**
+   - API key validation using `withApiKeyAuth` middleware
+   - Team-specific access control verification
+
+2. **Data Validation:**
+   - Required field validation (workerid, filterid, timestamp)
+   - Input sanitization and type checking
+
+3. **Device Resolution:**
+   - Filter device lookup by filterId
+   - Auto-creation if not found (with device existence check)
+   - Serial number extraction and device matching
+
+4. **Data Transformation:**
+   - Compliance values normalized to "Yes"/"No" format
+   - Image URL processing and validation
+   - Timestamp conversion to Date object
+
+5. **Database Insertion:**
+   - PPECompliance record creation with:
+     - Worker identification
+     - Device/filter association
+     - Transformed compliance data
+     - Default severity setting (NOT_SET)
+     - Optional image URL attachment
+
+6. **Response Generation:**
+   - Success confirmation with created record data
+   - Error handling with descriptive messages
+
+**Enhanced Compliance Logic Integration:**
+The external API integrates with the enhanced compliance validation system:
+
+- **Incoming Data**: External systems can send various formats
+- **Normalization**: All values converted to standardized "Yes"/"No" format
+- **Downstream Processing**: Dashboard and analytics consume normalized data
+- **Consistency**: Ensures uniform compliance state representation
+
+---
+
+## Page 7: Frontend Component Definitions
+
+### Alert Management Components
+
+#### AlertsComponent Definition
+**Source Location:** `/components/alerts/index.tsx`
+**Purpose:** Main alert management interface with comprehensive filtering, status management, and pagination
+
+**Definition:** A sophisticated alert management dashboard that provides filtering, status-based organization, and bulk operations for compliance violations.
+
+**Key Capabilities:**
+- **Multi-Level Filtering**: Date range, location, zone, status, and severity filtering
+- **Status-Based Tabs**: Dynamic tabs based on team's configured compliance statuses
+- **Real-Time Updates**: Auto-refresh with SWR for live alert monitoring
+- **Tenant-Aware Display**: Adapts terminology and features based on tenant type
+- **Default Status Integration**: Automatic setup for teams without configured statuses
+- **Filter Persistence**: LocalStorage-based filter persistence with 24-hour expiration
+
+#### AlertsFilters Component Definition
+**Source Location:** `/components/alerts/AlertsFilters.tsx`
+**Purpose:** Icon-based filtering interface with dropdown panels
+
+**Definition:** A minimalist filter interface using icons that reveal comprehensive filtering options through dropdowns.
+
+**Filter Types:**
+- **Calendar Filter (Blue)**: Date range selection with forced range mode
+- **Location Filter (Green)**: Hierarchical facility and zone selection
+- **Severity Filter (Orange)**: Violation severity classification
+- **Reset Filter**: Clear all active filters
+
+**Visual Design Pattern:**
+- **Icon-Only Interface**: No background colors or borders on filter icons
+- **Color-Coded States**: Icons change color when filters are active
+- **Dropdown Positioning**: Right-aligned dropdowns to prevent screen overflow
+- **Clean Visual Hierarchy**: Minimal design that doesn't compete with content
+
+#### AlertsStatusTabs Component Definition
+**Source Location:** `/components/alerts/AlertsStatusTabs.tsx`
+**Purpose:** Dynamic status-based navigation with real-time count display
+
+**Definition:** A tab navigation system that displays team-configured compliance statuses with real-time violation counts, featuring a clean white background design.
+
+**Key Features:**
+- **Dynamic Tab Generation**: Creates tabs based on team's compliance statuses
+- **Real-Time Counts**: Displays current violation counts per status
+- **Color Coordination**: Uses status-specific colors for visual consistency
+- **All Alerts Tab**: Special tab showing total violations across all statuses
+- **Reduced Height**: Compact design with py-3 padding for minimal visual footprint
+- **Clean Background**: White background without borders or shadows
+
+#### AlertsActiveFilters Component Definition
+**Source Location:** `/components/alerts/AlertsActiveFilters.tsx`
+**Purpose:** Minimal badge display of active filters below status tabs
+
+**Definition:** A compact display showing active filters as small gray badges with removal controls, positioned below status tabs for optimal workflow.
+
+**Badge Design:**
+- **Minimal Styling**: Small gray badges with minimal visual weight
+- **Combined Date Display**: Single badge for date ranges
+- **Individual Removal**: X button on each badge for precise control
+- **Clear All Option**: Text link to remove all filters at once
+- **Compact Layout**: Efficient use of horizontal space
+
+### Farm Management Components
+
+#### Animal Management Components
+
+**AnimalsPageHeader Component Definition:**
+**Source Location:** `/components/animals/AnimalsPageHeader.tsx`
+**Purpose:** Specialized header for animal management with quick actions
+
+**Key Features:**
+- **Add Animal Button**: Direct animal creation with modal trigger
+- **Add Breed Button**: Quick breed creation for animal classification
+- **Navigation Breadcrumbs**: Clear navigation context within herd management
+
+**AnimalTable Component Definition:**
+**Source Location:** `/components/animals/AnimalTable.tsx`
+**Purpose:** Comprehensive animal listing with advanced filtering and pagination
+
+**Key Capabilities:**
+- **Multi-Column Display**: Tag number, name, sex, date of birth, status, breed, herd
+- **Inline Actions**: Edit, delete, view timeline actions per animal
+- **Classification Support**: Adapts display based on animal type (calf, stocker, general)
+- **Pagination Integration**: Server-side pagination with configurable page sizes
+- **Empty State Handling**: Context-aware empty states with appropriate actions
+- **Timeline Integration**: Quick access to animal history and events
+
+**AnimalFormModal Component Definition:**
+**Source Location:** `/components/animals/AnimalFormModal.tsx`
+**Purpose:** Comprehensive animal creation and editing modal
+
+**Form Structure:**
+```typescript
+interface AnimalFormValues {
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: string;
+  status: string;
+  classification?: string;
+  breedId?: string;
+  herdId?: string;
+  damId?: string;
+  sireId?: string;
+  currentPastureId?: string;
+  acquisitionDate?: string;
+  acquisitionCost: string;
+  saleDate?: string;
+  salePrice: string;
+  causeOfDeath?: string;
+  birthWeight: string;
+  weaningWeight: string;
+  yearlingWeight: string;
+  currentWeight: string;
+  notes?: string;
+  imageUrl?: string;
+}
+```
+
+**AnimalFilters Component Definition:**
+**Source Location:** `/components/animals/AnimalFilters.tsx`
+**Purpose:** Advanced filtering interface for animal management
+
+**Filter Options:**
+- **Search Filter**: Tag number and name search with debouncing
+- **Status Filter**: Active, Sold, Deceased, Cull status filtering
+- **Sex Filter**: Male/Female filtering
+- **Breed Filter**: Breed-specific filtering with dynamic breed list
+- **Herd Filter**: Herd-specific filtering with dynamic herd list
+- **Classification Filter**: CALF, STOCKER, BREEDER, BULL classification filtering
+
+**AnimalAssignModal Component Definition:**
+**Source Location:** `/components/animals/AnimalAssignModal.tsx`
+**Purpose:** Bulk animal assignment to classifications (Calves, Stockers)
+
+**Key Features:**
+- **Multi-Select Interface**: Checkbox-based animal selection
+- **Classification Target**: Assign animals to specific classifications
+- **Search and Filter**: Find animals quickly within large herds
+- **Batch Operations**: Efficient bulk updates for classification changes
+
+#### Breeding Management Components
+
+**BreedingRecordsTable Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordsTable.tsx`
+**Purpose:** Comprehensive breeding record management with pregnancy tracking
+
+**Key Columns:**
+- **Dam Information**: Female animal details with lineage
+- **Sire Information**: Male animal details with lineage
+- **Breeding Details**: Date, type (Natural, AI, ET), status
+- **Pregnancy Tracking**: Check dates, expected calving, actual calving
+- **Offspring Tracking**: Calf registration and linking
+
+**BreedingRecordFormModal Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordFormModal.tsx`
+**Purpose:** Detailed breeding record creation and management
+
+**Form Sections:**
+- **Parent Selection**: Dam and sire selection with animal lookup
+- **Breeding Details**: Date, type, and method recording
+- **Pregnancy Management**: Check dates and status tracking
+- **Calving Information**: Expected and actual calving dates
+- **Offspring Registration**: Calf linking and registration
+
+#### Health Management Components
+
+**HealthRecordsTable Component Definition:**
+**Source Location:** `/components/health/HealthRecordsTable.tsx`
+**Purpose:** Medical record management for livestock health tracking
+
+**Key Features:**
+- **Record Type Classification**: Vaccination, treatment, illness, injury, checkup
+- **Medication Tracking**: Dosage, administration, and withdrawal periods
+- **Veterinarian Attribution**: Professional service tracking
+- **Follow-up Management**: Scheduled follow-up appointments and care
+
+**HealthRecordFormModal Component Definition:**
+**Source Location:** `/components/health/HealthRecordFormModal.tsx`
+**Purpose:** Comprehensive health record creation with medical details
+
+**Medical Information Tracking:**
+- **Diagnosis and Treatment**: Detailed medical descriptions
+- **Medication Administration**: Drug names, dosages, administration routes
+- **Professional Services**: Veterinarian information and costs
+- **Outcome Tracking**: Treatment effectiveness and recovery notes
+
+#### Event Management Components
+
+**EventPageHeader Component Definition:**
+**Source Location:** `/components/events/EventPageHeader.tsx`
+**Purpose:** Event management interface with batch operation support
+
+**EventTable Component Definition:**
+**Source Location:** `/components/events/EventTable.tsx`
+**Purpose:** Comprehensive event listing with filtering and timeline integration
+
+**BatchEvent Component Definition:**
+**Source Location:** `/components/events/BatchEvent.tsx`
+**Purpose:** Bulk event creation for multiple animals simultaneously
+
+**Key Capabilities:**
+- **Multi-Animal Selection**: Herd-based or individual animal selection
+- **Event Type Configuration**: Consistent event application across animals
+- **Cost Distribution**: Optional cost tracking per event
+- **Timeline Integration**: Automatic timeline entry creation
+
+#### Financial Management Components
+
+**BalanceSheetTable Component Definition:**
+**Source Location:** `/components/financial/BalanceSheetTable.tsx`
+**Purpose:** Financial tracking and balance sheet management
+
+**AssetValuationTable Component Definition:**
+**Source Location:** `/components/financial/AssetValuationTable.tsx`
+**Purpose:** Asset valuation tracking for livestock and equipment
+
+**UploadSheet Component Definition:**
+**Source Location:** `/components/financial/UploadSheet.tsx`
+**Purpose:** CSV upload interface for bulk financial data import
+
+#### Dashboard Components
+
+**StatCard Component Definition:**
+**Source Location:** `/components/dashboard/StatCard.tsx`
+**Purpose:** Key metric display with navigation integration
+
+**SummaryCard Component Definition:**
+**Source Location:** `/components/dashboard/SummaryCard.tsx`
+**Purpose:** Grid-based data overview with action links
+
+**ListCard Component Definition:**
+**Source Location:** `/components/dashboard/ListCard.tsx`
+**Purpose:** Compact list display for related data items
+
+**ExtendedListCard Component Definition:**
+**Source Location:** `/components/dashboard/ExtendedListCard.tsx`
+**Purpose:** Enhanced list display with icons and detailed information
+
+### Calendar Component Enhancement
+
+#### Advanced Calendar Component Definition
+**Source Location:** `/components/shared/calendar.tsx`
+**Purpose:** Unified date and date range selector with flexible display modes
+
+**Enhanced Definition:** A comprehensive calendar component supporting both single date and date range selection with flexible button display and positioning options.
+
+**Advanced Capabilities:**
+- **Dual Display Modes**: Button mode (default) and direct calendar mode
+- **Range Selection Enforcement**: `enableRangeSelection` forces range-only mode
+- **Flexible Positioning**: `dropdownPosition` controls dropdown alignment
+- **Button Control**: `showButton` prop toggles between button and direct calendar
+- **Smart Date Display**: Shows today's date instead of placeholder text
 
 ### Team Status Management Components
 
@@ -635,622 +1282,688 @@ interface CalendarProps {
 
 **Definition:** A specialized hook that manages team compliance statuses including creation, updates, deletion, and UI state management for status-related modals.
 
-**Core Operations:**
-- **CRUD Operations**: Create, read, update, delete compliance statuses
-- **Default Status Creation**: Batch creation of standard compliance statuses
-- **Modal State Management**: Controls for create, edit, and delete modals
-- **Error Handling**: Comprehensive error handling with user feedback
+---
 
-**Modal Management Pattern:**
+## Page 6: API Endpoint Definitions
+
+### External PPE Compliance API System
+
+#### External Data Ingestion Endpoints
+**Source Locations:**
+- `/pages/api/external/addCompliance.ts` - Single compliance record ingestion
+- `/pages/api/external/addPPEHelper.ts` - Shared compliance processing logic
+
+**Purpose:** Secure external API system for ingesting PPE compliance data from third-party monitoring systems, with automatic device provisioning and data transformation capabilities.
+
+**Core API Pattern:**
+
+**Single Compliance Record Endpoint:**
 ```typescript
-const {
-  statuses,
-  selectedStatus,
-  isModalOpen,
-  isDeleteModalOpen,
-  isEditing,
-  openCreateModal,
-  openEditModal,
-  openDeleteModal,
-  closeModal,
-  closeDeleteModal,
-} = useTeamStatus(teamSlug);
+POST /api/external/addCompliance
+Headers: {
+  'x-api-key': 'team-specific-api-key'
+}
+Body: {
+  workerid: string;
+  filterid: string; // Format: "device_location_environment|filter_type"
+  timestamp: string | Date;
+  compliances?: Record<string, any>;
+  event_image_perma_url?: string | null;
+}
+Response: {
+  success: boolean;
+  message: string;
+  data: PPECompliance;
+}
 ```
 
-**Default Status Creation:**
+#### Data Transformation and Processing Pipeline
+
+**Compliance Value Transformation Logic:**
 ```typescript
-const defaultStatuses = [
-  {
-    name: 'Pending',
-    code: 'PENDING',
-    color: '#F59E0B',
-    icon: 'clock',
-    order: 0,
-    isDefault: true,
-  },
-  {
-    name: 'In Progress',
-    code: 'IN_PROGRESS',
-    color: '#3498DB',
-    icon: 'alert-circle',
-    order: 1,
-    isDefault: false,
-  },
-  {
-    name: 'Resolved',
-    code: 'RESOLVED',
-    color: '#22C55E',
-    icon: 'check-circle',
-    order: 2,
-    isDefault: false,
-  },
-];
+function transformComplianceValues(compliances: Record<string, any>): Record<string, string> {
+  // Transformation rules:
+  // - null values → "No" (violation)
+  // - "false" values → "No" (violation)  
+  // - "true"/true values → "Yes" (compliant)
+  // - Other values → String conversion
+}
 ```
+
+**Device Auto-Provisioning System:**
+The system automatically handles device registration during compliance data ingestion:
+
+1. **Filter ID Parsing**: Extracts device serial number from filter ID format
+   - Input: `"db8cam13_lehighhansonteh_prd|saferack_person"`
+   - Extracted: `"db8cam13"`
+
+2. **Device Lookup**: Searches for existing device by serial number
+3. **FilterDevice Creation**: Creates linking record between device and filter ID
+4. **Error Handling**: Throws descriptive errors if device not found
+
+**Data Flow During Retrieval Call:**
+
+1. **Authentication Phase:**
+   - API key validation using `withApiKeyAuth` middleware
+   - Team-specific access control verification
+
+2. **Data Validation:**
+   - Required field validation (workerid, filterid, timestamp)
+   - Input sanitization and type checking
+
+3. **Device Resolution:**
+   - Filter device lookup by filterId
+   - Auto-creation if not found (with device existence check)
+   - Serial number extraction and device matching
+
+4. **Data Transformation:**
+   - Compliance values normalized to "Yes"/"No" format
+   - Image URL processing and validation
+   - Timestamp conversion to Date object
+
+5. **Database Insertion:**
+   - PPECompliance record creation with:
+     - Worker identification
+     - Device/filter association
+     - Transformed compliance data
+     - Default severity setting (NOT_SET)
+     - Optional image URL attachment
+
+6. **Response Generation:**
+   - Success confirmation with created record data
+   - Error handling with descriptive messages
+
+**Enhanced Compliance Logic Integration:**
+The external API integrates with the enhanced compliance validation system:
+
+- **Incoming Data**: External systems can send various formats
+- **Normalization**: All values converted to standardized "Yes"/"No" format
+- **Downstream Processing**: Dashboard and analytics consume normalized data
+- **Consistency**: Ensures uniform compliance state representation
 
 ---
 
-## Page 8: Utilities & Helper Definitions
+## Page 7: Frontend Component Definitions
 
-### Tenant Access Control System
+### Alert Management Components
 
-#### Comprehensive Tenant Management
-**Source Location:** `/utils/tenantAccess.ts`
-**Purpose:** Multi-faceted tenant access control with dynamic feature management
+#### AlertsComponent Definition
+**Source Location:** `/components/alerts/index.tsx`
+**Purpose:** Main alert management interface with comprehensive filtering, status management, and pagination
 
-**Enhanced System Definition:**
-- **Feature Mapping Authority**: Central definition of tenant-specific features
-- **Dynamic Setting Integration**: Real-time feature enabling/disabling
-- **Caching Strategy**: Performance optimization with TTL-based caching
-- **HOC Protection**: Component-level access control
-- **Server-Side Protection**: Route protection at the server level
+**Definition:** A sophisticated alert management dashboard that provides filtering, status-based organization, and bulk operations for compliance violations.
 
-**Dynamic Feature Control:**
+**Key Capabilities:**
+- **Multi-Level Filtering**: Date range, location, zone, status, and severity filtering
+- **Status-Based Tabs**: Dynamic tabs based on team's configured compliance statuses
+- **Real-Time Updates**: Auto-refresh with SWR for live alert monitoring
+- **Tenant-Aware Display**: Adapts terminology and features based on tenant type
+- **Default Status Integration**: Automatic setup for teams without configured statuses
+- **Filter Persistence**: LocalStorage-based filter persistence with 24-hour expiration
+
+#### AlertsFilters Component Definition
+**Source Location:** `/components/alerts/AlertsFilters.tsx`
+**Purpose:** Icon-based filtering interface with dropdown panels
+
+**Definition:** A minimalist filter interface using icons that reveal comprehensive filtering options through dropdowns.
+
+**Filter Types:**
+- **Calendar Filter (Blue)**: Date range selection with forced range mode
+- **Location Filter (Green)**: Hierarchical facility and zone selection
+- **Severity Filter (Orange)**: Violation severity classification
+- **Reset Filter**: Clear all active filters
+
+**Visual Design Pattern:**
+- **Icon-Only Interface**: No background colors or borders on filter icons
+- **Color-Coded States**: Icons change color when filters are active
+- **Dropdown Positioning**: Right-aligned dropdowns to prevent screen overflow
+- **Clean Visual Hierarchy**: Minimal design that doesn't compete with content
+
+#### AlertsStatusTabs Component Definition
+**Source Location:** `/components/alerts/AlertsStatusTabs.tsx`
+**Purpose:** Dynamic status-based navigation with real-time count display
+
+**Definition:** A tab navigation system that displays team-configured compliance statuses with real-time violation counts, featuring a clean white background design.
+
+**Key Features:**
+- **Dynamic Tab Generation**: Creates tabs based on team's compliance statuses
+- **Real-Time Counts**: Displays current violation counts per status
+- **Color Coordination**: Uses status-specific colors for visual consistency
+- **All Alerts Tab**: Special tab showing total violations across all statuses
+- **Reduced Height**: Compact design with py-3 padding for minimal visual footprint
+- **Clean Background**: White background without borders or shadows
+
+#### AlertsActiveFilters Component Definition
+**Source Location:** `/components/alerts/AlertsActiveFilters.tsx`
+**Purpose:** Minimal badge display of active filters below status tabs
+
+**Definition:** A compact display showing active filters as small gray badges with removal controls, positioned below status tabs for optimal workflow.
+
+**Badge Design:**
+- **Minimal Styling**: Small gray badges with minimal visual weight
+- **Combined Date Display**: Single badge for date ranges
+- **Individual Removal**: X button on each badge for precise control
+- **Clear All Option**: Text link to remove all filters at once
+- **Compact Layout**: Efficient use of horizontal space
+
+### Farm Management Components
+
+#### Animal Management Components
+
+**AnimalsPageHeader Component Definition:**
+**Source Location:** `/components/animals/AnimalsPageHeader.tsx`
+**Purpose:** Specialized header for animal management with quick actions
+
+**Key Features:**
+- **Add Animal Button**: Direct animal creation with modal trigger
+- **Add Breed Button**: Quick breed creation for animal classification
+- **Navigation Breadcrumbs**: Clear navigation context within herd management
+
+**AnimalTable Component Definition:**
+**Source Location:** `/components/animals/AnimalTable.tsx`
+**Purpose:** Comprehensive animal listing with advanced filtering and pagination
+
+**Key Capabilities:**
+- **Multi-Column Display**: Tag number, name, sex, date of birth, status, breed, herd
+- **Inline Actions**: Edit, delete, view timeline actions per animal
+- **Classification Support**: Adapts display based on animal type (calf, stocker, general)
+- **Pagination Integration**: Server-side pagination with configurable page sizes
+- **Empty State Handling**: Context-aware empty states with appropriate actions
+- **Timeline Integration**: Quick access to animal history and events
+
+**AnimalFormModal Component Definition:**
+**Source Location:** `/components/animals/AnimalFormModal.tsx`
+**Purpose:** Comprehensive animal creation and editing modal
+
+**Form Structure:**
 ```typescript
-// Vendor settings integration for Farm tenants
-if (tenantType === 'Farm' && isTeamUsingVendors === false) {
-  allowedFeatures = allowedFeatures.filter(f => f !== 'vendors');
-}
-
-// Herd management integration
-const { isTeamUsingHerdManagement } = useHerdManagement({ teamSlug });
-```
-
-**Access Control Patterns:**
-- **useTenantAccess**: Feature-specific access checking with caching
-- **useTenantType**: Tenant type validation
-- **withTenantAccess**: Component protection HOC
-- **TenantFeature**: Conditional rendering component
-- **checkTenantAccessServerSide**: Server-side route protection
-
-#### Settings Integration Hooks
-
-**Vendor Settings Hook:**
-```typescript
-interface VendorSettingsHook {
-  isTeamUsingVendors: boolean | null;
-  isLoading: boolean;
-  error: string | null;
-  updateVendorSettings: (useVendors: boolean) => Promise<void>;
-}
-```
-
-**Herd Management Hook:**
-```typescript
-interface HerdManagementHook {
-  isTeamUsingHerdManagement: boolean | null;
-  isLoading: boolean;
-  error: string | null;
-  updateHerdManagementSettings: (useHerdManagement: boolean) => Promise<void>;
-}
-```
-
-### Alert System Hooks
-
-#### useAlerts Hook Definition
-**Source Location:** `/hooks/useAlerts.ts`
-**Purpose:** Comprehensive alert data management with real-time updates and filtering
-
-**Hook Variants:**
-- **useAlerts**: Recent alerts with basic pagination
-- **useAllAlerts**: Comprehensive alerts with advanced filtering
-- **useResolveAlert**: Alert resolution functionality
-- **useTeamComplianceStatuses**: Status configuration management
-
-**Real-Time Configuration:**
-```typescript
-const swr_config = {
-  refreshInterval: 30000, // 30-second refresh
-  revalidateOnFocus: false,
-  revalidateOnReconnect: false,
-  dedupingInterval: 15000, // 15-second deduplication
-}
-```
-
-**Filter Integration:**
-```typescript
-interface AllAlertsFilters {
-  startDate?: Date;
-  endDate?: Date;
-  zone?: string;
-  status?: string;
-  severity?: string;
-  limit?: number;
-  offset?: number;
-}
-```
-
-### PPE Constants and Mapping System
-
-#### Centralized PPE Configuration
-**Source Location:** `/constants/ppe.ts`
-**Purpose:** Centralized PPE configuration including colors, icons, and database mappings
-
-**Core Constants Implementation:**
-```typescript
-export const PPE_COMPLIANCE_MAP: Record<string, string> = {
-  'Safety Vest': 'VestCompliance',
-  'Safety Gloves': 'GlovesCompliance',
-  'Hard Hat': 'HardHatCompliance',
-  'Ear Protection': 'EarProtectionCompliance',
-  'Safety Glasses': 'SafetyGlassesCompliance',
-  'Safety Boots': 'Steel-toeBootsCompliance',
-  'Face Shield': 'RespiratoryMaskCompliance',
-};
-
-export const PPE_COLORS: Record<string, {
-  bg: string;
-  text: string;
-}> = {
-  'hard hat': { bg: 'bg-yellow-100', text: 'text-yellow-600' },
-  'safety vest': { bg: 'bg-blue-100', text: 'text-blue-600' },
-  'safety gloves': { bg: 'bg-pink-100', text: 'text-pink-600' },
-  'safety glasses': { bg: 'bg-indigo-100', text: 'text-indigo-600' },
-  'safety boots': { bg: 'bg-orange-100', text: 'text-orange-600' },
-  'ear protection': { bg: 'bg-purple-100', text: 'text-purple-600' },
-  'face shield': { bg: 'bg-green-100', text: 'text-green-600' },
-};
-
-export const PPE_LINE_COLORS: Record<string, string> = {
-  'hard hat': '#EAB308',
-  'safety vest': '#2563EB',
-  'safety gloves': '#EC4899',
-  'safety glasses': '#3B82F6',
-  'safety boots': '#F97316',
-  'ear protection': '#8B5CF6',
-  'face shield': '#10B981',
-};
-
-export function getPPEItemFromComplianceField(field: string): string | undefined {
-  return Object.keys(PPE_COMPLIANCE_MAP).find(
-    itemName => PPE_COMPLIANCE_MAP[itemName] === field
-  );
+interface AnimalFormValues {
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: string;
+  status: string;
+  classification?: string;
+  breedId?: string;
+  herdId?: string;
+  damId?: string;
+  sireId?: string;
+  currentPastureId?: string;
+  acquisitionDate?: string;
+  acquisitionCost: string;
+  saleDate?: string;
+  salePrice: string;
+  causeOfDeath?: string;
+  birthWeight: string;
+  weaningWeight: string;
+  yearlingWeight: string;
+  currentWeight: string;
+  notes?: string;
+  imageUrl?: string;
 }
 ```
 
-**Utility Functions:**
-- **getPPEItemFromComplianceField**: Reverse lookup from compliance field to PPE item
-- **getComplianceFieldFromPPEItem**: Direct lookup from PPE item to compliance field
-- **getAllPPEItemNames**: Get all available PPE item names
-- **getAllComplianceFields**: Get all compliance field names
-- **isValidPPEItemName**: Validate PPE item name
-- **isValidComplianceField**: Validate compliance field name
+**AnimalFilters Component Definition:**
+**Source Location:** `/components/animals/AnimalFilters.tsx`
+**Purpose:** Advanced filtering interface for animal management
+
+**Filter Options:**
+- **Search Filter**: Tag number and name search with debouncing
+- **Status Filter**: Active, Sold, Deceased, Cull status filtering
+- **Sex Filter**: Male/Female filtering
+- **Breed Filter**: Breed-specific filtering with dynamic breed list
+- **Herd Filter**: Herd-specific filtering with dynamic herd list
+- **Classification Filter**: CALF, STOCKER, BREEDER, BULL classification filtering
+
+**AnimalAssignModal Component Definition:**
+**Source Location:** `/components/animals/AnimalAssignModal.tsx`
+**Purpose:** Bulk animal assignment to classifications (Calves, Stockers)
+
+**Key Features:**
+- **Multi-Select Interface**: Checkbox-based animal selection
+- **Classification Target**: Assign animals to specific classifications
+- **Search and Filter**: Find animals quickly within large herds
+- **Batch Operations**: Efficient bulk updates for classification changes
+
+#### Breeding Management Components
+
+**BreedingRecordsTable Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordsTable.tsx`
+**Purpose:** Comprehensive breeding record management with pregnancy tracking
+
+**Key Columns:**
+- **Dam Information**: Female animal details with lineage
+- **Sire Information**: Male animal details with lineage
+- **Breeding Details**: Date, type (Natural, AI, ET), status
+- **Pregnancy Tracking**: Check dates, expected calving, actual calving
+- **Offspring Tracking**: Calf registration and linking
+
+**BreedingRecordFormModal Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordFormModal.tsx`
+**Purpose:** Detailed breeding record creation and management
+
+**Form Sections:**
+- **Parent Selection**: Dam and sire selection with animal lookup
+- **Breeding Details**: Date, type, and method recording
+- **Pregnancy Management**: Check dates and status tracking
+- **Calving Information**: Expected and actual calving dates
+- **Offspring Registration**: Calf linking and registration
+
+#### Health Management Components
+
+**HealthRecordsTable Component Definition:**
+**Source Location:** `/components/health/HealthRecordsTable.tsx`
+**Purpose:** Medical record management for livestock health tracking
+
+**Key Features:**
+- **Record Type Classification**: Vaccination, treatment, illness, injury, checkup
+- **Medication Tracking**: Dosage, administration, and withdrawal periods
+- **Veterinarian Attribution**: Professional service tracking
+- **Follow-up Management**: Scheduled follow-up appointments and care
+
+**HealthRecordFormModal Component Definition:**
+**Source Location:** `/components/health/HealthRecordFormModal.tsx`
+**Purpose:** Comprehensive health record creation with medical details
+
+**Medical Information Tracking:**
+- **Diagnosis and Treatment**: Detailed medical descriptions
+- **Medication Administration**: Drug names, dosages, administration routes
+- **Professional Services**: Veterinarian information and costs
+- **Outcome Tracking**: Treatment effectiveness and recovery notes
+
+#### Event Management Components
+
+**EventPageHeader Component Definition:**
+**Source Location:** `/components/events/EventPageHeader.tsx`
+**Purpose:** Event management interface with batch operation support
+
+**EventTable Component Definition:**
+**Source Location:** `/components/events/EventTable.tsx`
+**Purpose:** Comprehensive event listing with filtering and timeline integration
+
+**BatchEvent Component Definition:**
+**Source Location:** `/components/events/BatchEvent.tsx`
+**Purpose:** Bulk event creation for multiple animals simultaneously
+
+**Key Capabilities:**
+- **Multi-Animal Selection**: Herd-based or individual animal selection
+- **Event Type Configuration**: Consistent event application across animals
+- **Cost Distribution**: Optional cost tracking per event
+- **Timeline Integration**: Automatic timeline entry creation
+
+#### Financial Management Components
+
+**BalanceSheetTable Component Definition:**
+**Source Location:** `/components/financial/BalanceSheetTable.tsx`
+**Purpose:** Financial tracking and balance sheet management
+
+**AssetValuationTable Component Definition:**
+**Source Location:** `/components/financial/AssetValuationTable.tsx`
+**Purpose:** Asset valuation tracking for livestock and equipment
+
+**UploadSheet Component Definition:**
+**Source Location:** `/components/financial/UploadSheet.tsx`
+**Purpose:** CSV upload interface for bulk financial data import
+
+#### Dashboard Components
+
+**StatCard Component Definition:**
+**Source Location:** `/components/dashboard/StatCard.tsx`
+**Purpose:** Key metric display with navigation integration
+
+**SummaryCard Component Definition:**
+**Source Location:** `/components/dashboard/SummaryCard.tsx`
+**Purpose:** Grid-based data overview with action links
+
+**ListCard Component Definition:**
+**Source Location:** `/components/dashboard/ListCard.tsx`
+**Purpose:** Compact list display for related data items
+
+**ExtendedListCard Component Definition:**
+**Source Location:** `/components/dashboard/ExtendedListCard.tsx`
+**Purpose:** Enhanced list display with icons and detailed information
+
+### Calendar Component Enhancement
+
+#### Advanced Calendar Component Definition
+**Source Location:** `/components/shared/calendar.tsx`
+**Purpose:** Unified date and date range selector with flexible display modes
+
+**Enhanced Definition:** A comprehensive calendar component supporting both single date and date range selection with flexible button display and positioning options.
+
+**Advanced Capabilities:**
+- **Dual Display Modes**: Button mode (default) and direct calendar mode
+- **Range Selection Enforcement**: `enableRangeSelection` forces range-only mode
+- **Flexible Positioning**: `dropdownPosition` controls dropdown alignment
+- **Button Control**: `showButton` prop toggles between button and direct calendar
+- **Smart Date Display**: Shows today's date instead of placeholder text
+
+### Team Status Management Components
+
+#### useTeamStatus Hook Definition
+**Source Location:** `/hooks/useTeamStatus.ts`
+**Purpose:** Comprehensive team compliance status management with CRUD operations and modal control
+
+**Definition:** A specialized hook that manages team compliance statuses including creation, updates, deletion, and UI state management for status-related modals.
 
 ---
 
-## Page 9: Configuration & Environment Definitions
+## Page 6: API Endpoint Definitions
 
-### Alert System Configuration
+### External PPE Compliance API System
 
-#### Status Configuration Standards
-**Purpose:** Consistent compliance status setup across teams
+#### External Data Ingestion Endpoints
+**Source Locations:**
+- `/pages/api/external/addCompliance.ts` - Single compliance record ingestion
+- `/pages/api/external/addPPEHelper.ts` - Shared compliance processing logic
 
-**Default Status Configuration:**
+**Purpose:** Secure external API system for ingesting PPE compliance data from third-party monitoring systems, with automatic device provisioning and data transformation capabilities.
+
+**Core API Pattern:**
+
+**Single Compliance Record Endpoint:**
 ```typescript
-interface ComplianceStatusConfig {
-  name: string;
-  code: string;
-  description?: string;
-  color: string;
-  icon: string;
-  order: number;
-  isDefault: boolean;
+POST /api/external/addCompliance
+Headers: {
+  'x-api-key': 'team-specific-api-key'
 }
-
-const defaultStatuses: ComplianceStatusConfig[] = [
-  {
-    name: 'Pending',
-    code: 'PENDING',
-    color: '#F59E0B', // Amber
-    icon: 'clock',
-    order: 0,
-    isDefault: true,
-  },
-  {
-    name: 'In Progress',
-    code: 'IN_PROGRESS',
-    color: '#3498DB', // Blue
-    icon: 'alert-circle',
-    order: 1,
-    isDefault: false,
-  },
-  {
-    name: 'Resolved',
-    code: 'RESOLVED',
-    color: '#22C55E', // Green
-    icon: 'check-circle',
-    order: 2,
-    isDefault: false,
-  },
-];
-```
-
-#### Severity Configuration
-**Purpose:** Standardized severity levels across the application
-
-**Severity Enum and Colors:**
-```typescript
-enum Severity {
-  NOT_SET = 'NOT_SET',
-  LOW = 'LOW',
-  MEDIUM = 'MEDIUM',
-  HIGH = 'HIGH',
-  CRITICAL = 'CRITICAL'
+Body: {
+  workerid: string;
+  filterid: string; // Format: "device_location_environment|filter_type"
+  timestamp: string | Date;
+  compliances?: Record<string, any>;
+  event_image_perma_url?: string | null;
 }
-
-const SeverityColors: Record<string, string> = {
-  'LOW': '#FBBF24', // amber-500
-  'MEDIUM': '#F97316', // orange-500
-  'HIGH': '#EF4444', // red-500
-  'CRITICAL': '#8B5CF6', // purple-500
-  'NOT_SET': '#6B7280', // gray-500
-};
+Response: {
+  success: boolean;
+  message: string;
+  data: PPECompliance;
+}
 ```
 
-### Tenant Configuration Environment
+#### Data Transformation and Processing Pipeline
 
-#### Feature Configuration Matrix
-**Purpose:** Define available features per tenant type
-
-**Configuration Structure:**
+**Compliance Value Transformation Logic:**
 ```typescript
-export const TENANT_FEATURES: TenantFeatureMap = {
-  PPE: [
-    'dashboard',
-    'live-monitoring',
-    'analytics',
-    'reports',
-    'configure-ppe',
-    'alerts',
-    'devices'
-  ],
-  VisualInspection: [
-    'inventory',
-    'pos',
-    'customers',
-    'dashboard',
-    'devices'
-  ],
-  Farm: [
-    'dashboard',
-    'records',
-    'alerts',
-    'live-monitoring',
-    'configure-livestock',
-    'vendors', // Can be disabled dynamically
-    'devices'
-  ],
-  DEFAULT: [
-    'dashboard',
-    'devices'
-  ],
-};
+function transformComplianceValues(compliances: Record<string, any>): Record<string, string> {
+  // Transformation rules:
+  // - null values → "No" (violation)
+  // - "false" values → "No" (violation)  
+  // - "true"/true values → "Yes" (compliant)
+  // - Other values → String conversion
+}
 ```
 
-#### Dynamic Settings Configuration
-**Purpose:** Runtime feature modification based on team settings
+**Device Auto-Provisioning System:**
+The system automatically handles device registration during compliance data ingestion:
 
-**Settings Integration:**
-- **Vendor Settings**: Enable/disable vendor management for Farm tenants
-- **Herd Management**: Additional livestock management features
-- **PPE Configuration**: Team-specific PPE item activation
-- **Compliance Statuses**: Custom status workflows per team
+1. **Filter ID Parsing**: Extracts device serial number from filter ID format
+   - Input: `"db8cam13_lehighhansonteh_prd|saferack_person"`
+   - Extracted: `"db8cam13"`
 
-### Filter Persistence Configuration
+2. **Device Lookup**: Searches for existing device by serial number
+3. **FilterDevice Creation**: Creates linking record between device and filter ID
+4. **Error Handling**: Throws descriptive errors if device not found
 
-#### LocalStorage Configuration
-**Purpose:** Client-side filter persistence with expiration
+**Data Flow During Retrieval Call:**
 
-**Persistence Pattern:**
-```typescript
-const persistFilters = (teamSlug: string, filters: FilterState) => {
-  const filtersToSave = {
-    ...filters,
-    timestamp: Date.now(),
-  };
-  
-  const hasFilters = Object.values(filters).some(value => 
-    value !== null && value !== '' && value !== 'all'
-  );
-  
-  if (hasFilters) {
-    localStorage.setItem(`alerts-filters-${teamSlug}`, JSON.stringify(filtersToSave));
-  } else {
-    localStorage.removeItem(`alerts-filters-${teamSlug}`);
-  }
-};
+1. **Authentication Phase:**
+   - API key validation using `withApiKeyAuth` middleware
+   - Team-specific access control verification
 
-const loadPersistedFilters = (teamSlug: string) => {
-  const persistedFilters = localStorage.getItem(`alerts-filters-${teamSlug}`);
-  if (persistedFilters) {
-    const filters = JSON.parse(persistedFilters);
-    const now = Date.now();
-    const filterAge = now - (filters.timestamp || 0);
-    const maxAge = 24 * 60 * 60 * 1000; // 24 hours
-    
-    if (filterAge < maxAge) {
-      return filters;
-    } else {
-      localStorage.removeItem(`alerts-filters-${teamSlug}`);
-      return null;
-    }
-  }
-  return null;
-};
-```
+2. **Data Validation:**
+   - Required field validation (workerid, filterid, timestamp)
+   - Input sanitization and type checking
+
+3. **Device Resolution:**
+   - Filter device lookup by filterId
+   - Auto-creation if not found (with device existence check)
+   - Serial number extraction and device matching
+
+4. **Data Transformation:**
+   - Compliance values normalized to "Yes"/"No" format
+   - Image URL processing and validation
+   - Timestamp conversion to Date object
+
+5. **Database Insertion:**
+   - PPECompliance record creation with:
+     - Worker identification
+     - Device/filter association
+     - Transformed compliance data
+     - Default severity setting (NOT_SET)
+     - Optional image URL attachment
+
+6. **Response Generation:**
+   - Success confirmation with created record data
+   - Error handling with descriptive messages
+
+**Enhanced Compliance Logic Integration:**
+The external API integrates with the enhanced compliance validation system:
+
+- **Incoming Data**: External systems can send various formats
+- **Normalization**: All values converted to standardized "Yes"/"No" format
+- **Downstream Processing**: Dashboard and analytics consume normalized data
+- **Consistency**: Ensures uniform compliance state representation
 
 ---
 
-## Page 10: Testing & Quality Assurance Definitions
+## Page 7: Frontend Component Definitions
 
-### Alert System Testing Patterns
+### Alert Management Components
 
-#### Component Testing Standards
-**Purpose:** Comprehensive testing for alert management components
+#### AlertsComponent Definition
+**Source Location:** `/components/alerts/index.tsx`
+**Purpose:** Main alert management interface with comprehensive filtering, status management, and pagination
 
-**Test Coverage Requirements:**
-- **Filter Combinations**: Test all filter combinations and interactions
-- **Status Tab Navigation**: Validate tab switching and count accuracy
-- **Real-Time Updates**: Test SWR refresh and data consistency
-- **Tenant Adaptation**: Verify tenant-specific behavior
-- **Filter Persistence**: Test localStorage functionality across sessions
+**Definition:** A sophisticated alert management dashboard that provides filtering, status-based organization, and bulk operations for compliance violations.
 
-**Mock Data Patterns:**
+**Key Capabilities:**
+- **Multi-Level Filtering**: Date range, location, zone, status, and severity filtering
+- **Status-Based Tabs**: Dynamic tabs based on team's configured compliance statuses
+- **Real-Time Updates**: Auto-refresh with SWR for live alert monitoring
+- **Tenant-Aware Display**: Adapts terminology and features based on tenant type
+- **Default Status Integration**: Automatic setup for teams without configured statuses
+- **Filter Persistence**: LocalStorage-based filter persistence with 24-hour expiration
+
+#### AlertsFilters Component Definition
+**Source Location:** `/components/alerts/AlertsFilters.tsx`
+**Purpose:** Icon-based filtering interface with dropdown panels
+
+**Definition:** A minimalist filter interface using icons that reveal comprehensive filtering options through dropdowns.
+
+**Filter Types:**
+- **Calendar Filter (Blue)**: Date range selection with forced range mode
+- **Location Filter (Green)**: Hierarchical facility and zone selection
+- **Severity Filter (Orange)**: Violation severity classification
+- **Reset Filter**: Clear all active filters
+
+**Visual Design Pattern:**
+- **Icon-Only Interface**: No background colors or borders on filter icons
+- **Color-Coded States**: Icons change color when filters are active
+- **Dropdown Positioning**: Right-aligned dropdowns to prevent screen overflow
+- **Clean Visual Hierarchy**: Minimal design that doesn't compete with content
+
+#### AlertsStatusTabs Component Definition
+**Source Location:** `/components/alerts/AlertsStatusTabs.tsx`
+**Purpose:** Dynamic status-based navigation with real-time count display
+
+**Definition:** A tab navigation system that displays team-configured compliance statuses with real-time violation counts, featuring a clean white background design.
+
+**Key Features:**
+- **Dynamic Tab Generation**: Creates tabs based on team's compliance statuses
+- **Real-Time Counts**: Displays current violation counts per status
+- **Color Coordination**: Uses status-specific colors for visual consistency
+- **All Alerts Tab**: Special tab showing total violations across all statuses
+- **Reduced Height**: Compact design with py-3 padding for minimal visual footprint
+- **Clean Background**: White background without borders or shadows
+
+#### AlertsActiveFilters Component Definition
+**Source Location:** `/components/alerts/AlertsActiveFilters.tsx`
+**Purpose:** Minimal badge display of active filters below status tabs
+
+**Definition:** A compact display showing active filters as small gray badges with removal controls, positioned below status tabs for optimal workflow.
+
+**Badge Design:**
+- **Minimal Styling**: Small gray badges with minimal visual weight
+- **Combined Date Display**: Single badge for date ranges
+- **Individual Removal**: X button on each badge for precise control
+- **Clear All Option**: Text link to remove all filters at once
+- **Compact Layout**: Efficient use of horizontal space
+
+### Farm Management Components
+
+#### Animal Management Components
+
+**AnimalsPageHeader Component Definition:**
+**Source Location:** `/components/animals/AnimalsPageHeader.tsx`
+**Purpose:** Specialized header for animal management with quick actions
+
+**Key Features:**
+- **Add Animal Button**: Direct animal creation with modal trigger
+- **Add Breed Button**: Quick breed creation for animal classification
+- **Navigation Breadcrumbs**: Clear navigation context within herd management
+
+**AnimalTable Component Definition:**
+**Source Location:** `/components/animals/AnimalTable.tsx`
+**Purpose:** Comprehensive animal listing with advanced filtering and pagination
+
+**Key Capabilities:**
+- **Multi-Column Display**: Tag number, name, sex, date of birth, status, breed, herd
+- **Inline Actions**: Edit, delete, view timeline actions per animal
+- **Classification Support**: Adapts display based on animal type (calf, stocker, general)
+- **Pagination Integration**: Server-side pagination with configurable page sizes
+- **Empty State Handling**: Context-aware empty states with appropriate actions
+- **Timeline Integration**: Quick access to animal history and events
+
+**AnimalFormModal Component Definition:**
+**Source Location:** `/components/animals/AnimalFormModal.tsx`
+**Purpose:** Comprehensive animal creation and editing modal
+
+**Form Structure:**
 ```typescript
-const mockAlert: Alert = {
-  id: 'alert-1',
-  workerId: 'worker-123',
-  timestamp: new Date('2024-01-15T10:30:00Z'),
-  zone: 'Zone A',
-  location: 'Facility 1',
-  violations: ['Hard Hat', 'Safety Vest'],
-  severity: 'HIGH',
-  status: {
-    id: 'status-1',
-    name: 'Pending',
-    code: 'PENDING',
-    color: '#F59E0B',
-    icon: 'clock',
-  },
-  comments: [],
-};
-
-const mockComplianceStats = {
-  _statusCounts: {
-    'status-1': 5,
-    'status-2': 3,
-  },
-  _totalAlerts: 8,
-};
+interface AnimalFormValues {
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: string;
+  status: string;
+  classification?: string;
+  breedId?: string;
+  herdId?: string;
+  damId?: string;
+  sireId?: string;
+  currentPastureId?: string;
+  acquisitionDate?: string;
+  acquisitionCost: string;
+  saleDate?: string;
+  salePrice: string;
+  causeOfDeath?: string;
+  birthWeight: string;
+  weaningWeight: string;
+  yearlingWeight: string;
+  currentWeight: string;
+  notes?: string;
+  imageUrl?: string;
+}
 ```
 
-#### API Testing Standards
-**Purpose:** Validate alert API endpoints and data integrity
+**AnimalFilters Component Definition:**
+**Source Location:** `/components/animals/AnimalFilters.tsx`
+**Purpose:** Advanced filtering interface for animal management
 
-**Test Scenarios:**
-- **Pagination Testing**: Verify limit/offset behavior across different data sizes
-- **Filter Validation**: Test all filter parameter combinations and edge cases
-- **Status Updates**: Validate status change workflows and comment auditing
-- **Permission Testing**: Ensure proper access control and team validation
-- **Violation Detection**: Test PPE violation detection across different data formats
+**Filter Options:**
+- **Search Filter**: Tag number and name search with debouncing
+- **Status Filter**: Active, Sold, Deceased, Cull status filtering
+- **Sex Filter**: Male/Female filtering
+- **Breed Filter**: Breed-specific filtering with dynamic breed list
+- **Herd Filter**: Herd-specific filtering with dynamic herd list
+- **Classification Filter**: CALF, STOCKER, BREEDER, BULL classification filtering
 
-**API Test Patterns:**
-```typescript
-describe('Alert API Endpoints', () => {
-  test('should return accurate status counts regardless of current filter', () => {
-    // Test that status counts represent all alerts, not just filtered results
-  });
-  
-  test('should handle case-insensitive PPE compliance field matching', () => {
-    // Test violation detection across different field naming conventions
-  });
-  
-  test('should only process active PPE items for the team', () => {
-    // Test that only team-configured PPE items are considered for violations
-  });
-});
-```
+**AnimalAssignModal Component Definition:**
+**Source Location:** `/components/animals/AnimalAssignModal.tsx`
+**Purpose:** Bulk animal assignment to classifications (Calves, Stockers)
 
-#### Integration Testing Patterns
-**Purpose:** Test complete alert management workflows
+**Key Features:**
+- **Multi-Select Interface**: Checkbox-based animal selection
+- **Classification Target**: Assign animals to specific classifications
+- **Search and Filter**: Find animals quickly within large herds
+- **Batch Operations**: Efficient bulk updates for classification changes
 
-**Workflow Testing:**
-- **Alert Creation to Resolution**: Full lifecycle testing with status changes
-- **Filter Application**: End-to-end filtering validation with persistence
-- **Status Management**: Complete status change workflows with comment history
-- **Real-Time Updates**: Multi-user concurrent access testing
-- **Tenant Feature Access**: Verify feature availability based on tenant type
+#### Breeding Management Components
 
-### Tenant Access Testing
+**BreedingRecordsTable Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordsTable.tsx`
+**Purpose:** Comprehensive breeding record management with pregnancy tracking
 
-#### Feature Access Testing
-**Purpose:** Validate tenant-specific feature access control
+**Key Columns:**
+- **Dam Information**: Female animal details with lineage
+- **Sire Information**: Male animal details with lineage
+- **Breeding Details**: Date, type (Natural, AI, ET), status
+- **Pregnancy Tracking**: Check dates, expected calving, actual calving
+- **Offspring Tracking**: Calf registration and linking
 
-**Test Categories:**
-- **Static Feature Access**: Test base tenant feature availability
-- **Dynamic Feature Control**: Test runtime feature enabling/disabling
-- **Route Protection**: Validate HOC and server-side protection
-- **Conditional Rendering**: Test TenantFeature component behavior
-- **Cache Management**: Test access control cache updates and invalidation
+**BreedingRecordFormModal Component Definition:**
+**Source Location:** `/components/breeding/BreedingRecordFormModal.tsx`
+**Purpose:** Detailed breeding record creation and management
 
-**Access Control Test Patterns:**
-```typescript
-describe('Tenant Access Control', () => {
-  test('should cache access results for performance', () => {
-    // Test that access checks are cached with appropriate TTL
-  });
-  
-  test('should update feature access when vendor settings change', () => {
-    // Test dynamic feature control for Farm tenants
-  });
-  
-  test('should redirect unauthorized users appropriately', () => {
-    // Test HOC and server-side protection behavior
-  });
-});
-```
+**Form Sections:**
+- **Parent Selection**: Dam and sire selection with animal lookup
+- **Breeding Details**: Date, type, and method recording
+- **Pregnancy Management**: Check dates and status tracking
+- **Calving Information**: Expected and actual calving dates
+- **Offspring Registration**: Calf linking and registration
 
-#### Settings Integration Testing
-**Purpose:** Test dynamic feature control based on team settings
+#### Health Management Components
 
-**Integration Points:**
-- **Vendor Settings**: Test Farm tenant vendor feature control
-- **Herd Management**: Test additional livestock features
-- **Cache Invalidation**: Test access control cache updates
-- **Error Handling**: Test network failures and recovery
-- **Real-Time Updates**: Test setting changes without page refresh
+**HealthRecordsTable Component Definition:**
+**Source Location:** `/components/health/HealthRecordsTable.tsx`
+**Purpose:** Medical record management for livestock health tracking
 
-### Calendar Component Testing
+**Key Features:**
+- **Record Type Classification**: Vaccination, treatment, illness, injury, checkup
+- **Medication Tracking**: Dosage, administration, and withdrawal periods
+- **Veterinarian Attribution**: Professional service tracking
+- **Follow-up Management**: Scheduled follow-up appointments and care
 
-#### Date Range Testing Standards
-**Purpose:** Comprehensive testing for calendar functionality
+**HealthRecordFormModal Component Definition:**
+**Source Location:** `/components/health/HealthRecordFormModal.tsx`
+**Purpose:** Comprehensive health record creation with medical details
 
-**Test Scenarios:**
-- **Mode Switching**: Single date to range mode transitions
-- **Range Selection**: Two-click range selection workflow
-- **Date Validation**: Invalid date and range combinations
-- **Visual States**: Proper highlighting and feedback
-- **Edge Cases**: Month boundaries and leap year handling
-- **Display Modes**: Button vs. direct calendar mode testing
-- **Positioning**: Dropdown positioning in different screen contexts
+**Medical Information Tracking:**
+- **Diagnosis and Treatment**: Detailed medical descriptions
+- **Medication Administration**: Drug names, dosages, administration routes
+- **Professional Services**: Veterinarian information and costs
+- **Outcome Tracking**: Treatment effectiveness and recovery notes
 
-**Mock Date Patterns:**
-```typescript
-const mockDateRange = {
-  startDate: new Date('2024-01-01'),
-  endDate: new Date('2024-01-31')
-};
+#### Event Management Components
 
-const mockCalendarProps = {
-  selectedDate: new Date('2024-01-15'),
-  onDateChange: jest.fn(),
-  formatDateForDisplay: (date) => format(date, 'MMM dd, yyyy'),
-  enableRangeSelection: true,
-  showButton: false,
-  dropdownPosition: 'right',
-};
-```
-
-### PPE Constants Testing
-
-#### Mapping Validation Testing
-**Purpose:** Ensure PPE mapping consistency and completeness
-
-**Test Requirements:**
-- **Bidirectional Mapping**: Test forward and reverse PPE mappings
-- **Database Consistency**: Validate mapping matches actual database values
-- **Color Consistency**: Test color definitions across different contexts
-- **Utility Functions**: Test all utility functions with edge cases
-
-**Mapping Test Patterns:**
-```typescript
-describe('PPE Constants', () => {
-  test('should provide bidirectional mapping between PPE items and compliance fields', () => {
-    Object.entries(PPE_COMPLIANCE_MAP).forEach(([ppeItem, complianceField]) => {
-      expect(getPPEItemFromComplianceField(complianceField)).toBe(ppeItem);
-    });
-  });
-  
-  test('should handle all database PPE item names', () => {
-    const dbPPEItems = ['Safety Vest', 'Safety Gloves', 'Hard Hat', /* ... */];
-    dbPPEItems.forEach(item => {
-      expect(PPE_COMPLIANCE_MAP[item]).toBeDefined();
-    });
-  });
-});
-```
-
----
-
-## Implementation Status Summary
-
-### ✅ Completed Implementations
-
-1. **Alert Management System**
-   - Comprehensive filtering with date range, location, zone, status, and severity
-   - Real-time status-based tabs with accurate counts
-   - Filter persistence with 24-hour expiration
-   - Case-insensitive PPE violation detection
-   - Centralized PPE mapping system
-
-2. **Calendar Component Enhancement**
-   - Flexible display modes (button vs. direct calendar)
-   - Forced range selection for specific use cases
-   - Dropdown positioning control
-   - Smart date display without placeholder text
-
-3. **Status Management Integration**
-   - Dynamic compliance status creation and management
-   - Default status setup for new teams
-   - Color-coded status representation
-   - Comment history and user attribution
-
-4. **Tenant Access Control**
-   - Multi-tenant feature access with dynamic settings
-   - Route protection at component and server levels
-   - Caching for performance optimization
-   - Settings integration for runtime feature control
-
-5. **API Endpoint Optimization**
-   - Two-step filtering for accurate status counts
-   - Active PPE filtering based on team configuration
-   - Comprehensive violation detection algorithm
-   - Real-time data synchronization
-
-### 🔄 Areas for Enhancement
-
-1. **Type Safety Improvements**
-   - Centralize Zone and Location interfaces in `/types/common.ts`
-   - Standardize AlertComment interface definition
-   - Create comprehensive TypeScript definitions for all API responses
-
-2. **Error Handling Standardization**
-   - Implement error boundaries for alert management components
-   - Standardize loading states across all components
-   - Create consistent error message patterns
-
-3. **Performance Optimizations**
-   - Implement more sophisticated caching strategies
-   - Add debouncing for filter changes
-   - Optimize large dataset handling with virtual scrolling
-
-4. **Testing Coverage Expansion**
-   - Add comprehensive unit tests for all hooks
-   - Implement integration tests for complete workflows
-   - Add performance testing for real-time updates
-   - Create accessibility testing for all components
-
-### 📋 Documentation Maintenance Guidelines
-
-**Critical Update Triggers:**
-1. Any changes to centralized interfaces or types
-2. New tenant types or feature additions
-3. API endpoint modifications or new patterns
-4. Component prop interface changes
-5. Database schema modifications affecting alerts or statuses
+**EventPageHeader Component Definition:**
+**Source Location:** `/components/events/EventPageHeader.tsx`
+6. Financial calculation method changes
+7. Event system modifications or new event types
+8. Analytics calculation updates
+9. New hook implementations or modifications
+10. Timeline system changes
 
 **Regular Review Schedule:**
-- **Monthly**: Review and update component usage patterns
-- **Quarterly**: Validate all API endpoint documentation
-- **Release Cycles**: Update with any new features or breaking changes
+- **Weekly**: Review and update component usage patterns for active development
+- **Monthly**: Review and update farm management component usage patterns
+- **Quarterly**: Validate all livestock API endpoint documentation
+- **Release Cycles**: Update with any new farm features or breaking changes
+- **Seasonal**: Review and update based on farming season requirements
 
-This documentation serves as the definitive guide for the alert management system and should be maintained as the single source of truth for architectural decisions and implementation patterns.
+**Farm-Specific Documentation Requirements:**
+- **Breeding Season Updates**: Document breeding program changes
+- **Health Protocol Updates**: Update vaccination and treatment protocols
+- **Financial Period Updates**: Update financial reporting requirements
+- **Regulatory Compliance**: Document any livestock regulation changes
+- **Technology Updates**: Document new integration capabilities
+- **Performance Updates**: Document optimization changes and benchmarks
+
+**Testing Documentation Requirements:**
+- **Test Coverage Updates**: Document new test scenarios and patterns
+- **Performance Benchmarks**: Update performance testing requirements
+- **Mock Data Updates**: Maintain realistic test data patterns
+- **Integration Test Updates**: Document workflow testing patterns
+
+This documentation serves as the definitive guide for the comprehensive Farm tenant system and should be maintained as the single source of truth for architectural decisions and implementation patterns across all livestock management features. The documentation now covers the complete spectrum of farm management functionality including specialized pages, advanced hooks, financial systems, analytics, and comprehensive testing patterns.

@@ -215,9 +215,18 @@ export default async function handler(
 
         periodRecords.forEach((record) => {
           const compliances = record.compliances as Record<string, string>;
-          if (compliances[complianceField] === 'No') {
+          const fieldValue = compliances[complianceField];
+          
+          // Enhanced check for all non-compliant states
+          if (fieldValue === 'No' || 
+              fieldValue === 'False' || 
+              fieldValue === 'false' || 
+              fieldValue === null || 
+              fieldValue === undefined || 
+              fieldValue === '') {
             violations++;
           }
+          // Only 'Yes', 'True', 'true' should be considered compliant
         });
 
         dataPoint[keyName] = violations;

@@ -121,20 +121,22 @@ export default function ManageIndex() {
   };
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-8 px-4 lg:pl-8 lg:pr-12">
+    <div className="space-y-3 sm:space-y-4 h-full flex flex-col py-5 sm:py-8 px-3 sm:px-4 lg:pl-8 lg:pr-12">
       {/* Header row with title, filter, date, and export button */}
-      <div className="flex items-center gap-4 mb-4 flex-wrap">
-        <PageHeader title="Herd Management" />
-        <DropdownFilter
-          filter={filter}
-          setFilter={setFilter}
-          options={filterOptions}
-          primaryColor={primaryColor || undefined}
-        />
-        <div className="flex-1 hidden sm:block" />
-        <div className="flex items-center gap-8 w-full sm:w-auto justify-between sm:justify-start mt-2 sm:mt-0">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+        <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
+          <PageHeader title="Herd Management" />
+          <DropdownFilter
+            filter={filter}
+            setFilter={setFilter}
+            options={filterOptions}
+            primaryColor={primaryColor || undefined}
+          />
+        </div>
+        <div className="flex-1 hidden lg:block" />
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-8 w-full sm:w-auto">
           <span
-            className="font-normal text-sm leading-tight text-right text-[#17355D] opacity-100 block min-w-[200px]"
+            className="font-normal text-sm leading-tight text-right text-[#17355D] opacity-100 block order-2 sm:order-1"
             style={{
               fontFamily: 'Poppins, sans-serif',
             }}
@@ -142,7 +144,7 @@ export default function ManageIndex() {
             {formatHeaderDate()}
           </span>
           <button
-            className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition w-44 h-12 border border-gray-300 rounded-lg bg-white"
+            className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition w-full sm:w-44 h-12 border border-gray-300 rounded-lg bg-white order-1 sm:order-2"
             style={{
               opacity: 1,
               transition: 'border 0.3s ease-out, border-radius 0.3s ease-out',
@@ -161,7 +163,7 @@ export default function ManageIndex() {
               className="w-4 h-4 text-gray-500 opacity-100 transition"
             />
             <span
-              className="font-normal text-sm leading-snug text-right text-black opacity-70 inline-block min-w-[100px]"
+              className="font-normal text-sm leading-snug text-right text-black opacity-70 inline-block"
               style={{
                 fontFamily: 'Poppins, sans-serif',
               }}
@@ -172,59 +174,61 @@ export default function ManageIndex() {
         </div>
       </div>
 
-      {/* Stats Overview - Using minimal colors and professional icons */}
-      <div className="flex flex-col md:flex-row mb-8 gap-3">
-        <StatCard 
-          title="Total Animals"
-          value={filteredStats.animals.total}
-          description={`${filteredStats.animals.activeCount} active animals`}
-          linkHref={`/teams/${slug}/manage/animals`}
-          primaryColor={primaryColor || undefined}
-          clickable
-          onClick={handleAnimalsClick}
-          backgroundColor="#FBE3D6"
-          className="w-full md:w-1/4 h-48"
-        />
-        <StatCard 
-          title="Male/Female"
-          value={`${filteredStats.animals.maleCount} / ${filteredStats.animals.femaleCount}`}
-          description="Male / Female ratio"
-          linkHref={`/teams/${slug}/manage/animals`}
-          primaryColor={primaryColor || undefined}
-          backgroundColor="#DFE6F8"
-          className="w-full md:w-1/4 h-48 ml-0 md:ml-[1px]"
-        />
-        <StatCard 
-          title="Upcoming Births"
-          value={filteredStats.breeding.upcomingBirths.length}
-          description="Expected in next 30 days"
-          linkHref={`/teams/${slug}/manage/breeding-records`}
-          primaryColor={primaryColor || undefined}
-          clickable
-          onClick={handleBreedingClick}
-          backgroundColor="#DFF2F0"
-          className="w-full md:w-1/4 h-48"
-        />
-        <StatCard 
-          title="Medications"
-          value={filteredStats.medications.total}
-          description="Items need restocking"
-          linkHref={`/teams/${slug}/manage/medications`}
-          primaryColor={primaryColor || undefined}
-          clickable
-          onClick={handleMedicationsClick}
-          backgroundColor="#FADADF"
-          className="w-full md:w-1/4 h-48"
-        />
+      {/* Stats Overview - More breathing room on mobile */}
+      <div className="flex flex-col gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <StatCard 
+            title="Total Animals"
+            value={filteredStats.animals.total}
+            description={`${filteredStats.animals.activeCount} active`}
+            linkHref={`/teams/${slug}/manage/animals`}
+            primaryColor={primaryColor || undefined}
+            clickable
+            onClick={handleAnimalsClick}
+            backgroundColor="#FBE3D6"
+            className="w-full h-36 sm:h-48"
+          />
+          <StatCard 
+            title="Male/Female"
+            value={`${filteredStats.animals.maleCount}/${filteredStats.animals.femaleCount}`}
+            description="M/F ratio"
+            linkHref={`/teams/${slug}/manage/animals`}
+            primaryColor={primaryColor || undefined}
+            backgroundColor="#DFE6F8"
+            className="w-full h-36 sm:h-48"
+          />
+          <StatCard 
+            title="Upcoming Births"
+            value={filteredStats.breeding.upcomingBirths.length}
+            description="Next 30 days"
+            linkHref={`/teams/${slug}/manage/breeding-records`}
+            primaryColor={primaryColor || undefined}
+            clickable
+            onClick={handleBreedingClick}
+            backgroundColor="#DFF2F0"
+            className="w-full h-36 sm:h-48"
+          />
+          <StatCard 
+            title="Medications"
+            value={filteredStats.medications.total}
+            description="Need restocking"
+            linkHref={`/teams/${slug}/manage/medications`}
+            primaryColor={primaryColor || undefined}
+            clickable
+            onClick={handleMedicationsClick}
+            backgroundColor="#FADADF"
+            className="w-full h-36 sm:h-48"
+          />
+        </div>
       </div>
       
-      <div className="mb-16" />
+      <div className="mb-12 sm:mb-16" />
 
-      {/* Main content: left and right columns with responsive layout */}
-      <div className="flex flex-col lg:flex-row gap-4">
+      {/* Main content: more spacing on mobile */}
+      <div className="flex flex-col gap-6 sm:gap-8 lg:flex-row">
         {/* Left Column */}
         <div className="w-full lg:w-3/4">
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             {/* Herds Overview */}
             <SummaryCard 
               title="Herd Overview"
@@ -273,8 +277,8 @@ export default function ManageIndex() {
               ]}
             />
 
-            {/* 3 records summary cards in a row, each 1/3 width */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
+            {/* 3 records summary cards - better spacing on mobile */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
               {/* Breeding Records */}
               <ListCard
                 title="Breeding Records"
@@ -314,7 +318,7 @@ export default function ManageIndex() {
         
         {/* Right Column */}
         <div className="w-full lg:w-1/4">
-          <div className="space-y-4">
+          <div className="space-y-4 sm:space-y-6">
             {/* Recent Health Events - use ExtendedListCard */}
             <ExtendedListCard
               title="Recent Health Events"

@@ -120,9 +120,14 @@ export default async function handler(
       Object.entries(compliances).forEach(([field, value]) => {
         if (complianceStats[field]) {
           complianceStats[field].total++;
-          if (value === 'Yes') {
+          
+          // Enhanced check for all compliant states
+          if (value === 'Yes' || 
+              value === 'True' || 
+              value === 'true') {
             complianceStats[field].compliant++;
           }
+          // 'No', 'False', 'false', null, undefined, empty string = non-compliant
         }
       });
     });

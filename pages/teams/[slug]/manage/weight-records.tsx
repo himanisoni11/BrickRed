@@ -144,31 +144,35 @@ export default function WeightRecordsPage() {
   const filtersDisabled = weightRecords.length === 0 || animals.length === 0;
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
+    <div className="space-y-3 sm:space-y-4 h-full flex flex-col py-4 sm:py-5 px-3 sm:px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Weight Records" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
           size="md"
           onClick={handleAddWeightRecord}
+          className="text-sm px-3 sm:px-4"
         >
-          + Add Weight Record
+          <span className="hidden sm:inline">+ Add Weight Record</span>
+          <span className="sm:hidden">+ Add</span>
         </ButtonFromTheme>
       </PageHeader>
 
       {/* Filters */}
-      <WeightRecordFilters
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        animalFilter={animalFilter}
-        onAnimalFilterChange={setAnimalFilter}
-        animals={animals}
-        onClearFilters={handleClearFilters}
-        clearFiltersDisabled={!hasActiveFilters}
-        filtersDisabled={filtersDisabled}
-      />
+      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg sm:rounded-[20px] p-3 sm:p-4">
+        <WeightRecordFilters
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          animalFilter={animalFilter}
+          onAnimalFilterChange={setAnimalFilter}
+          animals={animals}
+          onClearFilters={handleClearFilters}
+          clearFiltersDisabled={!hasActiveFilters}
+          filtersDisabled={filtersDisabled}
+        />
+      </div>
 
       {/* Table */}
-      <div className="overflow-x-auto -mx-4 sm:mx-0">
+      <div className="overflow-x-auto -mx-1 sm:-mx-4 lg:mx-0">
         <WeightRecordsTable
           weightRecords={currentRecords}
           onEditWeightRecord={handleEditWeightRecord}

@@ -79,6 +79,10 @@ export default async function handler(
             },
           },
         },
+        // Enhanced filtering to exclude records with completely null compliance data
+        compliances: {
+          not: null
+        }
       },
     });
 
