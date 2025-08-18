@@ -369,388 +369,388 @@ interface Location {
 
 ## Page 3: Authentication System Definitions
 
-### Session Management Pattern
-**Source Location:** `/lib/session.ts`
-**Purpose:** Centralized user session handling with role-based access control
+### Current Session Management Pattern Analysis
+**Source Locations:** 
+- `/pages/auth/login.tsx` - Login page with NextAuth integration
+- `/pages/auth/join.tsx` - Registration page with session handling  
+- `/pages/dashboard.tsx` - Dashboard with automatic redirection
+- `/pages/index.tsx` - Landing page with authentication awareness
+- `/lib/nextAuth.ts` - NextAuth configuration and providers
+- `/lib/session.ts` - Session utility functions
+- `/models/session.ts` - Session database operations
+- `/components/account/ManageSessions.tsx` - Session management UI
+- `/pages/_app.tsx` - Application-wide SessionProvider wrapper
 
-**Session Integration Points:**
-- **API Authentication**: All API endpoints use `getSession(req, res)` for user validation
-- **Team Access Control**: `throwIfNoTeamAccess(req, res)` validates team membership
-- **User Attribution**: Session data used for audit trails and comments
+**Current Implementation Status:**
 
-### Team Access Control
-**Source Location:** `models/team`
-**Purpose:** Validates user access to specific teams and operations
+#### Session Architecture Overview
+**Pattern Used:** NextAuth.js with hybrid session strategy support (JWT and Database)
+**Session Storage:** Configurable via `env.nextAuth.sessionStrategy` 
+**Session Duration:** 30 days (`sessionMaxAge = 30 * 24 * 60 * 60`)
+**Cookie Security:** Secure cookies when served over HTTPS
 
-**Access Patterns:**
-- **Membership Validation**: Checks if user belongs to team
-- **Permission Checking**: Validates operation permissions within team context
-- **Role-Based Access**: Different access levels based on team role
+**Core Session Management Components:**
+```typescript
+// Session provider wrapper in _app.tsx
+<SessionProvider session={session}>
+  {/* Application content */}
+</SessionProvider>
+
+// Session utility function
+export const getSession = async (req, res) => {
+  const authOptions = getAuthOptions(req, res);
+  return await getServerSession(req, res, authOptions);
+};
+```
+
+#### Identified Critical Session Management Issue
+
+**CRITICAL ISSUE: Incomplete Logout Session Cleanup**
+**Problem Description:** When users logout and then attempt to login with a different account, the session doesn't load properly unless the page is manually refreshed between logout and login.
+
+**Root Cause Analysis:**
+1. **Incomplete NextAuth Session Clearance**: `signOut()` doesn't fully clear all session-related data
+2. **SWR Cache Persistence**: Team data and other cached API responses persist after logout
+3. **Client-Side State Retention**: React state and browser storage aren't properly cleared
+4. **Cookie Cleanup Issues**: Session cookies may not be immediately invalidated
+5. **Router State Contamination**: Next.js router state may retain previous user context
+
+**Current Problematic Logout Implementation:**
+```typescript
+// Current logout pattern in ManageSessions.tsx - INCOMPLETE
+const deleteSession = async (id: string) => {
+  const response = await fetch(`/api/sessions/${id}`, {
+    method: 'DELETE',
+  });
+  
+  if (sessionToDelete.isCurrent) {
+    window.location.reload(); // Basic reload - doesn't clear all state
+  }
+};
+```
+
+**Missing Logout Components:**
+1. **No explicit logout button/functionality** in auth pages
+2. **No comprehensive session cleanup** during logout process
+3. **No SWR cache invalidation** on logout
+4. **No localStorage/sessionStorage clearing**
+5. **No proper redirect handling** after logout
+
+#### Recommended Complete Logout Solution
+
+**1. Enhanced Logout Function with Complete Cleanup:**
+```typescript
+// Comprehensive logout implementation needed
+const performCompleteLogout = async () => {
+  try {
+    // Step 1: Clear SWR cache completely
+    mutate(() => true, undefined, { revalidate: false });
+    
+    // Step 2: Clear browser storage
+    localStorage.clear();
+    sessionStorage.clear();
+    
+    // Step 3: Sign out from NextAuth with specific options
+    await signOut({ 
+      redirect: false,
+      callbackUrl: '/auth/login'
+    });
+    
+    // Step 4: Clear any remaining cookies manually
+    document.cookie.split(";").forEach((c) => {
+      const eqPos = c.indexOf("=");
+      const name = eqPos > -1 ? c.substr(0, eqPos) : c;
+      document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+    });
+    
+    // Step 5: Force complete page reload and redirect
+    window.location.href = '/auth/login';
+    
+  } catch (error) {
+    console.error('Logout error:', error);
+    // Fallback: Force reload even if signOut fails
+    window.location.href = '/auth/login';
+  }
+};
+```
+
+**2. Create Dedicated Logout Component:**
+```typescript
+// New component needed: /components/auth/LogoutButton.tsx
+import { signOut } from 'next-auth/react';
+import { mutate } from 'swr';
+
+export default function LogoutButton({ 
+  className, 
+  children = 'Logout' 
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const handleLogout = async () => {
+    try {
+      // Clear all SWR cache
+      mutate(() => true, undefined, { revalidate: false });
+      
+      // Clear browser storage
+      localStorage.clear();
+      sessionStorage.clear();
+      
+      // Sign out and force redirect
+      await signOut({ redirect: false });
+      
+      // Force complete page refresh to ensure clean state
+      window.location.href = '/auth/login';
+    } catch (error) {
+      window.location.href = '/auth/login';
+    }
+  };
+
+  return (
+    <button onClick={handleLogout} className={className}>
+      {children}
+    </button>
+  );
+}
+```
+
+**3. Enhanced Session Validation for Login:**
+```typescript
+// Updated pattern needed for login.tsx
+const { data: session, status } = useSession();
+
+useEffect(() => {
+  // Handle logout query parameter
+  if (router.query.logout === 'true') {
+    // Clear everything and redirect
+    localStorage.clear();
+    sessionStorage.clear();
+    signOut({ redirect: false }).then(() => {
+      router.replace('/auth/login', undefined, { shallow: true });
+    });
+    return;
+  }
+  
+  // Enhanced session validation
+  if (status === 'authenticated') {
+    if (!session) {
+      // Corrupted session - force logout
+      signOut({ redirect: false }).then(() => {
+        router.push('/auth/login');
+      });
+    } else {
+      // Valid session - redirect
+      router.push(redirectUrl);
+    }
+  }
+}, [status, session, router.query.logout]);
+```
+
+**4. Dashboard Authentication Guard:**
+```typescript
+// Enhanced dashboard.tsx pattern needed
+const { data: session, status } = useSession();
+const { teams, isLoading, mutate: mutateTeams } = useTeams();
+
+useEffect(() => {
+  // Authentication check first
+  if (status === 'unauthenticated') {
+    router.push('/auth/login');
+    return;
+  }
+  
+  // Session integrity check
+  if (status === 'authenticated' && !session) {
+    // Clear cache and logout
+    mutateTeams(undefined, { revalidate: false });
+    signOut({ redirect: false }).then(() => {
+      router.push('/auth/login');
+    });
+    return;
+  }
+  
+  // Normal flow
+  if (status === 'authenticated' && !isLoading && teams) {
+    if (teams.length > 0) {
+      router.push(`/teams/${teams[0].slug}/settings`);
+    } else {
+      router.push('teams?newTeam=true');
+    }
+  }
+}, [status, session, isLoading, teams]);
+```
+
+**5. App-Level Session Provider Enhancement:**
+```typescript
+// Enhanced _app.tsx pattern needed
+import { SWRConfig } from 'swr';
+
+function MyApp({ Component, pageProps }: AppPropsWithLayout) {
+  const { session, ...props } = pageProps;
+  
+  return (
+    <SessionProvider 
+      session={session}
+      refetchInterval={5 * 60} // Refetch every 5 minutes
+      refetchOnWindowFocus={true}
+    >
+      <SWRConfig
+        value={{
+          onError: (error) => {
+            // Handle authentication errors globally
+            if (error.status === 401) {
+              signOut({ redirect: false });
+              window.location.href = '/auth/login';
+            }
+          },
+        }}
+      >
+        <Toaster />
+        <ThemeProvider attribute="class">
+          <NotificationProvider>
+            {getLayout(<Component {...props} />)}
+          </NotificationProvider>
+        </ThemeProvider>
+      </SWRConfig>
+    </SessionProvider>
+  );
+}
+```
+
+#### Implementation Priority
+
+**IMMEDIATE (Critical):**
+1. Create comprehensive logout function with complete cleanup
+2. Add logout functionality to navigation/user menu
+3. Implement SWR cache clearing on logout
+4. Add session validation to login page
+
+**HIGH (Important):**
+1. Enhance dashboard authentication guards
+2. Add browser storage cleanup
+3. Implement cookie clearing mechanism
+4. Add logout query parameter handling
+
+**MEDIUM (Beneficial):**
+1. Add session integrity checks across the app
+2. Implement global error handling for auth failures
+3. Add session refresh mechanisms
+4. Enhance loading states during auth transitions
+
+#### Testing the Solution
+
+**Test Scenarios:**
+1. **Logout → Login Different User**: Should work without refresh
+2. **Session Expiration**: Should redirect cleanly to login
+3. **Multiple Tabs**: Logout in one tab should affect all tabs
+4. **Corrupted Session**: Should handle gracefully with cleanup
+
+**Verification Steps:**
+1. Login with User A
+2. Logout (should clear all data)
+3. Login with User B (should work immediately)
+4. Check that no User A data appears
+5. Verify all browser storage is cleared
+
+---
+
+## Identified Session Management Issues Summary
+
+### Critical Issues
+1. **Incomplete Session Validation** - Components only check `status`, not session data integrity
+2. **Missing Authentication Guards** - Dashboard and protected routes lack proper validation
+3. **No Explicit Logout Functionality** - Missing comprehensive logout and cleanup
+4. **Route Protection Gaps** - Potential unauthorized access to team resources
+
+### Moderate Issues
+1. **Inconsistent Authentication Patterns** - Different validation approaches across components
+2. **Missing Session Recovery** - No handling for corrupted session states
+3. **Limited Error Handling** - Insufficient authentication error management
+4. **Team Access Validation** - Potential security gaps in team-based routes
+
+### Minor Issues
+1. **Social Provider UI Inconsistency** - Commented out but configured
+2. **Missing Loading States** - Some components lack proper auth loading indicators
+3. **Inconsistent Redirect Logic** - Different redirect patterns across auth pages
+4. **Limited Session Feedback** - No user-facing session status information
+
+### Security Strengths (Currently Implemented)
+1. **CSRF Protection** - Built-in NextAuth CSRF handling
+2. **Rate Limiting** - Login attempt limitations with account lockout
+3. **Secure Cookies** - Proper cookie security for HTTPS
+4. **Permission System** - Granular role-based access control
+5. **Session Management UI** - User-facing session control interface
+6. **Multiple Auth Providers** - Comprehensive provider support
+
+**URGENT SECURITY GAP:** Incomplete logout cleanup creates potential security risks where previous user data might be accessible to subsequent users on the same device/browser.
 
 ---
 
 ## Page 4: User Management Definitions
 
-### User Context Integration
-**Purpose:** User information integration across the application
+### Current User Context Integration
+**Authentication Flow Analysis:**
 
-**User Data Flow:**
-- **Session Data**: User identification and basic profile information
-- **Team Association**: User's membership and roles within teams
-- **Activity Tracking**: User actions logged for audit purposes
+**User Session Data Access:**
+- Currently limited to basic session status checking
+- Missing comprehensive user profile integration
+- No user role or permission validation visible
 
-**Integration Points:**
-- **Alert Comments**: User attribution in alert status changes
-- **Status Updates**: User identification in compliance status modifications
-- **Access Logging**: User activity tracking for security and compliance
-- **Animal Events**: User attribution in livestock event creation and updates
-- **Health Records**: Veterinarian/staff attribution in medical records
+**Team Association Patterns:**
+- Dashboard automatically redirects to first team's settings
+- No explicit user-team relationship validation
+- Potential security gap for unauthorized team access
 
----
+**Missing User Management Features:**
+1. **User Profile Management** - No user profile editing capabilities visible
+2. **Team Role Management** - No role-based access control implementation
+3. **User Activity Tracking** - No audit trail functionality visible
+4. **Session Management UI** - No user-facing session control
 
-## Page 5: Database Layer Definitions
-
-### Prisma Schema Structure
-
-#### Core Entity Relationships
-**Primary Entities:**
-- **Team**: Central organizational unit with tenant type association
-- **User**: Individual users with team memberships
-- **Location**: Physical facilities belonging to teams
-- **Zone**: Logical areas within locations
-- **Device**: Hardware units deployed in zones
-- **PPECompliance**: Compliance records with violation data
-
-#### Farm-Specific Entity Relationships
-**Livestock Management Entities:**
-```typescript
-// Core Animal Management
-Team -> animals -> Animal
-Animal -> breed -> Breed
-Animal -> herd -> Herd
-Animal -> currentPasture -> Pasture
-
-// Breeding System
-Animal (as cow) -> breedingRecordsAsCow -> BreedingRecord
-Animal (as sire) -> breedingRecordsAsSire -> BreedingRecord
-Animal (as calf) -> breedingRecordAsCalf -> BreedingRecord
-
-// Health Management
-Animal -> healthRecords -> HealthRecord
-Team -> medications -> Medication
-HealthRecord -> medication (reference)
-
-// Weight Tracking
-Animal -> weightRecords -> WeightRecord
-
-// Event System
-Animal -> events -> AnimalEvent
-Team -> batchEvents -> BatchEvent
-BatchEvent -> events -> AnimalEvent
-
-// Financial Tracking
-Team -> balanceSheetEntries -> BalanceSheetEntry
-Team -> assetValuationEntries -> AssetValuationEntry
-```
-
-#### PPE Compliance Data Structure
-**Source Table:** `PPECompliance`
-**Purpose:** Stores individual compliance check results with violation details
-
-**Key Fields:**
-- **id**: Unique identifier for compliance record
-- **workerId**: Identifier for the worker being monitored
-- **timestamp**: When the compliance check occurred
-- **filterId**: Links to device/location through filterDevice relationship
-- **compliances**: JSON field containing PPE item compliance status
-- **severity**: Enumerated severity level (NOT_SET, LOW, MEDIUM, HIGH, CRITICAL)
-- **statusId**: Optional link to team compliance status
-- **comments**: JSON array of status change comments
-
-#### Team Configuration Structure
-**Team-PPE Relationship:**
-```typescript
-Team -> teamPPEItem (active: boolean) -> ppeItem (name: string)
-```
-
-**Team-Status Relationship:**
-```typescript
-Team -> complianceStatuses -> TeamComplianceStatus (name, code, color, order, isDefault)
-```
-
-**Team-Location Relationship:**
-```typescript
-Team -> locations -> Location -> Zone -> devices -> filterDevice (filterId)
-```
-
-### Data Access Patterns
-
-#### Animal Management Patterns
-
-**Animal Classification System:**
-```typescript
-// Classification-based filtering
-const calvesFilter = { classification: 'CALF' };
-const stockersFilter = { classification: 'STOCKER' };
-
-// Multi-field search pattern
-const searchAnimals = {
-  OR: [
-    { tagNumber: { contains: searchTerm, mode: 'insensitive' } },
-    { name: { contains: searchTerm, mode: 'insensitive' } }
-  ]
-};
-```
-
-**Breeding Management Patterns:**
-```typescript
-// Pregnancy status tracking
-const pregnantCows = await prisma.breedingRecord.findMany({
-  where: { pregnancyStatus: 'CONFIRMED' },
-  include: { cow: true, sire: true }
-});
-
-// Expected calving calculations
-const upcomingBirths = await prisma.breedingRecord.findMany({
-  where: {
-    expectedCalvingDate: {
-      gte: new Date(),
-      lte: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // Next 30 days
-    }
-  }
-});
-```
-
-#### Violation Detection Algorithm
-**Implementation:** Case-insensitive field matching with multiple naming convention support
-**Purpose:** Robust detection of PPE violations across different data formats
-
-```typescript
-function hasViolation(compliancesLower: Record<string, string>, field: string): boolean {
-  const variations = [
-    field.toLowerCase(),
-    field.charAt(0).toLowerCase() + field.slice(1), // camelCase
-    field.charAt(0).toUpperCase() + field.slice(1), // PascalCase
-    field, // Original case
-  ];
-  
-  return variations.some(variation => 
-    compliancesLower[variation.toLowerCase()] === 'No'
-  );
-}
-```
-
-#### Active PPE Filtering
-**Purpose:** Only process PPE items that are configured as active for the team
-**Implementation:** Filter compliance fields based on team's active PPE configuration
-
-```typescript
-const activeComplianceFields = new Set<string>();
-team.teamPPEItem.forEach((item) => {
-  const complianceField = PPE_COMPLIANCE_MAP[item.ppeItem.name];
-  if (complianceField) {
-    activeComplianceFields.add(complianceField);
-  }
-});
-```
+### Integration Points Analysis
+**Current Implementation Gaps:**
+- Alert Comments: No user attribution system visible
+- Status Updates: No user identification in status changes
+- Access Logging: No user activity tracking implemented
+- Animal Events: No user attribution in livestock events (farm tenant)
+- Health Records: No veterinarian/staff attribution visible
 
 ---
 
-## Page 6: API Endpoint Definitions
+## Identified Session Management Issues Summary
 
-### External PPE Compliance API System
+### Critical Issues
+1. **Incomplete Session Validation** - Only checking status, not session data integrity
+2. **Missing Logout Functionality** - No explicit logout components or flows
+3. **Inadequate Session Cleanup** - No storage clearing or session invalidation
+4. **Route Protection Gaps** - Dashboard and other routes lack authentication guards
 
-#### External Data Ingestion Endpoints
-**Source Locations:**
-- `/pages/api/external/addCompliance.ts` - Single compliance record ingestion
-- `/pages/api/external/addPPEHelper.ts` - Shared compliance processing logic
+### Moderate Issues
+1. **Inconsistent Authentication Checks** - Different patterns across components
+2. **Missing Session Recovery** - No handling for corrupted session states
+3. **Limited Error Handling** - No comprehensive authentication error management
 
-**Purpose:** Secure external API system for ingesting PPE compliance data from third-party monitoring systems, with automatic device provisioning and data transformation capabilities.
+### Minor Issues
+1. **Missing Loading States** - Some components lack proper loading indicators during auth
+2. **Inconsistent Redirect Logic** - Different redirect patterns across auth pages
+3. **Limited Session Feedback** - No user-facing session status information
+## Identified Session Management Issues Summary
 
-**Core API Pattern:**
+### Critical Issues
+1. **Incomplete Session Validation** - Only checking status, not session data integrity
+2. **Missing Logout Functionality** - No explicit logout components or flows
+3. **Inadequate Session Cleanup** - No storage clearing or session invalidation
+4. **Route Protection Gaps** - Dashboard and other routes lack authentication guards
 
-**Single Compliance Record Endpoint:**
-```typescript
-POST /api/external/addCompliance
-Headers: {
-  'x-api-key': 'team-specific-api-key'
-}
-Body: {
-  workerid: string;
-  filterid: string; // Format: "device_location_environment|filter_type"
-  timestamp: string | Date;
-  compliances?: Record<string, any>;
-  event_image_perma_url?: string | null;
-}
-Response: {
-  success: boolean;
-  message: string;
-  data: PPECompliance;
-}
-```
+### Moderate Issues
+1. **Inconsistent Authentication Checks** - Different patterns across components
+2. **Missing Session Recovery** - No handling for corrupted session states
+3. **Limited Error Handling** - No comprehensive authentication error management
 
-#### Data Transformation and Processing Pipeline
-
-**Compliance Value Transformation Logic:**
-```typescript
-function transformComplianceValues(compliances: Record<string, any>): Record<string, string> {
-  // Transformation rules:
-  // - null values → "No" (violation)
-  // - "false" values → "No" (violation)  
-  // - "true"/true values → "Yes" (compliant)
-  // - Other values → String conversion
-}
-```
-
-**Device Auto-Provisioning System:**
-The system automatically handles device registration during compliance data ingestion:
-
-1. **Filter ID Parsing**: Extracts device serial number from filter ID format
-   - Input: `"db8cam13_lehighhansonteh_prd|saferack_person"`
-   - Extracted: `"db8cam13"`
-
-2. **Device Lookup**: Searches for existing device by serial number
-3. **FilterDevice Creation**: Creates linking record between device and filter ID
-4. **Error Handling**: Throws descriptive errors if device not found
-
-**Data Flow During Retrieval Call:**
-
-1. **Authentication Phase:**
-   - API key validation using `withApiKeyAuth` middleware
-   - Team-specific access control verification
-
-2. **Data Validation:**
-   - Required field validation (workerid, filterid, timestamp)
-   - Input sanitization and type checking
-
-3. **Device Resolution:**
-   - Filter device lookup by filterId
-   - Auto-creation if not found (with device existence check)
-   - Serial number extraction and device matching
-
-4. **Data Transformation:**
-   - Compliance values normalized to "Yes"/"No" format
-   - Image URL processing and validation
-   - Timestamp conversion to Date object
-
-5. **Database Insertion:**
-   - PPECompliance record creation with:
-     - Worker identification
-     - Device/filter association
-     - Transformed compliance data
-     - Default severity setting (NOT_SET)
-     - Optional image URL attachment
-
-6. **Response Generation:**
-   - Success confirmation with created record data
-   - Error handling with descriptive messages
-
-**Enhanced Compliance Logic Integration:**
-The external API integrates with the enhanced compliance validation system:
-
-- **Incoming Data**: External systems can send various formats
-- **Normalization**: All values converted to standardized "Yes"/"No" format
-- **Downstream Processing**: Dashboard and analytics consume normalized data
-- **Consistency**: Ensures uniform compliance state representation
-
----
-
-## Page 7: Frontend Component Definitions
-
-### Alert Management Components
-
-#### AlertsComponent Definition
-**Source Location:** `/components/alerts/index.tsx`
-**Purpose:** Main alert management interface with comprehensive filtering, status management, and pagination
-
-**Definition:** A sophisticated alert management dashboard that provides filtering, status-based organization, and bulk operations for compliance violations.
-
-**Key Capabilities:**
-- **Multi-Level Filtering**: Date range, location, zone, status, and severity filtering
-- **Status-Based Tabs**: Dynamic tabs based on team's configured compliance statuses
-- **Real-Time Updates**: Auto-refresh with SWR for live alert monitoring
-- **Tenant-Aware Display**: Adapts terminology and features based on tenant type
-- **Default Status Integration**: Automatic setup for teams without configured statuses
-- **Filter Persistence**: LocalStorage-based filter persistence with 24-hour expiration
-
-#### AlertsFilters Component Definition
-**Source Location:** `/components/alerts/AlertsFilters.tsx`
-**Purpose:** Icon-based filtering interface with dropdown panels
-
-**Definition:** A minimalist filter interface using icons that reveal comprehensive filtering options through dropdowns.
-
-**Filter Types:**
-- **Calendar Filter (Blue)**: Date range selection with forced range mode
-- **Location Filter (Green)**: Hierarchical facility and zone selection
-- **Severity Filter (Orange)**: Violation severity classification
-- **Reset Filter**: Clear all active filters
-
-**Visual Design Pattern:**
-- **Icon-Only Interface**: No background colors or borders on filter icons
-- **Color-Coded States**: Icons change color when filters are active
-- **Dropdown Positioning**: Right-aligned dropdowns to prevent screen overflow
-- **Clean Visual Hierarchy**: Minimal design that doesn't compete with content
-
-#### AlertsStatusTabs Component Definition
-**Source Location:** `/components/alerts/AlertsStatusTabs.tsx`
-**Purpose:** Dynamic status-based navigation with real-time count display
-
-**Definition:** A tab navigation system that displays team-configured compliance statuses with real-time violation counts, featuring a clean white background design.
-
-**Key Features:**
-- **Dynamic Tab Generation**: Creates tabs based on team's compliance statuses
-- **Real-Time Counts**: Displays current violation counts per status
-- **Color Coordination**: Uses status-specific colors for visual consistency
-- **All Alerts Tab**: Special tab showing total violations across all statuses
-- **Reduced Height**: Compact design with py-3 padding for minimal visual footprint
-- **Clean Background**: White background without borders or shadows
-
-#### AlertsActiveFilters Component Definition
-**Source Location:** `/components/alerts/AlertsActiveFilters.tsx`
-**Purpose:** Minimal badge display of active filters below status tabs
-
-**Definition:** A compact display showing active filters as small gray badges with removal controls, positioned below status tabs for optimal workflow.
-
-**Badge Design:**
-- **Minimal Styling**: Small gray badges with minimal visual weight
-- **Combined Date Display**: Single badge for date ranges
-- **Individual Removal**: X button on each badge for precise control
-- **Clear All Option**: Text link to remove all filters at once
-- **Compact Layout**: Efficient use of horizontal space
-
-### Farm Management Components
-
-#### Animal Management Components
-
-**AnimalsPageHeader Component Definition:**
-**Source Location:** `/components/animals/AnimalsPageHeader.tsx`
-**Purpose:** Specialized header for animal management with quick actions
-
-**Key Features:**
-- **Add Animal Button**: Direct animal creation with modal trigger
-- **Add Breed Button**: Quick breed creation for animal classification
-- **Navigation Breadcrumbs**: Clear navigation context within herd management
-
-**AnimalTable Component Definition:**
-**Source Location:** `/components/animals/AnimalTable.tsx`
-**Purpose:** Comprehensive animal listing with advanced filtering and pagination
-
-**Key Capabilities:**
-- **Multi-Column Display**: Tag number, name, sex, date of birth, status, breed, herd
-- **Inline Actions**: Edit, delete, view timeline actions per animal
-- **Classification Support**: Adapts display based on animal type (calf, stocker, general)
-- **Pagination Integration**: Server-side pagination with configurable page sizes
-- **Empty State Handling**: Context-aware empty states with appropriate actions
-- **Timeline Integration**: Quick access to animal history and events
-
-**AnimalFormModal Component Definition:**
-**Source Location:** `/components/animals/AnimalFormModal.tsx`
-**Purpose:** Comprehensive animal creation and editing modal
-
-**Form Structure:**
-```typescript
-interface AnimalFormValues {
-  tagNumber: string;
+### Minor Issues
+1. **Missing Loading States** - Some components lack proper loading indicators during auth
+2. **Inconsistent Redirect Logic** - Different redirect patterns across auth pages
+3. **Limited Session Feedback** - No user-facing session status information
   name?: string;
   sex: 'Male' | 'Female';
   dateOfBirth: string;
