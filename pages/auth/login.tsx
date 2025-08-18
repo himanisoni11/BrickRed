@@ -10,7 +10,7 @@ import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import React, { type ReactElement, useEffect, useState, useRef } from 'react';
 import type { ComponentStatus } from 'react-daisyui/dist/types';
-import { getCsrfToken, signIn, useSession } from 'next-auth/react';
+import { getCsrfToken, signIn, signOut, useSession } from 'next-auth/react';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import env from '@/lib/env';
 import type { NextPageWithLayout } from 'types';
@@ -36,7 +36,7 @@ const Login: NextPageWithLayout<
   InferGetServerSidePropsType<typeof getServerSideProps>
 > = ({ csrfToken, authProviders, recaptchaSiteKey }) => {
   const router = useRouter();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const { t } = useTranslation('common');
   const [recaptchaToken, setRecaptchaToken] = useState<string>('');
   const [message, setMessage] = useState<Message>({ text: null, status: null });
@@ -49,11 +49,26 @@ const Login: NextPageWithLayout<
     token: string;
   };
 
+  const redirectUrl = token
+    ? `/invitations/${token}`
+    : env.redirectIfAuthenticated;
+
   const handlePasswordVisibility = () => {
     setIsPasswordVisible((prev) => !prev);
   };
 
   useEffect(() => {
+    // Handle logout query parameter
+    if (router.query.logout === 'true') {
+      localStorage.clear();
+      sessionStorage.clear();
+      signOut({ redirect: false }).then(() => {
+        router.replace('/auth/login', undefined, { shallow: true });
+      });
+      return;
+    }
+
+    // Handle error and success messages
     if (error) {
       setMessage({ text: error, status: 'error' });
     }
@@ -61,11 +76,22 @@ const Login: NextPageWithLayout<
     if (success) {
       setMessage({ text: success, status: 'success' });
     }
-  }, [error, success]);
+  }, [error, success, router.query.logout, router]);
 
-  const redirectUrl = token
-    ? `/invitations/${token}`
-    : env.redirectIfAuthenticated;
+  // Enhanced session validation
+  useEffect(() => {
+    if (status === 'authenticated') {
+      if (!session) {
+        // Corrupted session - force logout
+        signOut({ redirect: false }).then(() => {
+          router.push('/auth/login');
+        });
+      } else {
+        // Valid session - redirect
+        router.push(redirectUrl);
+      }
+    }
+  }, [status, session, router, redirectUrl]);
 
   const formik = useFormik({
     initialValues: {
