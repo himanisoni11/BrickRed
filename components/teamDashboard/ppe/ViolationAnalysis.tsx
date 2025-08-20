@@ -172,29 +172,15 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({
   };
 
   const AxisTick = (props: any) => {
-    const { x, y, payload, axis } = props;
-    // Only shift Y axis ticks, not X axis
-    if (axis === 'yAxis') {
-      return (
-        <text
-          x={x - 10}
-          y={y + 5}
-          textAnchor="end"
-          fontSize={14}
-          style={{ fill: 'var(--text-color)' }}
-        >
-          {payload.value}
-        </text>
-      );
-    }
-    // Default for X axis
+    const { x, y, payload } = props;
+    // Simplified tick rendering - let Recharts handle positioning
     return (
       <text
         x={x}
         y={y + 15}
         textAnchor="middle"
-        fontSize={14}
-        style={{ fill: 'var(--text-color)' }}
+        fontSize={12}
+        fill="var(--text-color)"
       >
         {payload.value}
       </text>
@@ -349,17 +335,15 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={trendData}
-                  margin={{ top: 15, right: 15, left: 10, bottom: trendData.length > 6 ? 60 : 40 }}
+                  margin={{ top: 15, right: 15, left: 15, bottom: trendData.length > 6 ? 60 : 40 }}
                 >
-                  <CartesianGrid horizontal={false} stroke="#E0E7FF" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                   <XAxis
                     dataKey="week"
-                    stroke="#000"
-                    tick={<AxisTick axis="xAxis" />}
+                    stroke="#6B7280"
+                    tick={<AxisTick />}
                     tickLine={{ stroke: '#9CA3AF' }}
-                    axisLine={{ stroke: '#4B5563' }}
-                    padding={{ left: 20, right: 20 }}
-                    scale="point"
+                    axisLine={{ stroke: '#9CA3AF' }}
                     interval={0}
                     angle={trendData.length > 4 ? -45 : 0}
                     textAnchor={trendData.length > 4 ? 'end' : 'middle'}
@@ -368,11 +352,10 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({
                   
                   <YAxis
                     domain={[0, 'auto']}
-                    stroke="#000"
-                    tick={<AxisTick axis="yAxis" />}
+                    stroke="#6B7280"
+                    tick={{ fontSize: 12, fill: '#6B7280' }}
                     tickLine={{ stroke: '#9CA3AF' }}
-                    axisLine={{ stroke: '#4B5563' }}
-                    padding={{ bottom: 0 }}
+                    axisLine={{ stroke: '#9CA3AF' }}
                   />
                   <Tooltip content={<CustomTooltip />} />
                   {availablePPEItems.map((item, index) => {
@@ -418,3 +401,4 @@ const ViolationAnalysis: React.FC<ViolationAnalysisProps> = ({
 };
 
 export default ViolationAnalysis;
+                       

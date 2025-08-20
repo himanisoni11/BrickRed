@@ -17,13 +17,13 @@ const DropdownFilter: React.FC<DropdownFilterProps> = ({ filter, setFilter, opti
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   return (
-    <div className="relative">
+    <div className="relative w-full sm:w-auto">
       {/* Shorter button */}
       <button
-        className="flex items-center px-4 py-1.5 rounded-md shadow-sm transition"
+        className="flex items-center px-3 sm:px-4 py-2 sm:py-1.5 rounded-md shadow-sm transition w-full sm:w-auto sm:min-w-[153px] sm:h-[40px]"
         style={{
-          minWidth: 153,
-          height: 40,
+          minWidth: 120,
+          height: 44,
           background: '#F9F9F9',
           border: '1px solid #707070',
           borderRadius: '5px',
@@ -53,6 +53,7 @@ const DropdownFilter: React.FC<DropdownFilterProps> = ({ filter, setFilter, opti
             opacity: 1,
             flex: 1,
           }}
+          className="text-sm sm:!text-[15px] sm:!leading-[21px]"
         >
           {options.find(o => o.value === filter)?.label || 'Select'}
         </span>

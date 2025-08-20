@@ -38,12 +38,12 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         borderRadius: '8px',
         opacity: 1,
         minHeight: '353px',
-        minWidth: '0', // allow responsive width
+        minWidth: '0',
         boxSizing: 'border-box',
       }}
       className="overflow-hidden px-2 py-2 w-full"
     >
-      <div className="flex justify-between items-start px-4 pt-4 pb-2">
+      <div className="flex justify-between items-start px-3 sm:px-4 pt-3 sm:pt-4 pb-2">
         <div>
           <h3
             style={{
@@ -55,7 +55,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
               marginBottom: 0,
               letterSpacing: '0px',
             }}
-            className="mb-0 leading-tight"
+            className="mb-0 leading-tight text-base sm:text-lg md:text-xl md:!text-[20px] md:!leading-[30px]"
           >
             {title}
           </h3>
@@ -69,7 +69,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                 fontSize: '13px',
                 height: '20px',
               }}
-              className="mt-1"
+              className="mt-1 text-[10px] sm:text-xs md:text-sm md:!text-[13px]"
             >
               {subtitle}
             </div>
@@ -90,17 +90,17 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
               display: 'inline-block',
               height: '21px',
             }}
-            className="font-normal"
+            className="font-normal text-[10px] sm:text-xs md:text-sm md:!text-[15px] md:!leading-[23px]"
           >
             {primaryActionLabel}
           </Link>
         )}
       </div>
-      <div className="border-t border-2 border-borderColor mx-4 my-3" />
-      <div className="px-4 pb-4">
+      <div className="border-t border-2 border-borderColor mx-3 sm:mx-4 my-2 sm:my-3" />
+      <div className="px-3 sm:px-4 pb-3 sm:pb-4">
         {gridData ? (
-          <div className="flex w-full">
-            <div className="flex flex-col basis-1/3 max-w-1/3 items-start">
+          <div className="flex flex-col sm:flex-row w-full gap-4 sm:gap-0">
+            <div className="flex flex-col basis-full sm:basis-1/3 sm:max-w-1/3 items-start">
               <div
                 style={{
                   textAlign: 'left',
@@ -113,6 +113,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   opacity: 1,
                   marginBottom: '4px',
                 }}
+                className="text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px]"
               >
                 {gridData[0]?.title}
               </div>
@@ -127,6 +128,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   color: '#000000',
                   opacity: 1,
                 }}
+                className="text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
               >
                 {gridData[0]?.value}
               </div>
@@ -143,6 +145,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   marginTop: '24px',
                   marginBottom: '4px',
                 }}
+                className="text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
               >
                 {gridData[3]?.title}
               </div>
@@ -157,11 +160,12 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   color: '#000000',
                   opacity: 1,
                 }}
+                className="text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
               >
                 {gridData[3]?.value}
               </div>
             </div>
-            <div className="flex flex-col basis-1/3 max-w-1/3 items-center">
+            <div className="flex flex-col basis-full sm:basis-1/3 sm:max-w-1/3 items-start sm:items-center">
               <div
                 style={{
                   textAlign: 'left',
@@ -174,7 +178,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   opacity: 1,
                   marginBottom: '4px',
                 }}
-                className="w-full"
+                className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px]"
               >
                 {gridData[1]?.title}
               </div>
@@ -189,7 +193,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   color: '#000000',
                   opacity: 1,
                 }}
-                className="w-full"
+                className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
               >
                 {gridData[1]?.value}
               </div>
@@ -206,7 +210,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   marginTop: '24px',
                   marginBottom: '4px',
                 }}
-                className="w-full"
+                className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
               >
                 {gridData[4]?.title}
               </div>
@@ -221,12 +225,12 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   color: '#000000',
                   opacity: 1,
                 }}
-                className="w-full"
+                className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
               >
                 {gridData[4]?.value}
               </div>
             </div>
-            <div className="flex flex-col basis-1/3 max-w-1/3 items-end pr-0">
+            <div className="flex flex-col basis-full sm:basis-1/3 sm:max-w-1/3 items-start sm:items-end pr-0">
               <div
                 style={{
                   textAlign: 'left',
@@ -239,7 +243,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   opacity: 1,
                   marginBottom: '4px',
                 }}
-                className="w-full"
+                className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px]"
               >
                 {gridData[2]?.title}
               </div>
@@ -254,7 +258,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   color: '#000000',
                   opacity: 1,
                 }}
-                className="w-full"
+                className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
               >
                 {gridData[2]?.value}
               </div>
@@ -271,7 +275,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   marginTop: '24px',
                   marginBottom: '4px',
                 }}
-                className="w-full"
+                className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
               >
                 {gridData[5]?.title}
               </div>
@@ -286,7 +290,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                   color: '#000000',
                   opacity: 1,
                 }}
-                className="w-full"
+                className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
               >
                 {gridData[5]?.value}
               </div>

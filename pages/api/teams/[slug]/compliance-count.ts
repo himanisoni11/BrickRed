@@ -25,7 +25,7 @@ export default async function handler(
     let dateFilter: any = {};
     
     if (startDateParam && endDateParam) {
-      // Date range mode
+      // Date range mode - Use UTC methods to avoid timezone issues
       const startDate = new Date(startDateParam);
       const endDate = new Date(endDateParam);
       
@@ -33,24 +33,53 @@ export default async function handler(
         return res.status(400).json({ error: { message: 'Invalid date range format' } });
       }
       
+      // Use UTC methods instead of setHours to avoid timezone mutation
+      const startOfDayUTC = new Date(Date.UTC(
+        startDate.getUTCFullYear(),
+        startDate.getUTCMonth(),
+        startDate.getUTCDate(),
+        0, 0, 0, 0
+      ));
+      
+      const endOfDayUTC = new Date(Date.UTC(
+        endDate.getUTCFullYear(),
+        endDate.getUTCMonth(),
+        endDate.getUTCDate(),
+        23, 59, 59, 999
+      ));
+      
       dateFilter = {
         timestamp: {
-          gte: new Date(startDate.setHours(0, 0, 0, 0)),
-          lte: new Date(endDate.setHours(23, 59, 59, 999)),
+          gte: startOfDayUTC,
+          lte: endOfDayUTC,
         }
       };
     } else if (dateParam) {
-      // Single date mode
+      // Single date mode - Use UTC methods
       const filterDate = new Date(dateParam);
       
       if (isNaN(filterDate.getTime())) {
         return res.status(400).json({ error: { message: 'Invalid date format' } });
       }
       
+      const startOfDayUTC = new Date(Date.UTC(
+        filterDate.getUTCFullYear(),
+        filterDate.getUTCMonth(),
+        filterDate.getUTCDate(),
+        0, 0, 0, 0
+      ));
+      
+      const endOfDayUTC = new Date(Date.UTC(
+        filterDate.getUTCFullYear(),
+        filterDate.getUTCMonth(),
+        filterDate.getUTCDate(),
+        23, 59, 59, 999
+      ));
+      
       dateFilter = {
         timestamp: {
-          gte: new Date(filterDate.setHours(0, 0, 0, 0)),
-          lt: new Date(filterDate.setHours(23, 59, 59, 999)),
+          gte: startOfDayUTC,
+          lte: endOfDayUTC,
         }
       };
     }
@@ -97,3 +126,4 @@ export default async function handler(
     await prisma.$disconnect();
   }
 }
+     
