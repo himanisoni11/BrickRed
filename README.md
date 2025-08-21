@@ -311,6 +311,129 @@ curl -X DELETE "http://localhost:3000/api/external/deleteTeam?teamId=671b2bdb-a3
 - API keys and invitations
 - Team members (conditionally)
 
+### PPE Item Management API
+
+Add new PPE items to the database via external API.
+
+**Endpoint:** `POST /api/external/add-ppe-item`
+
+**Headers:**
+```
+Content-Type: application/json
+x-api-key: your-api-key-here
+```
+
+**Request Body:**
+```json
+{
+  "name": "Safety Helmet",
+  "description": "Hard hat for construction work"
+}
+```
+
+**Response (Success - 201):**
+```json
+{
+  "success": true,
+  "message": "PPE item created successfully.",
+  "data": {
+    "id": "uuid-string",
+    "name": "Safety Helmet",
+    "description": "Hard hat for construction work",
+    "createdAt": "2024-01-15T14:30:00.000Z",
+    "updatedAt": "2024-01-15T14:30:00.000Z"
+  }
+}
+```
+
+**Response (Error - 409):**
+```json
+{
+  "success": false,
+  "message": "PPE item with name \"Safety Helmet\" already exists."
+}
+```
+
+<details>
+<summary><strong>cURL Commands</strong></summary>
+
+**Create PPE Item (Local):**
+```bash
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "name": "Safety Helmet",
+    "description": "Hard hat for construction work"
+  }'
+```
+
+**Create PPE Item with Name Only:**
+```bash
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "name": "Safety Goggles"
+  }'
+```
+
+**Production URL:**
+```bash
+curl -X POST https://your-app.azurewebsites.net/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "name": "Reflective Vest",
+    "description": "High-visibility safety vest for outdoor work"
+  }'
+```
+
+**Test Duplicate Item (Should Return 409):**
+```bash
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{
+    "name": "Safety Helmet"
+  }' \
+  -v
+```
+</details>
+
+**Validation Rules:**
+- **name**: Required, must be non-empty string
+- **description**: Optional, must be string if provided
+- **Duplicate Prevention**: Case-insensitive name checking
+- **Data Sanitization**: Automatic whitespace trimming
+
+**Common PPE Items:**
+```bash
+# Hard Hat
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{"name": "Hard Hat", "description": "ANSI Z89.1 compliant hard hat"}'
+
+# Safety Glasses
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{"name": "Safety Glasses", "description": "ANSI Z87.1 rated safety eyewear"}'
+
+# Steel Toe Boots
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{"name": "Steel Toe Boots", "description": "ASTM F2413 compliant safety footwear"}'
+
+# High-Vis Vest
+curl -X POST http://localhost:3000/api/external/add-ppe-item \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: your-api-key-here" \
+  -d '{"name": "High-Visibility Vest", "description": "Class 2 ANSI 107 reflective vest"}'
+```
+
 ## Automated Data Generation
 
 ### Hourly PPE Compliance Job
@@ -472,6 +595,7 @@ The hourly PPE compliance job is configured to run via Microsoft Power Automate 
 | Method | Endpoint | Purpose | Auth Required |
 |--------|----------|---------|---------------|
 | POST | `/api/external/addCompliance` | Add PPE compliance record | ✅ |
+| POST | `/api/external/add-ppe-item` | Add new PPE item | ✅ |
 | POST | `/api/external/seedTenant` | Create/update tenant with demo data | ✅ |
 | DELETE | `/api/external/deleteTeam` | Delete team and all data | ✅ |
 | POST | `/api/cron/hourlyPPECompliance` | Generate hourly PPE data | ✅ |
@@ -507,4 +631,3 @@ x-api-key: your-api-key-here
   "details": "TENANT_TYPE and COMPANY_NAME are required"
 }
 ```
-</details>
