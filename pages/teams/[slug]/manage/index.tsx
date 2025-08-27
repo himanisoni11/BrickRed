@@ -125,18 +125,38 @@ export default function ManageIndex() {
       {/* Header row with title, filter, date, and export button */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
         <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
-          <PageHeader title="Herd Management" />
-          <DropdownFilter
-            filter={filter}
-            setFilter={setFilter}
-            options={filterOptions}
-            primaryColor={primaryColor || undefined}
-          />
+          <div className="flex items-center space-x-2">
+            <h2
+              style={{
+                fontFamily: 'Poppins, sans-serif',
+                fontWeight: 600,
+                fontSize: '24px',
+                lineHeight: '32px',
+                textAlign: 'left',
+                letterSpacing: '0px',
+                color: '#17355D',
+                opacity: 1,
+                marginBottom: '0px',
+                marginTop: '0px',
+              }}
+              className="font-semibold text-xl sm:text-3xl sm:!text-[32px] sm:!leading-[40px]"
+            >
+              Herd Management
+            </h2>
+          </div>
+          <div className="hidden sm:block">
+            <DropdownFilter
+              filter={filter}
+              setFilter={setFilter}
+              options={filterOptions}
+              primaryColor={primaryColor || undefined}
+            />
+          </div>
         </div>
         <div className="flex-1 hidden lg:block" />
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-8 w-full sm:w-auto">
+        <div className="flex flex-row items-center justify-between w-full sm:w-auto gap-3 sm:gap-8">
           <span
-            className="font-normal text-sm leading-tight text-right text-[#17355D] opacity-100 block order-2 sm:order-1"
+            className="font-normal text-xs sm:text-sm leading-tight text-left sm:text-right text-[#17355D] opacity-100"
             style={{
               fontFamily: 'Poppins, sans-serif',
             }}
@@ -144,7 +164,7 @@ export default function ManageIndex() {
             {formatHeaderDate()}
           </span>
           <button
-            className="flex items-center justify-center gap-2 text-headerColor text-sm font-medium transition w-full sm:w-44 h-12 border border-gray-300 rounded-lg bg-white order-1 sm:order-2"
+            className="flex items-center justify-center gap-2 text-headerColor text-xs sm:text-sm font-medium transition w-auto sm:w-44 h-10 sm:h-12 border border-gray-300 rounded-lg bg-white px-3 sm:px-4"
             style={{
               opacity: 1,
               transition: 'border 0.3s ease-out, border-radius 0.3s ease-out',
@@ -160,10 +180,10 @@ export default function ManageIndex() {
             onClick={handleExportReport}
           >
             <ArrowDownTrayIcon
-              className="w-4 h-4 text-gray-500 opacity-100 transition"
+              className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500 opacity-100 transition"
             />
             <span
-              className="font-normal text-sm leading-snug text-right text-black opacity-70 inline-block"
+              className="font-normal text-xs sm:text-sm leading-snug text-right text-black opacity-70 inline-block whitespace-nowrap"
               style={{
                 fontFamily: 'Poppins, sans-serif',
               }}

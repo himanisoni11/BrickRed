@@ -25,15 +25,14 @@ const ListCard: React.FC<ListCardProps> = ({
     <div
       style={{
         minHeight: '235px',
-        width: '100%', // Full width
+        width: '100%',
         background: '#FFFFFF 0% 0% no-repeat padding-box',
         border: '1px solid #DBD8D8',
         borderRadius: '8px',
         opacity: 1,
       }}
-      className="overflow-hidden px-4 py-5"
+      className="overflow-hidden px-3 sm:px-4 py-4 sm:py-5"
     >
-      {/* Header: flex row, space-between, no fixed width/height */}
       <div className="flex justify-between items-center px-1 pb-2">
         <div className="flex flex-col">
           <h3
@@ -47,9 +46,8 @@ const ListCard: React.FC<ListCardProps> = ({
               color: '#000000',
               opacity: 1,
               marginBottom: 0,
-              // Remove width/height
             }}
-            className="mb-0 leading-tight"
+            className="mb-0 leading-tight text-lg sm:text-xl sm:!text-[22px] sm:!leading-[33px]"
           >
             {title}
           </h3>
@@ -67,9 +65,8 @@ const ListCard: React.FC<ListCardProps> = ({
               color: '#666666',
               opacity: 0.7,
               display: 'inline-block',
-              // Remove width/height
             }}
-            className="font-normal pt-[5px] whitespace-nowrap"
+            className="font-normal pt-[5px] whitespace-nowrap text-xs sm:text-sm sm:!text-[15px] sm:!leading-[23px]"
           >
             {primaryActionLabel}
           </Link>
@@ -81,8 +78,8 @@ const ListCard: React.FC<ListCardProps> = ({
             <div
               key={idx}
               style={{
-                width: '100%', // Full width
-                height: '37px',
+                width: '100%',
+                height: '32px',
                 background: '#FBFBFB 0% 0% no-repeat padding-box',
                 border: '1px solid #D5D5D5',
                 borderRadius: '8px',
@@ -93,10 +90,11 @@ const ListCard: React.FC<ListCardProps> = ({
                 paddingLeft: '8px',
                 paddingRight: '8px',
               }}
+              className="sm:h-[37px]"
             >
               <span
                 style={{
-                  height: '23px',
+                  height: '20px',
                   color: '#17355D',
                   textAlign: 'left',
                   fontFamily: 'Poppins, sans-serif',
@@ -106,12 +104,13 @@ const ListCard: React.FC<ListCardProps> = ({
                   letterSpacing: '0px',
                   opacity: 1,
                 }}
+                className="sm:h-[23px] text-sm sm:text-base sm:!text-[16px] sm:!leading-[25px]"
               >
                 {item.label}
               </span>
               <span
                 style={{
-                  height: '25px',
+                  height: '22px',
                   color: '#707070',
                   textAlign: 'right',
                   fontFamily: 'Poppins, sans-serif',
@@ -121,6 +120,7 @@ const ListCard: React.FC<ListCardProps> = ({
                   letterSpacing: '0px',
                   opacity: 1,
                 }}
+                className="sm:h-[25px] text-base sm:text-lg sm:!text-[18px] sm:!leading-[27px]"
               >
                 {item.value}
               </span>
@@ -128,7 +128,7 @@ const ListCard: React.FC<ListCardProps> = ({
           ))}
         </div>
         {infoLabel && (
-          <div className="px-2 mt-2 text-sm text-textColor">{infoLabel}</div>
+          <div className="px-2 mt-2 text-xs sm:text-sm text-textColor">{infoLabel}</div>
         )}
       </div>
     </div>

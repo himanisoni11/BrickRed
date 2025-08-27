@@ -90,6 +90,12 @@ export const AlertDetailView: React.FC<AlertDetailViewProps> = ({
     }
   };
 
+  // Helper function to determine if URL is a video
+  const isVideoUrl = (url: string): boolean => {
+    const videoExtensions = ['.mp4', '.avi', '.mov', '.wmv', '.flv', '.webm', '.mkv', '.m4v'];
+    return videoExtensions.some(ext => url.toLowerCase().includes(ext));
+  };
+
   // Get the next status in workflow
   const getNextStatus = () => {
     if (!statuses.length || !alert?.status) return null;
@@ -440,11 +446,25 @@ export const AlertDetailView: React.FC<AlertDetailViewProps> = ({
                   </div>
                   <div className="p-0 h-[calc(100vh-16rem)] w-full">
                     <div className="h-full w-full">
-                      <img 
-                        src={alert.imageUrl} 
-                        alt="Safety violation evidence" 
-                        className="w-full h-full object-cover rounded-b-lg"
-                      />
+                      {isVideoUrl(alert.imageUrl) ? (
+                        <video 
+                          src={alert.imageUrl}
+                          controls
+                          loop
+                          muted
+                          preload="metadata"
+                          className="w-full h-full object-cover rounded-b-lg"
+                          controlsList="nodownload noremoteplayback"
+                        >
+                          Your browser does not support the video element.
+                        </video>
+                      ) : (
+                        <img 
+                          src={alert.imageUrl} 
+                          alt="Safety violation evidence" 
+                          className="w-full h-full object-cover rounded-b-lg"
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

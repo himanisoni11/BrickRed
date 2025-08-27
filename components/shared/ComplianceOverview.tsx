@@ -126,13 +126,16 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     const noData = totalCompliances === 0;
     const rawPercentage = noData ? 0 : (complianceData.overall || 0);
     const displayPercentage = Math.min(99.9, Number(rawPercentage.toFixed(1)));
-    const count = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
+    const baseCount = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
+    
+    // Multiply by number of active PPE items for total compliance checks
+    const totalComplianceChecks = baseCount * (complianceData.activePpeItems?.length || 1);
     
     const cards: ComplianceCard[] = [
       {
         title: 'Overall Compliance',
         percentage: displayPercentage,
-        count: count,
+        count: totalComplianceChecks, // Now shows total PPE compliance checks
         icon: getIcon('Overall Compliance'),
         showTotal: true,
         trend: 'up',
@@ -247,7 +250,7 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
                     card.showTotal ? (
                       <span className="whitespace-nowrap">
                         {' '}
-                        / {totalCompliances || 'N/A'}
+                        / {(totalCompliances || 0) * (complianceData?.activePpeItems?.length || 1)}
                       </span>
                     ) : null
                   }

@@ -25,6 +25,7 @@ export const PPE_COMPLIANCE_MAP: Record<string, string> = {
   'Safety Glasses': 'SafetyGlassesCompliance',
   'Safety Boots': 'Steel-toeBootsCompliance',
   'Face Shield': 'RespiratoryMaskCompliance',
+  'Safe Cage': 'SafeCageCompliance',
 };
 
 /**
@@ -44,6 +45,7 @@ export const API_FIELD_MAP: Record<string, string> = {
   'Steel-toeBootsCompliance': 'steelToeBoots',
   EarProtectionCompliance: 'earProtection',
   RespiratoryMaskCompliance: 'respiratoryMask',
+  SafeCageCompliance: 'safeCage',
 };
 
 /**
@@ -62,6 +64,7 @@ export const PPE_ICONS = {
   'safety boots': 'FaBootstrap',
   'ear protection': 'FaEarListen',
   'face shield': 'FaHeadSideMask',
+  'safe cage': 'FaShieldAlt',
 };
 
 /**
@@ -80,6 +83,7 @@ export const PPE_COLORS = {
   'safety boots': { bg: 'bg-orange-100', text: 'text-orange-600' },
   'ear protection': { bg: 'bg-purple-100', text: 'text-purple-600' },
   'face shield': { bg: 'bg-green-100', text: 'text-green-600' },
+  'safe cage': { bg: 'bg-teal-100', text: 'text-teal-600' },
 };
 
 /**
@@ -98,6 +102,7 @@ export const PPE_LINE_COLORS = {
   'safety boots': '#F97316',
   'ear protection': '#8B5CF6',
   'face shield': '#10B981',
+  'safe cage': '#14B8A6',
 };
 
 /**

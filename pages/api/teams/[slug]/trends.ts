@@ -47,13 +47,28 @@ export default async function handler(
 
     // Handle date range parameters properly
     if (startDateParam && endDateParam) {
-      // Date range mode - use exact dates provided
-      rangeStart = startOfDay(new Date(startDateParam as string));
-      rangeEnd = endOfDay(new Date(endDateParam as string));
+      // Date range mode - FIX: Use UTC methods to avoid timezone issues
+      const startDate = new Date(startDateParam as string);
+      const endDate = new Date(endDateParam as string);
       
-      if (isNaN(rangeStart.getTime()) || isNaN(rangeEnd.getTime())) {
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
         return res.status(400).json({ error: 'Invalid date range format' });
       }
+      
+      // FIX: Use UTC start/end of day to avoid timezone shifts
+      rangeStart = new Date(Date.UTC(
+        startDate.getUTCFullYear(),
+        startDate.getUTCMonth(),
+        startDate.getUTCDate(),
+        0, 0, 0, 0
+      ));
+      
+      rangeEnd = new Date(Date.UTC(
+        endDate.getUTCFullYear(),
+        endDate.getUTCMonth(),
+        endDate.getUTCDate(),
+        23, 59, 59, 999
+      ));
     } else if (date) {
       // Single date mode - show data around that date
       const selectedDate = new Date(date as string);

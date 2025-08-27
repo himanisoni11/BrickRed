@@ -30,12 +30,12 @@ const ExtendedListCard: React.FC<ExtendedListCardProps> = ({
         borderRadius: '8px',
         opacity: 1,
         minHeight: '518px',
-        minWidth: '0', // allow responsive width
+        minWidth: '0',
         boxSizing: 'border-box',
       }}
-      className="overflow-hidden pr-[18px] pl-[16px] pt-[20px] w-full"
+      className="overflow-hidden pr-3 sm:pr-[18px] pl-3 sm:pl-[16px] pt-4 sm:pt-[20px] w-full"
     >
-      <div className="flex justify-between items-start pl-[4px]">
+      <div className="flex justify-between items-start pl-1 sm:pl-[4px]">
         <h3
           style={{
             textAlign: 'left',
@@ -48,7 +48,7 @@ const ExtendedListCard: React.FC<ExtendedListCardProps> = ({
             opacity: 1,
             marginBottom: 0,
           }}
-          className="mb-0 leading-tight"
+          className="mb-0 leading-tight text-lg sm:text-xl sm:!text-[22px] sm:!leading-[33px]"
         >
           {title}
         </h3>
@@ -67,13 +67,13 @@ const ExtendedListCard: React.FC<ExtendedListCardProps> = ({
               display: 'inline-block',
               height: '21px',
             }}
-            className="font-normal"
+            className="font-normal text-xs sm:text-sm sm:!text-[15px] sm:!leading-[23px]"
           >
             {primaryActionLabel}
           </Link>
         )}
       </div>
-      <div className="pt-[24px]">
+      <div className="pt-4 sm:pt-[24px]">
         <div className="space-y-2">
           {items.map((item, idx) => (
             <div
@@ -86,13 +86,13 @@ const ExtendedListCard: React.FC<ExtendedListCardProps> = ({
                 minHeight: '61px',
                 boxSizing: 'border-box',
               }}
-              className="flex justify-between items-start px-2 py-[9px]"
+              className="flex justify-between items-start px-2 py-2 sm:py-[9px]"
             >
               <div className="flex items-center gap-2">
-                <div className="w-[34px] h-[34px] rounded-full bg-gray-200 flex items-center justify-center">
+                <div className="w-[28px] h-[28px] sm:w-[34px] sm:h-[34px] rounded-full bg-gray-200 flex items-center justify-center">
                   {item.icon}
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div
                     style={{
                       color: '#17355D',
@@ -105,28 +105,30 @@ const ExtendedListCard: React.FC<ExtendedListCardProps> = ({
                       opacity: 1,
                       marginBottom: 0,
                     }}
+                    className="text-base sm:text-lg sm:!text-[18px] sm:!leading-[25px] truncate"
                   >
                     {item.title}
                   </div>
-                  {/* Add label below the title */}
-                  <div
-                    style={{
-                      color: '#707070',
-                      textAlign: 'left',
-                      fontFamily: 'Poppins, sans-serif',
-                      fontWeight: 400,
-                      fontSize: '12px',
-                      lineHeight: '54px',
-                      letterSpacing: '0px',
-                      opacity: 1,
-                      marginBottom: 0,
-                    }}
-                  >
-                    {/* You can set this to any label you want, or use item.label if available */}
-                    {item.label}
-                  </div>
+                  {item.label && (
+                    <div
+                      style={{
+                        color: '#707070',
+                        textAlign: 'left',
+                        fontFamily: 'Poppins, sans-serif',
+                        fontWeight: 400,
+                        fontSize: '12px',
+                        lineHeight: '54px',
+                        letterSpacing: '0px',
+                        opacity: 1,
+                        marginBottom: 0,
+                      }}
+                      className="text-[10px] sm:text-xs sm:!text-[12px] leading-4 sm:!leading-[54px]"
+                    >
+                      {item.label}
+                    </div>
+                  )}
                   {item.subtitle && (
-                    <div className="text-xs text-textColor truncate max-w-[110px]">
+                    <div className="text-[10px] sm:text-xs text-textColor truncate max-w-[80px] sm:max-w-[110px]">
                       {item.subtitle}
                     </div>
                   )}
@@ -139,17 +141,17 @@ const ExtendedListCard: React.FC<ExtendedListCardProps> = ({
                     borderRadius: '12px',
                     opacity: 1,
                     display: 'inline-block',
-                    minWidth: '102px',
-                    height: '25px',
+                    minWidth: '80px',
+                    height: '20px',
                     textAlign: 'center',
-                    lineHeight: '25px',
+                    lineHeight: '20px',
                     fontFamily: 'Poppins, sans-serif',
                     fontWeight: 400,
                     fontSize: '12px',
                     color: '#000000',
                     letterSpacing: '0px',
                   }}
-                  className="px-[9px] pb-2"
+                  className="px-2 pb-1 sm:min-w-[102px] sm:h-[25px] sm:px-[9px] sm:pb-2 sm:!leading-[25px] text-[10px] sm:!text-[12px]"
                 >
                   {item.date}
                 </span>
