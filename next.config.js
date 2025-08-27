@@ -5,74 +5,47 @@ const { withSentryConfig } = require('@sentry/nextjs');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  productionBrowserSourceMaps: false, // ⚡ stop Next from generating sourcemaps by default
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'brickredsys.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'files.stripe.com',
-      },
+      { protocol: 'https', hostname: 'brickredsys.com' },
+      { protocol: 'https', hostname: 'files.stripe.com' },
     ],
   },
   i18n,
   eslint: {
-    // This will disable ESLint checking during builds
     ignoreDuringBuilds: true,
   },
-  rewrites: async () => {
-    return [
-      {
-        source: '/.well-known/saml.cer',
-        destination: '/api/well-known/saml.cer',
-      },
-      {
-        source: '/.well-known/saml-configuration',
-        destination: '/well-known/saml-configuration',
-      },
-    ];
-  },
+  rewrites: async () => [
+    { source: '/.well-known/saml.cer', destination: '/api/well-known/saml.cer' },
+    { source: '/.well-known/saml-configuration', destination: '/well-known/saml-configuration' },
+  ],
   async headers() {
     return [
       {
         source: '/(.*?)',
         headers: [
-          {
-            key: 'Strict-Transport-Security',
-            value: 'max-age=31536000; includeSubDomains;',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'SAMEORIGIN',
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'X-Forwarded-Host',
-            value: 'cusadev.azurewebsites.net',
-          },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains;' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Forwarded-Host', value: 'cusadev.azurewebsites.net' },
         ],
+      },
+      {
         source: '/api/login/signin',
         headers: [
-          {
-            key: 'Cache-Control',
-            value: 'no-store, max-age=0',
-          },
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
         ],
       },
     ];
   },
 };
 
-// Additional config options for the Sentry webpack plugin.
-// For all available options: https://github.com/getsentry/sentry-webpack-plugin#options.
+// ⚡ Tell Sentry not to mess with source maps locally
 const sentryWebpackPluginOptions = {
   silent: true,
   hideSourceMaps: true,
+  disable: process.env.NODE_ENV !== 'production', // only run Sentry in prod builds
 };
 
 module.exports = withSentryConfig(nextConfig, sentryWebpackPluginOptions);

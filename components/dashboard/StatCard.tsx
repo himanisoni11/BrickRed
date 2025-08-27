@@ -39,6 +39,7 @@ const StatCard: React.FC<StatCardProps> = ({
             opacity: 1,
             margin: 0,
           }}
+          className="text-sm sm:text-lg sm:!text-[20px] sm:!leading-[30px]"
         >
           {title}
         </h3>
@@ -55,6 +56,7 @@ const StatCard: React.FC<StatCardProps> = ({
               opacity: 1,
               margin: 0,
             }}
+            className="text-xl sm:text-4xl sm:!text-[36px] sm:!leading-[54px] leading-6"
           >
             {value}
           </p>
@@ -71,6 +73,7 @@ const StatCard: React.FC<StatCardProps> = ({
                 opacity: 1,
                 margin: 0,
               }}
+              className="text-xs sm:text-base sm:!text-[16px] sm:!leading-[25px]"
             >
               {description}
             </p>
@@ -81,7 +84,7 @@ const StatCard: React.FC<StatCardProps> = ({
   );
 
   const bottomRightLink = linkHref && (
-    <div className="flex justify-end mt-4">
+    <div className="flex justify-end mt-3 sm:mt-4">
       <Link
         href={linkHref}
         style={{
@@ -94,6 +97,7 @@ const StatCard: React.FC<StatCardProps> = ({
           color: '#666666',
           opacity: 0.7,
         }}
+        className="text-xs sm:text-sm sm:!text-[15px] sm:!leading-[23px]"
       >
         View All
       </Link>
@@ -108,7 +112,7 @@ const StatCard: React.FC<StatCardProps> = ({
     opacity: 1,
   };
 
-  const baseClass = "p-4";
+  const baseClass = "p-3 sm:p-4";
 
   if (clickable && onClick) {
     return (

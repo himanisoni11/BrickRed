@@ -1,11 +1,4 @@
-
-
-export interface ZoneData {
-  id: string;
-  name: string;
-  locationId?: string;
-  locationName?: string;
-}
+import { Zone } from 'services/zoneService';
 
 export interface LocationData {
   id: string;
@@ -15,12 +8,13 @@ export interface LocationData {
 export interface LocationWithZones {
   locationId: string;
   locationName: string;
-  zones: ZoneData[];
+  zones: Zone[]; // Updated to use centralized Zone interface
 }
 
 export interface LocationDetails {
   data: {
-    Zone: ZoneData[];
+    Zone: Zone[]; // Updated to use centralized Zone interface
     // Add other location details properties as needed
   };
 }
+

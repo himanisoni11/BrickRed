@@ -14,6 +14,7 @@ import { MdSafetyDivider } from 'react-icons/md';
 import DashboardCard from './DashboardCard';
 import DashboardSection from '../shared/DashboardSection';
 import { useComplianceTotalCount } from 'hooks/useComplianceData';
+import { DateRange } from './calendar';
 import { useRouter } from 'next/router';
 import type { ComplianceData, ComplianceCard } from '../../types/compliance';
 
@@ -22,7 +23,8 @@ interface ComplianceOverviewProps {
   isLoading: boolean;
   primaryColor: string;
   teamSlug?: string;
-  selectedDate: Date;
+  selectedDate?: Date;
+  selectedDateRange?: DateRange;
 }
 
 const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
@@ -31,15 +33,16 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
   primaryColor,
   teamSlug: propTeamSlug,
   selectedDate,
+  selectedDateRange,
 }) => {
   // Get team slug from props or router
   const router = useRouter();
   const routeTeamSlug = router.query.slug as string;
   const teamSlug = propTeamSlug || routeTeamSlug;
 
-  // Use the hook to fetch total compliances count with selected date
+  // Use the hook to fetch total compliances count with selected date or range
   const { data: complianceCountData, isLoading: countLoading } =
-    useComplianceTotalCount(teamSlug, selectedDate);
+    useComplianceTotalCount(teamSlug, selectedDate, selectedDateRange);
 
   // Get the total compliances count from the API or use fallback
   const totalCompliances = complianceCountData?.count || 0;
@@ -123,13 +126,16 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     const noData = totalCompliances === 0;
     const rawPercentage = noData ? 0 : (complianceData.overall || 0);
     const displayPercentage = Math.min(99.9, Number(rawPercentage.toFixed(1)));
-    const count = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
+    const baseCount = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
+    
+    // Multiply by number of active PPE items for total compliance checks
+    const totalComplianceChecks = baseCount * (complianceData.activePpeItems?.length || 1);
     
     const cards: ComplianceCard[] = [
       {
         title: 'Overall Compliance',
         percentage: displayPercentage,
-        count: count,
+        count: totalComplianceChecks, // Now shows total PPE compliance checks
         icon: getIcon('Overall Compliance'),
         showTotal: true,
         trend: 'up',
@@ -244,7 +250,7 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
                     card.showTotal ? (
                       <span className="whitespace-nowrap">
                         {' '}
-                        / {totalCompliances || 'N/A'}
+                        / {(totalCompliances || 0) * (complianceData?.activePpeItems?.length || 1)}
                       </span>
                     ) : null
                   }

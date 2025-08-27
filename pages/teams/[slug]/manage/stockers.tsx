@@ -343,23 +343,25 @@ export default function StockersPage() {
   const shouldDisableFilters = animals.length === 0 && areFiltersAtDefaults();
 
   return (
-    <div className="space-y-3 h-full flex flex-col py-5 px-4 lg:px-8">
+    <div className="space-y-3 sm:space-y-4 h-full flex flex-col py-4 sm:py-5 px-3 sm:px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Stockers" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
           size="md"
           onClick={handleAddStocker}
+          className="text-sm px-3 sm:px-4"
         >
-          + Assign Animals to Stockers
+          <span className="hidden md:inline">+ Assign Animals to Stockers</span>
+          <span className="md:hidden">+ Assign</span>
         </ButtonFromTheme>
       </PageHeader>
       
-      {/* Search and Filters Section - Hide classification filter since it's fixed */}
-      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-3">
-        <div className="flex flex-wrap gap-2">
+      {/* Search and Filters Section */}
+      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg sm:rounded-[20px] p-3 sm:p-4">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-2">
           <div
             className={
-              `flex justify-center items-center h-10 rounded-md border border-borderColor flex-grow min-w-[200px] ` +
+              `flex justify-center items-center h-10 sm:h-10 rounded-md border border-borderColor flex-grow min-w-[150px] sm:min-w-[200px] ` +
               (shouldDisableFilters
                 ? 'bg-gray-100 dark:bg-gray-800'
                 : 'bg-white dark:bg-surfaceColor')
@@ -367,10 +369,10 @@ export default function StockersPage() {
           >
             <input
               type="search"
-              placeholder="Search stockers by tag number or name..."
+              placeholder="Search stockers..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
+              className="input border-0 input-xs h-full px-3 sm:px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
               disabled={shouldDisableFilters}
             />
           </div>
@@ -378,10 +380,10 @@ export default function StockersPage() {
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
+            className="px-3 sm:px-3 pr-6 sm:pr-8 py-1 text-sm min-h-[2.5rem] sm:min-h-[2.5rem] max-h-[2.5rem] sm:max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
             disabled={shouldDisableFilters}
           >
-            <option value="">All Statuses</option>
+            <option value="">All Status</option>
             <option value="Active">Active</option>
             <option value="Sold">Sold</option>
             <option value="Deceased">Deceased</option>
@@ -391,10 +393,10 @@ export default function StockersPage() {
           <select
             value={sexFilter}
             onChange={e => setSexFilter(e.target.value)}
-            className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
+            className="px-3 sm:px-3 pr-6 sm:pr-8 py-1 text-sm min-h-[2.5rem] sm:min-h-[2.5rem] max-h-[2.5rem] sm:max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
             disabled={shouldDisableFilters}
           >
-            <option value="">All Sexes</option>
+            <option value="">All Sex</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
           </select>
@@ -402,7 +404,7 @@ export default function StockersPage() {
           <select
             value={breedFilter}
             onChange={e => setBreedFilter(e.target.value)}
-            className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
+            className="px-3 sm:px-3 pr-6 sm:pr-8 py-1 text-sm min-h-[2.5rem] sm:min-h-[2.5rem] max-h-[2.5rem] sm:max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
             disabled={shouldDisableFilters}
           >
             <option value="">All Breeds</option>
@@ -414,7 +416,7 @@ export default function StockersPage() {
           <select
             value={herdFilter}
             onChange={e => setHerdFilter(e.target.value)}
-            className="px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
+            className="px-3 sm:px-3 pr-6 sm:pr-8 py-1 text-sm min-h-[2.5rem] sm:min-h-[2.5rem] max-h-[2.5rem] sm:max-h-[2.5rem] w-auto bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md"
             disabled={shouldDisableFilters}
           >
             <option value="">All Herds</option>
@@ -428,15 +430,15 @@ export default function StockersPage() {
             outline
             onClick={handleClearFilters}
             disabled={areFiltersAtDefaults() || shouldDisableFilters}
-            className={`h-10 ${(areFiltersAtDefaults() || shouldDisableFilters) ? 'opacity-50 hover:opacity-50 cursor-not-allowed' : ''}`}
+            className={`h-10 sm:h-10 text-sm px-3 sm:px-4 ${(areFiltersAtDefaults() || shouldDisableFilters) ? 'opacity-50 hover:opacity-50 cursor-not-allowed' : ''}`}
           >
-            Clear Filters
+            Clear
           </ButtonFromTheme>
         </div>
       </div>
 
       {/* Table Section */}
-      <div className="overflow-x-auto -mx-4 sm:mx-0">
+      <div className="overflow-x-auto -mx-1 sm:-mx-4 lg:mx-0">
         <AnimalTable
           animals={animals}
           meta={meta}

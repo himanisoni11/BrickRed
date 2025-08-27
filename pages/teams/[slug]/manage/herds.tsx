@@ -120,35 +120,39 @@ export default function HerdsPage() {
   };
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
+    <div className="space-y-3 sm:space-y-4 h-full flex flex-col py-4 sm:py-5 px-3 sm:px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Herds" backUrl={`/teams/${teamSlug}/manage`}>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
           <ButtonFromTheme 
             size="md"
             onClick={() => router.push(`/teams/${teamSlug}/manage/animals`)}
             outline
+            className="text-sm px-3 sm:px-4"
           >
-            + Add Animals
+            <span className="hidden sm:inline">+ Add Animals</span>
+            <span className="sm:hidden">+ Animals</span>
           </ButtonFromTheme>
           <ButtonFromTheme 
             size="md"
             onClick={() => setIsFormVisible(true)}
+            className="text-sm px-3 sm:px-4"
           >
-            + Add New Herd
+            <span className="hidden sm:inline">+ Add New Herd</span>
+            <span className="sm:hidden">+ Herd</span>
           </ButtonFromTheme>
         </div>
       </PageHeader>
 
       {/* Form */}
       {isFormVisible && (
-        <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-6">
+        <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg sm:rounded-[20px] p-4 sm:p-6">
           <h2 className="text-lg font-semibold text-textColor mb-4">
             {editId ? 'Edit Herd' : 'Add New Herd'}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-textColor mb-1">
+              <label htmlFor="name" className="block text-sm font-medium text-textColor mb-2">
                 Herd Name *
               </label>
               <input
@@ -157,12 +161,12 @@ export default function HerdsPage() {
                 placeholder="Enter herd name"
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full p-3 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor placeholder-disabledTextColor focus:outline-none focus:ring-2 focus:ring-primaryColor focus:border-transparent"
+                className="w-full p-3 text-sm border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor placeholder-disabledTextColor focus:outline-none focus:ring-2 focus:ring-primaryColor focus:border-transparent"
                 required
               />
             </div>
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-textColor mb-1">
+              <label htmlFor="description" className="block text-sm font-medium text-textColor mb-2">
                 Description
               </label>
               <textarea
@@ -171,14 +175,15 @@ export default function HerdsPage() {
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                 rows={3}
-                className="w-full p-3 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor placeholder-disabledTextColor focus:outline-none focus:ring-2 focus:ring-primaryColor focus:border-transparent"
+                className="w-full p-3 text-sm border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor placeholder-disabledTextColor focus:outline-none focus:ring-2 focus:ring-primaryColor focus:border-transparent"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <ButtonFromTheme
                 type="submit"
                 disabled={isSubmitting}
                 size="md"
+                className="text-sm px-3"
               >
                 {isSubmitting ? 'Saving...' : editId ? 'Update Herd' : 'Add Herd'}
               </ButtonFromTheme>
@@ -187,6 +192,7 @@ export default function HerdsPage() {
                 onClick={handleCancel}
                 outline
                 size="md"
+                className="text-sm px-3"
               >
                 Cancel
               </ButtonFromTheme>
@@ -196,8 +202,8 @@ export default function HerdsPage() {
       )}
 
       {/* Herds List */}
-      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
-        <div className="p-4 border-b border-borderColor">
+      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg sm:rounded-[20px] overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-borderColor">
           <h2 className="text-lg font-semibold text-textColor">
             All Herds ({herds?.length || 0})
           </h2>
@@ -206,11 +212,11 @@ export default function HerdsPage() {
         {herds && herds.length > 0 ? (
           <div className="divide-y divide-borderColor">
             {herds.map((herd: HerdData) => (
-              <div key={herd.id} className="p-4 hover:bg-backgroundColor dark:hover:bg-surfaceColor/50 transition-colors duration-200">
+              <div key={herd.id} className="p-4 sm:p-5 hover:bg-backgroundColor dark:hover:bg-surfaceColor/50 transition-colors duration-200">
                 <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <div className="flex items-center">
-                      <h3 className="font-medium text-textColor">{herd.name}</h3>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center mb-2">
+                      <h3 className="font-medium text-textColor text-base truncate">{herd.name}</h3>
                       <button 
                         className="ml-2 p-1 text-textColor hover:bg-backgroundColor dark:hover:bg-surfaceColor rounded-md"
                         onClick={() => toggleHerdExpansion(herd.id)}
@@ -221,13 +227,13 @@ export default function HerdsPage() {
                         }
                       </button>
                       <span className="ml-2 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded-full">
-                        {herd.animals?.length || 0} animals
+                        {herd.animals?.length || 0}
                       </span>
                     </div>
                     {herd.description && (
-                      <p className="text-sm text-disabledTextColor mt-1">{herd.description}</p>
+                      <p className="text-sm text-disabledTextColor mb-2 truncate">{herd.description}</p>
                     )}
-                    <div className="flex items-center gap-4 mt-2 text-xs text-disabledTextColor">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs text-disabledTextColor">
                       <span>Created: {formatDate(herd.createdAt)}</span>
                       {herd.updatedAt !== herd.createdAt && (
                         <span>Updated: {formatDate(herd.updatedAt)}</span>
@@ -255,19 +261,19 @@ export default function HerdsPage() {
                 {/* Animals Section - Collapsible */}
                 {expandedHerds[herd.id] && (
                   <div className="mt-4 bg-gray-50 dark:bg-surfaceColor/30 rounded-lg p-3">
-                    <h4 className="text-sm font-medium text-textColor mb-2">Animals in this herd</h4>
+                    <h4 className="text-sm font-medium text-textColor mb-3">Animals in this herd</h4>
                     
                     {herd.animals && herd.animals.length > 0 ? (
                       <div className="max-h-64 overflow-y-auto overflow-x-auto">
                         <table className="min-w-full text-sm">
                           <thead>
                             <tr className="text-left text-disabledTextColor border-b border-borderColor">
-                              <th className="pb-2 pr-2">Tag #</th>
-                              <th className="pb-2 pr-2">Name</th>
-                              <th className="pb-2 pr-2">Sex</th>
-                              <th className="pb-2 pr-2">DOB</th>
-                              <th className="pb-2 pr-2">Status</th>
-                              <th className="pb-2 pr-2">Weight</th>
+                              <th className="pb-2 pr-3">Tag #</th>
+                              <th className="pb-2 pr-3 hidden sm:table-cell">Name</th>
+                              <th className="pb-2 pr-3">Sex</th>
+                              <th className="pb-2 pr-3 hidden sm:table-cell">DOB</th>
+                              <th className="pb-2 pr-3">Status</th>
+                              <th className="pb-2 pr-3 hidden sm:table-cell">Weight</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -277,12 +283,12 @@ export default function HerdsPage() {
                                 className="hover:bg-backgroundColor dark:hover:bg-surfaceColor/80 cursor-pointer"
                                 onClick={() => viewAnimalDetails(animal.id)}
                               >
-                                <td className="py-2 pr-2">{animal.tagNumber}</td>
-                                <td className="py-2 pr-2">{animal.name || '-'}</td>
-                                <td className="py-2 pr-2">{animal.sex}</td>
-                                <td className="py-2 pr-2">{formatDate(animal.dateOfBirth)}</td>
-                                <td className="py-2 pr-2">
-                                  <span className={`px-2 py-0.5 rounded-full text-xs ${
+                                <td className="py-2 pr-3">{animal.tagNumber}</td>
+                                <td className="py-2 pr-3 hidden sm:table-cell">{animal.name || '-'}</td>
+                                <td className="py-2 pr-3">{animal.sex}</td>
+                                <td className="py-2 pr-3 hidden sm:table-cell">{formatDate(animal.dateOfBirth)}</td>
+                                <td className="py-2 pr-3">
+                                  <span className={`px-2 py-1 rounded-full text-xs ${
                                     animal.status === 'Active' 
                                       ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
                                       : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400'
@@ -290,7 +296,7 @@ export default function HerdsPage() {
                                     {animal.status}
                                   </span>
                                 </td>
-                                <td className="py-2 pr-2">{animal.currentWeight ? `${animal.currentWeight} lbs` : '-'}</td>
+                                <td className="py-2 pr-3 hidden sm:table-cell">{animal.currentWeight ? `${animal.currentWeight} lbs` : '-'}</td>
                               </tr>
                             ))}
                           </tbody>

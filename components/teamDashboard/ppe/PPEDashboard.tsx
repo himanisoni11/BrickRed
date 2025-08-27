@@ -8,6 +8,7 @@ import ViolationAnalysis from './ViolationAnalysis';
 import RealtimeAlertCard from './RealtimeAlertCard';
 import ComplianceOverview from '../../shared/ComplianceOverview';
 import { useComplianceData } from 'hooks/useComplianceData';
+import { DateRange } from 'components/shared/calendar';
 import { useAlerts, useResolveAlert } from 'hooks/useAlerts';
 import { useTrends } from 'hooks/useTrends';
 import { useSystemStatus } from 'hooks/useSystemStatus';
@@ -18,16 +19,23 @@ const PPEDashboard: React.FC = () => {
   const { theme } = useOrgTheme(teamSlug);
   const primaryColor = theme?.primaryColor || '#16355D';
 
+  // Initialize with today's date and single date mode
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
+  const [isRangeMode, setIsRangeMode] = useState<boolean>(false);
   const [trendFilter, setTrendFilter] = useState<string>('All');
   const [showTrendFilter, setShowTrendFilter] = useState<boolean>(false);
 
-  // Fetch compliance data from API with selectedDate
+  // Fetch compliance data from API with selectedDate or dateRange
   const {
     data: complianceData,
     error: complianceError,
     isLoading: complianceLoading,
-  } = useComplianceData(teamSlug, selectedDate);
+  } = useComplianceData(
+    teamSlug, 
+    isRangeMode ? undefined : selectedDate,
+    isRangeMode ? selectedDateRange : undefined
+  );
 
   // Get alerts data from the updated API
   const {
@@ -71,11 +79,26 @@ const PPEDashboard: React.FC = () => {
   }
 
   const resolveAlertFromAPI = useResolveAlert(teamSlug);
-  useTrends(teamSlug, 'week');
+  // Pass the trend filter to useTrends and ViolationAnalysis
+  useTrends(teamSlug, 'week', isRangeMode ? undefined : selectedDate, isRangeMode ? selectedDateRange : undefined);
   useSystemStatus(teamSlug);
 
-  const formatDateForDisplay = (date: Date) => {
-    return date.toLocaleDateString('en-US', {
+  const formatDateForDisplay = (date: Date | DateRange) => {
+    if (typeof date === 'object' && 'startDate' in date) {
+      // Date range formatting
+      const startFormatted = date.startDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+      const endFormatted = date.endDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+      return `${startFormatted} - ${endFormatted}`;
+    }
+    
+    return (date as Date).toLocaleDateString('en-US', {
       weekday: 'short',
       day: 'numeric',
       month: 'long',
@@ -85,8 +108,13 @@ const PPEDashboard: React.FC = () => {
 
   const handleDateChange = (date: Date) => {
     setSelectedDate(date);
-    // No need to manually refetch as the useComplianceData will automatically refetch
-    // when the selectedDate changes
+    setIsRangeMode(false);
+    setSelectedDateRange(undefined); // Clear range when switching to single date
+  };
+
+  const handleDateRangeChange = (dateRange: DateRange) => {
+    setSelectedDateRange(dateRange);
+    setIsRangeMode(true);
   };
 
   const [currentTime, setCurrentTime] = useState<string>(
@@ -181,9 +209,12 @@ const PPEDashboard: React.FC = () => {
         primaryColor={primaryColor}
         showDatePicker={true}
         selectedDate={selectedDate}
+        selectedDateRange={selectedDateRange}
         onDateChange={handleDateChange}
-        formattedDate={formatDateForDisplay(selectedDate)}
+        onDateRangeChange={handleDateRangeChange}
+        formattedDate={isRangeMode && selectedDateRange ? formatDateForDisplay(selectedDateRange) : formatDateForDisplay(selectedDate)}
         currentTime={currentTime}
+        enableRangeSelection={true}
       />
 
       <div
@@ -195,7 +226,8 @@ const PPEDashboard: React.FC = () => {
           isLoading={isLoading}
           primaryColor={primaryColor}
           teamSlug={teamSlug}
-          selectedDate={selectedDate}
+          selectedDate={isRangeMode ? undefined : selectedDate}
+          selectedDateRange={isRangeMode ? selectedDateRange : undefined}
         />
 
         <div className="mb-4">
@@ -265,7 +297,12 @@ const PPEDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-6 gap-3">
           <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4">
             <div className="mb-3">
-              <ViolationAnalysis teamSlug={teamSlug} selectedDate={selectedDate} />
+              <ViolationAnalysis 
+                teamSlug={teamSlug} 
+                selectedDate={isRangeMode ? undefined : selectedDate}
+                selectedDateRange={isRangeMode ? selectedDateRange : undefined}
+                trendFilter={trendFilter}
+              />
             </div>
 
             <div className="mb-3">
@@ -292,4 +329,3 @@ const PPEDashboard: React.FC = () => {
 
 export default PPEDashboard;
 
-                    

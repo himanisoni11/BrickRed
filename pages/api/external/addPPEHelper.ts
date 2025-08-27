@@ -4,9 +4,8 @@ const prisma = new PrismaClient();
 
 /**
  * Transform compliance values according to requirements
- * - null values become "No"
- * - "true" values become "Yes"
- * - other values are converted to strings
+ * Compliant states: true, "true", "True", "yes", "Yes" → "Yes"
+ * Non-compliant states: false, "false", "False", "no", "No", null, undefined → "No"
  */
 export function transformComplianceValues(compliances: Record<string, any>): Record<string, string> {
   if (!compliances) return {};
@@ -14,14 +13,27 @@ export function transformComplianceValues(compliances: Record<string, any>): Rec
   const transformed: Record<string, string> = {};
   
   for (const [key, value] of Object.entries(compliances)) {
-    if (value === null || "false") {
+    if (value === null || value === undefined) {
       transformed[key] = "No";
     } 
-    else if (value === "true" || value === true) {
-      transformed[key] = "Yes";
-    } 
+    else if (typeof value === 'boolean') {
+      // Handle boolean values directly
+      transformed[key] = value ? "Yes" : "No";
+    }
+    else if (typeof value === 'string') {
+      // Handle string values - case insensitive
+      const normalizedValue = value.toLowerCase().trim();
+      if (normalizedValue === 'true' || normalizedValue === 'yes') {
+        transformed[key] = "Yes";
+      } else if (normalizedValue === 'false' || normalizedValue === 'no') {
+        transformed[key] = "No";
+      } else {
+        // For any other string values, convert to string as-is
+        transformed[key] = String(value);
+      }
+    }
     else {
-      // For any other values, convert to string
+      // For any other data types, convert to string
       transformed[key] = String(value);
     }
   }

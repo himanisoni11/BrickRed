@@ -165,31 +165,34 @@ export default function MedicationsPage() {
   );
 
   return (
-    <div className="space-y-4 h-full flex flex-col py-5 px-4 lg:px-8">
+    <div className="space-y-3 sm:space-y-4 h-full flex flex-col py-4 sm:py-5 px-3 sm:px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Medications" backUrl={`/teams/${slug}/manage`}>
         <ButtonFromTheme 
           size="md"
           onClick={handleAddMedication}
+          className="text-sm px-3 sm:px-4"
         >
-          + Add New Medication
+          <span className="hidden sm:inline">+ Add New Medication</span>
+          <span className="sm:hidden">+ Add</span>
         </ButtonFromTheme>
       </PageHeader>
 
-
       {/* Filters */}
-      <MedicationFilters
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        typeFilter={typeFilter}
-        onTypeFilterChange={setTypeFilter}
-        onClearFilters={handleClearFilters}
-        clearFiltersDisabled={areFiltersAtDefaults()}
-        filtersDisabled={filtersDisabled}
-      />
+      <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-lg sm:rounded-[20px] p-3 sm:p-4">
+        <MedicationFilters
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          typeFilter={typeFilter}
+          onTypeFilterChange={setTypeFilter}
+          onClearFilters={handleClearFilters}
+          clearFiltersDisabled={areFiltersAtDefaults()}
+          filtersDisabled={filtersDisabled}
+        />
+      </div>
 
       {/* Table */}
-      <div className="overflow-x-auto -mx-4 sm:mx-0">
+      <div className="overflow-x-auto -mx-1 sm:-mx-4 lg:mx-0">
         <MedicationsTable
           medications={currentRecords}
           onEditMedication={handleEditMedication}

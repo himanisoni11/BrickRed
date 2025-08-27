@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import fetcher from '@/lib/fetcher';
-import { ZoneData, LocationWithZones } from './types';
 import { DeviceData } from 'hooks/useZoneDevice';
 import { usePastures } from 'hooks/herdManagement/usePastures';
+import { Zone } from 'services/zoneService';
 
 /**
  * Hook to fetch device status summary
@@ -271,14 +271,10 @@ export const useUpdateZone = (teamSlug: string, zoneId: string) => {
   return { updateZone, isUpdating, error };
 };
 
-/**
- * Simplified hook to fetch devices with proper server-side pagination.
- * This hook fetches devices from a single zone (or all zones if needed)
- * with pagination support.
- */
+
 export const useCamerasFiltered = (
   teamSlug: string | undefined,
-  zones: ZoneData[],
+  zones: Zone[],
   locationFilter: string,
   zoneFilter: string,
   page: number = 1,

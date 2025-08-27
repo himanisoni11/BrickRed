@@ -3,7 +3,6 @@ import { PrismaClient, Severity } from '@prisma/client';
 import { throwIfNoTeamAccess } from 'models/team';
 import type { Alert } from 'hooks/useAlerts';
 import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from 'constants/ppe';
-// import { PPE_COMPLIANCE_MAP, getPPEItemFromComplianceField } from '../../../../constants/ppe';
 
 const prisma = new PrismaClient();
 
@@ -153,18 +152,37 @@ export default async function handler(
     for (const record of complianceRecords) {
       const compliances = record.compliances as Record<string, string>;
 
-      // Find violations (non-compliant items) and filter by active PPE items
-      const violations = Object.entries(compliances)
-        .filter(
-          ([key, value]) => value === 'No' && activeComplianceFields.has(key)
-        )
-        .map(([key]) => {
-          // Track violation statistics using utility function
-          const itemName = getPPEItemFromComplianceField(key) || key.replace('Compliance', '');
-          violationStats[itemName] = (violationStats[itemName] || 0) + 1;
+      // Create lowercase lookup for case-insensitive matching
+      const compliancesLower: Record<string, string> = {};
+      Object.entries(compliances).forEach(([key, value]) => {
+        compliancesLower[key.toLowerCase()] = value;
+      });
 
-          return itemName;
-        });
+      // Find ALL violations (non-compliant items) and filter by active PPE items
+      const violations: string[] = [];
+
+      Array.from(activeComplianceFields).forEach((field) => {
+        // Check multiple variations of the field name
+        const variations = [
+          field.toLowerCase(),
+          field.charAt(0).toLowerCase() + field.slice(1),
+          field.charAt(0).toUpperCase() + field.slice(1),
+          field, // Original case
+        ];
+
+        const hasViolation = variations.some((variation) =>
+          compliancesLower[variation.toLowerCase()] === 'No'
+        );
+
+        if (hasViolation) {
+          // Use the centralized utility function to get PPE item name
+          const itemName =
+            getPPEItemFromComplianceField(field) ||
+            field.replace('Compliance', '');
+          violationStats[itemName] = (violationStats[itemName] || 0) + 1;
+          violations.push(itemName);
+        }
+      });
 
       // Skip if no active violations
       if (violations.length === 0) continue;
@@ -207,4 +225,4 @@ export default async function handler(
     return res.status(500).json({ message: 'Internal server error' });
   }
 }
-    
+
