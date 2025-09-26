@@ -78,10 +78,15 @@ Each documented component or feature should include:
 
 ## Page 1: Project Overview
 
-### *Application Domain Overview*
+### *Application Description*
 
-#### Livestock Management System
+**Livestock Management System**  
+
 **Core Purpose:** Complete livestock lifecycle management from birth to sale/processing
+
+**Core Functionality:** Comprehensive livestock management with dashboard, records, alerts, live-monitoring, configure-livestock, vendors, devices, animals, herds, breeding-records, health-records, weight-records, medications, pastures, events, analytics, financial
+
+### *Feature Definitions*
 
 **Key Modules:**
 - **Animal Management**: Individual animal tracking with classification (Calves, Stockers)
@@ -128,3 +133,216 @@ Each documented component or feature should include:
 - **ESLint**: Code linting and formatting standards
 - **Prettier**: Automated code formatting
 - **next-i18next**: Internationalization support with namespace organization
+
+## Page 2: Architecture & Design Definitions
+
+### Interface Definitions
+
+**Animal Interface Definition:**
+```typescript
+interface Animal {
+  id: string;
+  tagNumber: string;
+  name?: string;
+  sex: 'Male' | 'Female';
+  dateOfBirth: Date;
+  status: 'Active' | 'Sold' | 'Deceased' | 'Cull';
+  classification?: 'CALF' | 'STOCKER' | 'BREEDER' | 'BULL';
+  breedId?: string;
+  herdId?: string;
+  damId?: string; // Mother's ID
+  sireId?: string; // Father's ID
+  currentPastureId?: string;
+  acquisitionDate?: Date;
+  acquisitionCost?: number;
+  saleDate?: Date;
+  salePrice?: number;
+  causeOfDeath?: string;
+  birthWeight?: number;
+  weaningWeight?: number;
+  yearlingWeight?: number;
+  currentWeight?: number;
+  notes?: string;
+  imageUrl?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface ExtendedAnimal extends Animal {
+  breed?: { id: string; name: string };
+  herd?: { id: string; name: string };
+  dam?: { id: string; tagNumber: string; name?: string };
+  sire?: { id: string; tagNumber: string; name?: string };
+  currentPasture?: { id: string; name: string };
+}
+```
+
+**Breeding Record Interface Definition:**
+```typescript
+interface BreedingRecord {
+  id: string;
+  cowId: string; // Female animal ID
+  sireId: string; // Male animal ID
+  breedingDate: Date;
+  breedingType: 'NATURAL' | 'AI' | 'ET'; // Artificial Insemination, Embryo Transfer
+  pregnancyCheckDate?: Date;
+  pregnancyStatus?: 'CONFIRMED' | 'OPEN' | 'UNKNOWN';
+  expectedCalvingDate?: Date;
+  calvingDate?: Date;
+  calfId?: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**Health Record Interface Definition:**
+```typescript
+interface HealthRecord {
+  id: string;
+  animalId: string;
+  date: Date;
+  recordType: 'VACCINATION' | 'TREATMENT' | 'ILLNESS' | 'INJURY' | 'CHECKUP';
+  description: string;
+  treatmentGiven?: string;
+  medication?: string;
+  dosage?: string;
+  performedBy?: string;
+  outcome?: string;
+  followUpDate?: Date;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**Weight Record Interface Definition:**
+```typescript
+interface WeightRecord {
+  id: string;
+  animalId: string;
+  recordDate: Date;
+  weightLbs: number;
+  weightType?: 'BIRTH' | 'WEANING' | 'YEARLING' | 'STANDARD';
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**Animal Event Interface Definition:**
+```typescript
+interface AnimalEvent {
+  id: string;
+  animalId: string;
+  eventDate: Date;
+  eventType: AnimalEventType;
+  notes?: string;
+  cost?: number;
+  pastureId?: string;
+  batchEventId?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+enum AnimalEventType {
+  VACCINATION = 'VACCINATION',
+  TREATMENT = 'TREATMENT',
+  ILLNESS = 'ILLNESS',
+  INJURY = 'INJURY',
+  BREEDING = 'BREEDING',
+  CALVING = 'CALVING',
+  PREGNANCY_CHECK = 'PREGNANCY_CHECK',
+  MOVEMENT = 'MOVEMENT',
+  TRANSFER = 'TRANSFER',
+  OTHER = 'OTHER'
+}
+```
+
+**Financial Interface Definitions:**
+```typescript
+interface BalanceSheetEntry {
+  id: string;
+  teamId: string;
+  date: Date;
+  accountName: string;
+  accountType: 'ASSET' | 'LIABILITY' | 'EQUITY';
+  amount: number;
+  description?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface AssetValuationEntry {
+  id: string;
+  teamId: string;
+  date: Date;
+  assetName: string;
+  assetType: string;
+  quantity: number;
+  unitValue: number;
+  totalValue: number;
+  description?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+#### Alert System Interface Definition
+**Source Location:** `/hooks/useAlerts.ts`
+
+**Purpose:** Standardized data structure for alert management
+
+**Core Alert Interface:**
+```typescript
+interface Alert {
+  id: string;
+  workerId: string;
+  timestamp: Date;
+  zone: string;
+  location: string;
+  violations: string[];
+  severity: 'NOT_SET' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  status?: ComplianceStatusInfo;
+  comments?: AlertComment[];
+  imageUrl?: string;
+}
+
+interface ComplianceStatusInfo {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  color?: string;
+  icon?: string;
+  order?: number;
+  isDefault?: boolean;
+}
+```
+
+#### Zone Interface Definition
+**Definition:** A zone represents a logical area within a location where devices can be deployed and monitoring can occur. Zones serve as organizational units that help teams manage their physical spaces effectively.
+
+**Purpose:** Standardized data structure for representing zones 
+
+**Source Location:** Multiple locations (centralization needed)
+
+**Current Implementation Status:**
+```typescript
+interface Zone {
+  id: string;
+  name: string;
+  locationId?: string;
+  locationName?: string;
+}
+
+interface Location {
+  id: string;
+  name: string;
+  zones: { id: string; name: string }[];
+}
+```
+
+**Centralization Need:** This interface should be moved to `/types/common.ts` for consistency
+
+---
