@@ -1,7 +1,7 @@
 /**
  * PPE Tenant seeding module
  */
-import { DATABASE_OPTIONS, TENANT_TYPE } from '../config';
+import { DATABASE_OPTIONS } from '../config';
 import { cleanDatabase } from '../utils/helpers';
 import { createTeam, createAdminRole } from './team';
 import { createAdminUser } from './users';
