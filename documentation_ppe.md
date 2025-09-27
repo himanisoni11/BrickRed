@@ -78,18 +78,6 @@ Each documented component or feature should include:
 
 ## Page 1: Project Overview
 
-### SaaS Multi-Tenant Platform
-**Architecture Type:** Multi-tenant SaaS platform with tenant-specific feature access control
-**Primary Domain:** Comprehensive business management systems with specialized industry modules
-
-**Core Tenant Types:**
-- **PPE (Personal Protective Equipment)**: Safety compliance monitoring for workplace environments
-- **VisualInspection**: Inventory and point-of-sale management systems
-- **Farm**: Comprehensive livestock and agricultural management platform
-- **DEFAULT**: Basic functionality fallback for unconfigured tenants
-
-### Farm Tenant Comprehensive Feature Set
-
 #### Livestock Management System
 **Core Purpose:** Complete livestock lifecycle management from birth to sale/processing
 **Key Modules:**
@@ -142,23 +130,7 @@ Each documented component or feature should include:
 
 ## Page 2: Architecture & Design Definitions
 
-### Multi-Tenant Architecture Pattern
-
-#### Tenant-Based Feature Access System
-**Source Location:** `/utils/tenantAccess.ts`
-**Purpose:** Centralized tenant type management and feature access control across the application
-
-**Definition:** A comprehensive system that manages different tenant types and controls feature access based on tenant capabilities. This system ensures that teams only access features relevant to their business model.
-
-**Enhanced Tenant Types:**
-- **PPE**: Safety compliance monitoring with features like dashboard, live-monitoring, analytics, reports, configure-ppe, alerts, devices
-- **VisualInspection**: Inventory and POS management with inventory, pos, customers, dashboard, devices
-- **Farm**: Comprehensive livestock management with dashboard, records, alerts, live-monitoring, configure-livestock, vendors, devices, animals, herds, breeding-records, health-records, weight-records, medications, pastures, events, analytics, financial
-- **DEFAULT**: Basic functionality with dashboard and devices only
-
-#### Centralized Data Structure Definitions
-
-#### Farm-Specific Interface Definitions
+### Interface Definitions
 
 **Animal Interface Definition:**
 ```typescript
@@ -312,7 +284,8 @@ interface AssetValuationEntry {
 
 #### Alert System Interface Definition
 **Source Location:** `/hooks/useAlerts.ts`
-**Purpose:** Standardized data structure for alert management across all tenant types
+
+**Purpose:** Standardized data structure for alert management
 
 **Core Alert Interface:**
 ```typescript
@@ -342,10 +315,11 @@ interface ComplianceStatusInfo {
 ```
 
 #### Zone Interface Definition
-**Source Location:** Multiple locations (centralization needed)
-**Purpose:** Standardized data structure for representing zones across all team tenant types
-
 **Definition:** A zone represents a logical area within a location where devices can be deployed and monitoring can occur. Zones serve as organizational units that help teams manage their physical spaces effectively.
+
+**Purpose:** Standardized data structure for representing zones 
+
+**Source Location:** Multiple locations (centralization needed)
 
 **Current Implementation Status:**
 ```typescript
@@ -366,7 +340,6 @@ interface Location {
 **Centralization Need:** This interface should be moved to `/types/common.ts` for consistency
 
 ---
-
 ## Page 3: Authentication System Definitions
 
 ### Current Session Management Pattern Analysis
@@ -652,9 +625,8 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 4. Check that no User A data appears
 5. Verify all browser storage is cleared
 
----
 
-## Identified Session Management Issues Summary
+### Identified Session Management Issues Summary
 
 ### Critical Issues
 1. **Incomplete Session Validation** - Components only check `status`, not session data integrity
@@ -734,23 +706,6 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 1. **Missing Loading States** - Some components lack proper loading indicators during auth
 2. **Inconsistent Redirect Logic** - Different redirect patterns across auth pages
 3. **Limited Session Feedback** - No user-facing session status information
-## Identified Session Management Issues Summary
-
-### Critical Issues
-1. **Incomplete Session Validation** - Only checking status, not session data integrity
-2. **Missing Logout Functionality** - No explicit logout components or flows
-3. **Inadequate Session Cleanup** - No storage clearing or session invalidation
-4. **Route Protection Gaps** - Dashboard and other routes lack authentication guards
-
-### Moderate Issues
-1. **Inconsistent Authentication Checks** - Different patterns across components
-2. **Missing Session Recovery** - No handling for corrupted session states
-3. **Limited Error Handling** - No comprehensive authentication error management
-
-### Minor Issues
-1. **Missing Loading States** - Some components lack proper loading indicators during auth
-2. **Inconsistent Redirect Logic** - Different redirect patterns across auth pages
-3. **Limited Session Feedback** - No user-facing session status information
   name?: string;
   sex: 'Male' | 'Female';
   dateOfBirth: string;
@@ -773,150 +728,9 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   notes?: string;
   imageUrl?: string;
 }
-```
+---
+## Page 5: Database Layer Definitions
 
-**AnimalFilters Component Definition:**
-**Source Location:** `/components/animals/AnimalFilters.tsx`
-**Purpose:** Advanced filtering interface for animal management
-
-**Filter Options:**
-- **Search Filter**: Tag number and name search with debouncing
-- **Status Filter**: Active, Sold, Deceased, Cull status filtering
-- **Sex Filter**: Male/Female filtering
-- **Breed Filter**: Breed-specific filtering with dynamic breed list
-- **Herd Filter**: Herd-specific filtering with dynamic herd list
-- **Classification Filter**: CALF, STOCKER, BREEDER, BULL classification filtering
-
-**AnimalAssignModal Component Definition:**
-**Source Location:** `/components/animals/AnimalAssignModal.tsx`
-**Purpose:** Bulk animal assignment to classifications (Calves, Stockers)
-
-**Key Features:**
-- **Multi-Select Interface**: Checkbox-based animal selection
-- **Classification Target**: Assign animals to specific classifications
-- **Search and Filter**: Find animals quickly within large herds
-- **Batch Operations**: Efficient bulk updates for classification changes
-
-#### Breeding Management Components
-
-**BreedingRecordsTable Component Definition:**
-**Source Location:** `/components/breeding/BreedingRecordsTable.tsx`
-**Purpose:** Comprehensive breeding record management with pregnancy tracking
-
-**Key Columns:**
-- **Dam Information**: Female animal details with lineage
-- **Sire Information**: Male animal details with lineage
-- **Breeding Details**: Date, type (Natural, AI, ET), status
-- **Pregnancy Tracking**: Check dates, expected calving, actual calving
-- **Offspring Tracking**: Calf registration and linking
-
-**BreedingRecordFormModal Component Definition:**
-**Source Location:** `/components/breeding/BreedingRecordFormModal.tsx`
-**Purpose:** Detailed breeding record creation and management
-
-**Form Sections:**
-- **Parent Selection**: Dam and sire selection with animal lookup
-- **Breeding Details**: Date, type, and method recording
-- **Pregnancy Management**: Check dates and status tracking
-- **Calving Information**: Expected and actual calving dates
-- **Offspring Registration**: Calf linking and registration
-
-#### Health Management Components
-
-**HealthRecordsTable Component Definition:**
-**Source Location:** `/components/health/HealthRecordsTable.tsx`
-**Purpose:** Medical record management for livestock health tracking
-
-**Key Features:**
-- **Record Type Classification**: Vaccination, treatment, illness, injury, checkup
-- **Medication Tracking**: Dosage, administration, and withdrawal periods
-- **Veterinarian Attribution**: Professional service tracking
-- **Follow-up Management**: Scheduled follow-up appointments and care
-
-**HealthRecordFormModal Component Definition:**
-**Source Location:** `/components/health/HealthRecordFormModal.tsx`
-**Purpose:** Comprehensive health record creation with medical details
-
-**Medical Information Tracking:**
-- **Diagnosis and Treatment**: Detailed medical descriptions
-- **Medication Administration**: Drug names, dosages, administration routes
-- **Professional Services**: Veterinarian information and costs
-- **Outcome Tracking**: Treatment effectiveness and recovery notes
-
-#### Event Management Components
-
-**EventPageHeader Component Definition:**
-**Source Location:** `/components/events/EventPageHeader.tsx`
-**Purpose:** Event management interface with batch operation support
-
-**EventTable Component Definition:**
-**Source Location:** `/components/events/EventTable.tsx`
-**Purpose:** Comprehensive event listing with filtering and timeline integration
-
-**BatchEvent Component Definition:**
-**Source Location:** `/components/events/BatchEvent.tsx`
-**Purpose:** Bulk event creation for multiple animals simultaneously
-
-**Key Capabilities:**
-- **Multi-Animal Selection**: Herd-based or individual animal selection
-- **Event Type Configuration**: Consistent event application across animals
-- **Cost Distribution**: Optional cost tracking per event
-- **Timeline Integration**: Automatic timeline entry creation
-
-#### Financial Management Components
-
-**BalanceSheetTable Component Definition:**
-**Source Location:** `/components/financial/BalanceSheetTable.tsx`
-**Purpose:** Financial tracking and balance sheet management
-
-**AssetValuationTable Component Definition:**
-**Source Location:** `/components/financial/AssetValuationTable.tsx`
-**Purpose:** Asset valuation tracking for livestock and equipment
-
-**UploadSheet Component Definition:**
-**Source Location:** `/components/financial/UploadSheet.tsx`
-**Purpose:** CSV upload interface for bulk financial data import
-
-#### Dashboard Components
-
-**StatCard Component Definition:**
-**Source Location:** `/components/dashboard/StatCard.tsx`
-**Purpose:** Key metric display with navigation integration
-
-**SummaryCard Component Definition:**
-**Source Location:** `/components/dashboard/SummaryCard.tsx`
-**Purpose:** Grid-based data overview with action links
-
-**ListCard Component Definition:**
-**Source Location:** `/components/dashboard/ListCard.tsx`
-**Purpose:** Compact list display for related data items
-
-**ExtendedListCard Component Definition:**
-**Source Location:** `/components/dashboard/ExtendedListCard.tsx`
-**Purpose:** Enhanced list display with icons and detailed information
-
-### Calendar Component Enhancement
-
-#### Advanced Calendar Component Definition
-**Source Location:** `/components/shared/calendar.tsx`
-**Purpose:** Unified date and date range selector with flexible display modes
-
-**Enhanced Definition:** A comprehensive calendar component supporting both single date and date range selection with flexible button display and positioning options.
-
-**Advanced Capabilities:**
-- **Dual Display Modes**: Button mode (default) and direct calendar mode
-- **Range Selection Enforcement**: `enableRangeSelection` forces range-only mode
-- **Flexible Positioning**: `dropdownPosition` controls dropdown alignment
-- **Button Control**: `showButton` prop toggles between button and direct calendar
-- **Smart Date Display**: Shows today's date instead of placeholder text
-
-### Team Status Management Components
-
-#### useTeamStatus Hook Definition
-**Source Location:** `/hooks/useTeamStatus.ts`
-**Purpose:** Comprehensive team compliance status management with CRUD operations and modal control
-
-**Definition:** A specialized hook that manages team compliance statuses including creation, updates, deletion, and UI state management for status-related modals.
 
 ---
 
@@ -1281,5 +1095,21 @@ interface AnimalFormValues {
 **Purpose:** Comprehensive team compliance status management with CRUD operations and modal control
 
 **Definition:** A specialized hook that manages team compliance statuses including creation, updates, deletion, and UI state management for status-related modals.
+
+---
+
+
+## Page 8: Utilities & Helper Definitions
+- **Purpose:** Utility function purposes, helper definitions, and common library usage patterns
+
+---
+
+## Page 9: Configuration & Environment Definitions
+- **Purpose:** Configuration structure definitions, environment variable purposes, and setup guidelines
+
+---
+
+## Page 10: Testing & Quality Assurance Definitions
+- **Purpose:** Test function purposes, testing utility definitions, and QA process guidelines
 
 ---
