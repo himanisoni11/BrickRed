@@ -1,4 +1,4 @@
-# SaaS Application Documentation
+# SaaS PPE Application Documentation
 
 ## About This Documentation
 
@@ -78,7 +78,7 @@ Each documented component or feature should include:
 
 ## Page 1: Project Overview
 
-#### Livestock Management System
+#### Workplace Environment Monitoring System
 **Core Purpose:** Complete livestock lifecycle management from birth to sale/processing
 **Key Modules:**
 - **Animal Management**: Individual animal tracking with classification (Calves, Stockers)
