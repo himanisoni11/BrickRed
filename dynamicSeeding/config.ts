@@ -2,7 +2,7 @@
 export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `Tehcahapi`; // Will be used for team name
+export const COMPANY_NAME = `any`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
