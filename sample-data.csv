@@ -1,0 +1,21 @@
+Type,Name,Value,Description,Date
+ASSET,Cash and Cash Equivalents,25000.00,Operating cash and short-term investments,2024-01-01
+ASSET,Accounts Receivable,8500.00,Outstanding milk delivery payments,2024-01-01
+ASSET,Livestock Inventory,125000.00,Current market value of dairy cattle herd,2024-01-01
+ASSET,Feed Inventory,5500.00,On-hand feed and nutrition supplies,2024-01-01
+ASSET,Farm Equipment,45000.00,Tractors and farming machinery,2024-01-01
+ASSET,Buildings and Structures,75000.00,Barn and storage facilities,2024-01-01
+ASSET,Land,150000.00,Farmland property holdings,2024-01-01
+ASSET,Vehicles,15000.00,Farm trucks and utility vehicles,2024-01-01
+LIABILITY,Bank Loan,85000.00,Outstanding farm equipment loan,2024-01-01
+LIABILITY,Accounts Payable,3500.00,Outstanding feed supplier payments,2024-01-01
+LIABILITY,Veterinary Services Payable,750.00,Outstanding veterinary bills,2024-01-01
+LIABILITY,Equipment Lease,12000.00,Monthly equipment lease obligations,2024-01-01
+LIABILITY,Property Tax Payable,2500.00,Annual property tax obligation,2024-01-01
+EQUITY,Owner's Capital,250000.00,Initial farm investment capital,2024-01-01
+EQUITY,Retained Earnings,65750.00,Accumulated business profits,2024-01-01
+ASSET,Milk Production Equipment,18000.00,Milking parlor and cooling systems,2024-02-01
+ASSET,Breeding Stock,35000.00,Registered breeding bulls and heifers,2024-02-01
+LIABILITY,Feed Credit Line,8000.00,Seasonal feed purchase credit,2024-02-01
+LIABILITY,Insurance Premiums,4200.00,Annual farm insurance obligations,2024-02-01
+EQUITY,Additional Investment,15000.00,Owner additional capital contribution,2024-02-01

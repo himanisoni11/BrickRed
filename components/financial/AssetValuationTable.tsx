@@ -1,100 +1,139 @@
-import React from 'react';
-import { useAssetValuation, AssetValuationEntry } from '../../hooks/herdManagement/useAssetValuation';
-import { Table } from 'components/shared/table/Table';
-import ZoneGridPagination from 'components/shared/ZoneGridPagination';
-import FinancialEmptyState from './FinancialEmptyState';
+import React, { useState } from 'react';
+import useSWR from 'swr';
 
-export default function AssetValuationTable({ teamSlug }: { teamSlug: string }) {
-  const { entries = [], isLoading, isError, error, deleteEntry, meta, onPageChange, onLimitChange } = useAssetValuation(teamSlug);
+interface AssetValuationTableProps {
+  teamSlug: string;
+}
 
-  if (isLoading) return <div>Loading...</div>;
-  if (isError) return <div className="text-red-500">Error: {error?.message || 'Unknown error'}</div>;
+const AssetValuationTable: React.FC<AssetValuationTableProps> = ({ teamSlug }) => {
+  const [page, setPage] = useState(0);
+  const limit = 10;
 
-  const cols = [
-    'Asset Type',
-    'Value',
-    'Source',
-    'Date',
-    'Actions'
-  ];
+  const fetcher = async (url: string) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Failed to fetch');
+    return res.json();
+  };
 
-  // You can use any icon, here are simple Unicode icons as placeholders
-  const EditIcon = <span role="img" aria-label="edit">✏️</span>;
-  const DeleteIcon = <span role="img" aria-label="delete">🗑️</span>;
+  const { data, error, isLoading } = useSWR(
+    `/api/teams/${teamSlug}/manage/financial/asset-valuation?offset=${page * limit}&limit=${limit}`,
+    fetcher
+  );
 
-  const body = entries.map((entry: AssetValuationEntry) => ({
-    id: entry.id,
-    cells: [
-      { text: entry.assetType },
-      { text: String(entry.value) },
-      { text: entry.source || '-' },
-      { text: new Date(entry.date).toLocaleDateString() },
-      {
-        actions: [
-          {
-            text: 'Edit',
-            icon: EditIcon,
-            onClick: () => { /* setEditingId(entry.id); setForm(entry); */ }
-          },
-          {
-            text: 'Delete',
-            icon: DeleteIcon,
-            onClick: () => deleteEntry(entry.id),
-            destructive: true
-          }
-        ]
-      }
-    ]
-  }));
-
-  const totalPages = meta ? Math.ceil(meta.total / meta.limit) : 0;
-  const currentPage = meta ? Math.floor(meta.offset / meta.limit) + 1 : 1;
-
-  return (
-    <div>
-      <h2 className="font-semibold text-lg mb-2 text-headerColor">Asset Valuation</h2>
-      <div className="overflow-x-auto overflow-y-auto flex-grow max-h-[calc(100vh-350px)]">
-        <div className="border bg-surfaceColor border-borderColor rounded-2xl overflow-hidden">
-          <div className="p-0">
-            {entries.length > 0 ? (
-              <Table
-                cols={cols}
-                body={body}
-                showDropdown={false}
-              />
-            ) : (
-              <FinancialEmptyState mode="ASSET_VALUATION" />
-            )}
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-6 bg-gray-200 rounded w-1/4"></div>
+          <div className="space-y-3">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="h-4 bg-gray-200 rounded"></div>
+            ))}
           </div>
         </div>
       </div>
-      {/* Inline pagination and data count display */}
-      {(meta && meta.total > 0) && (
-        <div className="flex items-center justify-between w-full mt-4">
-          <div className="text-sm text-textColor flex items-center">
-            Showing {meta.offset + 1}-{Math.min(meta.offset + meta.limit, meta.total)} of {meta.total} entries
-            <select
-              value={meta.limit}
-              onChange={(e) => onLimitChange(Number(e.target.value))}
-              className="ml-4 select select-xs bg-surfaceColor border border-borderColor text-textColor rounded-md"
-            >
-              <option value="5">5 per page</option>
-              <option value="10">10 per page</option>
-              <option value="20">20 per page</option>
-              <option value="50">50 per page</option>
-              <option value="100">100 per page</option>
-            </select>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <p className="text-red-600">Error loading asset valuation data</p>
+      </div>
+    );
+  }
+
+  const entries = data?.entries || [];
+  const total = data?.meta?.total || 0;
+  const totalPages = Math.ceil(total / limit);
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="px-6 py-4 border-b border-gray-200">
+        <h3
+          style={{
+            fontFamily: 'Poppins, sans-serif',
+            fontWeight: 600,
+            fontSize: '20px',
+            lineHeight: '30px',
+            color: '#17355D',
+            margin: 0,
+          }}
+        >
+          Asset Valuation Entries
+        </h3>
+      </div>
+      
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Date
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Asset Type
+              </th>
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Value
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Source
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {entries.map((entry: any) => (
+              <tr key={entry.id} className="hover:bg-gray-50">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {new Date(entry.date).toLocaleDateString()}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  {entry.assetType}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-gray-900">
+                  ${entry.value.toLocaleString()}
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {entry.source || '-'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {entries.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500">No asset valuation entries found</p>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="px-6 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
+          <div className="text-sm text-gray-700">
+            Showing {page * limit + 1} to {Math.min((page + 1) * limit, total)} of {total} entries
           </div>
-          {totalPages > 1 && (
-            <ZoneGridPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={onPageChange}
-              primaryColor="#17355D"
-            />
-          )}
+          <div className="flex space-x-2">
+            <button
+              onClick={() => setPage(p => Math.max(0, p - 1))}
+              disabled={page === 0}
+              className="px-3 py-1 text-sm border border-gray-300 rounded disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <button
+              onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+              disabled={page >= totalPages - 1}
+              className="px-3 py-1 text-sm border border-gray-300 rounded disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
         </div>
       )}
     </div>
   );
-}
+};
+
+export default AssetValuationTable;

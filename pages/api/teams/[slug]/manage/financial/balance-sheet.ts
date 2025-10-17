@@ -83,15 +83,80 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!entries.length)
     return res.status(400).json({ error: { message: 'No entries provided.' } });
 
-  // Map CSV fields to DB fields
-  const mapped = entries.map((row: any) => ({
-    teamId: team.id,
-    type: row['Type (ASSET/LIABILITY/EQUITY)'] || row.type,
-    name: row['Name'] || row.name,
-    value: parseFloat(row['Value'] || row.value),
-    description: row['Description'] || row.description,
-    date: row['Date'] ? new Date(row['Date']) : new Date(),
-  }));
+  // Enhanced CSV field mapping with multiple possible column names
+  const mapped = entries.map((row: any) => {
+    // Try multiple possible column names for type
+    const type = row['Type (ASSET/LIABILITY/EQUITY)'] || 
+                 row['Type'] || 
+                 row['type'] || 
+                 row['Account Type'] || 
+                 row['Category'] ||
+                 'ASSET'; // Default fallback
+
+    // Try multiple possible column names for value
+    const valueStr = row['Value'] || 
+                     row['value'] || 
+                     row['Amount'] || 
+                     row['amount'] || 
+                     '0';
+
+    // Clean and parse the value
+    const cleanValue = typeof valueStr === 'string' 
+      ? valueStr.replace(/[$,]/g, '') // Remove $ and commas
+      : valueStr;
+    
+    const parsedValue = parseFloat(cleanValue);
+    const finalValue = isNaN(parsedValue) ? 0 : parsedValue;
+
+    // Try multiple possible column names for name
+    const name = row['Name'] || 
+                 row['name'] || 
+                 row['Account Name'] || 
+                 row['Description'] || 
+                 row['Item'] ||
+                 'Unknown';
+
+    // Try multiple possible column names for description
+    const description = row['Description'] || 
+                       row['description'] || 
+                       row['Notes'] || 
+                       row['details'] ||
+                       '';
+
+    // Try multiple possible column names for date
+    const dateValue = row['Date'] || 
+                     row['date'] || 
+                     row['Transaction Date'] || 
+                     new Date().toISOString();
+
+    return {
+      teamId: team.id,
+      type: type.toUpperCase(), // Ensure uppercase for enum matching
+      name,
+      value: finalValue,
+      description,
+      date: new Date(dateValue),
+    };
+  });
+
+  // Validate that all entries have required fields
+  const invalidEntries = mapped.filter(entry => 
+    !entry.type || 
+    !['ASSET', 'LIABILITY', 'EQUITY'].includes(entry.type) ||
+    !entry.name ||
+    isNaN(entry.value)
+  );
+
+  if (invalidEntries.length > 0) {
+    return res.status(400).json({ 
+      error: { 
+        message: `Invalid entries found. Please ensure all entries have valid Type (ASSET/LIABILITY/EQUITY), Name, and Value fields.`,
+        invalidCount: invalidEntries.length,
+        totalCount: mapped.length,
+        sampleInvalidEntry: invalidEntries[0]
+      } 
+    });
+  }
 
   const created = await prisma.balanceSheetEntry.createMany({ data: mapped });
   res.status(200).json({ success: true, count: created.count });

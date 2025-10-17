@@ -3,35 +3,22 @@ import useSWR from 'swr';
 export function useFinancial(teamSlug: string) {
   const fetcher = async (url: string) => {
     const res = await fetch(url);
-    const contentType = res.headers.get('content-type');
-    let data;
-    if (contentType && contentType.includes('application/json')) {
-      data = await res.json();
-    } else {
-      data = await res.text();
-    }
     if (!res.ok) {
-      // If JSON, try to get error message, else use text
-      if (typeof data === 'object' && data.error?.message) {
-        throw new Error(data.error.message);
-      } else {
-        throw new Error(typeof data === 'string' ? data : 'Unknown error');
-      }
+      const errorData = await res.json().catch(() => null);
+      throw new Error(errorData?.error?.message || `HTTP ${res.status}`);
     }
-    // If JSON, return expected data, else throw error
-    if (typeof data === 'object') {
-      return data?.data?.financial || data?.data || data;
-    } else {
-      throw new Error(data);
-    }
+    const data = await res.json();
+    return data?.data?.financial || data?.data || data;
   };
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     teamSlug ? `/api/teams/${teamSlug}/manage/financial` : null,
     fetcher,
     {
       revalidateOnFocus: false,
       dedupingInterval: 60000,
+      errorRetryCount: 3,
+      errorRetryInterval: 1000,
     }
   );
 
@@ -40,6 +27,7 @@ export function useFinancial(teamSlug: string) {
     isLoading,
     isError: !!error,
     error,
+    mutate,
   };
 }
 
@@ -52,7 +40,12 @@ export interface FinancialData {
     monthlyRevenue: number;
     monthlyCosts: number;
     monthlyProfit: number;
-    averageUtilization?: number; // Add this field to fix the type error
+    averageUtilization: number;
+    // Add real financial metrics
+    totalAssets: number;
+    totalLiabilities: number;
+    totalEquity: number;
+    netWorth: number;
   };
   financial: {
     monthlyRevenue: number;
@@ -62,6 +55,7 @@ export interface FinancialData {
       month: string;
       revenue: number;
       costs: number;
+      profit: number;
       purchases: number;
       sales: number;
       births: number;
@@ -79,5 +73,61 @@ export interface FinancialData {
       utilizationRate: number;
       sizeAcres: number;
     }>;
+  };
+  // Add real balance sheet structure
+  balanceSheet: {
+    assets: {
+      livestock: number;
+      equipment: number;
+      land: number;
+      inventory: number;
+      cash: number;
+      total: number;
+    };
+    liabilities: {
+      total: number;
+      breakdown: Array<{
+        name: string;
+        value: number;
+      }>;
+    };
+    equity: {
+      total: number;
+      breakdown: Array<{
+        name: string;
+        value: number;
+      }>;
+    };
+  };
+  charts: {
+    assetValuation: {
+      data: Array<{
+        month: string;
+        value: number;
+        trend: number;
+      }>;
+      currentValue: number;
+      averageValue: number;
+      title: string;
+      period: string;
+    };
+    monthlyTrends: {
+      data: Array<{
+        month: string;
+        revenue: number;
+        costs: number;
+        profit: number;
+      }>;
+      period: string;
+    };
+    livestockValue: {
+      data: Array<{
+        name: string;
+        value: number;
+        count: number;
+        color: string;
+      }>;
+      totalValue: number;
+    };
   };
 }

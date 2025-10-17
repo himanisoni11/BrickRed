@@ -132,38 +132,42 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
               >
                 {gridData[0]?.value}
               </div>
-              <div
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'Poppins, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '20px',
-                  lineHeight: '30px',
-                  letterSpacing: '0px',
-                  color: '#666666',
-                  opacity: 1,
-                  marginTop: '24px',
-                  marginBottom: '4px',
-                }}
-                className="text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
-              >
-                {gridData[3]?.title}
-              </div>
-              <div
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'Poppins, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '35px',
-                  lineHeight: '53px',
-                  letterSpacing: '0px',
-                  color: '#000000',
-                  opacity: 1,
-                }}
-                className="text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
-              >
-                {gridData[3]?.value}
-              </div>
+              {gridData[3] && (
+                <>
+                  <div
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: 'Poppins, sans-serif',
+                      fontWeight: 500,
+                      fontSize: '20px',
+                      lineHeight: '30px',
+                      letterSpacing: '0px',
+                      color: '#666666',
+                      opacity: 1,
+                      marginTop: '24px',
+                      marginBottom: '4px',
+                    }}
+                    className="text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
+                  >
+                    {gridData[3]?.title}
+                  </div>
+                  <div
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: 'Poppins, sans-serif',
+                      fontWeight: 500,
+                      fontSize: '35px',
+                      lineHeight: '53px',
+                      letterSpacing: '0px',
+                      color: '#000000',
+                      opacity: 1,
+                    }}
+                    className="text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
+                  >
+                    {gridData[3]?.value}
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex flex-col basis-full sm:basis-1/3 sm:max-w-1/3 items-start sm:items-center">
               <div
@@ -197,38 +201,42 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
               >
                 {gridData[1]?.value}
               </div>
-              <div
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'Poppins, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '20px',
-                  lineHeight: '30px',
-                  letterSpacing: '0px',
-                  color: '#666666',
-                  opacity: 1,
-                  marginTop: '24px',
-                  marginBottom: '4px',
-                }}
-                className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
-              >
-                {gridData[4]?.title}
-              </div>
-              <div
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'Poppins, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '35px',
-                  lineHeight: '53px',
-                  letterSpacing: '0px',
-                  color: '#000000',
-                  opacity: 1,
-                }}
-                className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
-              >
-                {gridData[4]?.value}
-              </div>
+              {gridData[4] && (
+                <>
+                  <div
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: 'Poppins, sans-serif',
+                      fontWeight: 500,
+                      fontSize: '20px',
+                      lineHeight: '30px',
+                      letterSpacing: '0px',
+                      color: '#666666',
+                      opacity: 1,
+                      marginTop: '24px',
+                      marginBottom: '4px',
+                    }}
+                    className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
+                  >
+                    {gridData[4]?.title}
+                  </div>
+                  <div
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: 'Poppins, sans-serif',
+                      fontWeight: 500,
+                      fontSize: '35px',
+                      lineHeight: '53px',
+                      letterSpacing: '0px',
+                      color: '#000000',
+                      opacity: 1,
+                    }}
+                    className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
+                  >
+                    {gridData[4]?.value}
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex flex-col basis-full sm:basis-1/3 sm:max-w-1/3 items-start sm:items-end pr-0">
               <div
@@ -262,38 +270,42 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
               >
                 {gridData[2]?.value}
               </div>
-              <div
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'Poppins, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '20px',
-                  lineHeight: '30px',
-                  letterSpacing: '0px',
-                  color: '#666666',
-                  opacity: 1,
-                  marginTop: '24px',
-                  marginBottom: '4px',
-                }}
-                className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
-              >
-                {gridData[5]?.title}
-              </div>
-              <div
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'Poppins, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '35px',
-                  lineHeight: '53px',
-                  letterSpacing: '0px',
-                  color: '#000000',
-                  opacity: 1,
-                }}
-                className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
-              >
-                {gridData[5]?.value}
-              </div>
+              {gridData[5] && (
+                <>
+                  <div
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: 'Poppins, sans-serif',
+                      fontWeight: 500,
+                      fontSize: '20px',
+                      lineHeight: '30px',
+                      letterSpacing: '0px',
+                      color: '#666666',
+                      opacity: 1,
+                      marginTop: '24px',
+                      marginBottom: '4px',
+                    }}
+                    className="w-full text-xs sm:text-sm md:text-xl md:!text-[20px] md:!leading-[30px] mt-3 sm:mt-4 md:mt-6"
+                  >
+                    {gridData[5]?.title}
+                  </div>
+                  <div
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: 'Poppins, sans-serif',
+                      fontWeight: 500,
+                      fontSize: '35px',
+                      lineHeight: '53px',
+                      letterSpacing: '0px',
+                      color: '#000000',
+                      opacity: 1,
+                    }}
+                    className="w-full text-lg sm:text-xl md:text-4xl md:!text-[35px] md:!leading-[53px] leading-5 sm:leading-6"
+                  >
+                    {gridData[5]?.value}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         ) : (

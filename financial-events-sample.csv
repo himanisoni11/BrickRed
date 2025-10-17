@@ -1,0 +1,36 @@
+Date,Event Type,Animal Tag,Cost,Revenue,Description
+2024-07-15,PURCHASE,"",2500.00,,Purchase of 5 cattle from local ranch
+2024-07-20,SALE,"",1800.00,Sale of beef cattle to processing plant
+2024-07-25,OTHER,"",450.00,,Feed and nutrition supplies for July
+2024-07-28,TREATMENT,"",125.00,,Veterinary treatment for dairy cow
+2024-08-02,SALE,"",,2200.00,Premium beef cattle sale
+2024-08-05,PURCHASE,"",3200.00,,Purchase of 6 stocker cattle
+2024-08-10,OTHER,"",520.00,,Monthly feed purchase for August
+2024-08-15,VACCINATION,"",180.00,,Herd vaccination program
+2024-08-22,SALE,"",,950.00,Dairy cow sale due to age
+2024-08-28,OTHER,"",75.00,,Equipment maintenance and repair
+2024-09-03,SALE,"",,2800.00,High-grade beef cattle sale
+2024-09-08,PURCHASE,"",1500.00,,Purchase of replacement heifers
+2024-09-12,OTHER,"",480.00,,September feed and supplies
+2024-09-18,TREATMENT,"",95.00,,Medical treatment for stocker
+2024-09-25,SALE,"",,1200.00,Dairy cow sold to neighboring farm
+2024-09-30,OTHER,"",220.00,,Pasture maintenance costs
+2024-10-05,SALE,"",,3200.00,Premium cattle sale at market
+2024-10-10,PURCHASE,"",2800.00,,Purchase of breeding stock
+2024-10-15,OTHER,"",560.00,,October feed and nutrition
+2024-10-20,VACCINATION,"",200.00,,Fall vaccination program
+2024-10-25,SALE,"",,1600.00,Stocker cattle sale
+2024-10-30,OTHER,"",145.00,,Veterinary supplies restocking
+2024-11-05,SALE,"",,2900.00,Beef cattle sale before winter
+2024-11-08,PURCHASE,"",1200.00,,Winter feed supplement purchase
+2024-11-12,OTHER,"",620.00,,November feed and supplies
+2024-11-18,TREATMENT,"",110.00,,Health checkup and treatment
+2024-11-22,SALE,"",,1100.00,Dairy cow sale
+2024-11-28,OTHER,"",380.00,,Equipment repair and maintenance
+2024-12-02,SALE,"",,3500.00,Year-end premium cattle sale
+2024-12-05,PURCHASE,"",900.00,,Mineral supplements for winter
+2024-12-10,OTHER,"",580.00,,December feed purchase
+2024-12-15,VACCINATION,"",160.00,,Winter health program
+2024-12-18,SALE,"",,1750.00,Stocker cattle end-of-year sale
+2024-12-22,OTHER,"",250.00,,Year-end equipment maintenance
+2024-12-28,TREATMENT,"",85.00,,Pre-winter health treatment

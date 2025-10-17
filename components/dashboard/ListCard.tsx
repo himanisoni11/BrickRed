@@ -8,18 +8,22 @@ interface ListCardItem {
 
 interface ListCardProps {
   title: string;
+  subtitle?: string;
   primaryActionLabel?: string;
   primaryActionHref?: string;
   items: ListCardItem[];
   infoLabel?: string;
+  children?: React.ReactNode;
 }
 
 const ListCard: React.FC<ListCardProps> = ({
   title,
+  subtitle,
   primaryActionLabel,
   primaryActionHref,
   items,
   infoLabel,
+  children,
 }) => {
   return (
     <div
@@ -51,6 +55,25 @@ const ListCard: React.FC<ListCardProps> = ({
           >
             {title}
           </h3>
+          {subtitle && (
+            <p
+              style={{
+                textAlign: 'left',
+                fontFamily: 'Poppins, sans-serif',
+                fontWeight: 400,
+                fontSize: '13px',
+                lineHeight: '20px',
+                letterSpacing: '0px',
+                color: '#5E6C84',
+                opacity: 1,
+                marginTop: '4px',
+                marginBottom: 0,
+              }}
+              className="text-xs sm:!text-[13px] sm:!leading-[20px]"
+            >
+              {subtitle}
+            </p>
+          )}
         </div>
         {primaryActionHref && primaryActionLabel && (
           <Link
@@ -129,6 +152,11 @@ const ListCard: React.FC<ListCardProps> = ({
         </div>
         {infoLabel && (
           <div className="px-2 mt-2 text-xs sm:text-sm text-textColor">{infoLabel}</div>
+        )}
+        {children && (
+          <div className="mt-2">
+            {children}
+          </div>
         )}
       </div>
     </div>

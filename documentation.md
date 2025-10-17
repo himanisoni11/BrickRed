@@ -865,17 +865,60 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 
 #### Financial Management Components
 
+**AssetValuationChart Component Definition:**
+**Source Location:** `/components/financial/AssetValuationChart.tsx`
+**Purpose:** Interactive chart visualization for asset valuation trends with Recharts integration
+
+**Definition:** A specialized chart component that displays asset valuation data over time with trend indicators, custom tooltips, and highlight points for significant data points.
+
+**Key Features:**
+- **Recharts Integration**: Uses LineChart with proper TypeScript support
+- **Custom Tooltip**: Displays value and trend percentage on hover
+- **Highlight Points**: Special dot rendering for significant months (April highlight)
+- **Responsive Design**: Adapts to container size with ResponsiveContainer
+- **Trend Indicators**: Visual trend badges with percentage changes
+- **Clean Styling**: Matches application design system with Poppins font family
+
+**Props Interface:**
+```typescript
+interface AssetValuationChartProps {
+  data: Array<{
+    month: string;
+    value: number;
+    trend: number;
+  }>;
+  currentValue: number;
+  averageValue: number;
+  title: string;
+  period: string;
+}
+```
+
+**Chart Configuration:**
+- **Line Style**: Blue stroke (#3b82f6) with 3px width
+- **Grid**: Light gray dashed grid lines
+- **Axis**: X-axis visible, Y-axis hidden for clean appearance
+- **Dots**: Custom dot component for April data point highlighting
+- **Tooltips**: Interactive hover information with value and trend data
+
 **BalanceSheetTable Component Definition:**
 **Source Location:** `/components/financial/BalanceSheetTable.tsx`
-**Purpose:** Financial tracking and balance sheet management
+**Purpose:** Financial tracking and balance sheet management with pagination and filtering
 
 **AssetValuationTable Component Definition:**
 **Source Location:** `/components/financial/AssetValuationTable.tsx`
-**Purpose:** Asset valuation tracking for livestock and equipment
+**Purpose:** Asset valuation tracking for livestock and equipment with sortable columns
 
 **UploadSheet Component Definition:**
 **Source Location:** `/components/financial/UploadSheet.tsx`
-**Purpose:** CSV upload interface for bulk financial data import
+**Purpose:** CSV upload interface for bulk financial data import with validation
+
+**Key Features:**
+- **File Type Validation**: Accepts only CSV files
+- **Upload Type Selection**: Balance Sheet or Asset Valuation modes
+- **Progress Indication**: Loading states during upload process
+- **Error Handling**: Comprehensive error messaging for failed uploads
+- **Success Feedback**: Confirmation messages for successful data import
 
 #### Dashboard Components
 
@@ -1229,17 +1272,60 @@ interface AnimalFormValues {
 
 #### Financial Management Components
 
+**AssetValuationChart Component Definition:**
+**Source Location:** `/components/financial/AssetValuationChart.tsx`
+**Purpose:** Interactive chart visualization for asset valuation trends with Recharts integration
+
+**Definition:** A specialized chart component that displays asset valuation data over time with trend indicators, custom tooltips, and highlight points for significant data points.
+
+**Key Features:**
+- **Recharts Integration**: Uses LineChart with proper TypeScript support
+- **Custom Tooltip**: Displays value and trend percentage on hover
+- **Highlight Points**: Special dot rendering for significant months (April highlight)
+- **Responsive Design**: Adapts to container size with ResponsiveContainer
+- **Trend Indicators**: Visual trend badges with percentage changes
+- **Clean Styling**: Matches application design system with Poppins font family
+
+**Props Interface:**
+```typescript
+interface AssetValuationChartProps {
+  data: Array<{
+    month: string;
+    value: number;
+    trend: number;
+  }>;
+  currentValue: number;
+  averageValue: number;
+  title: string;
+  period: string;
+}
+```
+
+**Chart Configuration:**
+- **Line Style**: Blue stroke (#3b82f6) with 3px width
+- **Grid**: Light gray dashed grid lines
+- **Axis**: X-axis visible, Y-axis hidden for clean appearance
+- **Dots**: Custom dot component for April data point highlighting
+- **Tooltips**: Interactive hover information with value and trend data
+
 **BalanceSheetTable Component Definition:**
 **Source Location:** `/components/financial/BalanceSheetTable.tsx`
-**Purpose:** Financial tracking and balance sheet management
+**Purpose:** Financial tracking and balance sheet management with pagination and filtering
 
 **AssetValuationTable Component Definition:**
 **Source Location:** `/components/financial/AssetValuationTable.tsx`
-**Purpose:** Asset valuation tracking for livestock and equipment
+**Purpose:** Asset valuation tracking for livestock and equipment with sortable columns
 
 **UploadSheet Component Definition:**
 **Source Location:** `/components/financial/UploadSheet.tsx`
-**Purpose:** CSV upload interface for bulk financial data import
+**Purpose:** CSV upload interface for bulk financial data import with validation
+
+**Key Features:**
+- **File Type Validation**: Accepts only CSV files
+- **Upload Type Selection**: Balance Sheet or Asset Valuation modes
+- **Progress Indication**: Loading states during upload process
+- **Error Handling**: Comprehensive error messaging for failed uploads
+- **Success Feedback**: Confirmation messages for successful data import
 
 #### Dashboard Components
 
@@ -1380,92 +1466,6 @@ The external API integrates with the enhanced compliance validation system:
 - **Normalization**: All values converted to standardized "Yes"/"No" format
 - **Downstream Processing**: Dashboard and analytics consume normalized data
 - **Consistency**: Ensures uniform compliance state representation
-
----
-
-## Page 7: Frontend Component Definitions
-
-### Alert Management Components
-
-#### AlertsComponent Definition
-**Source Location:** `/components/alerts/index.tsx`
-**Purpose:** Main alert management interface with comprehensive filtering, status management, and pagination
-
-**Definition:** A sophisticated alert management dashboard that provides filtering, status-based organization, and bulk operations for compliance violations.
-
-**Key Capabilities:**
-- **Multi-Level Filtering**: Date range, location, zone, status, and severity filtering
-- **Status-Based Tabs**: Dynamic tabs based on team's configured compliance statuses
-- **Real-Time Updates**: Auto-refresh with SWR for live alert monitoring
-- **Tenant-Aware Display**: Adapts terminology and features based on tenant type
-- **Default Status Integration**: Automatic setup for teams without configured statuses
-- **Filter Persistence**: LocalStorage-based filter persistence with 24-hour expiration
-
-#### AlertsFilters Component Definition
-**Source Location:** `/components/alerts/AlertsFilters.tsx`
-**Purpose:** Icon-based filtering interface with dropdown panels
-
-**Definition:** A minimalist filter interface using icons that reveal comprehensive filtering options through dropdowns.
-
-**Filter Types:**
-- **Calendar Filter (Blue)**: Date range selection with forced range mode
-- **Location Filter (Green)**: Hierarchical facility and zone selection
-- **Severity Filter (Orange)**: Violation severity classification
-- **Reset Filter**: Clear all active filters
-
-**Visual Design Pattern:**
-- **Icon-Only Interface**: No background colors or borders on filter icons
-- **Color-Coded States**: Icons change color when filters are active
-- **Dropdown Positioning**: Right-aligned dropdowns to prevent screen overflow
-- **Clean Visual Hierarchy**: Minimal design that doesn't compete with content
-
-#### AlertsStatusTabs Component Definition
-**Source Location:** `/components/alerts/AlertsStatusTabs.tsx`
-**Purpose:** Dynamic status-based navigation with real-time count display
-
-**Definition:** A tab navigation system that displays team-configured compliance statuses with real-time violation counts, featuring a clean white background design.
-
-**Key Features:**
-- **Dynamic Tab Generation**: Creates tabs based on team's compliance statuses
-- **Real-Time Counts**: Displays current violation counts per status
-- **Color Coordination**: Uses status-specific colors for visual consistency
-- **All Alerts Tab**: Special tab showing total violations across all statuses
-- **Reduced Height**: Compact design with py-3 padding for minimal visual footprint
-- **Clean Background**: White background without borders or shadows
-
-#### AlertsActiveFilters Component Definition
-**Source Location:** `/components/alerts/AlertsActiveFilters.tsx`
-**Purpose:** Minimal badge display of active filters below status tabs
-
-**Definition:** A compact display showing active filters as small gray badges with removal controls, positioned below status tabs for optimal workflow.
-
-**Badge Design:**
-- **Minimal Styling**: Small gray badges with minimal visual weight
-- **Combined Date Display**: Single badge for date ranges
-- **Individual Removal**: X button on each badge for precise control
-- **Clear All Option**: Text link to remove all filters at once
-- **Compact Layout**: Efficient use of horizontal space
-
-### Farm Management Components
-
-#### Animal Management Components
-
-**AnimalsPageHeader Component Definition:**
-**Source Location:** `/components/animals/AnimalsPageHeader.tsx`
-**Purpose:** Specialized header for animal management with quick actions
-
-**Key Features:**
-- **Add Animal Button**: Direct animal creation with modal trigger
-- **Add Breed Button**: Quick breed creation for animal classification
-- **Navigation Breadcrumbs**: Clear navigation context within herd management
-
-**AnimalTable Component Definition:**
-**Source Location:** `/components/animals/AnimalTable.tsx`
-**Purpose:** Comprehensive animal listing with advanced filtering and pagination
-
-**Key Capabilities:**
-- **Multi-Column Display**: Tag number, name, sex, date of birth, status, breed, herd
-- **Inline Actions**: Edit, delete, view timeline actions per animal
 - **Classification Support**: Adapts display based on animal type (calf, stocker, general)
 - **Pagination Integration**: Server-side pagination with configurable page sizes
 - **Empty State Handling**: Context-aware empty states with appropriate actions
