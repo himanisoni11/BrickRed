@@ -237,7 +237,7 @@ export default async function handler(
             fieldValue === 'False' ||
             fieldValue === 'false' ||
             fieldValue === null ||
-            fieldValue === undefined ||
+            // fieldValue === undefined ||
             fieldValue === '') {
             violations++;
           }
