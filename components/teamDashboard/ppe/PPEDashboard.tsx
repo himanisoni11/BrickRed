@@ -21,7 +21,9 @@ const PPEDashboard: React.FC = () => {
 
   // Initialize with today's date and single date mode
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
+  const [selectedDateRange, setSelectedDateRange] = useState<
+    DateRange | undefined
+  >();
   const [isRangeMode, setIsRangeMode] = useState<boolean>(false);
   const [trendFilter, setTrendFilter] = useState<string>('All');
   const [showTrendFilter, setShowTrendFilter] = useState<boolean>(false);
@@ -32,7 +34,7 @@ const PPEDashboard: React.FC = () => {
     error: complianceError,
     isLoading: complianceLoading,
   } = useComplianceData(
-    teamSlug, 
+    teamSlug,
     isRangeMode ? undefined : selectedDate,
     isRangeMode ? selectedDateRange : undefined
   );
@@ -80,7 +82,12 @@ const PPEDashboard: React.FC = () => {
 
   const resolveAlertFromAPI = useResolveAlert(teamSlug);
   // Pass the trend filter to useTrends and ViolationAnalysis
-  useTrends(teamSlug, 'week', isRangeMode ? undefined : selectedDate, isRangeMode ? selectedDateRange : undefined);
+  useTrends(
+    teamSlug,
+    'week',
+    isRangeMode ? undefined : selectedDate,
+    isRangeMode ? selectedDateRange : undefined
+  );
   useSystemStatus(teamSlug);
 
   const formatDateForDisplay = (date: Date | DateRange) => {
@@ -97,7 +104,7 @@ const PPEDashboard: React.FC = () => {
       });
       return `${startFormatted} - ${endFormatted}`;
     }
-    
+
     return (date as Date).toLocaleDateString('en-US', {
       weekday: 'short',
       day: 'numeric',
@@ -212,9 +219,13 @@ const PPEDashboard: React.FC = () => {
         selectedDateRange={selectedDateRange}
         onDateChange={handleDateChange}
         onDateRangeChange={handleDateRangeChange}
-        formattedDate={isRangeMode && selectedDateRange ? formatDateForDisplay(selectedDateRange) : formatDateForDisplay(selectedDate)}
+        formattedDate={
+          isRangeMode && selectedDateRange
+            ? formatDateForDisplay(selectedDateRange)
+            : formatDateForDisplay(selectedDate)
+        }
         currentTime={currentTime}
-        enableRangeSelection={true}
+        enableRangeSelection={false}
       />
 
       <div
@@ -297,8 +308,8 @@ const PPEDashboard: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-6 xl:grid-cols-6 2xl:grid-cols-6 gap-3">
           <div className="lg:col-span-4 xl:col-span-4 2xl:col-span-4">
             <div className="mb-3">
-              <ViolationAnalysis 
-                teamSlug={teamSlug} 
+              <ViolationAnalysis
+                teamSlug={teamSlug}
                 selectedDate={isRangeMode ? undefined : selectedDate}
                 selectedDateRange={isRangeMode ? selectedDateRange : undefined}
                 trendFilter={trendFilter}
@@ -328,4 +339,3 @@ const PPEDashboard: React.FC = () => {
 };
 
 export default PPEDashboard;
-

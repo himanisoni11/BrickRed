@@ -79,22 +79,22 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
 
   // If popover and have an anchor, compute positioning
   const usePopover = variant === 'popover' && !!anchorRect;
-  
+
   // Better positioning logic
   const popoverWidth = 160;
   const popoverHeight = 50;
-  
+
   let popoverStyle: React.CSSProperties | undefined;
-  
+
   if (usePopover) {
     const viewportHeight = window.innerHeight;
     const viewportWidth = window.innerWidth;
-    
+
     // Determine if we should show above or below - prefer above for shorter mouse travel
     const spaceAbove = anchorRect!.top;
     const spaceBelow = viewportHeight - anchorRect!.bottom;
     const preferAbove = spaceAbove > popoverHeight + offset;
-    
+
     // Calculate vertical position - closer to the button
     let top: number;
     if (preferAbove) {
@@ -102,16 +102,16 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
     } else {
       top = anchorRect!.bottom + 4; // Reduced offset for closer positioning
     }
-    
+
     // Calculate horizontal position (center on button, but keep in viewport)
-    let left = anchorRect!.left + (anchorRect!.width / 2) - (popoverWidth / 2);
-    
+    let left = anchorRect!.left + anchorRect!.width / 2 - popoverWidth / 2;
+
     // Keep popover in viewport horizontally
     if (left < 10) left = 10;
     if (left + popoverWidth > viewportWidth - 10) {
       left = viewportWidth - popoverWidth - 10;
     }
-    
+
     popoverStyle = {
       position: 'fixed',
       top: Math.max(10, top),
@@ -136,29 +136,32 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
           <div className="relative bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 shadow-2xl shadow-black/20">
             {/* Arrow - position based on button center vs popover center */}
             {(() => {
-              const buttonCenter = anchorRect!.left + (anchorRect!.width / 2);
+              const buttonCenter = anchorRect!.left + anchorRect!.width / 2;
               const popoverLeft = popoverStyle?.left as number;
-              const arrowLeft = Math.max(8, Math.min(popoverWidth - 8, buttonCenter - popoverLeft));
-              
+              const arrowLeft = Math.max(
+                8,
+                Math.min(popoverWidth - 8, buttonCenter - popoverLeft)
+              );
+
               const spaceAbove = anchorRect!.top;
               const showAbove = spaceAbove > popoverHeight + 4; // Adjusted for closer positioning
-              
+
               return (
                 <div
                   className={`absolute w-2 h-2 rotate-45 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 ${
-                    showAbove 
-                      ? 'bottom-[-4px] border-t-0 border-l-0' 
+                    showAbove
+                      ? 'bottom-[-4px] border-t-0 border-l-0'
                       : 'top-[-4px] border-b-0 border-r-0'
                   }`}
                   style={{ left: arrowLeft - 4 }}
                 />
               );
             })()}
-            
+
             {/* Content in horizontal layout */}
             <div className="flex items-center justify-between">
               <p className="text-xs text-gray-700 dark:text-gray-300">
-                Delete zone?
+                {confirmText}?
               </p>
 
               {/* Icon buttons with circular hover effects */}
@@ -180,9 +183,25 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
                   aria-label="Delete"
                 >
                   {isDeleting ? (
-                    <svg className="animate-spin h-2.5 w-2.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <svg
+                      className="animate-spin h-2.5 w-2.5"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
                     </svg>
                   ) : (
                     <TrashIcon className="w-3 h-3" />

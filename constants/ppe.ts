@@ -19,7 +19,7 @@
  */
 export const PPE_COMPLIANCE_MAP: Record<string, string> = {
   'Safety Vest': 'VestCompliance',
-  'Safety Gloves': 'GlovesCompliance', 
+  'Safety Gloves': 'GlovesCompliance',
   'Hard Hat': 'HardHatCompliance',
   'Ear Protection': 'EarProtectionCompliance',
   'Safety Glasses': 'SafetyGlassesCompliance',
@@ -58,7 +58,7 @@ export const API_FIELD_MAP: Record<string, string> = {
  */
 export const PPE_ICONS = {
   'hard hat': 'FaHelmetSafety',
-  'safety vest': 'FaShirt', 
+  'safety vest': 'FaShirt',
   'safety gloves': 'FaHand',
   'safety glasses': 'FaGlasses',
   'safety boots': 'FaBootstrap',
@@ -209,18 +209,18 @@ export function isValidComplianceField(complianceField: string): boolean {
  */
 export function isCompliantValue(value: string | boolean | null | undefined): boolean {
   if (value === null || value === undefined) return false;
-  
+
   // Handle boolean values directly
   if (typeof value === 'boolean') {
     return value;
   }
-  
+
   // Handle string values - case insensitive
   if (typeof value === 'string') {
     const normalizedValue = value.toLowerCase().trim();
     return normalizedValue === 'yes' || normalizedValue === 'true';
   }
-  
+
   return false;
 }
 

@@ -6,9 +6,7 @@ import useOrgTheme from 'hooks/useOrgTheme';
 import { useRouter } from 'next/router';
 import DashboardHeader from '@/components/shared/DashboardHeader';
 import ComplianceOverview from '@/components/shared/ComplianceOverview';
-import {
-  useComplianceData,
-} from 'hooks/useComplianceData';
+import { useComplianceData } from 'hooks/useComplianceData';
 import { useTeamPPEItems } from 'hooks/useTeamPPEItems';
 import { ComplianceData } from 'types/compliance';
 
@@ -17,7 +15,7 @@ export const PPEAnalytics: React.FC = () => {
   const teamSlug = router.query.slug as string;
   const { theme } = useOrgTheme(teamSlug);
   const primaryColor = theme?.primaryColor || '#16355D';
-  
+
   // Add state for selected date
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
@@ -29,7 +27,8 @@ export const PPEAnalytics: React.FC = () => {
   } = useComplianceData(teamSlug, selectedDate);
 
   // Get active team PPE items using the hook - dynamic instead of hardcoded
-  const { teamPPEItems, isLoading: ppeItemsLoading } = useTeamPPEItems(teamSlug);
+  const { teamPPEItems, isLoading: ppeItemsLoading } =
+    useTeamPPEItems(teamSlug);
 
   // Transform API data format to match UI component requirements - now fully dynamic
   const transformedComplianceData: ComplianceData | undefined =
@@ -43,11 +42,12 @@ export const PPEAnalytics: React.FC = () => {
       }
 
       // Extract active PPE items from the team data
-      const activeItems = teamPPEItems && teamPPEItems.length > 0
-        ? teamPPEItems
-            .filter((item) => item.active)
-            .map((item) => item.ppeItem.name)
-        : []; // Empty array if no team data
+      const activeItems =
+        teamPPEItems && teamPPEItems.length > 0
+          ? teamPPEItems
+              .filter((item) => item.active)
+              .map((item) => item.ppeItem.name)
+          : []; // Empty array if no team data
 
       // Create a dynamic mapping for all PPE items from the API response
       const ppeCompliance: Record<string, number> = {};
@@ -137,9 +137,10 @@ export const PPEAnalytics: React.FC = () => {
 
   // Combined loading state
   const isLoading = complianceLoading || ppeItemsLoading;
-  
+
   // Check if we have no data
-  const hasNoData = !isLoading && apiComplianceData && apiComplianceData.overall === 0;
+  const hasNoData =
+    !isLoading && apiComplianceData && apiComplianceData.overall === 0;
 
   return (
     <div className="bg-gray-100 dark:bg-backgroundColor min-h-screen relative">
@@ -158,11 +159,14 @@ export const PPEAnalytics: React.FC = () => {
         style={{ marginTop: '-100px' }}
       >
         <ComplianceOverview
-          complianceData={transformedComplianceData || {
-            overall: 0,
-            ppeCompliance: {},
-            activePpeItems: [],
-          }}
+          // complianceData={
+          //   transformedComplianceData || {
+          //     overall: 0,
+          //     ppeCompliance: {},
+          //     activePpeItems: [],
+          //   }
+          // }
+          complianceData={apiComplianceData}
           isLoading={isLoading}
           primaryColor={primaryColor}
           teamSlug={teamSlug}
@@ -187,9 +191,12 @@ export const PPEAnalytics: React.FC = () => {
                     d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
                   />
                 </svg>
-                <h3 className="mt-2 text-lg font-medium text-headerColor">No data available</h3>
+                <h3 className="mt-2 text-lg font-medium text-headerColor">
+                  No data available
+                </h3>
                 <p className="mt-1 text-sm text-textColor">
-                  No compliance data found for {selectedDate.toLocaleDateString()}
+                  No compliance data found for{' '}
+                  {selectedDate.toLocaleDateString()}
                 </p>
                 <div className="mt-6">
                   <button

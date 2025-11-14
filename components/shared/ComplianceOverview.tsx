@@ -58,61 +58,91 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     switch (ppeType.trim().toLowerCase()) {
       case 'overall compliance':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FiShield className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'hard hat':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
-           <FaHelmetSafety className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
+            <FaHelmetSafety className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'vest':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaShirt className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'safety gloves':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaHandBackFist className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'safety glasses':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaGlasses className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'steel-toe boots':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaBootstrap className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'respiratory mask':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'ear protection':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaEarListen className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       case 'face shield':
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <FaHeadSideMask className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor" style={{ width: 44, height: 44 }}>
+          <span
+            className="inline-flex items-center justify-center rounded-full border border-borderColor dark:border-borderColor bg-backgroundColor dark:bg-backgroundColor"
+            style={{ width: 44, height: 44 }}
+          >
             <MdSafetyDivider className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </span>
         );
@@ -124,13 +154,16 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     if (!complianceData || !complianceData.ppeCompliance) return [];
 
     const noData = totalCompliances === 0;
-    const rawPercentage = noData ? 0 : (complianceData.overall || 0);
+    const rawPercentage = noData ? 0 : complianceData.overall || 0;
     const displayPercentage = Math.min(99.9, Number(rawPercentage.toFixed(1)));
-    const baseCount = noData ? 0 : Math.floor((rawPercentage / 100) * totalCompliances);
-    
+    const baseCount = noData
+      ? 0
+      : Math.floor((rawPercentage / 100) * totalCompliances);
+
     // Multiply by number of active PPE items for total compliance checks
-    const totalComplianceChecks = baseCount * (complianceData.activePpeItems?.length || 1);
-    
+    const totalComplianceChecks =
+      baseCount * (complianceData.activePpeItems?.length || 1);
+
     const cards: ComplianceCard[] = [
       {
         title: 'Overall Compliance',
@@ -145,9 +178,13 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     // Add cards for each PPE item returned by API
     if (complianceData.activePpeItems && complianceData.ppeCompliance) {
       complianceData.activePpeItems.forEach((ppeItem) => {
-        const percentage = noData ? 0 : (complianceData.ppeCompliance[ppeItem] || 0);
-        const count = noData ? 0 : Math.floor((percentage / 100) * totalCompliances);
-        
+        const percentage = noData
+          ? 0
+          : complianceData.ppeCompliance[ppeItem] || 0;
+        const count = noData
+          ? 0
+          : Math.floor((percentage / 100) * totalCompliances);
+
         cards.push({
           title: `${ppeItem} Compliance`,
           percentage: Math.min(99.9, Number(percentage.toFixed(1))),
@@ -202,15 +239,15 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
     if (complianceData && complianceData.activePpeItems) {
       return 1 + complianceData.activePpeItems.length;
     }
-    
+
     // Default to 4 placeholder cards when no data is available yet
     return 4;
   };
 
   return (
-    <DashboardSection 
-      title="Overview" 
-      selectedDate={selectedDate} 
+    <DashboardSection
+      title="Overview"
+      selectedDate={selectedDate}
       dynamicDateTitle={true}
     >
       <div
@@ -222,24 +259,29 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
       >
         {isComponentLoading
           ? // Skeleton loading state - show placeholders that match the layout
-            Array.from({ length: getLoadingPlaceholderCount() }).map((_, index) => (
-              <div
-                key={index}
-                className="bg-white dark:bg-surfaceColor rounded-xl shadow-sm border border-borderColor dark:border-borderColor w-full h-[84px] animate-pulse"
-              >
-                <div className="flex p-3 items-center">
-                  <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded-full flex-shrink-0 border border-borderColor dark:border-borderColor"></div>
-                  <div className="ml-3 space-y-2 w-full">
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-                    <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
-                    <div className="mt-3 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full w-full"></div>
+            Array.from({ length: getLoadingPlaceholderCount() }).map(
+              (_, index) => (
+                <div
+                  key={index}
+                  className="bg-white dark:bg-surfaceColor rounded-xl shadow-sm border border-borderColor dark:border-borderColor w-full h-[84px] animate-pulse"
+                >
+                  <div className="flex p-3 items-center">
+                    <div className="h-12 w-12 bg-gray-200 dark:bg-gray-700 rounded-full flex-shrink-0 border border-borderColor dark:border-borderColor"></div>
+                    <div className="ml-3 space-y-2 w-full">
+                      <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+                      <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
+                      <div className="mt-3 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full w-full"></div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              )
+            )
           : complianceData &&
             getComplianceCards().map((card, index) => (
-              <div key={index} className="border border-borderColor dark:border-borderColor rounded-xl h-full">
+              <div
+                key={index}
+                className="border border-borderColor dark:border-borderColor rounded-xl h-full"
+              >
                 <DashboardCard
                   title={card.title}
                   value={card.count || 0}
@@ -250,7 +292,9 @@ const ComplianceOverview: React.FC<ComplianceOverviewProps> = ({
                     card.showTotal ? (
                       <span className="whitespace-nowrap">
                         {' '}
-                        / {(totalCompliances || 0) * (complianceData?.activePpeItems?.length || 1)}
+                        /{' '}
+                        {(totalCompliances || 0) *
+                          (complianceData?.activePpeItems?.length || 1)}
                       </span>
                     ) : null
                   }

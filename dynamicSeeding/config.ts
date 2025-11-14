@@ -1,15 +1,15 @@
 // Tenant Type Configuration
-export const TENANT_TYPE: 'PPE' | 'Farm'  = 'PPE'; // Options: 'PPE' or 'Farm'
+export const TENANT_TYPE: 'PPE' | 'Farm' = 'PPE'; // Options: 'PPE' or 'Farm'
 
 // Company Configuration
-export const COMPANY_NAME = `Tehcahapi`; // Will be used for team name
+export const COMPANY_NAME = `PPE`; // Will be used for team name
 export const COMPANY_SLUG = ''; // Leave empty to auto-generate from company name
 export const COMPANY_DOMAIN = ''; // Leave empty to auto-generate from slug
 
 // Theme Configuration
 export const THEME = {
-  primaryColor: '#bb1f26', 
-  secondaryColor: '#17365e', 
+  primaryColor: '#bb1f26',
+  secondaryColor: '#17365e',
   logo: '', // URL to logo image
 };
 
@@ -18,7 +18,7 @@ export const ADMIN_USER = {
   firstName: 'Admin',
   lastName: 'User',
   email: '', // Leave empty to auto-generate based on company domain
-  password: '1234567890', // Default password
+  password: '1111', // Default password
 };
 
 // Data Volume Configuration

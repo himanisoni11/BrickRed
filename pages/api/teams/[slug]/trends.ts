@@ -34,12 +34,12 @@ export default async function handler(
 
     // Authenticate request
     const teamMember = await throwIfNoTeamAccess(req, res);
-    const { 
-      slug, 
-      period = 'week', 
+    const {
+      slug,
+      period = 'week',
       date,
       startDate: startDateParam,
-      endDate: endDateParam 
+      endDate: endDateParam
     } = req.query;
 
     let rangeStart: Date;
@@ -50,11 +50,11 @@ export default async function handler(
       // Date range mode - FIX: Use UTC methods to avoid timezone issues
       const startDate = new Date(startDateParam as string);
       const endDate = new Date(endDateParam as string);
-      
+
       if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
         return res.status(400).json({ error: 'Invalid date range format' });
       }
-      
+
       // FIX: Use UTC start/end of day to avoid timezone shifts
       rangeStart = new Date(Date.UTC(
         startDate.getUTCFullYear(),
@@ -62,7 +62,7 @@ export default async function handler(
         startDate.getUTCDate(),
         0, 0, 0, 0
       ));
-      
+
       rangeEnd = new Date(Date.UTC(
         endDate.getUTCFullYear(),
         endDate.getUTCMonth(),
@@ -72,11 +72,11 @@ export default async function handler(
     } else if (date) {
       // Single date mode - show data around that date
       const selectedDate = new Date(date as string);
-      
+
       if (isNaN(selectedDate.getTime())) {
         return res.status(400).json({ error: 'Invalid date format' });
       }
-      
+
       if (period === 'month') {
         // Show 6 months around the selected date
         rangeStart = startOfMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth() - 3, 1));
@@ -131,7 +131,7 @@ export default async function handler(
             },
           },
         },
-        timestamp: { 
+        timestamp: {
           gte: rangeStart,
           lte: rangeEnd,
         },
@@ -176,14 +176,14 @@ export default async function handler(
       periods = Array.from({ length: weekCount }, (_, index) => {
         const weekStart = new Date(rangeStart);
         weekStart.setDate(weekStart.getDate() + (index * 7));
-        
+
         const weekEnd = new Date(weekStart);
         weekEnd.setDate(weekEnd.getDate() + 6);
-        
+
         // Clamp to the actual range
         const clampedStart = weekStart < rangeStart ? rangeStart : weekStart;
         const clampedEnd = weekEnd > rangeEnd ? rangeEnd : weekEnd;
-        
+
         // Create consistent labels based on date range
         let label: string;
         if (clampedStart.getTime() === clampedEnd.getTime()) {
@@ -231,14 +231,14 @@ export default async function handler(
         periodRecords.forEach((record) => {
           const compliances = record.compliances as Record<string, string>;
           const fieldValue = compliances[complianceField];
-          
+
           // Enhanced check for all non-compliant states
-          if (fieldValue === 'No' || 
-              fieldValue === 'False' || 
-              fieldValue === 'false' || 
-              fieldValue === null || 
-              fieldValue === undefined || 
-              fieldValue === '') {
+          if (fieldValue === 'No' ||
+            fieldValue === 'False' ||
+            fieldValue === 'false' ||
+            fieldValue === null ||
+            fieldValue === undefined ||
+            fieldValue === '') {
             violations++;
           }
           // Only 'Yes', 'True', 'true' should be considered compliant
