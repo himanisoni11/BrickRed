@@ -26,8 +26,11 @@ const ExportToCSVButton: React.FC<ExportToCSVButtonProps> = ({ filters }) => {
         outline={true}
         icon={<PiExportBold />}
         onClick={handleExport}
+        // iconClassName="text-lg"
+        // className="btn btn-secondary"
         iconClassName="text-lg"
-        className="btn btn-secondary"
+        size="md"
+        className="text-sm !px-3 !py-1 !h-[30px] !min-h-[30px]"
         disabled={isLoading}
       >
         {isLoading ? 'Exporting...' : 'Export to CSV'}

@@ -1,7 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Calendar from '@/components/shared/calendar';
-import { XMarkIcon, CalendarIcon, MapPinIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import {
+  XMarkIcon,
+  CalendarIcon,
+  MapPinIcon,
+  ExclamationTriangleIcon,
+} from '@heroicons/react/24/outline';
 import classNames from 'classnames';
+import CalendarFilter from '../shared/CalendarFilter';
+import LocationFilter from '../shared/LocationFilter';
+import SeverityFilter from '../shared/SeverityFilter';
 
 const AlertsFilters = ({
   startDate,
@@ -40,17 +48,18 @@ const AlertsFilters = ({
 
   // Format date range for display
   const formatDateRangeForDisplay = (dateRange) => {
-    if (!dateRange || !dateRange.startDate || !dateRange.endDate) return 'Select date range';
+    if (!dateRange || !dateRange.startDate || !dateRange.endDate)
+      return 'Select date range';
     return `${formatDateForDisplay(dateRange.startDate)} - ${formatDateForDisplay(dateRange.endDate)}`;
   };
 
   // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const isClickInsideAnyDropdown = Object.values(dropdownRefs).some(ref => 
-        ref.current && ref.current.contains(event.target as Node)
+      const isClickInsideAnyDropdown = Object.values(dropdownRefs).some(
+        (ref) => ref.current && ref.current.contains(event.target as Node)
       );
-      
+
       if (!isClickInsideAnyDropdown) {
         setOpenDropdown(null);
       }
@@ -64,12 +73,17 @@ const AlertsFilters = ({
     setOpenDropdown(openDropdown === dropdown ? null : dropdown);
   };
 
-  const hasActiveFilters = startDate || endDate || selectedLocation || selectedZone || selectedSeverity;
+  const hasActiveFilters =
+    startDate ||
+    endDate ||
+    selectedLocation ||
+    selectedZone ||
+    selectedSeverity;
 
   return (
     <div className="flex items-center gap-2">
       {/* Calendar Filter - Just Icon - Force Range Mode */}
-      <div className="relative" ref={dropdownRefs.calendar}>
+      {/* <div className="relative" ref={dropdownRefs.calendar}>
         <button
           onClick={() => toggleDropdown('calendar')}
           className={classNames(
@@ -96,17 +110,26 @@ const AlertsFilters = ({
             />
           </div>
         )}
-      </div>
+      </div> */}
+
+      <CalendarFilter
+        startDate={startDate}
+        endDate={endDate}
+        onStartDateChange={onStartDateChange}
+        onEndDateChange={onEndDateChange}
+        formatDateForDisplay={formatDateForDisplay}
+        primaryColor={primaryColor}
+      />
 
       {/* Location Filter - Just Icon */}
-      <div className="relative" ref={dropdownRefs.location}>
+      {/* <div className="relative" ref={dropdownRefs.location}>
         <button
           onClick={() => toggleDropdown('location')}
           className={classNames(
-            "p-2 rounded-md transition-colors duration-200",
+            'p-2 rounded-md transition-colors duration-200',
             selectedLocation || selectedZone
-              ? "text-green-700 dark:text-green-400"
-              : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              ? 'text-green-700 dark:text-green-400'
+              : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
           )}
           title="Location Filter"
         >
@@ -122,32 +145,34 @@ const AlertsFilters = ({
                   setOpenDropdown(null);
                 }}
                 className={classNames(
-                  "block w-full text-left px-3 py-2 text-sm rounded-md transition-colors",
+                  'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors',
                   !selectedLocation && !selectedZone
-                    ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                 )}
               >
                 All Locations
               </button>
-              
+
               {locations.map((location) => (
                 <div key={location.id}>
                   <button
                     onClick={() => {
-                      onLocationChange({ target: { value: location.id } } as any);
+                      onLocationChange({
+                        target: { value: location.id },
+                      } as any);
                       setOpenDropdown(null);
                     }}
                     className={classNames(
-                      "block w-full text-left px-3 py-2 text-sm rounded-md transition-colors font-medium",
+                      'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors font-medium',
                       selectedLocation === location.id && !selectedZone
-                        ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                     )}
                   >
                     {location.name} (All Zones)
                   </button>
-                  
+
                   {location.zones.map((zone) => (
                     <button
                       key={zone.id}
@@ -156,10 +181,10 @@ const AlertsFilters = ({
                         setOpenDropdown(null);
                       }}
                       className={classNames(
-                        "block w-full text-left px-6 py-2 text-sm rounded-md transition-colors",
+                        'block w-full text-left px-6 py-2 text-sm rounded-md transition-colors',
                         selectedZone === zone.id
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
                       )}
                     >
                       {zone.name}
@@ -170,17 +195,24 @@ const AlertsFilters = ({
             </div>
           </div>
         )}
-      </div>
+      </div> */}
+
+      <LocationFilter
+        selectedLocation={selectedLocation}
+        selectedZone={selectedZone}
+        locations={locations}
+        onLocationChange={onLocationChange}
+      />
 
       {/* Severity Filter - Just Icon */}
-      <div className="relative" ref={dropdownRefs.severity}>
+      {/* <div className="relative" ref={dropdownRefs.severity}>
         <button
           onClick={() => toggleDropdown('severity')}
           className={classNames(
-            "p-2 rounded-md transition-colors duration-200",
+            'p-2 rounded-md transition-colors duration-200',
             selectedSeverity
-              ? "text-orange-700 dark:text-orange-400"
-              : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+              ? 'text-orange-700 dark:text-orange-400'
+              : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
           )}
           title="Severity Filter"
         >
@@ -196,36 +228,43 @@ const AlertsFilters = ({
                   setOpenDropdown(null);
                 }}
                 className={classNames(
-                  "block w-full text-left px-3 py-2 text-sm rounded-md transition-colors",
+                  'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors',
                   !selectedSeverity
-                    ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                 )}
               >
                 All Severities
               </button>
-              
-              {severities && severities.map((severity) => (
-                <button
-                  key={severity}
-                  onClick={() => {
-                    onSeverityChange({ target: { value: severity } } as any);
-                    setOpenDropdown(null);
-                  }}
-                  className={classNames(
-                    "block w-full text-left px-3 py-2 text-sm rounded-md transition-colors",
-                    selectedSeverity === severity
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  )}
-                >
-                  {severity}
-                </button>
-              ))}
+
+              {severities &&
+                severities.map((severity) => (
+                  <button
+                    key={severity}
+                    onClick={() => {
+                      onSeverityChange({ target: { value: severity } } as any);
+                      setOpenDropdown(null);
+                    }}
+                    className={classNames(
+                      'block w-full text-left px-3 py-2 text-sm rounded-md transition-colors',
+                      selectedSeverity === severity
+                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                    )}
+                  >
+                    {severity}
+                  </button>
+                ))}
             </div>
           </div>
         )}
-      </div>
+      </div> */}
+
+      <SeverityFilter
+        selectedSeverity={selectedSeverity}
+        severities={severities}
+        onSeverityChange={onSeverityChange}
+      />
 
       {/* Reset Button (only show if there are active filters) */}
       {hasActiveFilters && (

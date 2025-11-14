@@ -1,4 +1,5 @@
 import { prepareFormData } from '@/lib/stream/streamHelper';
+import { useRouter } from 'next/router';
 import { useState } from 'react';
 
 interface CSVDataParams {
@@ -8,6 +9,8 @@ interface CSVDataParams {
 }
 
 export const useDownloadCSV = ({ params }: { params: CSVDataParams }) => {
+  const router = useRouter();
+  const teamSlug = router.query.slug as string | undefined;
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -19,7 +22,8 @@ export const useDownloadCSV = ({ params }: { params: CSVDataParams }) => {
         prepareFormData(params)
       ).toString();
       const response = await fetch(
-        `http://172.206.1.94:8002/download-csv/?${queryParams}`,
+        // `http://172.206.1.94:8002/download-csv/?${queryParams}`,
+        `/api/teams/${teamSlug}/download-csv/?${queryParams}`,
         {
           method: 'GET',
           headers: {

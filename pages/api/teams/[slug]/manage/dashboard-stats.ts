@@ -153,27 +153,29 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           classification: true
         }
       }),
-      
+
       // Get breed count - breeds don't have teamId in the schema
       prisma.breed.count(),
-      
+
       // Get herds
-      prisma.herd.findMany({ 
+      prisma.herd.findMany({
         where: { teamId: team.id },
         select: {
           id: true,
           name: true
         }
       }),
-      
+
       // Get pastures - pastures don't have teamId in the schema
       prisma.pasture.findMany({
         select: {
           id: true,
           name: true,
+          currentCapacity: true,
+          maxCapacity: true
         }
       }),
-      
+
       // Get health records - filter by teamId indirectly through animal relation
       prisma.healthRecord.findMany({
         where: {
@@ -190,7 +192,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         },
         orderBy: { recordDate: 'desc' } // use recordDate instead of date
       }),
-      
+
       // Get medications - update select to include more fields
       prisma.medication.findMany({
         where: { teamId: team.id },
@@ -202,7 +204,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           expirationDate: true
         }
       }),
-      
+
       // Get weight records - filter by teamId indirectly through animal relation
       prisma.weightRecord.findMany({
         where: {
@@ -216,7 +218,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           weightLbs: true
         }
       }),
-      
+
       // Get breeding records - update to include more relevant fields
       prisma.breedingRecord.findMany({
         where: {
@@ -231,7 +233,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
           calvingDate: true  // Add calvingDate field to filter delivered calves
         }
       }),
-      
+
       // Get animal events for the team
       prisma.animalEvent.findMany({
         where: { teamId: team.id },
@@ -247,7 +249,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     const activeCount = animals.filter(a => a.status === 'Active').length;
     const maleCount = animals.filter(a => a.sex === 'Male').length;
     const femaleCount = animals.filter(a => a.sex === 'Female').length;
-    
+
     // Calculate classification breakdowns
     const byClassification = animals.reduce((acc, animal) => {
       const classification = (animal.classification || 'UNCLASSIFIED').toUpperCase();
@@ -282,12 +284,12 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         type: med.type
       }))
       .slice(0, 5);  // Just return top 5 for dashboard
-    
+
     // Improved upcoming births (next 30 days)
     const today = new Date();
     const thirtyDaysLater = new Date(today);
     thirtyDaysLater.setDate(today.getDate() + 30);
-    
+
     const upcomingBirths = breedingRecords.filter(record => {
       // Include only if:
       // 1. Has expected calving date
@@ -297,11 +299,11 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       if (!record.expectedCalvingDate) return false;
       if (record.calvingDate) return false; // Already delivered
       if (record.pregnancyStatus !== 'Pregnant') return false; // Only confirmed pregnancies
-      
+
       const calvingDate = new Date(record.expectedCalvingDate);
       return calvingDate >= today && calvingDate <= thirtyDaysLater;
     });
-    
+
     // Recent health events - use recordDate instead of date
     let recentHealthEvents = healthRecords
       .sort((a, b) => new Date(b.recordDate).getTime() - new Date(a.recordDate).getTime())
@@ -312,7 +314,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         date: event.recordDate, // map from recordDate to date for frontend compatibility
         description: (event.diagnosis || event.notes || '') // ensure description is always a string
       }));
-    
+
     // Instead, we'll categorize by weight ranges or another method
     const weightTypes = {
       Birth: weightRecords.filter(r => r.weightLbs < 100).length, // Example: classify by weight ranges
@@ -320,16 +322,16 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       Yearling: weightRecords.filter(r => r.weightLbs >= 500 && r.weightLbs < 800).length,
       Standard: weightRecords.filter(r => r.weightLbs >= 800).length
     };
-    
+
     // Confirmed pregnancies
-    const confirmedPregnancies = breedingRecords.filter(r => 
+    const confirmedPregnancies = breedingRecords.filter(r =>
       r.pregnancyStatus === 'Pregnant'
     ).length;
-    
+
     // Recent treatments (last 30 days)
     const thirtyDaysAgo = new Date(today);
     thirtyDaysAgo.setDate(today.getDate() - 30);
-    
+
     const recentTreatments = healthRecords.filter(r => {
       const recordDate = new Date(r.recordDate); // use recordDate instead of date
       return recordDate >= thirtyDaysAgo;
@@ -338,7 +340,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     // Process events data
     const sevenDaysAgo = new Date(today);
     sevenDaysAgo.setDate(today.getDate() - 7);
-    
+
     // Count recent events (last 7 days) with proper null check
     const recentEvents = animalEvents?.filter(event => {
       if (!event.eventDate) return false;
@@ -403,8 +405,8 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         total: pastures.length,
         items: pastures.slice(0, 3).map(pasture => ({
           ...pasture,
-          currentCapacity: 0,
-          maxCapacity: 0
+          currentCapacity: pasture.currentCapacity || 0,
+          maxCapacity: pasture.maxCapacity || 0
         }))
       },
       events: {
@@ -413,7 +415,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
         byType: eventsByType // <-- now correctly populated
       }
     };
-    
+
     res.status(200).json({ data: dashboardStats });
   } catch (error: any) {
     res

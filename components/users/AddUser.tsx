@@ -62,7 +62,8 @@ const AddUser = ({ onClose }) => {
                   <p className="text-headerColor">Display Name</p>
                   <input
                     type="name"
-                    name="name"
+                    // name="name"
+                    name="displayName"
                     placeholder="Display Name"
                     onChange={formik.handleChange}
                     value={formik.values.displayName}

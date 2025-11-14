@@ -5,7 +5,9 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { usePastures } from 'hooks/herdManagement/usePastures';
 import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import PasturesTable from 'components/pasture/PasturesTable';
-import PastureFormModal, { PastureFormValues } from 'components/pasture/PastureFormModal';
+import PastureFormModal, {
+  PastureFormValues,
+} from 'components/pasture/PastureFormModal';
 import PastureFilters from 'components/pasture/PastureFilters';
 import { FormikHelpers } from 'formik';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
@@ -19,7 +21,17 @@ export default function PasturesPage() {
   const slug = query.slug as string;
 
   // Use hooks
-  const { pastures = [], isLoading, isError, error, createPasture, updatePasture, deletePasture, mutate, downloadPasturePdf } = usePastures(slug);
+  const {
+    pastures = [],
+    isLoading,
+    isError,
+    error,
+    createPasture,
+    updatePasture,
+    deletePasture,
+    mutate,
+    downloadPasturePdf,
+  } = usePastures(slug);
   const { allZones = [] } = useAllLocationZones(slug);
 
   // State management
@@ -29,34 +41,45 @@ export default function PasturesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [recordsPerPage] = useState(10);
   const [selectedZoneId, setSelectedZoneId] = useState('');
-  
+
   // Filter pastures based on search term and selected zone
-  const filteredPastures = pastures ? pastures.filter(pasture => {
-    const matchesSearch = !searchTerm ||
-      pasture.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (pasture.description && pasture.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (pasture.location && pasture.location.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredPastures = pastures
+    ? pastures.filter((pasture) => {
+        const matchesSearch =
+          !searchTerm ||
+          pasture.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (pasture.description &&
+            pasture.description
+              .toLowerCase()
+              .includes(searchTerm.toLowerCase())) ||
+          (pasture.location &&
+            pasture.location.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesZone = !selectedZoneId || pasture.zoneId === selectedZoneId;
+        const matchesZone =
+          !selectedZoneId || pasture.zoneId === selectedZoneId;
 
-    return matchesSearch && matchesZone;
-  }) : [];
+        return matchesSearch && matchesZone;
+      })
+    : [];
 
   // Add zone name to each pasture for table display
-  const pasturesWithZoneName = filteredPastures.map(pasture => {
-    const zone = allZones.find(z => z.id === pasture.zoneId);
+  const pasturesWithZoneName = filteredPastures.map((pasture) => {
+    const zone = allZones.find((z) => z.id === pasture.zoneId);
     return { ...pasture, zoneName: zone ? zone.name : '-' };
   });
 
   // Pagination
   const indexOfLastRecord = currentPage * recordsPerPage;
   const indexOfFirstRecord = indexOfLastRecord - recordsPerPage;
-  const currentRecords = filteredPastures.slice(indexOfFirstRecord, indexOfLastRecord);
+  const currentRecords = filteredPastures.slice(
+    indexOfFirstRecord,
+    indexOfLastRecord
+  );
 
   // Get initial values for form based on edit ID
   const getInitialValues = (): PastureFormValues => {
     if (editId && pastures) {
-      const pasture = pastures.find(p => p.id === editId);
+      const pasture = pastures.find((p) => p.id === editId);
       if (pasture) {
         return {
           name: pasture.name,
@@ -67,48 +90,57 @@ export default function PasturesPage() {
           maxCapacity: pasture.maxCapacity?.toString() || '',
           notes: pasture.notes || '',
           zoneId: pasture.zoneId || '',
-};
+        };
       }
     }
-    
+
     return {
-  name: '',
-  description: '',
-  acreage: '',
-  location: '',
-  currentCapacity: '',
-  maxCapacity: '',
-  notes: '',
-  zoneId: '',
-};
+      name: '',
+      description: '',
+      acreage: '',
+      location: '',
+      currentCapacity: '',
+      maxCapacity: '',
+      notes: '',
+      zoneId: '',
+    };
   };
 
   // Handle form submission
-  const handleFormSubmit = async (values: PastureFormValues, { resetForm, setSubmitting }: FormikHelpers<PastureFormValues>) => {
+  const handleFormSubmit = async (
+    values: PastureFormValues,
+    { resetForm, setSubmitting }: FormikHelpers<PastureFormValues>
+  ) => {
     try {
       const payload = {
         name: values.name,
         description: values.description || undefined,
         sizeAcres: values.acreage ? parseFloat(values.acreage) : undefined, // <-- use sizeAcres instead of acreage
         location: values.location || undefined,
-        currentCapacity: values.currentCapacity ? parseInt(values.currentCapacity) : undefined,
-        maxCapacity: values.maxCapacity ? parseInt(values.maxCapacity) : undefined,
+        currentCapacity: values.currentCapacity
+          ? parseInt(values.currentCapacity)
+          : undefined,
+        maxCapacity: values.maxCapacity
+          ? parseInt(values.maxCapacity)
+          : undefined,
         notes: values.notes || undefined,
       };
-      
+
       if (editId) {
         await updatePasture({ ...payload, id: editId });
         setEditId(null);
       } else {
         await createPasture(payload);
       }
-      
+
       resetForm();
       setIsFormModalOpen(false);
       mutate(); // Refresh data
     } catch (error) {
       console.error('Error saving pasture:', error);
-      alert(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      alert(
+        `Error: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     } finally {
       setSubmitting(false);
     }
@@ -131,7 +163,9 @@ export default function PasturesPage() {
       mutate();
     } catch (error) {
       console.error('Error deleting pasture:', error);
-      alert(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      alert(
+        `Error: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   };
 
@@ -156,7 +190,7 @@ export default function PasturesPage() {
     <div className="space-y-3 sm:space-y-4 h-full flex flex-col py-4 sm:py-5 px-3 sm:px-4 lg:px-8">
       {/* Header section */}
       <PageHeader title="Pastures" backUrl={`/teams/${slug}/manage`}>
-        <ButtonFromTheme 
+        <ButtonFromTheme
           size="md"
           onClick={handleAddPasture}
           className="text-sm px-3 sm:px-4"
@@ -174,7 +208,7 @@ export default function PasturesPage() {
           onClearFilters={handleClearFilters}
           clearFiltersDisabled={!hasActiveFilters}
           filtersDisabled={filtersDisabled}
-          zoneOptions={allZones.map(z => ({ id: z.id, name: z.name }))}
+          zoneOptions={allZones.map((z) => ({ id: z.id, name: z.name }))}
           selectedZoneId={selectedZoneId}
           onZoneChange={setSelectedZoneId}
         />
@@ -195,7 +229,7 @@ export default function PasturesPage() {
           downloadPasturePdf={downloadPasturePdf}
         />
       </div>
-      
+
       {/* Form Modal */}
       <PastureFormModal
         isOpen={isFormModalOpen}
@@ -217,5 +251,3 @@ export async function getServerSideProps({
     },
   };
 }
-
-
