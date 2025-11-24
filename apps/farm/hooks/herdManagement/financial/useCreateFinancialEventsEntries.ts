@@ -1,0 +1,28 @@
+import { useState } from 'react';
+
+export function useCreateFinancialEventsEntries(teamSlug: string) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<any>(null);
+
+  const uploadEntries = async (rows: any[]) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/teams/${teamSlug}/manage/financial/events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rows),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Upload failed');
+      setLoading(false);
+      return data;
+    } catch (err: any) {
+      setError(err);
+      setLoading(false);
+      throw err;
+    }
+  };
+
+  return { uploadEntries, loading, error };
+}
