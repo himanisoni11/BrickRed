@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { defaultHeaders } from '../lib/common';
 import useSWR from 'swr';
 import fetcher from '../lib/fetcher';
-import type { ApiResponse } from 'types';
+import type { ApiResponse } from '../types';
 
 // Define TypeScript interfaces for data structures
 export interface VendorAddress {

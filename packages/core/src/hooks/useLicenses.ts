@@ -1,6 +1,6 @@
 import fetcher from '../lib/fetcher';
 import useSWR from 'swr';
-import { License } from 'types/license';
+import { License } from '@saas-monorepo/database';
 
 interface LicensesResponse {
   data: License[];

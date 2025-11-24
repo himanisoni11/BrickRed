@@ -9,11 +9,11 @@ import type {
   LocationVendor
 } from '@saas-monorepo/database';
 import useSWR, { mutate } from 'swr';
-import type { ApiResponse } from 'types';
+import type { ApiResponse } from '../types';
 import { defaultHeaders } from '../lib/common';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Zone } from '../services/zoneService';
+import { Zone } from '@saas-monorepo/database';
 
 export interface LocationData {
 locationName: string;

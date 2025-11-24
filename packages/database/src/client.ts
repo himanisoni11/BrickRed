@@ -1,5 +1,5 @@
 // Database client with multi-schema support
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from './generated/client';
 
 // Create a singleton Prisma client instance
 const globalForPrisma = globalThis as unknown as {
@@ -15,7 +15,7 @@ export const prisma =
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 // Export Prisma client for direct use
-export { PrismaClient } from '@prisma/client';
+export { PrismaClient } from './generated/client';
 
 // Helper function to get Prisma client for specific schema context
 export function getPrismaForSchema(schema: 'ppe' | 'farm' | 'shared') {

@@ -3,7 +3,7 @@ import { TeamMember } from '@saas-monorepo/database';
 import { defaultHeaders } from '../lib/common';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'next-i18next';
-import type { ApiResponse } from 'types';
+import type { ApiResponse } from '../types';
 
 interface UseTeamMemberActionsProps {
   teamSlug: string;

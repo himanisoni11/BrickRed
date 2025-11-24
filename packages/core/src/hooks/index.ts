@@ -53,6 +53,6 @@ export * from './useZones';
 
 // Export only specific items from hooks with duplicate exports
 export { useComplianceData } from './useComplianceData';
-export type { DateRange } from './useComplianceData';
-export { useLocationHooks } from './useLocationHooks';
-export type { LocationData } from './useLocationHooks';
+export { default as useLocations, useLocationDetails, useLocationUsers, useCreateLocation, useUpdateLocation, useLocationUserManagement } from './useLocationHooks';
+export type { LocationData, UserLocationWithDetails, UserWithUserLocations, LocationVendorWithVendors, LocationWithAnimalsAndZonesAndVendors } from './useLocationHooks';
+export * from './useDrawerMenuItems';

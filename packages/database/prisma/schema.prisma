@@ -1,12 +1,10 @@
 generator client {
-  provider        = "prisma-client-js"
-  output          = "../src/generated/client"
-  previewFeatures = ["multiSchema"]
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
   schemas  = ["ppe_schema", "farm_schema", "shared_schema"]
 }
 
@@ -27,7 +25,6 @@ model Account {
 
   @@unique([provider, providerAccountId])
   @@index([userId])
-
   @@schema("shared_schema")
 }
 
@@ -43,7 +40,6 @@ model ApiKey {
   team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([teamId])
-
   @@schema("shared_schema")
 }
 
@@ -64,7 +60,6 @@ model Invitation {
 
   @@unique([teamId, email])
   @@index([email])
-
   @@schema("shared_schema")
 }
 
@@ -93,7 +88,6 @@ model License {
   @@index([teamId])
   @@index([status])
   @@index([licenseTypeId])
-
   @@schema("shared_schema")
 }
 
@@ -117,7 +111,6 @@ model PurchasedLicense {
   @@index([licenseId])
   @@index([expiresAt])
   @@index([isActive])
-
   @@schema("shared_schema")
 }
 
@@ -134,7 +127,6 @@ model LocationLicense {
   @@unique([locationId, purchasedLicenseId])
   @@index([locationId])
   @@index([purchasedLicenseId])
-
   @@schema("shared_schema")
 }
 
@@ -208,7 +200,6 @@ model Session {
   User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-
   @@schema("shared_schema")
 }
 
@@ -224,7 +215,6 @@ model Subscription {
   updatedAt  DateTime  @default(now())
 
   @@index([customerId])
-
   @@schema("shared_schema")
 }
 
@@ -257,20 +247,19 @@ model Team {
   teamLivestockItem  TeamLivestockItem[]
   LivestockDetection LivestockDetection[]
   complianceStatuses TeamComplianceStatus[]
-  herds               Herd[]                 // Add this line for the relation from Team to Herd
-  animals             AnimalHM[]             // Add this line for the relation from Team to AnimalHM
-  medications         Medication[]           // Medications belong to teams
-  pastures            Pasture[]              // Pastures belong to teams
+  herds              Herd[] // Add this line for the relation from Team to Herd
+  animals            AnimalHM[] // Add this line for the relation from Team to AnimalHM
+  medications        Medication[] // Medications belong to teams
+  pastures           Pasture[] // Pastures belong to teams
 
   AnimalEvent AnimalEvent[]
-  BatchEvent BatchEvent[]
+  BatchEvent  BatchEvent[]
 
   BalanceSheetEntry BalanceSheetEntry[]
-  AssetValuation AssetValuation[]
+  AssetValuation    AssetValuation[]
 
   @@index([billingId])
   @@index([tenantTypeId])
-
   @@schema("shared_schema")
 }
 
@@ -289,7 +278,6 @@ model TeamMember {
 
   @@unique([teamId, userId])
   @@index([userId])
-
   @@schema("shared_schema")
 }
 
@@ -332,7 +320,6 @@ model UserLicense {
   @@unique([userId, purchasedLicenseId])
   @@index([purchasedLicenseId])
   @@index([userId])
-
   @@schema("shared_schema")
 }
 
@@ -348,7 +335,6 @@ model UserLocation {
   @@unique([userId, locationId])
   @@index([locationId])
   @@index([userId])
-
   @@schema("shared_schema")
 }
 
@@ -358,7 +344,6 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
-
   @@schema("shared_schema")
 }
 
@@ -373,8 +358,8 @@ model jackson_store {
   jackson_index jackson_index[]
 
   @@index([namespace], map: "_jackson_store_namespace")
-  @@schema("shared_schema")
   @@ignore
+  @@schema("shared_schema")
 }
 
 model jackson_index {
@@ -385,8 +370,8 @@ model jackson_index {
 
   @@index([key], map: "_jackson_index_key")
   @@index([key, storeKey], map: "_jackson_index_key_store")
-  @@schema("shared_schema")
   @@ignore
+  @@schema("shared_schema")
 }
 
 model jackson_ttl {
@@ -394,8 +379,8 @@ model jackson_ttl {
   expiresAt BigInt
 
   @@index([expiresAt], map: "_jackson_ttl_expires_at")
-  @@schema("shared_schema")
   @@ignore
+  @@schema("shared_schema")
 }
 
 model Animal {
@@ -410,7 +395,6 @@ model Animal {
   Location       Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@index([locationId])
-
   @@schema("farm_schema")
 }
 
@@ -440,7 +424,6 @@ model TeamLivestockItem {
   @@unique([teamId, livestockId])
   @@index([teamId])
   @@index([livestockId])
-
   @@schema("farm_schema")
 }
 
@@ -453,7 +436,6 @@ model TeamRole {
   team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([teamId])
-
   @@schema("shared_schema")
 }
 
@@ -465,7 +447,6 @@ model RolePermission {
   role       TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
 
   @@index([teamRoleId])
-
   @@schema("shared_schema")
 }
 
@@ -510,7 +491,6 @@ model Notification {
   @@index([teamId])
   @@index([createdAt])
   @@index([status])
-
   @@schema("shared_schema")
 }
 
@@ -525,7 +505,6 @@ model NotificationRead {
   @@unique([notificationId, userId])
   @@index([notificationId])
   @@index([userId])
-
   @@schema("shared_schema")
 }
 
@@ -542,19 +521,18 @@ model LicenseType {
 }
 
 model Zone {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String
   description String?
   locationId  String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now()) @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
   devices     Device[]
   pastures    Pasture[]
-  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  location    Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@unique([locationId, name])
   @@index([locationId])
-
   @@schema("shared_schema")
 }
 
@@ -581,7 +559,6 @@ model Device {
   @@index([zoneId])
   @@index([status])
   @@index([deviceType])
-
   @@schema("shared_schema")
 }
 
@@ -596,7 +573,6 @@ model FilterDevice {
   LivestockDetection LivestockDetection[]
 
   @@index([filterId])
-
   @@schema("shared_schema")
 }
 
@@ -619,7 +595,6 @@ model PPECompliance {
   @@index([filterId])
   @@index([timestamp])
   @@index([statusId])
-
   @@schema("ppe_schema")
 }
 
@@ -640,7 +615,6 @@ model TeamComplianceStatus {
 
   @@unique([teamId, code]) // Each team can have only one status with a specific code
   @@index([teamId])
-
   @@schema("ppe_schema")
 }
 
@@ -655,7 +629,6 @@ model DevicePPE {
   @@unique([deviceId, teamPPEItemId])
   @@index([deviceId])
   @@index([teamPPEItemId])
-
   @@schema("ppe_schema")
 }
 
@@ -684,7 +657,6 @@ model TeamPPEItem {
   @@unique([teamId, ppeItemId])
   @@index([teamId])
   @@index([ppeItemId])
-
   @@schema("ppe_schema")
 }
 
@@ -708,7 +680,6 @@ model Report {
   @@index([teamId])
   @@index([type])
   @@index([generatedOn])
-
   @@schema("shared_schema")
 }
 
@@ -723,7 +694,6 @@ model ReportDownload {
   @@index([reportId])
   @@index([userId])
   @@index([downloadedAt])
-
   @@schema("shared_schema")
 }
 
@@ -739,7 +709,6 @@ model ReportParameter {
   report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
   @@index([reportId])
-
   @@schema("shared_schema")
 }
 
@@ -757,7 +726,6 @@ model Webhook {
 
   @@index([teamId])
   @@index([teamMemberId])
-
   @@schema("shared_schema")
 }
 
@@ -792,7 +760,6 @@ model VendorLivestock {
   @@unique([vendorId, livestockId])
   @@index([vendorId])
   @@index([livestockId])
-
   @@schema("farm_schema")
 }
 
@@ -949,7 +916,6 @@ model LocationVendor {
   @@unique([locationId, vendorId])
   @@index([locationId])
   @@index([vendorId])
-
   @@schema("farm_schema")
 }
 
@@ -978,7 +944,6 @@ model LivestockDetection {
   @@index([timestamp])
   @@index([type])
   @@index([status])
-
   @@schema("ppe_schema")
 }
 
@@ -1076,14 +1041,14 @@ enum AnimalClassification {
 
 // Represents an individual animal in the herd
 model AnimalHM {
-  id          String       @id @default(cuid())
-  tagNumber   String       @unique // Unique identifier for the animal (e.g., ear tag)
-  name        String? // Optional user-friendly name
-  sex         Sex
-  dateOfBirth DateTime
-  status      AnimalStatus @default(Active)
+  id             String                @id @default(cuid())
+  tagNumber      String                @unique // Unique identifier for the animal (e.g., ear tag)
+  name           String? // Optional user-friendly name
+  sex            Sex
+  dateOfBirth    DateTime
+  status         AnimalStatus          @default(Active)
   classification AnimalClassification? // Optional classification (e.g., calf, stocker)
-  notes       String?      @db.Text // General notes about the animal
+  notes          String?               @db.Text // General notes about the animal
 
   // Financial and acquisition details
   acquisitionDate DateTime?
@@ -1127,7 +1092,7 @@ model AnimalHM {
 
   // Direct relation to Team (required)
   teamId String
-  team   Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   // Optional relation to Herd
   herdId String?
@@ -1136,12 +1101,11 @@ model AnimalHM {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Add relation to AnimalEvent
+  events AnimalEvent[]
+
   @@index([teamId])
   @@index([herdId])
-
-  // Add relation to AnimalEvent
-  events      AnimalEvent[]
-
   @@schema("farm_schema")
 }
 
@@ -1164,16 +1128,16 @@ model Pasture {
   name            String  @unique // e.g., "North Field", "Barn Lot"
   description     String? // Add description field
   location        String? // Physical address or description
-  latitude        Float?  // Latitude coordinate for map display
-  longitude       Float?  // Longitude coordinate for map display
-  sizeAcres       Float?  // Size of the pasture in acres
-  currentCapacity Int?    // Current number of animals
-  maxCapacity     Int?    // Maximum capacity of animals
+  latitude        Float? // Latitude coordinate for map display
+  longitude       Float? // Longitude coordinate for map display
+  sizeAcres       Float? // Size of the pasture in acres
+  currentCapacity Int? // Current number of animals
+  maxCapacity     Int? // Maximum capacity of animals
   notes           String? // Additional notes
-  teamId          String  // Associate pasture with team
+  teamId          String // Associate pasture with team
 
-  zoneId          String? // <-- Add this line: Each pasture can belong to one zone
-  zone            Zone?   @relation(fields: [zoneId], references: [id]) // <-- Add this line
+  zoneId String? // <-- Add this line: Each pasture can belong to one zone
+  zone   Zone?   @relation(fields: [zoneId], references: [id]) // <-- Add this line
 
   animals AnimalHM[] // Animals currently in this pasture
   team    Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -1184,10 +1148,9 @@ model Pasture {
   // Add relations to events
   animalEvents AnimalEvent[]
   batchEvents  BatchEvent[]
-  
+
   @@index([teamId])
   @@index([zoneId])
-
   @@schema("farm_schema")
 }
 
@@ -1209,7 +1172,7 @@ model HealthRecord {
   medicationId String? // Optional: link to a specific medication
   medication   Medication? @relation(fields: [medicationId], references: [id])
 
-  animalEventId String? @unique
+  animalEventId String?      @unique
   animalEvent   AnimalEvent? @relation("HealthRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -1220,21 +1183,21 @@ model HealthRecord {
 
 // Details about a specific medication or vaccine
 model Medication {
-  id                   String  @id @default(cuid())
-  name                 String
-  type                 String? // Type of medication (Vaccine, Antibiotic, etc.)
-  dosageForm           String? // Injectable, Oral, Topical, etc.
-  dosageInstructions   String? // How to administer
-  withdrawalPeriod     String? // Withdrawal period description
-  supplier             String? // Supplier/manufacturer name
-  inventory            Int?    // Current inventory count
-  purchaseDate         DateTime?
-  expirationDate       DateTime?
-  notes                String? @db.Text
+  id                 String    @id @default(cuid())
+  name               String
+  type               String? // Type of medication (Vaccine, Antibiotic, etc.)
+  dosageForm         String? // Injectable, Oral, Topical, etc.
+  dosageInstructions String? // How to administer
+  withdrawalPeriod   String? // Withdrawal period description
+  supplier           String? // Supplier/manufacturer name
+  inventory          Int? // Current inventory count
+  purchaseDate       DateTime?
+  expirationDate     DateTime?
+  notes              String?   @db.Text
 
   // Team association (medications belong to teams, not herds)
-  teamId               String  @default("Team")
-  team                 Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamId String @default("Team")
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   healthRecords HealthRecord[] // Health records using this medication
 
@@ -1242,7 +1205,6 @@ model Medication {
   updatedAt DateTime @default(now())
 
   @@index([teamId])
-
   @@schema("farm_schema")
 }
 
@@ -1257,7 +1219,7 @@ model WeightRecord {
   animalId String
   animal   AnimalHM @relation(fields: [animalId], references: [id], onDelete: Cascade) // Added cascade delete
 
-  animalEventId String? @unique
+  animalEventId String?      @unique
   animalEvent   AnimalEvent? @relation("WeightRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -1279,7 +1241,7 @@ model BreedingRecord {
   calvingDate  DateTime? // Actual calving date
   calvingEase  CalvingEase?
   calvingNotes String?      @db.Text
-  
+
   // Relationships
   cowId String
   cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade)
@@ -1292,7 +1254,7 @@ model BreedingRecord {
   calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id], onDelete: SetNull)
 
   // Connection to animal event (main record - typically represents the cow's event)
-  animalEventId String? @unique
+  animalEventId String?      @unique
   animalEvent   AnimalEvent? @relation("BreedingRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
 
   // Note: Additional animal events for this breeding record (e.g., for the sire)
@@ -1315,16 +1277,15 @@ model Herd {
   description String? @db.Text
 
   // Add teamId and relation to Team
-  teamId      String
-  team        Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  animals     AnimalHM[]   // Add this line for the relation from Herd to AnimalHM
+  animals AnimalHM[] // Add this line for the relation from Herd to AnimalHM
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
   @@index([teamId])
-
   @@schema("farm_schema")
 }
 
@@ -1364,26 +1325,30 @@ enum AnimalEventLinkedRecordType {
 
 // Main event model for animal events
 model AnimalEvent {
-  id          String         @id @default(cuid())
-  eventDate   DateTime
-  eventType   AnimalEventType
-  notes       String?        @db.Text
-  cost        Float?
-  revenue     Float?
-  animalId    String
-  animal      AnimalHM       @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  id           String                       @id @default(cuid())
+  eventDate    DateTime
+  eventType    AnimalEventType
+  notes        String?                      @db.Text
+  cost         Float?
+  revenue      Float?
+  animalId     String
+  animal       AnimalHM                     @relation(fields: [animalId], references: [id], onDelete: Cascade)
   batchEventId String?
-  batchEvent   BatchEvent?   @relation(fields: [batchEventId], references: [id])
+  batchEvent   BatchEvent?                  @relation(fields: [batchEventId], references: [id])
   pastureId    String?
-  pasture      Pasture?      @relation(fields: [pastureId], references: [id])
+  pasture      Pasture?                     @relation(fields: [pastureId], references: [id])
   metadata     Json?
   recordType   AnimalEventLinkedRecordType?
   recordId     String?
   recordedBy   String?
   teamId       String
-  team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @default(now())
+  team         Team                         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @default(now())
+
+  healthRecord   HealthRecord?   @relation("HealthRecordEvent")
+  weightRecord   WeightRecord?   @relation("WeightRecordEvent")
+  breedingRecord BreedingRecord? @relation("BreedingRecordEvent")
 
   @@index([animalId])
   @@index([teamId])
@@ -1391,54 +1356,48 @@ model AnimalEvent {
   @@index([eventDate])
   @@index([pastureId])
   @@index([recordType, recordId])
-
-  healthRecord   HealthRecord?   @relation("HealthRecordEvent")
-  weightRecord   WeightRecord?   @relation("WeightRecordEvent")
-  breedingRecord BreedingRecord? @relation("BreedingRecordEvent")
-
   @@schema("farm_schema")
 }
 
 // Support for batch operations
 model BatchEvent {
-  id          String        @id @default(cuid())
+  id          String          @id @default(cuid())
   eventDate   DateTime
   eventType   AnimalEventType
   description String?
-  notes       String?       @db.Text
-  
+  notes       String?         @db.Text
+
   // Events in this batch
   animalEvents AnimalEvent[]
-  
+
   // Location information (optional)
-  pastureId    String?
-  pasture      Pasture?     @relation(fields: [pastureId], references: [id])
-  
+  pastureId String?
+  pasture   Pasture? @relation(fields: [pastureId], references: [id])
+
   // User who recorded this batch
-  recordedBy   String?
-  
+  recordedBy String?
+
   // For storing batch-specific data
-  metadata     Json?
-  
+  metadata Json?
+
   // Team ownership
-  teamId       String
-  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @default(now())
-  
+  teamId String
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
   @@index([teamId])
   @@index([eventType])
   @@index([eventDate])
   @@index([pastureId])
-
   @@schema("farm_schema")
 }
 
 model BalanceSheetEntry {
   id          String   @id @default(cuid())
   teamId      String
-  type        String   // 'ASSET', 'LIABILITY', 'EQUITY'
+  type        String // 'ASSET', 'LIABILITY', 'EQUITY'
   name        String
   value       Float
   description String?
@@ -1448,22 +1407,20 @@ model BalanceSheetEntry {
   updatedAt   DateTime @updatedAt
 
   @@index([teamId])
-
   @@schema("farm_schema")
 }
 
 model AssetValuation {
-  id          String   @id @default(cuid())
-  teamId      String
-  assetType   String   // e.g., 'Cattle', 'Equipment'
-  value       Float
-  source      String?  // e.g., 'USDA', 'Manual'
-  date        DateTime @default(now())
-  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  teamId    String
+  assetType String // e.g., 'Cattle', 'Equipment'
+  value     Float
+  source    String? // e.g., 'USDA', 'Manual'
+  date      DateTime @default(now())
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([teamId])
-
   @@schema("farm_schema")
 }

@@ -1,7 +1,7 @@
 import fetcher from '../lib/fetcher';
-import { PurchasedLicense } from 'types/license';
+import { PurchasedLicense } from '@saas-monorepo/database';
 import useSWR, { mutate } from 'swr';
-import type { ApiResponse } from 'types';
+import type { ApiResponse } from '../types';
 
 export const usePurchasedLicenses = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/purchased-licenses`;

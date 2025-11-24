@@ -1,15 +1,12 @@
 import useSWR from 'swr';
 import fetcher from '../lib/fetcher';
 
+import { DateRange } from '../types';
+
 export interface TrendDataPoint {
   week: string;
   date: string;
   [key: string]: string | number; // Allow dynamic PPE type keys
-}
-
-export interface DateRange {
-  startDate: Date;
-  endDate: Date;
 }
 
 /**

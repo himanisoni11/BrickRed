@@ -1,6 +1,6 @@
 import { License, PrismaClient, PurchasedLicense } from '@saas-monorepo/database';
 import useSWR, { mutate } from 'swr';
-import { ApiResponse } from 'types';
+import { ApiResponse } from '../types';
 import fetcher from '../lib/fetcher';
 
 const prisma = new PrismaClient();
