@@ -1,0 +1,28 @@
+{
+    "name": "@saas-monorepo/auth",
+    "version": "1.0.0",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": "./dist/index.js",
+        "./lib": "./dist/lib/index.js",
+        "./components": "./dist/components/index.js"
+    },
+    "scripts": {
+        "build": "tsup",
+        "dev": "tsup --watch",
+        "lint": "eslint \"src/**/*.{ts,tsx}\"",
+        "type-check": "tsc --noEmit"
+    },
+    "dependencies": {
+        "next-auth": "^4.24.10",
+        "bcryptjs": "^2.4.3",
+        "react": "^18.3.1"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/react": "^18.3.12",
+        "typescript": "^5.7.2",
+        "tsup": "^8.0.0"
+    }
+}

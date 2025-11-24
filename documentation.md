@@ -654,44 +654,44 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 
 ---
 
-## Identified Session Management Issues Summary
+## Documentation Maintenance Guidelines
 
-### Critical Issues
-1. **Incomplete Session Validation** - Components only check `status`, not session data integrity
-2. **Missing Authentication Guards** - Dashboard and protected routes lack proper validation
-3. **No Explicit Logout Functionality** - Missing comprehensive logout and cleanup
-4. **Route Protection Gaps** - Potential unauthorized access to team resources
+### When to Update This Documentation
 
-### Moderate Issues
-1. **Inconsistent Authentication Patterns** - Different validation approaches across components
-2. **Missing Session Recovery** - No handling for corrupted session states
-3. **Limited Error Handling** - Insufficient authentication error management
-4. **Team Access Validation** - Potential security gaps in team-based routes
+**URGENT (Critical):**
+1. New centralized interfaces or shared data structures
+2. Changes to authentication or session management patterns
+3. New tenant types or tenant feature access changes
+4. Breaking changes to existing components or APIs
+5. Security-related updates or vulnerability fixes
+6. Financial calculation method changes
+7. Event system modifications or new event types
+8. Analytics calculation updates
+9. New hook implementations or modifications
+10. Timeline system changes
 
-### Minor Issues
-1. **Social Provider UI Inconsistency** - Commented out but configured
-2. **Missing Loading States** - Some components lack proper auth loading indicators
-3. **Inconsistent Redirect Logic** - Different redirect patterns across auth pages
-4. **Limited Session Feedback** - No user-facing session status information
+**Regular Review Schedule:**
+- **Weekly**: Review and update component usage patterns for active development
+- **Monthly**: Review and update farm management component usage patterns
+- **Quarterly**: Validate all livestock API endpoint documentation
+- **Release Cycles**: Update with any new farm features or breaking changes
+- **Seasonal**: Review and update based on farming season requirements
 
-### Security Strengths (Currently Implemented)
-1. **CSRF Protection** - Built-in NextAuth CSRF handling
-2. **Rate Limiting** - Login attempt limitations with account lockout
-3. **Secure Cookies** - Proper cookie security for HTTPS
-4. **Permission System** - Granular role-based access control
-5. **Session Management UI** - User-facing session control interface
-6. **Multiple Auth Providers** - Comprehensive provider support
+**Farm-Specific Documentation Requirements:**
+- **Breeding Season Updates**: Document breeding program changes
+- **Health Protocol Updates**: Update vaccination and treatment protocols
+- **Financial Period Updates**: Update financial reporting requirements
+- **Regulatory Compliance**: Document any livestock regulation changes
+- **Technology Updates**: Document new integration capabilities
+- **Performance Updates**: Document optimization changes and benchmarks
 
-**URGENT SECURITY GAP:** Incomplete logout cleanup creates potential security risks where previous user data might be accessible to subsequent users on the same device/browser.
+**Testing Documentation Requirements:**
+- **Test Coverage Updates**: Document new test scenarios and patterns
+- **Performance Benchmarks**: Update performance testing requirements
+- **Mock Data Updates**: Maintain realistic test data patterns
+- **Integration Test Updates**: Document workflow testing patterns
 
----
-
-## Page 4: User Management Definitions
-
-### Current User Context Integration
-**Authentication Flow Analysis:**
-
-**User Session Data Access:**
+This documentation serves as the definitive guide for the comprehensive Farm tenant system and should be maintained as the single source of truth for architectural decisions and implementation patterns across all livestock management features. The documentation now covers the complete spectrum of farm management functionality including specialized pages, advanced hooks, financial systems, analytics, and comprehensive testing patterns.
 - Currently limited to basic session status checking
 - Missing comprehensive user profile integration
 - No user role or permission validation visible

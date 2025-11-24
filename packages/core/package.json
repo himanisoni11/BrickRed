@@ -1,0 +1,23 @@
+{
+    "name": "@saas-monorepo/core",
+    "version": "1.0.0",
+    "main": "./dist/index.js",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.ts",
+    "scripts": {
+        "build": "tsup",
+        "dev": "tsup --watch",
+        "lint": "eslint \"src/**/*.{ts,tsx}\"",
+        "type-check": "tsc --noEmit"
+    },
+    "dependencies": {
+        "swr": "^2.2.5",
+        "zod": "^3.23.8",
+        "date-fns-tz": "^3.2.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.1",
+        "typescript": "^5.7.2",
+        "tsup": "^8.0.0"
+    }
+}

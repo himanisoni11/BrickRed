@@ -45,6 +45,9 @@ yarn-error.log*
 # Sentry
 .sentryclirc
 
+# Prisma generated files
+**/generated/client/
+
 .env
 
 # Tests

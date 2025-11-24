@@ -1,0 +1,1469 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "../src/generated/client"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["ppe_schema", "farm_schema", "shared_schema"]
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  User              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+
+  @@schema("shared_schema")
+}
+
+model ApiKey {
+  id         String    @id @default(uuid())
+  name       String
+  teamId     String
+  hashedKey  String    @unique
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+
+  @@schema("shared_schema")
+}
+
+model Invitation {
+  id             String   @id @default(uuid())
+  teamId         String
+  email          String?
+  role           Role     @default(MEMBER)
+  token          String   @unique
+  expires        DateTime
+  invitedBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  allowedDomains String[] @default([])
+  sentViaEmail   Boolean  @default(true)
+  user           User     @relation(fields: [invitedBy], references: [id], onDelete: Cascade)
+  team           Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, email])
+  @@index([email])
+
+  @@schema("shared_schema")
+}
+
+model License {
+  id                String             @id @default(uuid())
+  name              String
+  description       String?
+  price             Float
+  type              String
+  metadata          Json
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  teamId            String
+  userLocationId    String?
+  features          String[]
+  maxLocations      Int?
+  maxUsers          Int?
+  vmIPAddress       String?
+  status            LicenseStatus      @default(ACTIVE)
+  renewalPeriod     RenewalPeriod
+  licenseTypeId     String?
+  LicenseType       LicenseType?       @relation(fields: [licenseTypeId], references: [id])
+  team              Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  purchasedLicenses PurchasedLicense[]
+
+  @@index([teamId])
+  @@index([status])
+  @@index([licenseTypeId])
+
+  @@schema("shared_schema")
+}
+
+model PurchasedLicense {
+  id              String            @id @default(uuid())
+  teamId          String
+  licenseId       String
+  purchasedAt     DateTime          @default(now())
+  expiresAt       DateTime?
+  metadata        Json?
+  isActive        Boolean           @default(true)
+  lastRenewalDate DateTime?
+  nextRenewalDate DateTime?
+  notes           String?
+  locationLicense LocationLicense[]
+  License         License           @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  Team            Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userLicense     UserLicense[]
+
+  @@index([teamId])
+  @@index([licenseId])
+  @@index([expiresAt])
+  @@index([isActive])
+
+  @@schema("shared_schema")
+}
+
+model LocationLicense {
+  id                 String           @id @default(uuid())
+  locationId         String
+  purchasedLicenseId String
+  assignedAt         DateTime         @default(now())
+  expiresAt          DateTime?
+  isActive           Boolean          @default(true)
+  location           Location         @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  purchasedLicense   PurchasedLicense @relation(fields: [purchasedLicenseId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, purchasedLicenseId])
+  @@index([locationId])
+  @@index([purchasedLicenseId])
+
+  @@schema("shared_schema")
+}
+
+model Location {
+  id              String            @id @default(uuid())
+  name            String
+  teamId          String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @default(now())
+  addressL1       String
+  addressL2       String?
+  city            String
+  email           String?
+  phone           String
+  state           String
+  zip             String
+  Animal          Animal[]
+  Team            Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  LocationLicense LocationLicense[]
+  UserLocation    UserLocation[]
+  Zone            Zone[]
+  locationVendors LocationVendor[]  @relation
+
+  @@schema("shared_schema")
+}
+
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  email     String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+
+  @@schema("shared_schema")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  description String
+  features    String[]
+  image       String
+  name        String
+  created     DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+  Price       Price[]
+
+  @@schema("shared_schema")
+}
+
+model Price {
+  id            String   @id @default(uuid())
+  billingScheme String
+  currency      String
+  serviceId     String
+  amount        Int?
+  metadata      Json
+  type          String
+  created       DateTime
+  service       Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@schema("shared_schema")
+}
+
+model Session {
+  id           String   @id
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+
+  @@schema("shared_schema")
+}
+
+model Subscription {
+  id         String    @id
+  customerId String
+  priceId    String
+  active     Boolean   @default(false)
+  startDate  DateTime
+  endDate    DateTime
+  cancelAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
+
+  @@index([customerId])
+
+  @@schema("shared_schema")
+}
+
+model Team {
+  id                 String                 @id @default(uuid())
+  name               String
+  slug               String                 @unique
+  domain             String?                @unique
+  defaultRole        Role                   @default(MEMBER)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @default(now())
+  billingId          String?
+  billingProvider    String?
+  tenantTypeId       String?
+  useVendors         Boolean                @default(false)
+  useHerdManagement  Boolean                @default(true)
+  apiKeys            ApiKey[]
+  invitations        Invitation[]
+  availableLicenses  License[]
+  locations          Location[]
+  Notification       Notification[]
+  purchasedLicenses  PurchasedLicense[]
+  reports            Report[]
+  TenantType         TenantType?            @relation(fields: [tenantTypeId], references: [id])
+  members            TeamMember[]
+  teamPPEItem        TeamPPEItem[]
+  teamRoles          TeamRole[]
+  theme              Theme?
+  Webhooks           Webhook[]
+  teamLivestockItem  TeamLivestockItem[]
+  LivestockDetection LivestockDetection[]
+  complianceStatuses TeamComplianceStatus[]
+  herds               Herd[]                 // Add this line for the relation from Team to Herd
+  animals             AnimalHM[]             // Add this line for the relation from Team to AnimalHM
+  medications         Medication[]           // Medications belong to teams
+  pastures            Pasture[]              // Pastures belong to teams
+
+  AnimalEvent AnimalEvent[]
+  BatchEvent BatchEvent[]
+
+  BalanceSheetEntry BalanceSheetEntry[]
+  AssetValuation AssetValuation[]
+
+  @@index([billingId])
+  @@index([tenantTypeId])
+
+  @@schema("shared_schema")
+}
+
+model TeamMember {
+  id         String    @id @default(uuid())
+  teamId     String
+  userId     String
+  role       Role      @default(MEMBER)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
+  teamRoleId String
+  team       Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  teamRole   TeamRole  @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Webhooks   Webhook[]
+
+  @@unique([teamId, userId])
+  @@index([userId])
+
+  @@schema("shared_schema")
+}
+
+model User {
+  id                     String             @id @default(uuid())
+  name                   String
+  email                  String             @unique
+  emailVerified          DateTime?
+  password               String?
+  image                  String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @default(now())
+  invalid_login_attempts Int                @default(0)
+  lockedAt               DateTime?
+  firstName              String
+  lastName               String             @default("")
+  phone                  String             @default("")
+  Account                Account[]
+  Invitation             Invitation[]
+  notificationsRead      NotificationRead[]
+  reportDownloads        ReportDownload[]
+  Session                Session[]
+  TeamMember             TeamMember[]
+  UserLicense            UserLicense[]
+  UserLocation           UserLocation[]
+  Notification           Notification[]     @relation("NotificationToUser")
+
+  @@schema("shared_schema")
+}
+
+model UserLicense {
+  id                 String           @id @default(uuid())
+  userId             String
+  assignedAt         DateTime         @default(now())
+  expiresAt          DateTime?
+  purchasedLicenseId String
+  license            PurchasedLicense @relation(fields: [purchasedLicenseId], references: [id], onDelete: Cascade)
+  User               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, purchasedLicenseId])
+  @@index([purchasedLicenseId])
+  @@index([userId])
+
+  @@schema("shared_schema")
+}
+
+model UserLocation {
+  id         String   @id @default(uuid())
+  userId     String
+  locationId String
+  assignedAt DateTime @default(now())
+  isActive   Boolean  @default(true)
+  Location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  User       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, locationId])
+  @@index([locationId])
+  @@index([userId])
+
+  @@schema("shared_schema")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+
+  @@schema("shared_schema")
+}
+
+model jackson_store {
+  key           String          @id(map: "_jackson_store_key") @db.VarChar(1500)
+  value         String
+  iv            String?         @db.VarChar(64)
+  tag           String?         @db.VarChar(64)
+  createdAt     DateTime        @default(now()) @db.Timestamp(6)
+  modifiedAt    DateTime?       @db.Timestamp(6)
+  namespace     String?         @db.VarChar(256)
+  jackson_index jackson_index[]
+
+  @@index([namespace], map: "_jackson_store_namespace")
+  @@schema("shared_schema")
+  @@ignore
+}
+
+model jackson_index {
+  id       Int           @id(map: "_jackson_index_id") @default(autoincrement())
+  key      String        @db.VarChar(1500)
+  storeKey String        @db.VarChar(1500)
+  store    jackson_store @relation(fields: [storeKey], references: [key], onDelete: Cascade, onUpdate: NoAction, map: "FK_937b040fb2592b4671cbde09e83")
+
+  @@index([key], map: "_jackson_index_key")
+  @@index([key, storeKey], map: "_jackson_index_key_store")
+  @@schema("shared_schema")
+  @@ignore
+}
+
+model jackson_ttl {
+  key       String @id(map: "jackson_ttl_key") @db.VarChar(1500)
+  expiresAt BigInt
+
+  @@index([expiresAt], map: "_jackson_ttl_expires_at")
+  @@schema("shared_schema")
+  @@ignore
+}
+
+model Animal {
+  id             String   @id @default(uuid())
+  name           String
+  icon           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  locationId     String
+  activeAnimal   Int      @default(0)
+  inactiveAnimal Int      @default(0)
+  Location       Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId])
+
+  @@schema("farm_schema")
+}
+
+model Livestock {
+  id          String              @id @default(uuid())
+  name        String              @unique
+  icon        String? // Icon path
+  description String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @default(now()) @updatedAt
+  teamItems   TeamLivestockItem[]
+  vendorItems VendorLivestock[] // Vendors associated with this livestock
+
+  @@schema("farm_schema")
+}
+
+model TeamLivestockItem {
+  id          String    @id @default(uuid())
+  teamId      String
+  livestockId String
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+  livestock   Livestock @relation(fields: [livestockId], references: [id], onDelete: Cascade)
+  team        Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, livestockId])
+  @@index([teamId])
+  @@index([livestockId])
+
+  @@schema("farm_schema")
+}
+
+model TeamRole {
+  id          String           @id @default(uuid())
+  name        String
+  teamId      String
+  permissions RolePermission[]
+  teamMembers TeamMember[]
+  team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+
+  @@schema("shared_schema")
+}
+
+model RolePermission {
+  id         Int      @id @default(autoincrement())
+  resource   Resource
+  teamRoleId String
+  action     Int      @default(0)
+  role       TeamRole @relation(fields: [teamRoleId], references: [id], onDelete: Cascade)
+
+  @@index([teamRoleId])
+
+  @@schema("shared_schema")
+}
+
+model Theme {
+  primaryColor   String  @default("#16355D")
+  secondaryColor String  @default("#BA2025")
+  logo           String?
+  teamId         String  @unique
+  id             Int     @id @default(autoincrement())
+  team           Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@schema("shared_schema")
+}
+
+model TenantType {
+  id          String   @id
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  Team        Team[]
+
+  @@schema("shared_schema")
+}
+
+model Notification {
+  id        String             @id @default(uuid())
+  type      String
+  message   String
+  title     String?
+  teamId    String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @default(now())
+  expiresAt DateTime?
+  isGlobal  Boolean            @default(false)
+  metadata  Json?
+  status    String             @default("ACTIVE")
+  team      Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  readBy    NotificationRead[]
+  User      User[]             @relation("NotificationToUser")
+
+  @@index([teamId])
+  @@index([createdAt])
+  @@index([status])
+
+  @@schema("shared_schema")
+}
+
+model NotificationRead {
+  id             String       @id @default(uuid())
+  notificationId String
+  userId         String
+  readAt         DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, userId])
+  @@index([notificationId])
+  @@index([userId])
+
+  @@schema("shared_schema")
+}
+
+model LicenseType {
+  id             String    @id
+  name           String    @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime
+  description    String?
+  metadataSchema Json?
+  License        License[]
+
+  @@schema("shared_schema")
+}
+
+model Zone {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  locationId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  devices     Device[]
+  pastures    Pasture[]
+  location    Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, name])
+  @@index([locationId])
+
+  @@schema("shared_schema")
+}
+
+model Device {
+  id              String        @id @default(uuid())
+  name            String
+  deviceType      DeviceType
+  serialNumber    String?
+  model           String?
+  manufacturer    String?
+  ipAddress       String?
+  macAddress      String?
+  firmwareVersion String?
+  status          DeviceStatus  @default(OFFLINE)
+  zoneId          String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @default(now()) @updatedAt
+  lastPing        DateTime?
+  config          Json?
+  zone            Zone          @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  ppeItems        DevicePPE[]
+  filterDevice    FilterDevice?
+
+  @@index([zoneId])
+  @@index([status])
+  @@index([deviceType])
+
+  @@schema("shared_schema")
+}
+
+model FilterDevice {
+  id                 String               @id @default(uuid())
+  filterId           String               @unique
+  deviceId           String               @unique
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  device             Device               @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  compliance         PPECompliance[]
+  LivestockDetection LivestockDetection[]
+
+  @@index([filterId])
+
+  @@schema("shared_schema")
+}
+
+model PPECompliance {
+  id               String                @id @default(uuid())
+  workerId         String
+  filterId         String
+  timestamp        DateTime
+  compliances      Json?
+  imageUrl         String? // Added optional image URL for the detection
+  severity         Severity              @default(NOT_SET)
+  statusId         String? // Changed from enum to string reference
+  comments         Json? // Add comments field to store comments history as JSON
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  filterDevice     FilterDevice          @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
+  complianceStatus TeamComplianceStatus? @relation(fields: [statusId], references: [id], onDelete: SetNull)
+
+  @@index([workerId])
+  @@index([filterId])
+  @@index([timestamp])
+  @@index([statusId])
+
+  @@schema("ppe_schema")
+}
+
+model TeamComplianceStatus {
+  id          String          @id @default(uuid())
+  name        String // Display name like "Pending", "Resolved", etc.
+  code        String // System name (uppercase, no spaces)
+  description String?
+  color       String? // Color code for UI display
+  icon        String? // Icon name/path
+  isDefault   Boolean         @default(false) // Is this the default status?
+  order       Int             @default(0) // For display ordering
+  teamId      String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @default(now())
+  team        Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  compliances PPECompliance[]
+
+  @@unique([teamId, code]) // Each team can have only one status with a specific code
+  @@index([teamId])
+
+  @@schema("ppe_schema")
+}
+
+model DevicePPE {
+  id            String      @id @default(uuid())
+  deviceId      String
+  createdAt     DateTime    @default(now())
+  teamPPEItemId String
+  device        Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  teamPPEItem   TeamPPEItem @relation(fields: [teamPPEItemId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, teamPPEItemId])
+  @@index([deviceId])
+  @@index([teamPPEItemId])
+
+  @@schema("ppe_schema")
+}
+
+model PPEItem {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  description String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
+  teamPPEItem TeamPPEItem[]
+
+  @@schema("ppe_schema")
+}
+
+model TeamPPEItem {
+  id        String      @id @default(uuid())
+  teamId    String
+  ppeItemId String
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @default(now()) @updatedAt
+  devicePPE DevicePPE[]
+  ppeItem   PPEItem     @relation(fields: [ppeItemId], references: [id], onDelete: Cascade)
+  team      Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, ppeItemId])
+  @@index([teamId])
+  @@index([ppeItemId])
+
+  @@schema("ppe_schema")
+}
+
+model Report {
+  id          String           @id @default(uuid())
+  title       String
+  description String?
+  teamId      String
+  type        ReportType       @default(COMPLIANCE_SUMMARY)
+  formats     ReportFormat[]   @default([PDF])
+  filePath    String?
+  fileSize    Int?
+  pages       Int              @default(1)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @default(now())
+  generatedOn DateTime         @default(now())
+  team        Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  downloads   ReportDownload[]
+  parameters  ReportParameter?
+
+  @@index([teamId])
+  @@index([type])
+  @@index([generatedOn])
+
+  @@schema("shared_schema")
+}
+
+model ReportDownload {
+  id           String   @id @default(uuid())
+  reportId     String
+  userId       String
+  downloadedAt DateTime @default(now())
+  report       Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([userId])
+  @@index([downloadedAt])
+
+  @@schema("shared_schema")
+}
+
+model ReportParameter {
+  id         String   @id @default(uuid())
+  reportId   String   @unique
+  startDate  DateTime
+  endDate    DateTime
+  locationId String?
+  zoneId     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+
+  @@schema("shared_schema")
+}
+
+model Webhook {
+  id           String      @id @default(uuid())
+  url          String
+  description  String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  eventTypes   EventType[]
+  teamId       String
+  teamMemberId String
+  teamMember   TeamMember  @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
+  team         Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([teamMemberId])
+
+  @@schema("shared_schema")
+}
+
+model Vendor {
+  id                 String               @id @default(uuid())
+  companyName        String
+  contactName        String
+  contactEmail       String
+  contactPhone       String
+  address            Json
+  active             Boolean              @default(true)
+  createdAt          DateTime             @default(now())
+  notes              String? // optional
+  locations          LocationVendor[]     @relation("VendorLocations")
+  livestockItems     VendorLivestock[]
+  LivestockDetection LivestockDetection[]
+
+  @@schema("farm_schema")
+}
+
+model VendorLivestock {
+  id          String   @id @default(uuid())
+  vendorId    String
+  livestockId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  active      Boolean  @default(true)
+
+  vendor    Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  livestock Livestock @relation(fields: [livestockId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, livestockId])
+  @@index([vendorId])
+  @@index([livestockId])
+
+  @@schema("farm_schema")
+}
+
+enum EventType {
+  member_created
+  member_removed
+  invitation_created
+  inviation_removed
+  alerts_created
+
+  @@schema("shared_schema")
+}
+
+enum RenewalPeriod {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUALLY
+  ANNUALLY
+  BIANNUALLY
+
+  @@schema("shared_schema")
+}
+
+enum LicenseStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+  PENDING
+
+  @@schema("shared_schema")
+}
+
+enum Action {
+  CREATE
+  READ
+  UPDATE
+  DELETE
+  LEAVE
+
+  @@schema("shared_schema")
+}
+
+enum Resource {
+  TEAM
+  TEAM_MEMBER
+  TEAM_INVITATION
+  TEAM_SSO
+  TEAM_DSYNC
+  TEAM_AUDIT_LOG
+  TEAM_WEBHOOK
+  TEAM_PAYMENTS
+  TEAM_LICENSES
+  TEAM_API_KEY
+  LOCATION
+  LICENSE
+  ALL
+
+  @@schema("shared_schema")
+}
+
+enum Role {
+  ADMIN
+  OWNER
+  MEMBER
+
+  @@schema("shared_schema")
+}
+
+enum NotificationStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  ARCHIVED
+  DELETED
+
+  @@schema("shared_schema")
+}
+
+enum NotificationType {
+  SUCCESS
+  ERROR
+  WARNING
+  INFO
+
+  @@schema("shared_schema")
+}
+
+enum NotificationPosition {
+  TOP_RIGHT
+  TOP_LEFT
+  BOTTOM_RIGHT
+  BOTTOM_LEFT
+  TOP_CENTER
+  BOTTOM_CENTER
+
+  @@schema("shared_schema")
+}
+
+enum DigestFrequency {
+  NEVER
+  HOURLY
+  DAILY
+  WEEKLY
+
+  @@schema("shared_schema")
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  MAINTENANCE
+  ERROR
+
+  @@schema("shared_schema")
+}
+
+enum DeviceType {
+  CAMERA
+  SENSOR
+  ACCESS_CONTROL
+  OTHER
+
+  @@schema("shared_schema")
+}
+
+enum ReportType {
+  COMPLIANCE_SUMMARY
+  VIOLATION_TREND
+  REPEAT_OFFENDERS_ANALYSIS
+  ZONE_LOCATION_ANALYSIS
+
+  @@schema("shared_schema")
+}
+
+enum ReportFormat {
+  PDF
+  EXCEL
+  CSV
+
+  @@schema("shared_schema")
+}
+
+model LocationVendor {
+  id         String   @id @default(uuid())
+  locationId String
+  vendorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  active     Boolean  @default(true)
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  vendor   Vendor   @relation("VendorLocations", fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, vendorId])
+  @@index([locationId])
+  @@index([vendorId])
+
+  @@schema("farm_schema")
+}
+
+model LivestockDetection {
+  id                String          @id @default(uuid())
+  vendorId          String
+  teamId            String
+  filterId          String
+  timestamp         DateTime
+  filterRunTimeMs   Int
+  type              String
+  count             Int
+  manualCount       Int? // Added manual count field as nullable integer
+  averageConfidence Float
+  status            DetectionStatus @default(PENDING) // Added status enum with default value
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @default(now()) @updatedAt
+
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  vendor       Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  filterDevice FilterDevice @relation(fields: [filterId], references: [filterId], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([vendorId])
+  @@index([filterId])
+  @@index([timestamp])
+  @@index([type])
+  @@index([status])
+
+  @@schema("ppe_schema")
+}
+
+enum DetectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  MODIFIED
+
+  @@schema("ppe_schema")
+}
+
+enum Severity {
+  NOT_SET
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+
+  @@schema("ppe_schema")
+}
+
+// --- Enums ---
+
+// Sex of the animal
+enum Sex {
+  Male
+  Female
+
+  @@schema("farm_schema")
+}
+
+// Current status of the animal
+enum AnimalStatus {
+  Active // Currently in the herd
+  Sold // Sold out of the herd
+  Deceased // Deceased
+  Cull // Removed from herd due to culling decision
+
+  @@schema("farm_schema")
+}
+
+// Type of health record event
+enum HealthRecordType {
+  Vaccination
+  Treatment
+  Illness
+  Injury
+  Procedure // e.g., dehorning, castration
+
+  @@schema("farm_schema")
+}
+
+// Type of breeding (e.g., Natural Service, Artificial Insemination)
+enum BreedingType {
+  Natural
+  AI // Artificial Insemination
+  ET // Embryo Transfer
+
+  @@schema("farm_schema")
+}
+
+// Ease of calving
+enum CalvingEase {
+  Easy
+  Moderate
+  Difficult
+  Assisted // Required assistance but not necessarily difficult
+  CSection // C-section performed
+
+  @@schema("farm_schema")
+}
+
+// Pregnancy status of a female animal
+enum PregnancyStatus {
+  Pregnant
+  Open // Not pregnant
+  Aborted
+  Unknown // Status not yet determined
+
+  @@schema("farm_schema")
+}
+
+// Animal classification types
+enum AnimalClassification {
+  CALF
+  STOCKER
+  FEEDER
+  OTHER
+
+  @@schema("farm_schema")
+}
+
+// --- Models ---
+
+// Represents an individual animal in the herd
+model AnimalHM {
+  id          String       @id @default(cuid())
+  tagNumber   String       @unique // Unique identifier for the animal (e.g., ear tag)
+  name        String? // Optional user-friendly name
+  sex         Sex
+  dateOfBirth DateTime
+  status      AnimalStatus @default(Active)
+  classification AnimalClassification? // Optional classification (e.g., calf, stocker)
+  notes       String?      @db.Text // General notes about the animal
+
+  // Financial and acquisition details
+  acquisitionDate DateTime?
+  acquisitionCost Float?
+  saleDate        DateTime?
+  salePrice       Float?
+  causeOfDeath    String? // If status is Deceased
+
+  // Performance weights (specific key weights often tracked)
+  birthWeight    Float?
+  weaningWeight  Float?
+  yearlingWeight Float?
+  currentWeight  Float? // Could be updated manually or by latest WeightRecord
+
+  // Image URL for the animal's photo
+  imageUrl String?
+
+  // Relationships
+  breedId String?
+  breed   Breed?  @relation(fields: [breedId], references: [id])
+
+  // Parentage (self-referencing)
+  damId            String?
+  dam              AnimalHM?  @relation("OffspringFromDam", fields: [damId], references: [id])
+  offspringFromDam AnimalHM[] @relation("OffspringFromDam")
+
+  sireId            String?
+  sire              AnimalHM?  @relation("OffspringFromSire", fields: [sireId], references: [id])
+  offspringFromSire AnimalHM[] @relation("OffspringFromSire")
+
+  // Current pasture location
+  currentPastureId String?
+  currentPasture   Pasture? @relation(fields: [currentPastureId], references: [id])
+
+  // Related records
+  healthRecords         HealthRecord[]
+  weightRecords         WeightRecord[]
+  breedingRecordsAsCow  BreedingRecord[] @relation("CowBreedingRecords")
+  breedingRecordsAsSire BreedingRecord[] @relation("SireBreedingRecords")
+  calves                BreedingRecord[] @relation("CalfFromBreeding")
+
+  // Direct relation to Team (required)
+  teamId String
+  team   Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  // Optional relation to Herd
+  herdId String?
+  herd   Herd?   @relation(fields: [herdId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teamId])
+  @@index([herdId])
+
+  // Add relation to AnimalEvent
+  events      AnimalEvent[]
+
+  @@schema("farm_schema")
+}
+
+model Breed {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+
+  animals AnimalHM[] // Animals of this breed
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@schema("farm_schema")
+}
+
+// Represents different pastures or locations where cattle are kept
+model Pasture {
+  id              String  @id @default(cuid())
+  name            String  @unique // e.g., "North Field", "Barn Lot"
+  description     String? // Add description field
+  location        String? // Physical address or description
+  latitude        Float?  // Latitude coordinate for map display
+  longitude       Float?  // Longitude coordinate for map display
+  sizeAcres       Float?  // Size of the pasture in acres
+  currentCapacity Int?    // Current number of animals
+  maxCapacity     Int?    // Maximum capacity of animals
+  notes           String? // Additional notes
+  teamId          String  // Associate pasture with team
+
+  zoneId          String? // <-- Add this line: Each pasture can belong to one zone
+  zone            Zone?   @relation(fields: [zoneId], references: [id]) // <-- Add this line
+
+  animals AnimalHM[] // Animals currently in this pasture
+  team    Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  // Add relations to events
+  animalEvents AnimalEvent[]
+  batchEvents  BatchEvent[]
+  
+  @@index([teamId])
+  @@index([zoneId])
+
+  @@schema("farm_schema")
+}
+
+// Records health-related events for an animal (vaccinations, treatments, illnesses)
+model HealthRecord {
+  id             String           @id @default(cuid())
+  recordDate     DateTime
+  type           HealthRecordType
+  diagnosis      String? // For illness/injury
+  notes          String?          @db.Text // Specific notes for this record
+  cost           Float?
+  administeredBy String? // Who administered the treatment/vaccine
+  withdrawalDate DateTime? // Date until which meat/milk withdrawal is required (if applicable)
+
+  // Relationships
+  animalId String
+  animal   AnimalHM @relation(fields: [animalId], references: [id], onDelete: Cascade) // Added cascade delete
+
+  medicationId String? // Optional: link to a specific medication
+  medication   Medication? @relation(fields: [medicationId], references: [id])
+
+  animalEventId String? @unique
+  animalEvent   AnimalEvent? @relation("HealthRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("farm_schema")
+}
+
+// Details about a specific medication or vaccine
+model Medication {
+  id                   String  @id @default(cuid())
+  name                 String
+  type                 String? // Type of medication (Vaccine, Antibiotic, etc.)
+  dosageForm           String? // Injectable, Oral, Topical, etc.
+  dosageInstructions   String? // How to administer
+  withdrawalPeriod     String? // Withdrawal period description
+  supplier             String? // Supplier/manufacturer name
+  inventory            Int?    // Current inventory count
+  purchaseDate         DateTime?
+  expirationDate       DateTime?
+  notes                String? @db.Text
+
+  // Team association (medications belong to teams, not herds)
+  teamId               String  @default("Team")
+  team                 Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  healthRecords HealthRecord[] // Health records using this medication
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([teamId])
+
+  @@schema("farm_schema")
+}
+
+// Records weight measurements for an animal
+model WeightRecord {
+  id         String   @id @default(cuid())
+  recordDate DateTime
+  weightLbs  Float // Weight in pounds
+  notes      String?
+
+  // Relationships
+  animalId String
+  animal   AnimalHM @relation(fields: [animalId], references: [id], onDelete: Cascade) // Added cascade delete
+
+  animalEventId String? @unique
+  animalEvent   AnimalEvent? @relation("WeightRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@schema("farm_schema")
+}
+
+// Records breeding and calving events for female animals
+model BreedingRecord {
+  id                  String           @id @default(cuid())
+  breedingDate        DateTime
+  breedingType        BreedingType
+  expectedCalvingDate DateTime?
+  pregnancyCheckDate  DateTime?
+  pregnancyStatus     PregnancyStatus?
+  notes               String?          @db.Text // Add general notes field for the breeding record
+
+  calvingDate  DateTime? // Actual calving date
+  calvingEase  CalvingEase?
+  calvingNotes String?      @db.Text
+  
+  // Relationships
+  cowId String
+  cow   AnimalHM @relation("CowBreedingRecords", fields: [cowId], references: [id], onDelete: Cascade)
+
+  sireId String // The sire used for this breeding event
+  sire   AnimalHM @relation("SireBreedingRecords", fields: [sireId], references: [id], onDelete: Cascade)
+
+  // The calf resulting from this breeding event (if any)
+  calfId String?   @unique // A calf is born from only one breeding record
+  calf   AnimalHM? @relation("CalfFromBreeding", fields: [calfId], references: [id], onDelete: SetNull)
+
+  // Connection to animal event (main record - typically represents the cow's event)
+  animalEventId String? @unique
+  animalEvent   AnimalEvent? @relation("BreedingRecordEvent", fields: [animalEventId], references: [id], onDelete: Cascade)
+
+  // Note: Additional animal events for this breeding record (e.g., for the sire)
+  // are linked through the AnimalEvent model's recordId and recordType fields
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  // Ensures a unique breeding record for a cow and sire on a given date,
+  // although exact uniqueness might depend on system needs (e.g., multiple breedings per day).
+  // @unique([cowId, sireId, breedingDate]) // Uncomment if this combination must be unique
+
+  @@schema("farm_schema")
+}
+
+// Represents a group or specific management unit of animals
+model Herd {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String? @db.Text
+
+  // Add teamId and relation to Team
+  teamId      String
+  team        Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  animals     AnimalHM[]   // Add this line for the relation from Herd to AnimalHM
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([teamId])
+
+  @@schema("farm_schema")
+}
+
+// Standard event types enum
+enum AnimalEventType {
+  PURCHASE
+  SALE
+  BIRTH
+  BREEDING
+  INJURY
+  DEATH
+  WEANING
+  CASTRATE
+  BRAND
+  VACCINATION
+  TREATMENT
+  WEIGHT
+  MOVEMENT
+  TRANSFER
+  PROCESSING
+  PROCEDURE
+  PREGNANCY_CHECK
+  CALVING
+  ILLNESS
+  OTHER
+
+  @@schema("farm_schema")
+}
+
+enum AnimalEventLinkedRecordType {
+  HEALTH
+  BREEDING
+  WEIGHT
+
+  @@schema("farm_schema")
+}
+
+// Main event model for animal events
+model AnimalEvent {
+  id          String         @id @default(cuid())
+  eventDate   DateTime
+  eventType   AnimalEventType
+  notes       String?        @db.Text
+  cost        Float?
+  revenue     Float?
+  animalId    String
+  animal      AnimalHM       @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  batchEventId String?
+  batchEvent   BatchEvent?   @relation(fields: [batchEventId], references: [id])
+  pastureId    String?
+  pasture      Pasture?      @relation(fields: [pastureId], references: [id])
+  metadata     Json?
+  recordType   AnimalEventLinkedRecordType?
+  recordId     String?
+  recordedBy   String?
+  teamId       String
+  team         Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+
+  @@index([animalId])
+  @@index([teamId])
+  @@index([eventType])
+  @@index([eventDate])
+  @@index([pastureId])
+  @@index([recordType, recordId])
+
+  healthRecord   HealthRecord?   @relation("HealthRecordEvent")
+  weightRecord   WeightRecord?   @relation("WeightRecordEvent")
+  breedingRecord BreedingRecord? @relation("BreedingRecordEvent")
+
+  @@schema("farm_schema")
+}
+
+// Support for batch operations
+model BatchEvent {
+  id          String        @id @default(cuid())
+  eventDate   DateTime
+  eventType   AnimalEventType
+  description String?
+  notes       String?       @db.Text
+  
+  // Events in this batch
+  animalEvents AnimalEvent[]
+  
+  // Location information (optional)
+  pastureId    String?
+  pasture      Pasture?     @relation(fields: [pastureId], references: [id])
+  
+  // User who recorded this batch
+  recordedBy   String?
+  
+  // For storing batch-specific data
+  metadata     Json?
+  
+  // Team ownership
+  teamId       String
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
+  
+  @@index([teamId])
+  @@index([eventType])
+  @@index([eventDate])
+  @@index([pastureId])
+
+  @@schema("farm_schema")
+}
+
+model BalanceSheetEntry {
+  id          String   @id @default(cuid())
+  teamId      String
+  type        String   // 'ASSET', 'LIABILITY', 'EQUITY'
+  name        String
+  value       Float
+  description String?
+  date        DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
+
+  @@schema("farm_schema")
+}
+
+model AssetValuation {
+  id          String   @id @default(cuid())
+  teamId      String
+  assetType   String   // e.g., 'Cattle', 'Equipment'
+  value       Float
+  source      String?  // e.g., 'USDA', 'Manual'
+  date        DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
+
+  @@schema("farm_schema")
+}
