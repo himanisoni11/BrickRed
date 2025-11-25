@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import { Formik, Form, FormikHelpers } from 'formik';
-import * as Yup from 'yup';
-import ModalRightScreen from 'components/shared/ModalRightScreen';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
 import { Animal } from '@saas-monorepo/core';
 import BasicInfoSection from './formSections/BasicInfoSection';
 import RelationshipsSection from './formSections/RelationshipsSection';
@@ -11,6 +8,8 @@ import WeightRecordsSection from './formSections/WeightRecordsSection';
 
 // Import the AnimalFormValues and validation schema
 import { AnimalFormValues, animalValidationSchema } from '../../types/animalTypes';
+import ModalRightScreenWithContext from '../shared/ModalRightScreen';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface AnimalFormModalProps {
   isOpen: boolean;
@@ -70,17 +69,17 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
   const potentialParents = animals.filter(animal => !editId || animal.id !== editId);
 
   return (
-    <ModalRightScreen isOpen={isOpen} onClose={onClose} width="md:w-2/5 w-full">
-      <ModalRightScreen.Header>
-        <ModalRightScreen.Title>
+    <ModalRightScreenWithContext isOpen={isOpen} onClose={onClose} width="md:w-2/5 w-full">
+      <ModalRightScreenWithContext.Header>
+        <ModalRightScreenWithContext.Title>
           {editId ? 'Edit Animal' : 'Add New Animal'}
-        </ModalRightScreen.Title>
-        <ModalRightScreen.Subtitle>
+        </ModalRightScreenWithContext.Title>
+        <ModalRightScreenWithContext.Subtitle>
           {editId ? 'Update the details below' : 'Fill in the details below'}
-        </ModalRightScreen.Subtitle>
-      </ModalRightScreen.Header>
+        </ModalRightScreenWithContext.Subtitle>
+      </ModalRightScreenWithContext.Header>
       
-      <ModalRightScreen.Content>
+      <ModalRightScreenWithContext.Content>
         <Formik
           initialValues={initialValues}
           validationSchema={animalValidationSchema}
@@ -185,7 +184,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                 )}
               </div>
               
-              <ModalRightScreen.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-4 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
+              <ModalRightScreenWithContext.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-4 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
                 <ButtonFromTheme
                   type="button"
                   outline
@@ -203,12 +202,12 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                 >
                   {editId ? 'Update Animal' : 'Add Animal'}
                 </ButtonFromTheme>
-              </ModalRightScreen.Footer>
+              </ModalRightScreenWithContext.Footer>
             </Form>
           )}
         </Formik>
-      </ModalRightScreen.Content>
-    </ModalRightScreen>
+      </ModalRightScreenWithContext.Content>
+    </ModalRightScreenWithContext>
   );
 };
 

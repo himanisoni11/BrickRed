@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { signOut } from 'next-auth/react';
 
 import fetcher from '@/lib/fetcher';
-import { Session } from '@prisma/client';
+import { Session } from '@saas-monorepo/core';
 import { WithLoadingAndError } from '@/components/shared';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import { Table } from '@/components/shared/table/Table';

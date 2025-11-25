@@ -1,18 +1,18 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { withApiKeyAuth } from '../auth/externalApiGaurd';
-import { ensureTenantTypes } from '../../../dynamicSeeding/modules/tenantType';
-import { createTeam, createAdminRole } from '../../../dynamicSeeding/modules/team';
-import { createAdminUser } from '../../../dynamicSeeding/modules/users';
-import { createLocations } from '../../../dynamicSeeding/modules/locations';
-import { createZonesAndDevices } from '../../../dynamicSeeding/modules/devices';
-import { createPPEItems, associatePPEItemsWithTeam } from '../../../dynamicSeeding/modules/ppeItems';
-import { createLivestockItems, associateLivestockWithTeam, createAnimalCounts } from '../../../dynamicSeeding/modules/livestock';
-import { createFilterDevices } from '../../../dynamicSeeding/modules/filters';
-import { generateComplianceData } from '../../../dynamicSeeding/modules/complianceData';
-import { generateLivestockDetectionData } from '../../../dynamicSeeding/modules/livestockDetections';
-import { seedHerdManagementData } from '../../../dynamicSeeding/modules/herdManagement';
-import { seedLicenseData } from '../../../dynamicSeeding/modules/licenses';
-import { prisma } from '../../../dynamicSeeding/utils/helpers';
+import { ensureTenantTypes } from '../../../../dynamicSeeding/modules/tenantType';
+import { createTeam, createAdminRole } from '../../../../dynamicSeeding/modules/team';
+import { createAdminUser } from '../../../../dynamicSeeding/modules/users';
+import { createLocations } from '../../../../dynamicSeeding/modules/locations';
+import { createZonesAndDevices } from '../../../../dynamicSeeding/modules/devices';
+import { createPPEItems, associatePPEItemsWithTeam } from '../../../../dynamicSeeding/modules/ppeItems';
+import { createLivestockItems, associateLivestockWithTeam, createAnimalCounts } from '../../../../dynamicSeeding/modules/livestock';
+import { createFilterDevices } from '../../../../dynamicSeeding/modules/filters';
+import { generateComplianceData } from '../../../../dynamicSeeding/modules/complianceData';
+import { generateLivestockDetectionData } from '../../../../dynamicSeeding/modules/livestockDetections';
+import { seedHerdManagementData } from '../../../../dynamicSeeding/modules/herdManagement';
+import { seedLicenseData } from '../../../../dynamicSeeding/modules/licenses';
+import { prisma } from '../../../../dynamicSeeding/utils/helpers';
 
 interface SeedingConfig {
   TENANT_TYPE: 'PPE' | 'Farm';
@@ -255,7 +255,7 @@ async function findExistingTeam(companyName: string, tenantType: 'PPE' | 'Farm')
  * Add admin user if different from existing ones
  */
 async function addAdminUserIfDifferent(team: any, teamRoleId: string, config: SeedingConfig) {
-  const { createEmail, hashPassword } = await import('../../../dynamicSeeding/utils/helpers');
+  const { createEmail, hashPassword } = await import('../../../../dynamicSeeding/utils/helpers');
   const adminConfig = config.ADMIN_USER || {
     firstName: 'Admin',
     lastName: 'User',
@@ -330,7 +330,7 @@ async function addAdminUserIfDifferent(team: any, teamRoleId: string, config: Se
  */
 async function overrideGlobalConfig(config: SeedingConfig) {
   // Import all config modules
-  const configModule = await import('../../../dynamicSeeding/config');
+  const configModule = await import('../../../../dynamicSeeding/config');
   
   // Override DATA_VOLUME completely if provided
   if (config.DATA_VOLUME) {
@@ -379,8 +379,8 @@ async function overrideGlobalConfig(config: SeedingConfig) {
 
 // This function creates the team with your config
 async function createTeamWithConfig(config: SeedingConfig) {
-  const { createSlug, createDomain } = await import('../../../dynamicSeeding/utils/helpers');
-  const { getTenantType } = await import('../../../dynamicSeeding/modules/tenantType');
+  const { createSlug, createDomain } = await import('../../../../dynamicSeeding/utils/helpers');
+  const { getTenantType } = await import('../../../../dynamicSeeding/modules/tenantType');
   
   console.log(`Creating ${config.TENANT_TYPE} team...`);
   
@@ -414,7 +414,7 @@ async function createTeamWithConfig(config: SeedingConfig) {
 
 // This function creates the admin user with your config
 async function createAdminUserWithConfig(teamId: string, teamDomain: string, teamRoleId: string, config: SeedingConfig) {
-  const { hashPassword, createEmail } = await import('../../../dynamicSeeding/utils/helpers');
+  const { hashPassword, createEmail } = await import('../../../../dynamicSeeding/utils/helpers');
   
   console.log(`Creating admin user for team ${teamId}...`);
 

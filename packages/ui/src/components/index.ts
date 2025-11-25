@@ -37,3 +37,9 @@ export { default as VoiceInput } from './VoiceInput';
 export { default as VoiceTextArea } from './VoiceTextArea';
 export { default as WithLoadingAndError } from './WithLoadingAndError';
 export { default as ZoneGridPagination } from './ZoneGridPagination';
+
+// Shell components
+export * from './shell';
+
+// Table components
+export * from './table';

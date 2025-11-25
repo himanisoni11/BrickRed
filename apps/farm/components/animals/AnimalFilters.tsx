@@ -1,6 +1,6 @@
 import React from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface AnimalFiltersProps {
   searchTerm: string;

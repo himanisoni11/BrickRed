@@ -2,8 +2,45 @@ import React, { useState, useRef, useEffect } from 'react';
 import Calendar from '@/components/shared/calendar';
 import { XMarkIcon, CalendarIcon, MapPinIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
+import { DateRange } from '@saas-monorepo/core';
 
-const AlertsFilters = ({
+interface Location {
+  id: string;
+  name: string;
+  zones: Array<{
+    id: string;
+    name: string;
+  }>;
+}
+
+interface Status {
+  id: string;
+  name: string;
+}
+
+interface AlertsFiltersProps {
+  startDate: Date | null;
+  endDate: Date | null;
+  selectedLocation: string | null;
+  selectedZone: string | null;
+  selectedStatus: string | null;
+  selectedSeverity: string | null;
+  activeTab: string | null;
+  locations: Location[];
+  sortedStatuses: Status[];
+  severities: string[];
+  primaryColor: string;
+  onStartDateChange: (date: Date | null) => void;
+  onEndDateChange: (date: Date | null) => void;
+  onLocationChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onZoneChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onStatusChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onSeverityChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onResetFilters: () => void;
+  formatDateForDisplay: (date: Date) => string;
+}
+
+const AlertsFilters: React.FC<AlertsFiltersProps> = ({
   startDate,
   endDate,
   selectedLocation,
@@ -32,14 +69,14 @@ const AlertsFilters = ({
   };
 
   // Handle date range changes - always use range mode
-  const handleDateRangeChange = (dateRange) => {
+  const handleDateRangeChange = (dateRange : DateRange) => {
     onStartDateChange(dateRange.startDate);
     onEndDateChange(dateRange.endDate);
     setOpenDropdown(null);
   };
 
   // Format date range for display
-  const formatDateRangeForDisplay = (dateRange) => {
+  const formatDateRangeForDisplay = (dateRange: any) => {
     if (!dateRange || !dateRange.startDate || !dateRange.endDate) return 'Select date range';
     return `${formatDateForDisplay(dateRange.startDate)} - ${formatDateForDisplay(dateRange.endDate)}`;
   };

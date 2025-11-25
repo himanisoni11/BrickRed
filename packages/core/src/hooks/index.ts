@@ -14,6 +14,7 @@ export * from './useTeams';
 export * from './useTeamInvitation';
 export * from './useTeamMemberActions';
 export * from './useTeamPPEItems';
+export * from './useTeamStatus';
 
 // Invitation hooks
 export * from './useInvitation';
@@ -25,11 +26,11 @@ export * from './useWebhooks';
 export * from './useAPIKeys';
 
 // Theme hooks
-export * from './useColors';
+export { default as useColors } from './useColors';
 export * from './useOrgTheme';
 export * from './useLogoFromTheme';
 export * from './useTheme';
-export type { ThemesProps } from './useTheme';
+export { default as useTheme } from './useTheme';
 
 // Utility hooks
 export * from './useAlerts';
@@ -50,6 +51,7 @@ export * from './useVendors';
 export * from './useZoneDevice';
 export * from './useZoneDevicesWithCompliance';
 export * from './useZones';
+export * from './useDownloadCSV';
 
 // Export only specific items from hooks with duplicate exports
 export { useComplianceData } from './useComplianceData';

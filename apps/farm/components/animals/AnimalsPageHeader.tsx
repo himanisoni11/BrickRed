@@ -1,7 +1,7 @@
 import React from 'react';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import SecondaryButtonFromTheme from 'components/shared/SecondaryButtonFromTheme';
-import PageHeader from 'components/shared/PageHeader';
+import PageHeader from '../shared/PageHeader';
+import SecondaryButtonFromTheme from '../shared/SecondaryButtonFromTheme';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface AnimalsPageHeaderProps {
   teamSlug: string;

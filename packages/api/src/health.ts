@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 
-import packageInfo from '../../package.json';
+import packageInfo from '../../../package.json';
 
 export default async function handler(
   req: NextApiRequest,

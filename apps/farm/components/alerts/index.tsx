@@ -534,7 +534,7 @@ export const AlertsComponent: React.FC = () => {
             sortedStatuses={sortedStatuses}
             stats={stats}
             total={total}
-            primaryColor={primaryColor}
+            primaryColor={primaryColor!}
             handleTabChange={handleTabChange}
             // Filter props
             startDate={startDate}

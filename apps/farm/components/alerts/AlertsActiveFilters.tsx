@@ -1,7 +1,37 @@
 import React from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 
-const AlertsActiveFilters = ({
+interface Location {
+  id: string;
+  name: string;
+  zones: Array<{
+    id: string;
+    name: string;
+  }>;
+}
+
+interface Status {
+  id: string;
+  name: string;
+}
+
+interface AlertsActiveFiltersProps {
+  startDate: Date | null;
+  endDate: Date | null;
+  selectedLocation: string | null;
+  selectedZone: string | null;
+  selectedStatus: string | null;
+  selectedSeverity: string | null;
+  activeTab: string | null;
+  locations: Location[];
+  statuses: Status[];
+  formatDateForDisplay: (date: Date) => string;
+  getSeverityColor: (severity: string) => string;
+  removeFilter: (filterName: string) => void;
+  resetFilters: () => void;
+}
+
+const AlertsActiveFilters: React.FC<AlertsActiveFiltersProps> = ({
   startDate,
   endDate,
   selectedLocation,
@@ -26,7 +56,7 @@ const AlertsActiveFilters = ({
             ? `${formatDateForDisplay(startDate)} - ${formatDateForDisplay(endDate)}`
             : startDate
             ? `From: ${formatDateForDisplay(startDate)}`
-            : `To: ${formatDateForDisplay(endDate)}`
+            : `To: ${formatDateForDisplay(endDate!)}`
           }
           <button 
             type="button" 

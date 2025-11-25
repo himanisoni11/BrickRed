@@ -16,4 +16,3 @@ export interface ComplianceCard {
   showTotal?: boolean;
   trend: string;
 }
-

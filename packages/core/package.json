@@ -13,6 +13,8 @@
         "type-check": "tsc --noEmit"
     },
     "dependencies": {
+        "@saas-monorepo/database": "workspace:*",
+        "@prisma/client": "^7.0.0",
         "swr": "^2.2.5",
         "zod": "^3.23.8",
         "date-fns-tz": "^3.2.0"

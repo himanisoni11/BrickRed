@@ -6,7 +6,7 @@ import { Input } from 'react-daisyui';
 import type { ApiResponse } from '@saas-monorepo/core';
 import { Card } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
-import type { User } from '@prisma/client';
+import type { User } from '@saas-monorepo/core';
 import { updateAccountSchema } from '@/lib/zod';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 

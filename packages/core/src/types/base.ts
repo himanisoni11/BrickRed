@@ -80,3 +80,9 @@ export interface DateRange {
   startDate: Date;
   endDate: Date;
 }
+
+export interface ThemesProps {
+  id: string;
+  name: string;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+}

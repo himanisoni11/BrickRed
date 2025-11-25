@@ -1,5 +1,4 @@
-import Alert from './Alert';
-import Loading from './Loading';
+import { Alert, Loading } from './';
 
 interface WithLoadingAndErrorProps {
     isLoading: boolean;

@@ -3,8 +3,11 @@
 // Export all TypeScript types
 export * from './types';
 
-// Export all React hooks
+// Export hooks
 export * from './hooks';
 
 // Export utility functions
 export * from './lib';
+
+// Export utils
+export * from './utils';

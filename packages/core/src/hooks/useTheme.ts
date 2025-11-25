@@ -5,12 +5,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useTranslation } from 'next-i18next';
 import { useTheme as useNextTheme } from 'next-themes';
-
-export interface ThemesProps {
-  id: string;
-  name: string;
-  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-}
+import { ThemesProps } from '../types';
 
 const useTheme = () => {
   const { theme, setTheme } = useNextTheme();

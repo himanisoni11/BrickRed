@@ -71,3 +71,5 @@ export * from './base';
 
 // Compliance Types
 export * from './compliance';
+
+export * from './menu'

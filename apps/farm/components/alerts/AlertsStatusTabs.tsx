@@ -2,14 +2,59 @@ import React from 'react';
 import classNames from 'classnames';
 import AlertsFilters from './AlertsFilters';
 
-const AlertsStatusTabs = ({
+interface Location {
+  id: string;
+  name: string;
+  zones: Array<{
+    id: string;
+    name: string;
+  }>;
+}
+
+interface Status {
+  id: string;
+  name: string;
+  color?: string;
+}
+
+interface Stats {
+  _totalAlerts?: number;
+  _statusCounts?: Record<string, number>;
+  [key: string]: any;
+}
+
+interface AlertsStatusTabsProps {
+  activeTab: string;
+  sortedStatuses: Status[];
+  stats: Stats;
+  total: number;
+  primaryColor: string;
+  handleTabChange: (tabId: string) => void;
+  startDate: Date | null;
+  endDate: Date | null;
+  selectedLocation: string | null;
+  selectedZone: string | null;
+  selectedStatus: string | null;
+  selectedSeverity: string | null;
+  locations: Location[];
+  severities: string[];
+  onStartDateChange: (date: Date | null) => void;
+  onEndDateChange: (date: Date | null) => void;
+  onLocationChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onZoneChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onStatusChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onSeverityChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onResetFilters: () => void;
+  formatDateForDisplay: (date: Date) => string;
+}
+
+const AlertsStatusTabs: React.FC<AlertsStatusTabsProps> = ({
   activeTab,
   sortedStatuses,
   stats,
   total,
   primaryColor,
   handleTabChange,
-  // Filter props
   startDate,
   endDate,
   selectedLocation,

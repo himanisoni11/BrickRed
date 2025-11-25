@@ -1,6 +1,6 @@
 import { Input, InputProps } from 'react-daisyui';
 
-import { CopyToClipboardButton } from '.';
+import { CopyToClipboardButton } from './';
 
 interface InputWithCopyButtonProps extends InputProps {
   label: string;

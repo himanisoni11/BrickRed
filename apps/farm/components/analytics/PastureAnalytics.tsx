@@ -1,5 +1,5 @@
+import { useAnalytics } from "@/hooks/herdManagement/useAnalytics";
 import React from "react";
-import { useAnalytics } from "@saas-monorepo/core";
 
 interface PastureAnalyticsProps {
   teamSlug: string;

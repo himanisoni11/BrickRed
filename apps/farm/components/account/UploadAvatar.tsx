@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowUpCircleIcon } from '@heroicons/react/24/outline';
 
 import type { ApiResponse } from '@saas-monorepo/core';
-import type { User } from '@prisma/client';
+import type { User } from '@saas-monorepo/core';
 import { Card } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
@@ -34,7 +34,7 @@ const UploadAvatar = ({ user }: { user: Partial<User> }) => {
     }
   };
 
-  const onChangePicture = useCallback((e) => {
+  const onChangePicture = useCallback((e: any) => {
     const file = e.target.files[0];
 
     if (file) {

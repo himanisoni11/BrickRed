@@ -1,23 +1,35 @@
 import React, { useState, useEffect } from 'react';
-import ModalRightScreen from 'components/shared/ModalRightScreen';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import { Animal } from '@saas-monorepo/core';
+import { AnimalHM, AnimalClassification } from '@saas-monorepo/core';
 import { MagnifyingGlassIcon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { CheckIcon } from '@heroicons/react/24/solid';
+import ModalRightScreenWithContext from '../shared/ModalRightScreen';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
+
+// Extend AnimalHM with populated relations for this modal
+interface AnimalWithRelations extends AnimalHM {
+  herd?: {
+    id: string;
+    name: string;
+  };
+  breed?: {
+    id: string;
+    name: string;
+  };
+}
 
 interface AnimalAssignModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAssign: (animalIds: string[]) => Promise<void>;
-  animals: Animal[];
-  targetClassification: 'CALF' | 'STOCKER';
+  animals: AnimalWithRelations[];
+  targetClassification: AnimalClassification;
   isLoading?: boolean;
 }
 
 interface HerdGroup {
   id: string | null;
   name: string;
-  animals: Animal[];
+  animals: AnimalWithRelations[];
 }
 
 const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
@@ -89,7 +101,7 @@ const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
     setSelectedAnimalIds(newSelected);
   };
 
-  const handleHerdToggle = (herdAnimals: Animal[]) => {
+  const handleHerdToggle = (herdAnimals: AnimalHM[]) => {
     const herdAnimalIds = herdAnimals.map(a => a.id);
     const allSelected = herdAnimalIds.every(id => selectedAnimalIds.has(id));
     
@@ -128,7 +140,7 @@ const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
     }
   };
 
-  const getHerdSelectionState = (herdAnimals: Animal[]) => {
+  const getHerdSelectionState = (herdAnimals: AnimalHM[]) => {
     const herdAnimalIds = herdAnimals.map(a => a.id);
     const selectedCount = herdAnimalIds.filter(id => selectedAnimalIds.has(id)).length;
     
@@ -137,8 +149,8 @@ const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
     return 'partial';
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
+  const formatDate = (date: Date | string) => {
+    return new Date(date).toLocaleDateString();
   };
 
   const selectAllAnimals = () => {
@@ -151,17 +163,17 @@ const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
   };
 
   return (
-    <ModalRightScreen isOpen={isOpen} onClose={onClose} width="md:w-2/5 w-full">
-      <ModalRightScreen.Header>
-        <ModalRightScreen.Title>
+    <ModalRightScreenWithContext isOpen={isOpen} onClose={onClose} width="md:w-2/5 w-full">
+      <ModalRightScreenWithContext.Header>
+        <ModalRightScreenWithContext.Title>
           Assign Animals to {targetClassification === 'CALF' ? 'Calves' : 'Stockers'}
-        </ModalRightScreen.Title>
-        <ModalRightScreen.Subtitle>
+        </ModalRightScreenWithContext.Title>
+        <ModalRightScreenWithContext.Subtitle>
           Select animals to reclassify as {targetClassification.toLowerCase()}s. Only active animals with different classifications are shown.
-        </ModalRightScreen.Subtitle>
-      </ModalRightScreen.Header>
+        </ModalRightScreenWithContext.Subtitle>
+      </ModalRightScreenWithContext.Header>
       
-      <ModalRightScreen.Content>
+      <ModalRightScreenWithContext.Content>
         <div className="flex flex-col h-full">
           {/* Search Bar */}
           <div className="mb-4">
@@ -306,9 +318,9 @@ const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
             )}
           </div>
         </div>
-      </ModalRightScreen.Content>
+      </ModalRightScreenWithContext.Content>
 
-      <ModalRightScreen.Footer className="border-t pt-4 border-borderColor fixed bottom-4 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
+      <ModalRightScreenWithContext.Footer className="border-t pt-4 border-borderColor fixed bottom-4 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
         <ButtonFromTheme
           type="button"
           outline
@@ -328,8 +340,8 @@ const AnimalAssignModal: React.FC<AnimalAssignModalProps> = ({
         >
           Assign {selectedAnimalIds.size} Animal{selectedAnimalIds.size !== 1 ? 's' : ''}
         </ButtonFromTheme>
-      </ModalRightScreen.Footer>
-    </ModalRightScreen>
+      </ModalRightScreenWithContext.Footer>
+    </ModalRightScreenWithContext>
   );
 };
 

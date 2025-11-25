@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { withApiKeyAuth } from '../auth/externalApiGaurd';
-import { prisma } from '../../../dynamicSeeding/utils/helpers';
+import { prisma } from '../../../../dynamicSeeding/utils/helpers';
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'DELETE') {

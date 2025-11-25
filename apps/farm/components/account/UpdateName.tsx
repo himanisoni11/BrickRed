@@ -6,7 +6,7 @@ import { Input } from 'react-daisyui';
 import type { ApiResponse } from '@saas-monorepo/core';
 import { Card } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
-import { User } from '@prisma/client';
+import { User } from '@saas-monorepo/core';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { updateAccountSchema } from '@/lib/zod';
