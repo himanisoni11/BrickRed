@@ -2,7 +2,7 @@ import { PlusIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-daisyui';
 import { useRouter } from 'next/router';
-import useColors from '@saas-monorepo/core';
+import { useColors } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
 
 const AddNewLocationButton = () => {

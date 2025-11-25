@@ -5,10 +5,10 @@ import React from 'react';
 import Header from './Header';
 import Drawer from './Drawer';
 import { useRouter } from 'next/router';
-import useOrgTheme from '@saas-monorepo/core';
+import { useOrgTheme } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
 
-export default function AppShell({ children }) {
+export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { status } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(true);

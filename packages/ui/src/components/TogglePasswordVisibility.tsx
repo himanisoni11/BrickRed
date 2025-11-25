@@ -3,6 +3,9 @@ import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 const TogglePasswordVisibility = ({
   isPasswordVisible,
   handlePasswordVisibility,
+}: {
+  isPasswordVisible: boolean;
+  handlePasswordVisibility: () => void;
 }) => {
   return (
     <button

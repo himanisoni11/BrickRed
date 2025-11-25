@@ -3,7 +3,7 @@ import DrawerMenuList from '../DrawerMenuList';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import Navigation from './Navigation';
 import { useTranslation } from 'next-i18next';
-import useDrawerMenuItems from '@saas-monorepo/core';
+import { useDrawerMenuItems } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
 
 interface DrawerProps {
@@ -25,7 +25,7 @@ function useIsMobile() {
 
 const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
   const { t } = useTranslation('common');
-  
+
   // Lift the data fetching to this component that doesn't unmount
   const { data, loading, error } = useDrawerMenuItems();
   const isMobile = useIsMobile();
@@ -55,10 +55,10 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
               {/* Mobile drawer */}
               <div className="flex grow flex-col h-full bg-backgroundColor">
                 <div className="flex-1 overflow-y-auto px-6 pt-4">
-                  <DrawerMenuList 
-                    onClose={() => setSidebarOpen(false)} 
-                    isOpen={sidebarOpen} 
-                    menuData={data} 
+                  <DrawerMenuList
+                    onClose={() => setSidebarOpen(false)}
+                    isOpen={sidebarOpen}
+                    menuData={data}
                     menuLoading={loading}
                     menuError={error}
                   />
@@ -74,7 +74,7 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
 
       {/* Desktop sidebar: only render on desktop */}
       {!isMobile && (
-        <div 
+        <div
           className="mt-20 z-0 pt-4 bg-white dark:bg-backgroundColor shadow-[2px_0px_36px_rgba(0,0,0,0.16)] fixed inset-y-0 flex-col transition-all duration-300 ease-in-out overflow-hidden flex"
           style={{ width: sidebarOpen ? '300px' : '94px' }}
         >
@@ -82,9 +82,9 @@ const Drawer = ({ sidebarOpen = true, setSidebarOpen }: DrawerProps) => {
             <div
               className={`flex-1 transition-all duration-300 ${sidebarOpen ? 'overflow-y-auto px-6' : 'overflow-y-auto no-scrollbar px-2'}`}
             >
-              <DrawerMenuList 
-                onClose={() => setSidebarOpen(false)} 
-                isOpen={sidebarOpen} 
+              <DrawerMenuList
+                onClose={() => setSidebarOpen(false)}
+                isOpen={sidebarOpen}
                 isCollapsed={!sidebarOpen}
                 menuData={data}
                 menuLoading={loading}

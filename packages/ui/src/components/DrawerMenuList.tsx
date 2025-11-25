@@ -19,8 +19,8 @@ import { MdOutlineMap } from "react-icons/md";
 import { TbReportAnalytics } from "react-icons/tb";
 import { PiCow } from "react-icons/pi";
 import { HiOutlineUserAdd } from "react-icons/hi";
-import { 
-  IconComponent, 
+import {
+  IconComponent,
   DrawerMenuDataAPI,
   MenuSectionUI,
   MenuItemUI,
@@ -47,9 +47,9 @@ interface DrawerMenuListProps {
   menuError?: string | null;
 }
 
-const DrawerMenuList: React.FC<DrawerMenuListProps> = ({ 
-  onClose, 
-  isOpen, 
+const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
+  onClose,
+  isOpen,
   isCollapsed = false,
   menuData,
   menuLoading = false,
@@ -63,10 +63,10 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
   const [isMobile, setIsMobile] = useState(false);
 
   // Only fetch data if not provided via props
-  const { 
-    data: fetchedData, 
-    loading: fetchedLoading, 
-    error: fetchedError 
+  const {
+    data: fetchedData,
+    loading: fetchedLoading,
+    error: fetchedError
   } = !menuData ? useDrawerMenuItems() : { data: DEFAULT_MENU_DATA, loading: false, error: null };
 
   // Use props data if provided, otherwise use fetched data
@@ -79,10 +79,10 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024);
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    
+
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
@@ -118,23 +118,23 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
 
   // Helper function to get icon component from string - memoize the function
   const getIconComponent = useCallback((iconName: string): IconComponent => {
-    return iconMap[iconName] || GrHomeRounded;
+    return iconMap[iconName as keyof typeof iconMap] || GrHomeRounded;
   }, [iconMap]);
 
   // Convert API menu data to UI menu data with proper icon components
   const menuDataValues = useMemo(() => {
     // Transform API menu items to UI menu items with proper icon components
-    const transformedMenus: MenuSectionUI[] = data.menus.map(section => ({
+    const transformedMenus: MenuSectionUI[] = data.menus.map((section: MenuSectionUI) => ({
       id: section.id,
       name: section.name,
-      items: section.items.map(item => ({
+      items: section.items.map((item: MenuItemUI) => ({
         id: item.id,
         name: item.name,
         href: item.href,
-        icon: getIconComponent(item.icon)
+        icon: getIconComponent(item.icon.toString())
       }))
     }));
-    
+
     return {
       menus: transformedMenus,
       secondaryColor: data.theme?.secondaryColor || '#BA2025'
@@ -161,7 +161,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
   useEffect(() => {
     // Skip if we have no menus
     if (menuDataValues.menus.length === 0) return;
-    
+
     const newExpandedState: Record<number, boolean> = {};
 
     menuDataValues.menus.forEach((menu) => {
@@ -208,23 +208,22 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
   // If collapsed, render icon-only view
   if (isCollapsed) {
     const allItems = menuDataValues.menus.flatMap(menu => menu.items);
-    
+
     return (
       <div className="w-full overflow-hidden flex flex-col">
         <ul className={`w-full rounded flex-grow ${MENU_SPACING.betweenItems}`}>
           {allItems.map((item, index) => {
             const isActive = isItemActive(item);
             const IconComponent = item.icon;
-            
+
             return (
               <li key={`collapsed-${index}`} className="w-full flex justify-center">
                 <Link href={item.href || '#'} title={item.name} className="w-full flex justify-center">
                   <div
-                    className={`flex justify-center items-center rounded-full transition-colors duration-200 font-normal ${
-                      isActive
-                        ? 'bg-gray-100 dark:bg-hoverColor'
-                        : 'text-textColor dark:text-textColor hover:bg-hoverColor dark:hover:bg-hoverColor'
-                    }`}
+                    className={`flex justify-center items-center rounded-full transition-colors duration-200 font-normal ${isActive
+                      ? 'bg-gray-100 dark:bg-hoverColor'
+                      : 'text-textColor dark:text-textColor hover:bg-hoverColor dark:hover:bg-hoverColor'
+                      }`}
                     style={{
                       color: isActive ? menuDataValues.secondaryColor : undefined,
                       width: '36px',
@@ -320,7 +319,7 @@ const DrawerMenuList: React.FC<DrawerMenuListProps> = ({
                                 e.currentTarget.style.borderColor = isActive ? menuDataValues.secondaryColor : 'transparent';
                               }}
                             >
-                              <IconComponent className="w-5 h-5 flex-shrink-0" /> 
+                              <IconComponent className="w-5 h-5 flex-shrink-0" />
                               <span className="truncate">{item.name}</span>
                             </div>
                           </Link>

@@ -1,5 +1,4 @@
-import useOrgTheme from '@saas-monorepo/core';
-import useColors from '@saas-monorepo/core';
+import { useOrgTheme, useColors } from '@saas-monorepo/core';
 import { useRouter } from 'next/router';
 import { ShimmerButton } from 'react-shimmer-effects';
 import React, { useMemo } from 'react';
@@ -80,7 +79,7 @@ const SecondaryButtonFromTheme: React.FC<SecondaryButtonFromThemeProps> = ({
     backgroundColor: 'transparent',
     borderColor: baseBtnColor,
     color: baseBtnColor,
-};
+  };
 
   // Hover: background is lighter than border/text color
   const hoverBgColor = isDark
