@@ -1,7 +1,7 @@
 import fetcher from '../lib/fetcher';
 import type { TeamMember, User } from '@saas-monorepo/database';
 import useSWR, { mutate } from 'swr';
-import type { ApiResponse } from '../types';
+import { ApiResponse } from '../types/base';
 
 export type TeamMemberWithUser = TeamMember & { user: User };
 

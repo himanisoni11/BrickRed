@@ -1,6 +1,5 @@
-import { Prisma } from '@saas-monorepo/database';
-
-
+import type { Team } from './common/Team';
+import type { TenantType } from './common/TenantType';
 
 type ApiError = {
   code: number;
@@ -18,14 +17,12 @@ export type ApiResponse<T = unknown> =
       error: ApiError;
     };
 
-export type TeamWithMemberCount = Prisma.TeamGetPayload<{
-  include: {
-    TenantType: true;
-    _count: {
-      select: { members: true };
-    };
+export type TeamWithMemberCount = Team & {
+  TenantType?: TenantType | null;
+  _count?: {
+    members: number;
   };
-}>;
+};
 
 export type WebhookFormSchema = {
   name: string;
@@ -77,4 +74,9 @@ export interface TeamFeature {
   payments: boolean;
   deleteTeam: boolean;
   licenses: boolean;
+}
+
+export interface DateRange {
+  startDate: Date;
+  endDate: Date;
 }

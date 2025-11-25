@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 type RoleType = (typeof Role)[keyof typeof Role];
 export type Action = 'create' | 'update' | 'read' | 'delete' | 'leave';
-export type Resource =
+export type PermissionResource =
   | 'team'
   | 'team_member'
   | 'team_invitation'
@@ -22,7 +22,7 @@ type RolePermissions = {
 };
 
 export type Permission = {
-  resource: Resource;
+  resource: PermissionResource;
   actions: Action[] | '*';
 };
 
@@ -89,7 +89,7 @@ export const getPermissions = async (teamRoleId) => {
     if (hasAction(permission.action, ActionEnumFlags.LEAVE))
       actions.push('leave');
     return {
-      resource: permission.resource.toLowerCase() as Resource,
+      resource: permission.resource.toLowerCase() as PermissionResource,
       actions: actions.length === 5 ? '*' : actions,
     };
   });

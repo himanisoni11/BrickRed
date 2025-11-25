@@ -1,7 +1,6 @@
-
 import useSWR from 'swr';
 import fetcher from '../lib/fetcher';
-import { ComplianceData, DateRange, ComplianceCountResponse } from '../types';
+import type { ComplianceData, DateRange, ComplianceCountResponse } from '../types';
 
 /**
  * Hook to fetch compliance data for a team

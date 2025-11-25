@@ -1,10 +1,8 @@
-import { useState, useEffect } from 'react';
-import { License, PrismaClient } from '@saas-monorepo/database';
+import { License } from '@saas-monorepo/database';
 import useSWR, { mutate } from 'swr';
 import { ApiResponse } from '../types';
 import fetcher from '../lib/fetcher';
 
-const prisma = new PrismaClient();
 
 export const useLicense = (teamSlug: string) => {
   const url = `/api/teams/${teamSlug}/licenses`;
@@ -20,20 +18,4 @@ export const useLicense = (teamSlug: string) => {
     isError: error,
     mutateLicense,
   };
-};
-
-export const removeLicense = async (
-  userId: string,
-  purchasedLicenseId: string
-) => {
-  try {
-    await prisma.userLicense.deleteMany({
-      where: {
-        userId,
-        purchasedLicenseId,
-      },
-    });
-  } catch (err) {
-    throw new Error(`Failed to remove license: ${(err as Error).message}`);
-  }
 };

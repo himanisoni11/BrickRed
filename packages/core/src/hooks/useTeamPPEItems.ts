@@ -1,21 +1,7 @@
 import useSWR from 'swr';
 import fetcher from '../lib/fetcher';
+import { TeamPPEItem } from '../types';
 
-export interface PPEItem {
-  id: string;
-  name: string;
-  description?: string;
-}
-
-export interface TeamPPEItem {
-  id: string;
-  teamId: string;
-  ppeItemId: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
-  ppeItem: PPEItem;
-}
 
 interface TeamPPEItemsResponse {
   success: boolean;

@@ -2,7 +2,7 @@ import fetcher from '../lib/fetcher';
 import type { Team } from '@saas-monorepo/database';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
-import type { ApiResponse } from '../types';
+import { ApiResponse } from '../types/base';
 
 const useTeam = (slug?: string) => {
   const { query, isReady } = useRouter();

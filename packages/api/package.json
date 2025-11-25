@@ -1,0 +1,27 @@
+{
+  "name": "@saas-monorepo/api",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "type-check": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@saas-monorepo/database": "workspace:*",
+    "zod": "^3.23.8",
+    "date-fns": "^2.30.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "tsup": "^8.0.0",
+    "@types/node": "^22.10.1",
+    "eslint": "^9.16.0",
+    "@types/zod": "^3.23.0"
+  }
+}

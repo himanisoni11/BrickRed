@@ -1,37 +1,39 @@
 {
-    "name": "@saas-monorepo/ui",
-    "version": "1.0.0",
-    "main": "./dist/index.js",
-    "types": "./dist/index.d.ts",
-    "exports": {
-        ".": "./dist/index.js",
-        "./components": "./dist/components/index.js",
-        "./styles": "./dist/styles/index.js"
-    },
-    "scripts": {
-        "build": "tsup",
-        "dev": "tsup --watch",
-        "lint": "eslint \"src/**/*.{ts,tsx}\"",
-        "type-check": "tsc --noEmit"
-    },
-    "dependencies": {
-        "react": "^18.3.1",
-        "react-dom": "^18.3.1",
-        "classnames": "^2.5.1",
-        "@heroicons/react": "^2.2.0",
-        "react-icons": "^5.4.0",
-        "@saas-monorepo/core": "workspace:*",
-        "react-daisyui": "^5.0.5",
-        "next-i18next": "^15.3.1"
-    },
-    "devDependencies": {
-        "@types/react": "^18.3.12",
-        "@types/react-dom": "^18.3.1",
-        "typescript": "^5.7.2",
-        "tsup": "^8.0.0"
-    },
-    "peerDependencies": {
-        "react": "^18.3.1",
-        "react-dom": "^18.3.1"
-    }
+  "name": "@saas-monorepo/ui",
+  "version": "1.0.0",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./components": "./dist/components/index.js",
+    "./styles": "./dist/styles/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@saas-monorepo/core": "workspace:*",
+    "classnames": "^2.5.1",
+    "@heroicons/react": "^2.2.0",
+    "react-icons": "^5.4.0",
+    "react-daisyui": "^5.0.5",
+    "next-i18next": "^15.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "tsup": "^8.0.0",
+    "eslint": "^9.16.0"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
 }

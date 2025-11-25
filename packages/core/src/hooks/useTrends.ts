@@ -1,6 +1,5 @@
 import useSWR from 'swr';
 import fetcher from '../lib/fetcher';
-
 import { DateRange } from '../types';
 
 export interface TrendDataPoint {

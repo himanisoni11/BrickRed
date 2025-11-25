@@ -1,6 +1,6 @@
 export type Action = 'create' | 'update' | 'read' | 'delete' | 'leave';
 
-export type Resource =
+export type PermissionResource =
   | 'team'
   | 'team_member'
   | 'team_invitation'
@@ -14,10 +14,10 @@ export type Resource =
   | 'location'
   | 'license';
 
-export type Permission = {
-  resource: Resource;
+export interface Permission {
+  resource: PermissionResource;
   actions: Action[] | '*';
-};
+}
 
 export enum ActionEnumFlags {
   CREATE = 1, // 2^0
@@ -25,18 +25,22 @@ export enum ActionEnumFlags {
   UPDATE = 4, // 2^2
   DELETE = 8, // 2^3
   LEAVE = 16, // 2^4
-  ALL = CREATE | READ | UPDATE | DELETE | LEAVE, // All of the actions OR'd
+  ALL = CREATE | READ | UPDATE | DELETE | LEAVE,
 }
 
-// Helper Functions
-export function addAction(actions: number, action: ActionEnumFlags): number {
-  return actions | action; // Add a flag
+// Helper type guards
+export function isWildcardPermission(actions: Action[] | '*'): actions is '*' {
+  return actions === '*';
 }
 
-export function removeAction(actions: number, action: ActionEnumFlags): number {
-  return actions & ~action; // Remove a flag
-}
-
-export function hasAction(actions: number, action: ActionEnumFlags): boolean {
-  return (actions & action) !== 0; // Check a flag
+export function hasPermission(
+  permissions: Permission[],
+  resource: PermissionResource,
+  action: Action
+): boolean {
+  return permissions.some(
+    (permission) =>
+      permission.resource === resource &&
+      (permission.actions === '*' || permission.actions.includes(action))
+  );
 }

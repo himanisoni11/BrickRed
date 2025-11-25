@@ -3,7 +3,7 @@ import type { Permission } from '../types/permissions';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
-import type { ApiResponse } from '../types';
+import { ApiResponse } from '../types/base';
 
 const usePermissions = () => {
   const router = useRouter();
