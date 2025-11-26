@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import ModalRightScreen from '../shared/ModalRightScreen';
+import { ModalRightScreen } from '@saas-monorepo/ui';
 import { Zone } from '@/services/zoneService';
 import DeviceForm from '../devices/DeviceForm';
 import toast from 'react-hot-toast';
@@ -25,7 +25,10 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
   initialDevice = null,
 }) => {
   const [editingDevice, setEditingDevice] = useState<DeviceData | null>(null);
-  const { updateDevice, isLoading, getDevice } = useZoneDevice({ teamSlug, locationId });
+  const { updateDevice, isLoading, getDevice } = useZoneDevice({
+    teamSlug,
+    locationId,
+  });
   const deviceFetchedRef = useRef(false);
   const previousDeviceIdRef = useRef<string | null>(null);
 
@@ -36,21 +39,21 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
       if (!initialDevice || !isOpen) {
         return;
       }
-      
+
       // Check if we've already fetched this device or if it's a new device
       const currentDeviceId = initialDevice.id;
       if (
-        deviceFetchedRef.current && 
+        deviceFetchedRef.current &&
         previousDeviceIdRef.current === currentDeviceId
       ) {
         return; // Skip if we've already fetched this exact device
       }
-      
+
       try {
         // Update refs to prevent duplicate fetches
         deviceFetchedRef.current = true;
         previousDeviceIdRef.current = currentDeviceId;
-        
+
         // Fetch latest device data including filterDevice relation
         const deviceData = await getDevice(zone.id, initialDevice.id);
         if (deviceData) {
@@ -58,7 +61,9 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
         } else {
           // Fall back to initialDevice if fetch fails
           setEditingDevice(initialDevice);
-          console.warn('Could not fetch updated device details, using provided data');
+          console.warn(
+            'Could not fetch updated device details, using provided data'
+          );
         }
       } catch (error) {
         console.error('Error fetching device details:', error);
@@ -69,7 +74,7 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
     };
 
     fetchDeviceDetails();
-    
+
     // Reset the fetched flag when the modal closes
     return () => {
       if (!isOpen) {
@@ -107,7 +112,6 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
         },
         ppeItems: initialDevice.ppeItems ?? [],
       };
-      
 
       setEditingDevice(completeDevice);
     }
@@ -117,7 +121,7 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
     try {
       // Add logging to verify the data being sent
       console.log('Submitting device update with data:', formData);
-      
+
       // Create a minimal update payload with just the fields we want to update
       // This avoids sending unnecessary data that might cause conflicts
       const deviceData: DeviceData = {
@@ -138,13 +142,17 @@ const DeviceModal: React.FC<DeviceModalProps> = ({
         // Include required timestamp fields
         createdAt: editingDevice?.createdAt || new Date().toISOString(),
         updatedAt: editingDevice?.updatedAt || new Date().toISOString(),
-        lastPing: editingDevice?.lastPing || new Date().toISOString()
+        lastPing: editingDevice?.lastPing || new Date().toISOString(),
       };
-      
+
       // Only proceed if we have a valid editingDevice with an ID
       if (editingDevice?.id) {
         // Use the hook to update the device
-        const updatedDevice = await updateDevice(zone.id, editingDevice.id, deviceData);
+        const updatedDevice = await updateDevice(
+          zone.id,
+          editingDevice.id,
+          deviceData
+        );
 
         if (updatedDevice) {
           toast.success('Device updated successfully');

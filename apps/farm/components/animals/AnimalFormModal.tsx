@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Formik, Form, FormikHelpers } from 'formik';
-import { Animal } from '@saas-monorepo/core';
+import { AnimalHM } from '@saas-monorepo/core';
 import BasicInfoSection from './formSections/BasicInfoSection';
 import RelationshipsSection from './formSections/RelationshipsSection';
 import FinancialDetailsSection from './formSections/FinancialDetailsSection';
 import WeightRecordsSection from './formSections/WeightRecordsSection';
 
 // Import the AnimalFormValues and validation schema
-import { AnimalFormValues, animalValidationSchema } from '../../types/animalTypes';
+import {
+  AnimalFormValues,
+  animalValidationSchema,
+} from '../../types/animalTypes';
 import ModalRightScreenWithContext from '../shared/ModalRightScreen';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 
@@ -16,14 +19,17 @@ interface AnimalFormModalProps {
   onClose: () => void;
   editId: string | null;
   initialValues: AnimalFormValues;
-  onSubmit: (values: AnimalFormValues, helpers: FormikHelpers<AnimalFormValues>) => Promise<void>;
+  onSubmit: (
+    values: AnimalFormValues,
+    helpers: FormikHelpers<AnimalFormValues>
+  ) => Promise<void>;
   breeds: any[];
   herds: any[];
   pastures: any[];
   breedsLoading: boolean;
   herdsLoading: boolean;
   pasturesLoading: boolean;
-  animals: Animal[];
+  animals: AnimalHM[];
 }
 
 const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
@@ -45,31 +51,39 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
     basic: true,
     relationships: false,
     financial: false,
-    weights: false
+    weights: false,
   });
 
   const toggleSection = (section: keyof typeof expandedSections) => {
-    setExpandedSections(prev => ({
+    setExpandedSections((prev) => ({
       ...prev,
-      [section]: !prev[section]
+      [section]: !prev[section],
     }));
   };
 
   // Common styles
-  const sectionStyle = "border-b border-borderColor pb-4";
-  const sectionHeaderStyle = "flex justify-between items-center cursor-pointer py-3";
-  const sectionTitleStyle = "text-lg font-medium text-headerColor";
-  const inputGroupStyle = "space-y-4";
-  const fieldGroupStyle = "relative";
-  const labelStyle = "text-sm font-medium mb-1 block text-headerColor";
-  const inputStyle = "w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50";
-  const errorStyle = "text-red-500 text-xs mt-1";
+  const sectionStyle = 'border-b border-borderColor pb-4';
+  const sectionHeaderStyle =
+    'flex justify-between items-center cursor-pointer py-3';
+  const sectionTitleStyle = 'text-lg font-medium text-headerColor';
+  const inputGroupStyle = 'space-y-4';
+  const fieldGroupStyle = 'relative';
+  const labelStyle = 'text-sm font-medium mb-1 block text-headerColor';
+  const inputStyle =
+    'w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50';
+  const errorStyle = 'text-red-500 text-xs mt-1';
 
   // Filter animals for parent selection (exclude current animal and descendants)
-  const potentialParents = animals.filter(animal => !editId || animal.id !== editId);
+  const potentialParents = animals.filter(
+    (animal) => !editId || animal.id !== editId
+  );
 
   return (
-    <ModalRightScreenWithContext isOpen={isOpen} onClose={onClose} width="md:w-2/5 w-full">
+    <ModalRightScreenWithContext
+      isOpen={isOpen}
+      onClose={onClose}
+      width="md:w-2/5 w-full"
+    >
       <ModalRightScreenWithContext.Header>
         <ModalRightScreenWithContext.Title>
           {editId ? 'Edit Animal' : 'Add New Animal'}
@@ -78,7 +92,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
           {editId ? 'Update the details below' : 'Fill in the details below'}
         </ModalRightScreenWithContext.Subtitle>
       </ModalRightScreenWithContext.Header>
-      
+
       <ModalRightScreenWithContext.Content>
         <Formik
           initialValues={initialValues}
@@ -90,7 +104,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
             <Form className="flex flex-col gap-1 pb-20">
               {/* Basic Information Section */}
               <div className={sectionStyle}>
-                <div 
+                <div
                   className={sectionHeaderStyle}
                   onClick={() => toggleSection('basic')}
                 >
@@ -99,7 +113,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                     {expandedSections.basic ? '▼' : '►'}
                   </span>
                 </div>
-                
+
                 {expandedSections.basic && (
                   <BasicInfoSection
                     inputStyle={inputStyle}
@@ -112,7 +126,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
 
               {/* Relationships Section */}
               <div className={sectionStyle}>
-                <div 
+                <div
                   className={sectionHeaderStyle}
                   onClick={() => toggleSection('relationships')}
                 >
@@ -121,7 +135,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                     {expandedSections.relationships ? '▼' : '►'}
                   </span>
                 </div>
-                
+
                 {expandedSections.relationships && (
                   <RelationshipsSection
                     inputStyle={inputStyle}
@@ -138,10 +152,10 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                   />
                 )}
               </div>
-              
+
               {/* Financial Details Section */}
               <div className={sectionStyle}>
-                <div 
+                <div
                   className={sectionHeaderStyle}
                   onClick={() => toggleSection('financial')}
                 >
@@ -150,7 +164,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                     {expandedSections.financial ? '▼' : '►'}
                   </span>
                 </div>
-                
+
                 {expandedSections.financial && (
                   <FinancialDetailsSection
                     inputStyle={inputStyle}
@@ -161,10 +175,10 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                   />
                 )}
               </div>
-              
+
               {/* Weight Records Section */}
               <div className={sectionStyle}>
-                <div 
+                <div
                   className={sectionHeaderStyle}
                   onClick={() => toggleSection('weights')}
                 >
@@ -173,7 +187,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                     {expandedSections.weights ? '▼' : '►'}
                   </span>
                 </div>
-                
+
                 {expandedSections.weights && (
                   <WeightRecordsSection
                     inputStyle={inputStyle}
@@ -183,7 +197,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                   />
                 )}
               </div>
-              
+
               <ModalRightScreenWithContext.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-4 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
                 <ButtonFromTheme
                   type="button"
@@ -193,7 +207,7 @@ const AnimalFormModal: React.FC<AnimalFormModalProps> = ({
                 >
                   Cancel
                 </ButtonFromTheme>
-                
+
                 <ButtonFromTheme
                   type="submit"
                   disabled={isSubmitting}

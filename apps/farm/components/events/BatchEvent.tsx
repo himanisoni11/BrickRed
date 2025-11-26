@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import BatchList from './BatchList';
 import BatchCarousel from './BatchCarousel';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import { AnimalEventType } from '@prisma/client';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
+import { AnimalEventType } from '@saas-monorepo/database';
 
 const SimpleVoiceTextArea = dynamic(
   () => import('../shared/SimpleVoiceTextArea'),
@@ -50,14 +50,17 @@ const BatchEvent: React.FC<BatchEventProps> = ({
   herdFilter = '',
   onHerdFilterChange = () => {},
   herdView: herdViewProp,
-  setHerdView: setHerdViewProp
+  setHerdView: setHerdViewProp,
 }) => {
   const [useHerd, setUseHerd] = useState(false);
   // Use controlled herdView if provided, else local state
-  const [herdViewState, setHerdViewState] = useState<'list' | 'carousel'>('list');
+  const [herdViewState, setHerdViewState] = useState<'list' | 'carousel'>(
+    'list'
+  );
   const herdView = herdViewProp !== undefined ? herdViewProp : herdViewState;
-  const setHerdView = setHerdViewProp !== undefined ? setHerdViewProp : setHerdViewState;
-  
+  const setHerdView =
+    setHerdViewProp !== undefined ? setHerdViewProp : setHerdViewState;
+
   // Add state to track selected herds from carousel
   const [selectedHerds, setSelectedHerds] = useState<string[]>([]);
 
@@ -70,7 +73,7 @@ const BatchEvent: React.FC<BatchEventProps> = ({
       herdFilter &&
       !selectedHerds.includes(herdFilter)
     ) {
-      setSelectedHerds(prev =>
+      setSelectedHerds((prev) =>
         herdFilter && !prev.includes(herdFilter) ? [...prev, herdFilter] : prev
       );
     }
@@ -87,10 +90,12 @@ const BatchEvent: React.FC<BatchEventProps> = ({
     ) {
       // Add all animals from selected herds to batchForm
       const animalsToAdd = animals
-        .filter(a => selectedHerds.includes(a.herdId))
-        .map(a => ({ animalId: a.id }));
-      const existingIds = new Set(batchForm.animals.map(a => a.animalId));
-      const newAnimals = animalsToAdd.filter(a => !existingIds.has(a.animalId));
+        .filter((a) => selectedHerds.includes(a.herdId))
+        .map((a) => ({ animalId: a.id }));
+      const existingIds = new Set(batchForm.animals.map((a) => a.animalId));
+      const newAnimals = animalsToAdd.filter(
+        (a) => !existingIds.has(a.animalId)
+      );
       if (newAnimals.length > 0) {
         setBatchForm({
           ...batchForm,
@@ -100,17 +105,24 @@ const BatchEvent: React.FC<BatchEventProps> = ({
       setSelectedHerds([]); // Clear after adding
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedHerds, herdView, isBatchMode, useHerd, animals, batchForm, setBatchForm]);
+  }, [
+    selectedHerds,
+    herdView,
+    isBatchMode,
+    useHerd,
+    animals,
+    batchForm,
+    setBatchForm,
+  ]);
 
   // Helper: get animals in selected herd
-  const animalsInSelectedHerd = useHerd && herdFilter
-    ? animals.filter(a => a.herdId === herdFilter)
-    : [];
+  const animalsInSelectedHerd =
+    useHerd && herdFilter ? animals.filter((a) => a.herdId === herdFilter) : [];
 
   // Map herds to include totalAnimals for carousel
-  const herdsWithCounts = herds.map(h => ({
+  const herdsWithCounts = herds.map((h) => ({
     ...h,
-    totalAnimals: animals.filter(a => a.herdId === h.value).length
+    totalAnimals: animals.filter((a) => a.herdId === h.value).length,
   }));
 
   return (
@@ -120,9 +132,11 @@ const BatchEvent: React.FC<BatchEventProps> = ({
         <button
           type="button"
           className={`px-4 py-2 rounded-md border border-borderColor text-sm font-medium transition-colors duration-150
-            ${isBatchMode
-              ? 'bg-backgroundColor dark:bg-backgroundColor text-primaryColor'
-              : 'bg-surfaceColor dark:bg-surfaceColor text-textColor'}
+            ${
+              isBatchMode
+                ? 'bg-backgroundColor dark:bg-backgroundColor text-primaryColor'
+                : 'bg-surfaceColor dark:bg-surfaceColor text-textColor'
+            }
           `}
           style={{
             minWidth: '110px',
@@ -139,25 +153,42 @@ const BatchEvent: React.FC<BatchEventProps> = ({
           {useHerd && (
             <div
               className="absolute right-4"
-              style={{ top: '0.5rem', display: 'flex', alignItems: 'center', zIndex: 10 }}
+              style={{
+                top: '0.5rem',
+                display: 'flex',
+                alignItems: 'center',
+                zIndex: 10,
+              }}
             >
               {/* Now selectedHerds is defined in this component */}
-              {herdView === 'carousel' && 
-                selectedHerds && selectedHerds.length > 0 && (
+              {herdView === 'carousel' &&
+                selectedHerds &&
+                selectedHerds.length > 0 && (
                   <span className="text-xs font-medium text-primaryColor mr-2">
                     {selectedHerds.length} selected
                   </span>
-              )}
+                )}
               <span
-                className={`text-xs font-medium px-2 py-1 rounded-l-md border border-borderColor ${herdView === 'list' ? 'bg-backgroundColor dark:bg-backgroundColor text-primaryColor' : 'bg-surfaceColor dark:bg-surfaceColor text-textColor'} ` }
-                style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', minWidth: '48px' }}
+                className={`text-xs font-medium px-2 py-1 rounded-l-md border border-borderColor ${herdView === 'list' ? 'bg-backgroundColor dark:bg-backgroundColor text-primaryColor' : 'bg-surfaceColor dark:bg-surfaceColor text-textColor'} `}
+                style={{
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'background 0.2s',
+                  minWidth: '48px',
+                }}
                 onClick={() => setHerdView('list')}
               >
                 List
               </span>
               <span
-                className={`text-xs font-medium px-2 py-1 rounded-r-md border-t border-b border-r border-borderColor ${herdView === 'carousel' ? 'bg-backgroundColor dark:bg-backgroundColor text-primaryColor' : 'bg-surfaceColor dark:bg-surfaceColor text-textColor'} ` }
-                style={{ cursor: 'pointer', textAlign: 'center', transition: 'background 0.2s', borderLeft: 'none', minWidth: '48px' }}
+                className={`text-xs font-medium px-2 py-1 rounded-r-md border-t border-b border-r border-borderColor ${herdView === 'carousel' ? 'bg-backgroundColor dark:bg-backgroundColor text-primaryColor' : 'bg-surfaceColor dark:bg-surfaceColor text-textColor'} `}
+                style={{
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  transition: 'background 0.2s',
+                  borderLeft: 'none',
+                  minWidth: '48px',
+                }}
                 onClick={() => setHerdView('carousel')}
               >
                 Carousel
@@ -169,21 +200,34 @@ const BatchEvent: React.FC<BatchEventProps> = ({
             <div className="flex-1 min-w-[220px] flex flex-col gap-4 justify-between">
               {/* Toggle for add animals or use herd as a switch - now at the top */}
               <div className="w-full">
-                <label className="block text-sm font-medium mb-1 text-headerColor">Batch Mode Type</label>
+                <label className="block text-sm font-medium mb-1 text-headerColor">
+                  Batch Mode Type
+                </label>
                 <div
                   className="relative w-full flex items-center"
                   style={{ minHeight: '2.5rem', maxHeight: '2.5rem' }}
                 >
                   <span
-                    className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${!useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} ` }
-                    style={{ cursor: 'pointer', flex: 1, textAlign: 'center', transition: 'background 0.2s' }}
+                    className={`text-sm font-medium px-3 py-2 rounded-l-md border border-borderColor ${!useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
+                    style={{
+                      cursor: 'pointer',
+                      flex: 1,
+                      textAlign: 'center',
+                      transition: 'background 0.2s',
+                    }}
                     onClick={() => setUseHerd(false)}
                   >
                     Add Animals Individually
                   </span>
                   <span
-                    className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} ` }
-                    style={{ cursor: 'pointer', flex: 1, textAlign: 'center', transition: 'background 0.2s', borderLeft: 'none' }}
+                    className={`text-sm font-medium px-3 py-2 rounded-r-md border-t border-b border-r border-borderColor ${useHerd ? 'text-primaryColor dark:bg-surfaceColor bg-surfaceColor' : 'text-textColor bg-backgroundColor'} `}
+                    style={{
+                      cursor: 'pointer',
+                      flex: 1,
+                      textAlign: 'center',
+                      transition: 'background 0.2s',
+                      borderLeft: 'none',
+                    }}
                     onClick={() => setUseHerd(true)}
                   >
                     Use Entire Herd
@@ -192,35 +236,56 @@ const BatchEvent: React.FC<BatchEventProps> = ({
               </div>
               {/* Event Type */}
               <div>
-                <label className="block text-sm font-medium mb-1 text-headerColor">Event Type</label>
+                <label className="block text-sm font-medium mb-1 text-headerColor">
+                  Event Type
+                </label>
                 <div className="relative w-full">
                   <select
                     className="px-3 pr-8 py-2 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
                     value={batchForm.eventType}
-                    onChange={e => setBatchForm({ ...batchForm, eventType: e.target.value as AnimalEventType })}
+                    onChange={(e) =>
+                      setBatchForm({
+                        ...batchForm,
+                        eventType: e.target.value as AnimalEventType,
+                      })
+                    }
                   >
-                    {eventTypeOptions.map(type => (
-                      <option key={type.value} value={type.value}>{type.label}</option>
+                    {eventTypeOptions.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
                     ))}
                   </select>
                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                    <svg
+                      className="fill-current h-4 w-4"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                    </svg>
                   </div>
                 </div>
               </div>
               {/* Event Date */}
               <div>
-                <label className="block text-sm font-medium mb-1 text-headerColor">Event Date</label>
+                <label className="block text-sm font-medium mb-1 text-headerColor">
+                  Event Date
+                </label>
                 <input
                   type="date"
                   className="px-3 py-2 text-sm w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md focus:outline-none"
                   value={batchForm.eventDate}
-                  onChange={e => setBatchForm({ ...batchForm, eventDate: e.target.value })}
+                  onChange={(e) =>
+                    setBatchForm({ ...batchForm, eventDate: e.target.value })
+                  }
                 />
               </div>
               {/* Batch Description */}
               <div>
-                <label className="block text-sm font-medium mb-1 text-headerColor">Batch Description</label>
+                <label className="block text-sm font-medium mb-1 text-headerColor">
+                  Batch Description
+                </label>
                 {/* <input
                   type="text"
                   className="px-3 py-2 text-sm w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md focus:outline-none"
@@ -237,10 +302,13 @@ const BatchEvent: React.FC<BatchEventProps> = ({
                   </label>
                   <SimpleVoiceTextArea
                     value={batchForm.batchDetails.description}
-                    onChange={(value) => 
-                      setBatchForm(prev => ({
-                        ...prev, 
-                        batchDetails: { ...prev.batchDetails, description: value }
+                    onChange={(value) =>
+                      setBatchForm((prev: any) => ({
+                        ...prev,
+                        batchDetails: {
+                          ...prev.batchDetails,
+                          description: value,
+                        },
                       }))
                     }
                     placeholder="Enter description for this batch event"
@@ -259,25 +327,30 @@ const BatchEvent: React.FC<BatchEventProps> = ({
                     let animalsToUse = batchForm.animals;
                     if (useHerd && herdFilter) {
                       // Add all animals in the selected herd
-                      animalsToUse = animalsInSelectedHerd.map(a => ({ animalId: a.id }));
+                      animalsToUse = animalsInSelectedHerd.map((a) => ({
+                        animalId: a.id,
+                      }));
                     }
                     if (animalsToUse.length === 0) return;
                     try {
                       await createBatchEvent({
                         ...batchForm,
-                        animals: animalsToUse
+                        animals: animalsToUse,
                       });
                       setBatchForm({
                         eventDate: new Date().toISOString().split('T')[0],
                         eventType: AnimalEventType.OTHER as AnimalEventType,
                         animals: [],
-                        batchDetails: { description: '' }
+                        batchDetails: { description: '' },
                       });
                     } catch (error) {
                       console.error('Error saving batch:', error);
                     }
                   }}
-                  disabled={(!useHerd && batchForm.animals.length === 0) || (useHerd && !herdFilter)}
+                  disabled={
+                    (!useHerd && batchForm.animals.length === 0) ||
+                    (useHerd && !herdFilter)
+                  }
                   className="w-full md:w-auto"
                 >
                   Create Batch Event

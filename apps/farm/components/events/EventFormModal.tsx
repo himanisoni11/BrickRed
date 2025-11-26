@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import ModalRightScreen from 'components/shared/ModalRightScreen';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import { AnimalEventType } from '@prisma/client';
+import { ModalRightScreen } from '@saas-monorepo/ui';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
+import { AnimalEventType } from '@saas-monorepo/database';
 import dynamic from 'next/dynamic';
 
 // Dynamically import with no SSR to prevent crashes
-const VoiceTextArea = dynamic(
-  () => import('../shared/VoiceTextArea'),
-  { ssr: false }
-);
+const VoiceTextArea = dynamic(() => import('../shared/VoiceTextArea'), {
+  ssr: false,
+});
 
 interface EventFormValues {
   eventDate: string;
@@ -44,7 +43,7 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   // Add client-side detection to prevent SSR issues
   const [isClient, setIsClient] = useState(false);
-  
+
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -54,21 +53,29 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
     if (isOpen) setForm(initialValues);
   }, [isOpen, initialValues]);
 
-  const labelStyle = "text-sm font-medium mb-1 block text-headerColor";
-  const inputStyle = "w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50";
-  const fieldGroupStyle = "relative";
+  const labelStyle = 'text-sm font-medium mb-1 block text-headerColor';
+  const inputStyle =
+    'w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50';
+  const fieldGroupStyle = 'relative';
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
     const { name, value, type } = e.target;
     if (name === 'cost') {
-      setForm(prev => ({ ...prev, cost: value === '' ? undefined : Number(value) }));
+      setForm((prev) => ({
+        ...prev,
+        cost: value === '' ? undefined : Number(value),
+      }));
     } else {
-      setForm(prev => ({ ...prev, [name]: value }));
+      setForm((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const handleFormikChange = (name: string, value: any) => {
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -85,7 +92,9 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
           {initialValues.animalId ? 'Edit Event' : 'Add New Event'}
         </ModalRightScreen.Title>
         <ModalRightScreen.Subtitle>
-          {initialValues.animalId ? 'Update event details' : 'Add a new event for your animals'}
+          {initialValues.animalId
+            ? 'Update event details'
+            : 'Add a new event for your animals'}
         </ModalRightScreen.Subtitle>
       </ModalRightScreen.Header>
       <ModalRightScreen.Content>
@@ -110,8 +119,10 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
               className={inputStyle}
               required
             >
-              {eventTypes.map(type => (
-                <option key={type.value} value={type.value}>{type.label}</option>
+              {eventTypes.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
               ))}
             </select>
           </div>
@@ -125,8 +136,10 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
               required
             >
               <option value="">Select Animal</option>
-              {animals.map(animal => (
-                <option key={animal.id} value={animal.id}>{animal.name}</option>
+              {animals.map((animal) => (
+                <option key={animal.id} value={animal.id}>
+                  {animal.name}
+                </option>
               ))}
             </select>
           </div>
@@ -139,15 +152,17 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
               className={inputStyle}
             >
               <option value="">None</option>
-              {pastures.map(pasture => (
-                <option key={pasture.id} value={pasture.id}>{pasture.name}</option>
+              {pastures.map((pasture) => (
+                <option key={pasture.id} value={pasture.id}>
+                  {pasture.name}
+                </option>
               ))}
             </select>
           </div>
           <div className={fieldGroupStyle}>
             <label className={labelStyle}>Notes</label>
             {isClient ? (
-              <VoiceTextArea 
+              <VoiceTextArea
                 placeholder="Enter any notes about this event"
                 label=""
                 rows={3}
@@ -193,7 +208,11 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
               loading={submitting || isLoading}
               className="flex-1"
             >
-            {submitting || isLoading ? 'Saving...' : (initialValues.animalId ? 'Update Event' : 'Add Event')}
+              {submitting || isLoading
+                ? 'Saving...'
+                : initialValues.animalId
+                  ? 'Update Event'
+                  : 'Add Event'}
             </ButtonFromTheme>
           </ModalRightScreen.Footer>
         </form>

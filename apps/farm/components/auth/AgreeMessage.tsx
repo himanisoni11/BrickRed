@@ -1,7 +1,9 @@
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
-
-const AgreeMessage = ({ text }) => {
+interface AgreeMessageProps {
+  text: string;
+}
+const AgreeMessage = ({ text }: AgreeMessageProps) => {
   const { t } = useTranslation('common');
 
   return (

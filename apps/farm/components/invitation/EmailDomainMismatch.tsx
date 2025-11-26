@@ -2,7 +2,7 @@ import { Button } from 'react-daisyui';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 
-import { Invitation } from '@prisma/client';
+import { Invitation } from '@saas-monorepo/database';
 
 interface EmailDomainMismatchProps {
   invitation: Invitation;

@@ -6,7 +6,7 @@ import { useTranslation } from 'next-i18next';
 
 import { maxLengthPolicies } from '@/lib/common';
 import { availableRoles } from '@/lib/permissions';
-import type { Team } from '@prisma/client';
+import type { Team } from '@saas-monorepo/database';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useTeamInvitation } from '@saas-monorepo/core';
 

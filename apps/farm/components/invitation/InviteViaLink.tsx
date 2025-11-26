@@ -9,7 +9,7 @@ import { useTranslation } from 'next-i18next';
 import type { ApiResponse } from '@saas-monorepo/core';
 import { useInvitations } from '@saas-monorepo/core';
 import { availableRoles } from '@/lib/permissions';
-import type { Team } from '@prisma/client';
+import type { Team } from '@saas-monorepo/database';
 import { defaultHeaders, isValidDomain, maxLengthPolicies } from '@/lib/common';
 import { InputWithCopyButton } from '../shared';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
@@ -95,7 +95,7 @@ const InviteViaLink = ({ team }: InviteViaLinkProps) => {
     setShowDelDialog(false);
   };
 
-  const invitation = invitations ? invitations[0] : null;
+  const invitation: any = invitations ? invitations[0] : null;
 
   if (invitation) {
     return (

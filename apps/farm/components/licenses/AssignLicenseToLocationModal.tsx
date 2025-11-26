@@ -2,9 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'next-i18next';
 import { FiX, FiAlertCircle, FiMapPin } from 'react-icons/fi';
 import { License, PurchasedLicense } from '@saas-monorepo/core';
-import useLocations, {
-  LocationWithAnimalsAndZonesAndVendors,
-} from '@saas-monorepo/core';
+import { LocationWithAnimalsAndZonesAndVendors } from '@saas-monorepo/core';
+import { useLocations } from '@saas-monorepo/core';
 import { toast } from '@/lib/toast';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useLicenseContext } from '@/contexts/LicenseContext';
@@ -201,7 +200,9 @@ export const AssignLicenseToLocationModal = ({
     }
   };
 
-  const renderLocationItem = (location: LocationWithAnimalsAndZonesAndVendors) => {
+  const renderLocationItem = (
+    location: LocationWithAnimalsAndZonesAndVendors
+  ) => {
     const isOriginallyAssigned = originalAssignedLocations.includes(
       location.id
     );

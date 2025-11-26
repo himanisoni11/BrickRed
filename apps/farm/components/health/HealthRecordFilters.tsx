@@ -1,7 +1,6 @@
-
 import React from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
 
 interface HealthRecordFiltersProps {
   searchTerm: string;
@@ -28,7 +27,8 @@ const HealthRecordFilters: React.FC<HealthRecordFiltersProps> = ({
   clearFiltersDisabled = false,
   filtersDisabled = false,
 }) => {
-  const selectClassName = "px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none";
+  const selectClassName =
+    'px-3 pr-8 py-0 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none';
   return (
     <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] p-4">
       <div className="flex flex-wrap gap-3">
@@ -40,15 +40,19 @@ const HealthRecordFilters: React.FC<HealthRecordFiltersProps> = ({
               : 'bg-white dark:bg-surfaceColor')
           }
         >
-          <MagnifyingGlassIcon className={
-            `h-5 text-center ml-3 ` +
-            (filtersDisabled ? 'text-gray-300 dark:text-gray-600' : 'text-gray-400 dark:text-textColor')
-          } />
+          <MagnifyingGlassIcon
+            className={
+              `h-5 text-center ml-3 ` +
+              (filtersDisabled
+                ? 'text-gray-300 dark:text-gray-600'
+                : 'text-gray-400 dark:text-textColor')
+            }
+          />
           <input
             type="search"
             placeholder="Search health records"
             value={searchTerm}
-            onChange={e => onSearchChange(e.target.value)}
+            onChange={(e) => onSearchChange(e.target.value)}
             className="input border-0 input-xs h-full px-3 text-sm placeholder:font-poppins placeholder:text-sm placeholder:dark:text-textColor focus:border-0 active:border-0 focus:outline-none w-full dark:bg-surfaceColor dark:text-textColor"
             disabled={filtersDisabled}
           />
@@ -56,25 +60,31 @@ const HealthRecordFilters: React.FC<HealthRecordFiltersProps> = ({
         <div className="relative min-w-[200px]">
           <select
             value={animalFilter}
-            onChange={e => onAnimalFilterChange(e.target.value)}
+            onChange={(e) => onAnimalFilterChange(e.target.value)}
             className={selectClassName}
             disabled={filtersDisabled}
           >
             <option value="">All Animals</option>
-            {animals.map(animal => (
+            {animals.map((animal) => (
               <option key={animal.id} value={animal.id}>
                 {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
               </option>
             ))}
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+            <svg
+              className="fill-current h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+            </svg>
           </div>
         </div>
         <div className="relative min-w-[150px]">
           <select
             value={typeFilter}
-            onChange={e => onTypeFilterChange(e.target.value)}
+            onChange={(e) => onTypeFilterChange(e.target.value)}
             className={selectClassName}
             disabled={filtersDisabled}
           >
@@ -86,7 +96,13 @@ const HealthRecordFilters: React.FC<HealthRecordFiltersProps> = ({
             <option value="Procedure">Procedure</option>
           </select>
           <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+            <svg
+              className="fill-current h-4 w-4"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+            >
+              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+            </svg>
           </div>
         </div>
         <ButtonFromTheme

@@ -17,13 +17,13 @@ export * from './useTeamPPEItems';
 export * from './useTeamStatus';
 
 // Invitation hooks
-export * from './useInvitation';
-export * from './useInvitations';
+export { default as useInvitation } from './useInvitation';
+export { default as useInvitations } from './useInvitations';
 
 // Webhook and API hooks
 export * from './useWebhook';
 export * from './useWebhooks';
-export * from './useAPIKeys';
+export { default as useAPIKeys } from './useAPIKeys';
 
 // Theme hooks
 export { default as useColors } from './useColors';
@@ -57,3 +57,6 @@ export { useComplianceData } from './useComplianceData';
 export { default as useLocations, useLocationDetails, useLocationUsers, useCreateLocation, useUpdateLocation, useLocationUserManagement } from './useLocationHooks';
 export type { LocationData, UserLocationWithDetails, UserWithUserLocations, LocationVendorWithVendors, LocationWithAnimalsAndZonesAndVendors } from './useLocationHooks';
 export * from './useDrawerMenuItems';
+
+export * from './herdManagement/useAnimalTimeline';
+export * from './herdManagement/financial/useFinancial';

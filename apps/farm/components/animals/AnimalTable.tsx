@@ -1,12 +1,12 @@
 import React from 'react';
-import { Table } from 'components/shared/table/Table';
-import { Animal } from '@saas-monorepo/core';
-import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+import { Table } from '@saas-monorepo/ui';
+import { AnimalHM } from '@saas-monorepo/core';
+import { ZoneGridPagination } from '@saas-monorepo/ui';
 import EmptyAnimalState from './EmptyAnimalState';
 import { PencilIcon, TrashIcon, ClockIcon } from '@heroicons/react/24/outline';
 
 interface AnimalTableProps {
-  animals: Animal[];
+  animals: AnimalHM[];
   meta?: {
     total: number;
     limit: number;
@@ -26,7 +26,9 @@ interface AnimalTableProps {
   animalType?: 'calf' | 'stocker' | 'general';
 }
 
-const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = ({
+const AnimalTable: React.FC<
+  AnimalTableProps & { filtersDisabled?: boolean }
+> = ({
   animals,
   meta,
   onEditAnimal,
@@ -42,34 +44,42 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
   animalType = 'general',
 }) => {
   const cols = [
-    'Tag Number', 
-    'Name', 
-    'Sex', 
-    'Date of Birth', 
-    'Status', 
+    'Tag Number',
+    'Name',
+    'Sex',
+    'Date of Birth',
+    'Status',
     'Classification',
     'Breed',
     'Herd',
-    'Actions'
+    'Actions',
   ];
 
   const totalPages = meta ? Math.ceil(meta.total / meta.limit) : 0;
   const currentPage = meta ? Math.floor(meta.offset / meta.limit) + 1 : 1;
 
   // Prepare table body for Table component
-  const body = animals.map((animal: Animal) => ({
+  const body = animals.map((animal: AnimalHM) => ({
     id: animal.id,
     cells: [
       { text: animal.tagNumber },
-      { 
-        text: animal.name || '-', 
+      {
+        text: animal.name || '-',
         onClick: () => onViewTimeline(animal.id),
-        className: "font-medium cursor-pointer text-primary hover:text-primary-700 hover:underline transition-colors duration-200"
+        className:
+          'font-medium cursor-pointer text-primary hover:text-primary-700 hover:underline transition-colors duration-200',
       },
       { text: animal.sex || '-' },
-      { text: formatDate(animal.dateOfBirth) },
+      { text: formatDate(animal.dateOfBirth.toString()) },
       { text: animal.status || 'Active' },
-      { text: animal.classification ? animal.classification.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) : 'Animal' },
+      {
+        text: animal.classification
+          ? animal.classification
+              .replace('_', ' ')
+              .toLowerCase()
+              .replace(/\b\w/g, (l) => l.toUpperCase())
+          : 'Animal',
+      },
       { text: animal.breed?.name || '-' },
       { text: animal.herd?.name || '-' },
       {
@@ -77,22 +87,22 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
           {
             text: 'View Timeline',
             icon: <ClockIcon className="h-4 w-4" />,
-            onClick: () => onViewTimeline(animal.id)
+            onClick: () => onViewTimeline(animal.id),
           },
           {
             text: 'Edit',
             icon: <PencilIcon className="h-4 w-4" />,
-            onClick: () => onEditAnimal(animal.id)
+            onClick: () => onEditAnimal(animal.id),
           },
           {
             text: 'Delete',
             icon: <TrashIcon className="h-4 w-4" />,
             onClick: () => onDeleteAnimal(animal.id),
-            destructive: true
-          }
-        ]
-      }
-    ]
+            destructive: true,
+          },
+        ],
+      },
+    ],
   }));
 
   return (
@@ -101,16 +111,12 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
         <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
           <div className="p-0">
             {animals.length > 0 ? (
-              <Table 
-                cols={cols}
-                body={body}
-                showDropdown={false}
-              />
+              <Table cols={cols} body={body} showDropdown={false} />
             ) : (
-              <EmptyAnimalState 
-                onAddAnimal={onAddAnimal} 
-                primaryColor={primaryColor} 
-                hasFilters={hasActiveFilters} 
+              <EmptyAnimalState
+                onAddAnimal={onAddAnimal}
+                primaryColor={primaryColor}
+                hasFilters={hasActiveFilters}
                 animalType={animalType}
               />
             )}
@@ -131,7 +137,9 @@ const AnimalTable: React.FC<AnimalTableProps & { filtersDisabled?: boolean }> = 
       {/* Data count display */}
       {meta && meta.total > 0 && (
         <div className="text-sm text-textColor mt-3">
-          Showing {meta.offset + 1}-{Math.min(meta.offset + meta.limit, meta.total)} of {meta.total} animals
+          Showing {meta.offset + 1}-
+          {Math.min(meta.offset + meta.limit, meta.total)} of {meta.total}{' '}
+          animals
           <select
             value={meta.limit}
             onChange={(e) => onLimitChange(parseInt(e.target.value))}

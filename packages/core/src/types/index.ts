@@ -59,6 +59,7 @@ export * from './farm/AnimalEvent';
 export * from './farm/BatchEvent';
 export * from './farm/BalanceSheetEntry';
 export * from './farm/AssetValuation';
+export * from './farm/animalTypes';
 
 // Enums (keep at root for easy access)
 export * from './enums';

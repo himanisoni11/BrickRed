@@ -2,9 +2,9 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'next-i18next';
 
 import { useTeam } from '@saas-monorepo/core';
-import { Price } from '@prisma/client';
+import { Price } from '@saas-monorepo/database';
 import PaymentButton from './PaymentButton';
-import { Service, Subscription } from '@prisma/client';
+import { Service, Subscription } from '@saas-monorepo/database';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 
 interface ProductPricingProps {

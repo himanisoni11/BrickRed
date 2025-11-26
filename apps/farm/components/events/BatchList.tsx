@@ -1,4 +1,4 @@
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
 import React, { useEffect, useState } from 'react';
 
 interface BatchListProps {
@@ -46,13 +46,13 @@ const BatchList: React.FC<BatchListProps> = ({
   const handleAddHerdToBatch = () => {
     if (!herdFilter || !setBatchForm) return;
     const animalsToAdd = animals
-      .filter(a => a.herdId === herdFilter)
-      .map(a => ({ animalId: a.id }));
-    const existingIds = new Set(batchForm.animals.map(a => a.animalId));
-    const newAnimals = animalsToAdd.filter(a => !existingIds.has(a.animalId));
+      .filter((a) => a.herdId === herdFilter)
+      .map((a) => ({ animalId: a.id }));
+    const existingIds = new Set(batchForm.animals.map((a) => a.animalId));
+    const newAnimals = animalsToAdd.filter((a) => !existingIds.has(a.animalId));
     setBatchForm({
       ...batchForm,
-      animals: [...batchForm.animals, ...newAnimals]
+      animals: [...batchForm.animals, ...newAnimals],
     });
     // Add herdFilter to selectedHerds if not present
     if (setSelectedHerds && herdFilter && !selectedHerds.includes(herdFilter)) {
@@ -66,7 +66,7 @@ const BatchList: React.FC<BatchListProps> = ({
       setBatchForm({
         ...batchForm,
         animals: [],
-        herdGroups: []
+        herdGroups: [],
       });
     }
     if (setSelectedHerds) setSelectedHerds([]);
@@ -77,21 +77,31 @@ const BatchList: React.FC<BatchListProps> = ({
       {useHerd ? (
         <>
           <div className="mb-3">
-            <label className="block text-sm font-medium mb-1 text-headerColor">Add Herd</label>
+            <label className="block text-sm font-medium mb-1 text-headerColor">
+              Add Herd
+            </label>
             <div className="flex gap-2">
               <div className="relative w-full">
                 <select
                   className="px-3 pr-8 py-2 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
                   value={herdFilter}
-                  onChange={e => onHerdFilterChange(e.target.value)}
+                  onChange={(e) => onHerdFilterChange(e.target.value)}
                 >
                   <option value="">Select Herd</option>
-                  {herds.map(herd => (
-                    <option key={herd.value} value={herd.value}>{herd.label}</option>
+                  {herds.map((herd) => (
+                    <option key={herd.value} value={herd.value}>
+                      {herd.label}
+                    </option>
                   ))}
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                  <svg
+                    className="fill-current h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                  </svg>
                 </div>
               </div>
               <ButtonFromTheme
@@ -107,7 +117,9 @@ const BatchList: React.FC<BatchListProps> = ({
           </div>
           <div className="flex-1 flex flex-col">
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-sm font-medium text-headerColor">Animals in Batch</label>
+              <label className="block text-sm font-medium text-headerColor">
+                Animals in Batch
+              </label>
               {batchForm.animals.length > 0 && setBatchForm && (
                 <span
                   className="text-red-500 text-xs font-medium cursor-pointer ml-2"
@@ -118,13 +130,24 @@ const BatchList: React.FC<BatchListProps> = ({
                 </span>
               )}
             </div>
-            <div className="border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor flex-1 flex flex-col min-h-[120px]" style={{ maxHeight: '100%' }}>
+            <div
+              className="border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor flex-1 flex flex-col min-h-[120px]"
+              style={{ maxHeight: '100%' }}
+            >
               {batchForm.animals.length > 0 ? (
-                <ul className="flex-1 overflow-y-auto" style={{ maxHeight: 220 }}>
-                  {batchForm.animals.map(animal => {
-                    const animalDetails = animals.find((a: any) => a.id === animal.animalId);
+                <ul
+                  className="flex-1 overflow-y-auto"
+                  style={{ maxHeight: 220 }}
+                >
+                  {batchForm.animals.map((animal) => {
+                    const animalDetails = animals.find(
+                      (a: any) => a.id === animal.animalId
+                    );
                     return (
-                      <li key={animal.animalId} className="flex justify-between items-center px-3 py-2 border-b last:border-b-0 border-borderColor">
+                      <li
+                        key={animal.animalId}
+                        className="flex justify-between items-center px-3 py-2 border-b last:border-b-0 border-borderColor"
+                      >
                         <span className="text-sm text-textColor">
                           {animalDetails
                             ? `${animalDetails.tagNumber}${animalDetails.name ? ` - ${animalDetails.name}` : ''}`
@@ -142,7 +165,9 @@ const BatchList: React.FC<BatchListProps> = ({
                   })}
                 </ul>
               ) : (
-                <div className="text-center text-disabledTextColor py-4 flex-1">No animals added</div>
+                <div className="text-center text-disabledTextColor py-4 flex-1">
+                  No animals added
+                </div>
               )}
             </div>
           </div>
@@ -150,13 +175,17 @@ const BatchList: React.FC<BatchListProps> = ({
       ) : (
         <>
           <div className="mb-3">
-            <label className="block text-sm font-medium mb-1 text-headerColor">Add Animal</label>
+            <label className="block text-sm font-medium mb-1 text-headerColor">
+              Add Animal
+            </label>
             <div className="flex gap-2">
               <div className="relative w-full">
                 <select
                   className="px-3 pr-8 py-2 text-sm min-h-[2.5rem] max-h-[2.5rem] w-full bg-backgroundColor dark:bg-surfaceColor border border-borderColor text-textColor dark:text-textColor rounded-md appearance-none leading-tight focus:outline-none"
                   value={eventForm.animalId}
-                  onChange={e => setEventForm({ ...eventForm, animalId: e.target.value })}
+                  onChange={(e) =>
+                    setEventForm({ ...eventForm, animalId: e.target.value })
+                  }
                 >
                   <option value="">Select Animal</option>
                   {animals.map((animal: any) => (
@@ -166,7 +195,13 @@ const BatchList: React.FC<BatchListProps> = ({
                   ))}
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                  <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                  <svg
+                    className="fill-current h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                  </svg>
                 </div>
               </div>
               <ButtonFromTheme
@@ -182,7 +217,9 @@ const BatchList: React.FC<BatchListProps> = ({
           </div>
           <div className="flex-1 flex flex-col">
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-sm font-medium text-headerColor">Animals in Batch</label>
+              <label className="block text-sm font-medium text-headerColor">
+                Animals in Batch
+              </label>
               {batchForm.animals.length > 0 && setBatchForm && (
                 <span
                   className="text-red-500 text-xs font-medium cursor-pointer ml-2"
@@ -193,13 +230,24 @@ const BatchList: React.FC<BatchListProps> = ({
                 </span>
               )}
             </div>
-            <div className="border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor flex-1 flex flex-col min-h-[120px]" style={{ maxHeight: '100%' }}>
+            <div
+              className="border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor flex-1 flex flex-col min-h-[120px]"
+              style={{ maxHeight: '100%' }}
+            >
               {batchForm.animals.length > 0 ? (
-                <ul className="flex-1 overflow-y-auto" style={{ maxHeight: 220 }}>
-                  {batchForm.animals.map(animal => {
-                    const animalDetails = animals.find((a: any) => a.id === animal.animalId);
+                <ul
+                  className="flex-1 overflow-y-auto"
+                  style={{ maxHeight: 220 }}
+                >
+                  {batchForm.animals.map((animal) => {
+                    const animalDetails = animals.find(
+                      (a: any) => a.id === animal.animalId
+                    );
                     return (
-                      <li key={animal.animalId} className="flex justify-between items-center px-3 py-2 border-b last:border-b-0 border-borderColor">
+                      <li
+                        key={animal.animalId}
+                        className="flex justify-between items-center px-3 py-2 border-b last:border-b-0 border-borderColor"
+                      >
                         <span className="text-sm text-textColor">
                           {animalDetails
                             ? `${animalDetails.tagNumber}${animalDetails.name ? ` - ${animalDetails.name}` : ''}`
@@ -217,7 +265,9 @@ const BatchList: React.FC<BatchListProps> = ({
                   })}
                 </ul>
               ) : (
-                <div className="text-center text-disabledTextColor py-4 flex-1">No animals added</div>
+                <div className="text-center text-disabledTextColor py-4 flex-1">
+                  No animals added
+                </div>
               )}
             </div>
           </div>

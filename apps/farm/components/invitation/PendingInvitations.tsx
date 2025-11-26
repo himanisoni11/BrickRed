@@ -1,6 +1,6 @@
 import { Error, LetterAvatar, Loading } from '@/components/shared';
 import { defaultHeaders } from '@/lib/common';
-import { Team } from '@prisma/client';
+import { Team } from '@saas-monorepo/database';
 import { useInvitations } from '@saas-monorepo/core';
 import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
@@ -75,7 +75,7 @@ const PendingInvitations = ({ team }: { team: Team }) => {
 
       <Table
         cols={[t('email'), t('role'), t('expires-at'), t('actions')]}
-        body={invitations.map((invitation) => {
+        body={invitations.map((invitation: any) => {
           return {
             id: invitation.id,
             cells: [

@@ -1,6 +1,6 @@
 import React from 'react';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import PageHeader from 'components/shared/PageHeader';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
+import { PageHeader } from '@saas-monorepo/ui';
 
 interface EventPageHeaderProps {
   teamSlug: string;
@@ -11,18 +11,12 @@ interface EventPageHeaderProps {
 const EventPageHeader: React.FC<EventPageHeaderProps> = ({
   teamSlug,
   onAddEvent,
-  isBatchMode = false // Default to false
+  isBatchMode = false, // Default to false
 }) => {
   return (
-    <PageHeader
-      title="Animal Events"
-      backUrl={`/teams/${teamSlug}/manage`}
-    >
+    <PageHeader title="Animal Events" backUrl={`/teams/${teamSlug}/manage`}>
       {!isBatchMode && (
-        <ButtonFromTheme
-          size="md"
-          onClick={onAddEvent}
-        >
+        <ButtonFromTheme size="md" onClick={onAddEvent}>
           + Add New Event
         </ButtonFromTheme>
       )}

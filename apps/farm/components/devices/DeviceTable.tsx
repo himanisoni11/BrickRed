@@ -1,6 +1,6 @@
 import React from 'react';
-import { Table } from 'components/shared/table/Table';
-import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+import { Table } from '@saas-monorepo/ui';
+import { ZoneGridPagination } from '@saas-monorepo/ui';
 import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
 import { BsCameraVideo } from 'react-icons/bs';
@@ -55,7 +55,7 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
     showDeleteAction,
     isAccessible,
     devicesLength: devices.length,
-    shouldShowDelete: showDeleteAction && isAccessible
+    shouldShowDelete: showDeleteAction && isAccessible,
   });
 
   const body = devices.map((device: Device) => ({
@@ -74,7 +74,9 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
       },
       {
         wrap: false,
-        text: device.deviceType ? device.deviceType.replace('_', ' ') : 'Unknown',
+        text: device.deviceType
+          ? device.deviceType.replace('_', ' ')
+          : 'Unknown',
       },
       {
         wrap: false,
@@ -93,14 +95,18 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
         actions: [
           {
             text: 'View Live Feed',
-            icon: <BsCameraVideo className="text-[#606060] dark:text-textColor text-l ml-1" />,
+            icon: (
+              <BsCameraVideo className="text-[#606060] dark:text-textColor text-l ml-1" />
+            ),
             onClick: () => onViewDevice && onViewDevice(device),
           },
           ...(onEditDevice
             ? [
                 {
                   text: 'Edit Device',
-                  icon: <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />,
+                  icon: (
+                    <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />
+                  ),
                   onClick: () => onEditDevice(device.id),
                 },
               ]
@@ -109,7 +115,8 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
             text: 'Delete Device',
             icon: <MdDeleteOutline className="text-lg" />,
             destructive: true,
-            onClick: (event?: React.MouseEvent) => onDeleteDevice && onDeleteDevice(device.id, event),
+            onClick: (event?: React.MouseEvent) =>
+              onDeleteDevice && onDeleteDevice(device.id, event),
             // Don't set condition here - let the Table component handle it via actionConditions
           },
         ],
@@ -123,12 +130,12 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
         <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
           <div className="p-0">
             {devices.length > 0 ? (
-              <Table 
-                cols={cols} 
-                body={body} 
+              <Table
+                cols={cols}
+                body={body}
                 showDropdown={false}
                 actionConditions={{
-                  'Delete Device': showDeleteAction && isAccessible
+                  'Delete Device': showDeleteAction && isAccessible,
                 }}
               />
             ) : (
@@ -156,7 +163,8 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
       {totalRecords > 0 && (
         <div className="text-sm text-textColor mt-3">
           Showing {(currentPage - 1) * recordsPerPage + 1}-
-          {Math.min(currentPage * recordsPerPage, totalRecords)} of {totalRecords} devices
+          {Math.min(currentPage * recordsPerPage, totalRecords)} of{' '}
+          {totalRecords} devices
         </div>
       )}
     </div>

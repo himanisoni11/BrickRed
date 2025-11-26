@@ -2,7 +2,7 @@ import { Button } from 'react-daisyui';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 
-import { Invitation } from '@prisma/client';
+import { Invitation } from '@saas-monorepo/database';
 
 interface NotAuthenticatedProps {
   invitation: Invitation;

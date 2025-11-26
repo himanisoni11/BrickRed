@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Formik, Form, Field, ErrorMessage, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
-import ModalRightScreen from 'components/shared/ModalRightScreen';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import { Animal } from '@saas-monorepo/core';
+import { ModalRightScreen } from '@saas-monorepo/ui';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
+import { AnimalHM } from '@saas-monorepo/core';
 import dynamic from 'next/dynamic';
 
 // Dynamically import with no SSR to prevent crashes
@@ -28,10 +28,13 @@ export interface BreedingRecordFormValues {
 interface BreedingRecordFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (values: BreedingRecordFormValues, helpers: FormikHelpers<BreedingRecordFormValues>) => Promise<void>;
+  onSubmit: (
+    values: BreedingRecordFormValues,
+    helpers: FormikHelpers<BreedingRecordFormValues>
+  ) => Promise<void>;
   editId: string | null;
   initialValues: BreedingRecordFormValues;
-  animals: Animal[];
+  animals: AnimalHM[];
 }
 
 const breedingRecordValidationSchema = Yup.object().shape({
@@ -57,20 +60,21 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
 }) => {
   // Add client-side detection to prevent SSR issues
   const [isClient, setIsClient] = useState(false);
-  
+
   useEffect(() => {
     setIsClient(true);
   }, []);
-  
+
   // Common styles
-  const labelStyle = "text-sm font-medium mb-1 block text-headerColor";
-  const inputStyle = "w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50";
-  const errorStyle = "text-red-500 text-xs mt-1";
-  const fieldGroupStyle = "relative";
+  const labelStyle = 'text-sm font-medium mb-1 block text-headerColor';
+  const inputStyle =
+    'w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50';
+  const errorStyle = 'text-red-500 text-xs mt-1';
+  const fieldGroupStyle = 'relative';
 
   // Filter animals by sex
-  const femaleAnimals = animals.filter(animal => animal.sex === 'Female');
-  const maleAnimals = animals.filter(animal => animal.sex === 'Male');
+  const femaleAnimals = animals.filter((animal) => animal.sex === 'Female');
+  const maleAnimals = animals.filter((animal) => animal.sex === 'Male');
 
   return (
     <ModalRightScreen isOpen={isOpen} onClose={onClose} width="md:w-2/5 w-full">
@@ -79,10 +83,12 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
           {editId ? 'Edit Breeding Record' : 'Add Breeding Record'}
         </ModalRightScreen.Title>
         <ModalRightScreen.Subtitle>
-          {editId ? 'Update the breeding record details' : 'Record a new breeding event'}
+          {editId
+            ? 'Update the breeding record details'
+            : 'Record a new breeding event'}
         </ModalRightScreen.Subtitle>
       </ModalRightScreen.Header>
-      
+
       <ModalRightScreen.Content>
         <Formik
           initialValues={initialValues}
@@ -93,7 +99,9 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
           {({ isSubmitting, values }) => (
             <Form className="flex flex-col gap-4 pb-20">
               <div className={fieldGroupStyle}>
-                <label htmlFor="cowId" className={labelStyle}>Female Animal (Dam) *</label>
+                <label htmlFor="cowId" className={labelStyle}>
+                  Female Animal (Dam) *
+                </label>
                 <Field
                   as="select"
                   id="cowId"
@@ -101,17 +109,23 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                   className={inputStyle}
                 >
                   <option value="">Select female animal</option>
-                  {femaleAnimals.map(animal => (
+                  {femaleAnimals.map((animal) => (
                     <option key={animal.id} value={animal.id}>
                       {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
                     </option>
                   ))}
                 </Field>
-                <ErrorMessage name="cowId" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="cowId"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="sireId" className={labelStyle}>Male Animal (Sire) *</label>
+                <label htmlFor="sireId" className={labelStyle}>
+                  Male Animal (Sire) *
+                </label>
                 <Field
                   as="select"
                   id="sireId"
@@ -119,28 +133,40 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                   className={inputStyle}
                 >
                   <option value="">Select male animal</option>
-                  {maleAnimals.map(animal => (
+                  {maleAnimals.map((animal) => (
                     <option key={animal.id} value={animal.id}>
                       {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
                     </option>
                   ))}
                 </Field>
-                <ErrorMessage name="sireId" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="sireId"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="breedingDate" className={labelStyle}>Breeding Date *</label>
+                <label htmlFor="breedingDate" className={labelStyle}>
+                  Breeding Date *
+                </label>
                 <Field
                   type="date"
                   id="breedingDate"
                   name="breedingDate"
                   className={inputStyle}
                 />
-                <ErrorMessage name="breedingDate" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="breedingDate"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="breedingType" className={labelStyle}>Breeding Type *</label>
+                <label htmlFor="breedingType" className={labelStyle}>
+                  Breeding Type *
+                </label>
                 <Field
                   as="select"
                   id="breedingType"
@@ -152,22 +178,34 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                   <option value="AI">Artificial Insemination</option>
                   <option value="ET">Embryo Transfer</option>
                 </Field>
-                <ErrorMessage name="breedingType" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="breedingType"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="pregnancyCheckDate" className={labelStyle}>Pregnancy Check Date</label>
+                <label htmlFor="pregnancyCheckDate" className={labelStyle}>
+                  Pregnancy Check Date
+                </label>
                 <Field
                   type="date"
                   id="pregnancyCheckDate"
                   name="pregnancyCheckDate"
                   className={inputStyle}
                 />
-                <ErrorMessage name="pregnancyCheckDate" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="pregnancyCheckDate"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="pregnancyStatus" className={labelStyle}>Pregnancy Status</label>
+                <label htmlFor="pregnancyStatus" className={labelStyle}>
+                  Pregnancy Status
+                </label>
                 <Field
                   as="select"
                   id="pregnancyStatus"
@@ -180,33 +218,51 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                   <option value="Suspected">Suspected</option>
                   <option value="Recheck">Needs Recheck</option>
                 </Field>
-                <ErrorMessage name="pregnancyStatus" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="pregnancyStatus"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="expectedCalvingDate" className={labelStyle}>Expected Calving Date</label>
+                <label htmlFor="expectedCalvingDate" className={labelStyle}>
+                  Expected Calving Date
+                </label>
                 <Field
                   type="date"
                   id="expectedCalvingDate"
                   name="expectedCalvingDate"
                   className={inputStyle}
                 />
-                <ErrorMessage name="expectedCalvingDate" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="expectedCalvingDate"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="calvingDate" className={labelStyle}>Actual Calving Date</label>
+                <label htmlFor="calvingDate" className={labelStyle}>
+                  Actual Calving Date
+                </label>
                 <Field
                   type="date"
                   id="calvingDate"
                   name="calvingDate"
                   className={inputStyle}
                 />
-                <ErrorMessage name="calvingDate" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="calvingDate"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="calfId" className={labelStyle}>Calf</label>
+                <label htmlFor="calfId" className={labelStyle}>
+                  Calf
+                </label>
                 <Field
                   as="select"
                   id="calfId"
@@ -214,17 +270,23 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                   className={inputStyle}
                 >
                   <option value="">Select calf (if born)</option>
-                  {animals.map(animal => (
+                  {animals.map((animal) => (
                     <option key={animal.id} value={animal.id}>
                       {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
                     </option>
                   ))}
                 </Field>
-                <ErrorMessage name="calfId" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="calfId"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="notes" className={labelStyle}>Notes</label>
+                <label htmlFor="notes" className={labelStyle}>
+                  Notes
+                </label>
                 {isClient ? (
                   <VoiceTextArea
                     name="notes"
@@ -240,9 +302,13 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                     className={`${inputStyle} h-20`}
                   />
                 )}
-                <ErrorMessage name="notes" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="notes"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
-              
+
               <ModalRightScreen.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-0 right-0 bg-white dark:bg-surfaceColor w-full md:w-2/5 px-4">
                 <ButtonFromTheme
                   type="button"
@@ -252,7 +318,7 @@ const BreedingRecordFormModal: React.FC<BreedingRecordFormModalProps> = ({
                 >
                   Cancel
                 </ButtonFromTheme>
-                
+
                 <ButtonFromTheme
                   type="submit"
                   disabled={isSubmitting}

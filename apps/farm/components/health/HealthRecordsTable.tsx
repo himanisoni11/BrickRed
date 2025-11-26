@@ -1,6 +1,6 @@
 import React from 'react';
-import { Table } from 'components/shared/table/Table';
-import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+import { Table } from '@saas-monorepo/ui';
+import { ZoneGridPagination } from '@saas-monorepo/ui';
 import EmptyHealthRecordState from './EmptyHealthRecordState';
 import { MdOutlineDelete, MdOutlineModeEdit } from 'react-icons/md';
 
@@ -48,17 +48,35 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
   onAddHealthRecord,
   hasFilters = false,
 }) => {
-  const cols = ['Animal', 'Date', 'Type', 'Description', 'Treatment', 'Outcome', 'Follow-up', 'Actions'];
+  const cols = [
+    'Animal',
+    'Date',
+    'Type',
+    'Description',
+    'Treatment',
+    'Outcome',
+    'Follow-up',
+    'Actions',
+  ];
 
   const totalPages = Math.ceil(totalRecords / recordsPerPage);
 
   const body = healthRecords.map((record: HealthRecord) => ({
     id: record.id,
     cells: [
-      { text: record.animal ? `${record.animal.tagNumber} ${record.animal.name ? `(${record.animal.name})` : ''}` : record.animalId },
+      {
+        text: record.animal
+          ? `${record.animal.tagNumber} ${record.animal.name ? `(${record.animal.name})` : ''}`
+          : record.animalId,
+      },
       { text: formatDate(record.date) },
       { text: record.recordType },
-      { text: record.description.length > 30 ? `${record.description.substring(0, 30)}...` : record.description },
+      {
+        text:
+          record.description.length > 30
+            ? `${record.description.substring(0, 30)}...`
+            : record.description,
+      },
       { text: record.treatmentGiven || '-' },
       { text: record.outcome || '-' },
       { text: record.followUpDate ? formatDate(record.followUpDate) : '-' },
@@ -67,21 +85,23 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
           {
             text: 'Edit',
             icon: <MdOutlineModeEdit />,
-            onClick: () => onEditHealthRecord(record.id)
+            onClick: () => onEditHealthRecord(record.id),
           },
           {
             text: 'Delete',
             icon: <MdOutlineDelete />,
             onClick: () => {
-              if (confirm('Are you sure you want to delete this health record?')) {
+              if (
+                confirm('Are you sure you want to delete this health record?')
+              ) {
                 onDeleteHealthRecord(record.id);
               }
             },
-            destructive: true
-          }
-        ]
-      }
-    ]
+            destructive: true,
+          },
+        ],
+      },
+    ],
   }));
 
   return (
@@ -90,13 +110,9 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
         <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
           <div className="p-0">
             {healthRecords.length > 0 ? (
-              <Table 
-                cols={cols} 
-                body={body}
-                showDropdown={false}
-              />
+              <Table cols={cols} body={body} showDropdown={false} />
             ) : (
-              <EmptyHealthRecordState 
+              <EmptyHealthRecordState
                 onAddHealthRecord={onAddHealthRecord}
                 hasFilters={hasFilters}
               />
@@ -104,7 +120,7 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
           </div>
         </div>
       </div>
-      
+
       {totalPages > 1 && (
         <div className="flex justify-end w-full mt-4">
           <ZoneGridPagination
@@ -115,10 +131,12 @@ const HealthRecordsTable: React.FC<HealthRecordsTableProps> = ({
           />
         </div>
       )}
-      
+
       {totalRecords > 0 && (
         <div className="text-sm text-textColor mt-3">
-          Showing {(currentPage - 1) * recordsPerPage + 1}-{Math.min(currentPage * recordsPerPage, totalRecords)} of {totalRecords} health records
+          Showing {(currentPage - 1) * recordsPerPage + 1}-
+          {Math.min(currentPage * recordsPerPage, totalRecords)} of{' '}
+          {totalRecords} health records
         </div>
       )}
     </div>

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Formik, Form, Field, ErrorMessage, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
-import ModalRightScreen from 'components/shared/ModalRightScreen';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import { Animal } from '@saas-monorepo/core';
+import { ModalRightScreen } from '@saas-monorepo/ui';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
+import { AnimalHM } from '@saas-monorepo/core';
 import dynamic from 'next/dynamic';
 
 // Dynamically import with no SSR to prevent crashes
@@ -29,10 +29,13 @@ export interface HealthRecordFormValues {
 interface HealthRecordFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (values: HealthRecordFormValues, helpers: FormikHelpers<HealthRecordFormValues>) => Promise<void>;
+  onSubmit: (
+    values: HealthRecordFormValues,
+    helpers: FormikHelpers<HealthRecordFormValues>
+  ) => Promise<void>;
   editId: string | null;
   initialValues: HealthRecordFormValues;
-  animals: Animal[];
+  animals: AnimalHM[];
   medications: any[];
 }
 
@@ -61,16 +64,17 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
 }) => {
   // Add client-side detection to prevent SSR issues
   const [isClient, setIsClient] = useState(false);
-  
+
   useEffect(() => {
     setIsClient(true);
   }, []);
-  
+
   // Common styles
-  const labelStyle = "text-sm font-medium mb-1 block text-headerColor";
-  const inputStyle = "w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50";
-  const errorStyle = "text-red-500 text-xs mt-1";
-  const fieldGroupStyle = "relative";
+  const labelStyle = 'text-sm font-medium mb-1 block text-headerColor';
+  const inputStyle =
+    'w-full p-2 h-10 border border-borderColor rounded-md bg-backgroundColor dark:bg-surfaceColor text-textColor dark:text-textColor focus:outline-none focus:ring-2 focus:ring-opacity-50';
+  const errorStyle = 'text-red-500 text-xs mt-1';
+  const fieldGroupStyle = 'relative';
 
   return (
     <ModalRightScreen isOpen={isOpen} onClose={onClose} width="md:w-1/2 w-full">
@@ -79,10 +83,12 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
           {editId ? 'Edit Health Record' : 'Add Health Record'}
         </ModalRightScreen.Title>
         <ModalRightScreen.Subtitle>
-          {editId ? 'Update the health record details' : 'Add a new health record for an animal'}
+          {editId
+            ? 'Update the health record details'
+            : 'Add a new health record for an animal'}
         </ModalRightScreen.Subtitle>
       </ModalRightScreen.Header>
-      
+
       <ModalRightScreen.Content>
         <Formik
           initialValues={initialValues}
@@ -94,7 +100,9 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
             <Form className="flex flex-col gap-4 pb-20">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="animalId" className={labelStyle}>Animal *</label>
+                  <label htmlFor="animalId" className={labelStyle}>
+                    Animal *
+                  </label>
                   <Field
                     as="select"
                     id="animalId"
@@ -102,30 +110,43 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     className={inputStyle}
                   >
                     <option value="">Select an animal</option>
-                    {animals.map(animal => (
+                    {animals.map((animal) => (
                       <option key={animal.id} value={animal.id}>
-                        {animal.tagNumber} {animal.name ? `(${animal.name})` : ''}
+                        {animal.tagNumber}{' '}
+                        {animal.name ? `(${animal.name})` : ''}
                       </option>
                     ))}
                   </Field>
-                  <ErrorMessage name="animalId" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="animalId"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
 
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="date" className={labelStyle}>Date *</label>
+                  <label htmlFor="date" className={labelStyle}>
+                    Date *
+                  </label>
                   <Field
                     type="date"
                     id="date"
                     name="date"
                     className={inputStyle}
                   />
-                  <ErrorMessage name="date" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="date"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="recordType" className={labelStyle}>Record Type *</label>
+                  <label htmlFor="recordType" className={labelStyle}>
+                    Record Type *
+                  </label>
                   <Field
                     as="select"
                     id="recordType"
@@ -139,11 +160,17 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     <option value="Injury">Injury</option>
                     <option value="Procedure">Procedure</option>
                   </Field>
-                  <ErrorMessage name="recordType" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="recordType"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
 
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="performedBy" className={labelStyle}>Performed By</label>
+                  <label htmlFor="performedBy" className={labelStyle}>
+                    Performed By
+                  </label>
                   <Field
                     type="text"
                     id="performedBy"
@@ -151,12 +178,18 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     placeholder="Enter name of vet/staff"
                     className={inputStyle}
                   />
-                  <ErrorMessage name="performedBy" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="performedBy"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
               </div>
 
               <div className={fieldGroupStyle}>
-                <label htmlFor="description" className={labelStyle}>Description</label>
+                <label htmlFor="description" className={labelStyle}>
+                  Description
+                </label>
                 {isClient ? (
                   <VoiceTextArea
                     name="description"
@@ -172,12 +205,18 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     className={`${inputStyle} h-20`}
                   />
                 )}
-                <ErrorMessage name="description" component="div" className={errorStyle} />
+                <ErrorMessage
+                  name="description"
+                  component="div"
+                  className={errorStyle}
+                />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="treatmentGiven" className={labelStyle}>Treatment Given</label>
+                  <label htmlFor="treatmentGiven" className={labelStyle}>
+                    Treatment Given
+                  </label>
                   <Field
                     type="text"
                     id="treatmentGiven"
@@ -185,11 +224,17 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     placeholder="Enter treatment provided"
                     className={inputStyle}
                   />
-                  <ErrorMessage name="treatmentGiven" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="treatmentGiven"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
 
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="medication" className={labelStyle}>Medication</label>
+                  <label htmlFor="medication" className={labelStyle}>
+                    Medication
+                  </label>
                   <Field
                     as="select"
                     id="medication"
@@ -197,19 +242,25 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     className={inputStyle}
                   >
                     <option value="">Select medication (optional)</option>
-                    {medications.map(med => (
+                    {medications.map((med) => (
                       <option key={med.id} value={med.id}>
                         {med.name}
                       </option>
                     ))}
                   </Field>
-                  <ErrorMessage name="medication" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="medication"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="dosage" className={labelStyle}>Dosage</label>
+                  <label htmlFor="dosage" className={labelStyle}>
+                    Dosage
+                  </label>
                   <Field
                     type="text"
                     id="dosage"
@@ -217,11 +268,17 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     placeholder="Enter medication dosage"
                     className={inputStyle}
                   />
-                  <ErrorMessage name="dosage" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="dosage"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
 
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="outcome" className={labelStyle}>Outcome</label>
+                  <label htmlFor="outcome" className={labelStyle}>
+                    Outcome
+                  </label>
                   <Field
                     as="select"
                     id="outcome"
@@ -235,24 +292,36 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                     <option value="Deteriorating">Deteriorating</option>
                     <option value="Deceased">Deceased</option>
                   </Field>
-                  <ErrorMessage name="outcome" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="outcome"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="followUpDate" className={labelStyle}>Follow-up Date</label>
+                  <label htmlFor="followUpDate" className={labelStyle}>
+                    Follow-up Date
+                  </label>
                   <Field
                     type="date"
                     id="followUpDate"
                     name="followUpDate"
                     className={inputStyle}
                   />
-                  <ErrorMessage name="followUpDate" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="followUpDate"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
 
                 <div className={fieldGroupStyle}>
-                  <label htmlFor="notes" className={labelStyle}>Additional Notes</label>
+                  <label htmlFor="notes" className={labelStyle}>
+                    Additional Notes
+                  </label>
                   {isClient ? (
                     <VoiceTextArea
                       name="notes"
@@ -268,10 +337,14 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                       className={`${inputStyle} h-20`}
                     />
                   )}
-                  <ErrorMessage name="notes" component="div" className={errorStyle} />
+                  <ErrorMessage
+                    name="notes"
+                    component="div"
+                    className={errorStyle}
+                  />
                 </div>
               </div>
-              
+
               <ModalRightScreen.Footer className="mt-6 border-t pt-4 border-borderColor fixed bottom-0 right-0 bg-white dark:bg-surfaceColor w-full md:w-1/2 px-4">
                 <ButtonFromTheme
                   type="button"
@@ -281,7 +354,7 @@ const HealthRecordFormModal: React.FC<HealthRecordFormModalProps> = ({
                 >
                   Cancel
                 </ButtonFromTheme>
-                
+
                 <ButtonFromTheme
                   type="submit"
                   disabled={isSubmitting}

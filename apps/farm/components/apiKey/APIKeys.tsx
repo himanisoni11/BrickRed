@@ -1,14 +1,14 @@
 import { EmptyState, WithLoadingAndError } from '@/components/shared';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
-import type { ApiKey, Team } from '@prisma/client';
+import type { ApiKey, Team } from '@saas-monorepo/database';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import type { ApiResponse } from '@saas-monorepo/core';
 import NewAPIKey from './NewAPIKey';
 import { useAPIKeys } from '@saas-monorepo/core';
-import { Table } from '@/components/shared/table/Table';
-import ButtonFromTheme from '../shared/ButtonFromTheme';
+import { Table } from '@saas-monorepo/ui';
+import { ButtonFromTheme } from '@saas-monorepo/ui';
 
 interface APIKeysProps {
   team: Team;
@@ -75,7 +75,7 @@ const APIKeys = ({ team }: APIKeysProps) => {
           <>
             <Table
               cols={[t('name'), t('status'), t('created'), t('actions')]}
-              body={apiKeys.map((apiKey) => {
+              body={apiKeys.map((apiKey: any) => {
                 return {
                   id: apiKey.id,
                   cells: [

@@ -1,6 +1,6 @@
 import React from 'react';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import { TbHorse } from "react-icons/tb";
+import { ButtonFromTheme } from '@saas-monorepo/ui';
+import { TbHorse } from 'react-icons/tb';
 
 interface EmptyAnimalStateProps {
   onAddAnimal?: () => void;
@@ -9,11 +9,11 @@ interface EmptyAnimalStateProps {
   animalType?: 'calf' | 'stocker' | 'general';
 }
 
-const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({ 
-  onAddAnimal, 
-  primaryColor, 
-  hasFilters = false, 
-  animalType = 'general' 
+const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
+  onAddAnimal,
+  primaryColor,
+  hasFilters = false,
+  animalType = 'general',
 }) => {
   const getContent = () => {
     if (animalType === 'calf') {
@@ -21,27 +21,31 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
         noAnimalsTitle: 'No calves left',
         noAnimalsText: 'Assign your first calf to start managing calves',
         noFiltersTitle: 'No calves yet',
-        noFiltersText: 'Create your first calf to start managing your livestock',
+        noFiltersText:
+          'Create your first calf to start managing your livestock',
         buttonText: '+ Add Your First Calf',
-        linkText: 'add a new calf'
+        linkText: 'add a new calf',
       };
     } else if (animalType === 'stocker') {
       return {
         noAnimalsTitle: 'No stockers left',
         noAnimalsText: 'Assign your first stocker to start managing stockers',
         noFiltersTitle: 'No stockers yet',
-        noFiltersText: 'Create your first stocker to start managing your livestock',
+        noFiltersText:
+          'Create your first stocker to start managing your livestock',
         buttonText: '+ Add Your First Stocker',
-        linkText: 'add a new stocker'
+        linkText: 'add a new stocker',
       };
     } else {
       return {
         noAnimalsTitle: 'No animals found',
-        noAnimalsText: 'No animals match your current filters. Try adjusting your search criteria',
+        noAnimalsText:
+          'No animals match your current filters. Try adjusting your search criteria',
         noFiltersTitle: 'No animals yet',
-        noFiltersText: 'Create your first animal to start managing your livestock',
+        noFiltersText:
+          'Create your first animal to start managing your livestock',
         buttonText: '+ Add Your First Animal',
-        linkText: 'add a new animal'
+        linkText: 'add a new animal',
       };
     }
   };
@@ -55,7 +59,9 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
       </div>
       {hasFilters ? (
         <>
-          <h3 className="text-lg font-medium text-textColor mb-2">{content.noAnimalsTitle}</h3>
+          <h3 className="text-lg font-medium text-textColor mb-2">
+            {content.noAnimalsTitle}
+          </h3>
           <p className="text-disabledTextColor mb-4">
             {content.noAnimalsText}
             {onAddAnimal && animalType === 'general' && (
@@ -64,8 +70,8 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
                 <button
                   onClick={onAddAnimal}
                   className="hover:underline cursor-pointer font-medium transition-colors duration-200"
-                  style={{ 
-                    color: primaryColor || '#17355D'
+                  style={{
+                    color: primaryColor || '#17355D',
                   }}
                   onMouseEnter={(e) => {
                     const currentColor = primaryColor || '#17355D';
@@ -73,11 +79,11 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
                     const r = parseInt(hex.substr(0, 2), 16);
                     const g = parseInt(hex.substr(2, 2), 16);
                     const b = parseInt(hex.substr(4, 2), 16);
-                    
+
                     const darkerR = Math.round(r * 0.8);
                     const darkerG = Math.round(g * 0.8);
                     const darkerB = Math.round(b * 0.8);
-                    
+
                     e.currentTarget.style.color = `rgb(${darkerR}, ${darkerG}, ${darkerB})`;
                   }}
                   onMouseLeave={(e) => {
@@ -92,10 +98,10 @@ const EmptyAnimalState: React.FC<EmptyAnimalStateProps> = ({
         </>
       ) : (
         <>
-          <h3 className="text-lg font-medium text-headerColor mb-2">{content.noFiltersTitle}</h3>
-          <p className="text-textColor mb-4">
-            {content.noFiltersText}
-          </p>
+          <h3 className="text-lg font-medium text-headerColor mb-2">
+            {content.noFiltersTitle}
+          </h3>
+          <p className="text-textColor mb-4">{content.noFiltersText}</p>
           {onAddAnimal && (
             <ButtonFromTheme
               onClick={onAddAnimal}

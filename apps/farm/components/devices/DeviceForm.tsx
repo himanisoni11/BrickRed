@@ -3,7 +3,12 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { useRouter } from 'next/router';
-import { TeamPPEItem, DeviceType, DeviceStatus, Zone } from '@prisma/client';
+import {
+  TeamPPEItem,
+  DeviceType,
+  DeviceStatus,
+  Zone,
+} from '@saas-monorepo/database';
 import { DeviceData } from '@saas-monorepo/core';
 
 // Connection type options
@@ -127,8 +132,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         : 30;
 
     // Extract filterId from either the direct property or the filterDevice relation
-    const filterId = initialData.filterId || 
-                    (initialData.filterDevice ? initialData.filterDevice.filterId : '');
+    const filterId =
+      initialData.filterId ||
+      (initialData.filterDevice ? initialData.filterDevice.filterId : '');
 
     return {
       // Ensure all required fields from DeviceData interface are included
@@ -425,8 +431,9 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
   const renderFilterIdField = () => {
     if (!showFilterId) return null;
 
-    const hasExistingFilter = initialData?.filterDevice || 
-                            (formik.values.filterId && formik.values.filterId.length > 0);
+    const hasExistingFilter =
+      initialData?.filterDevice ||
+      (formik.values.filterId && formik.values.filterId.length > 0);
     const isConnected = initialData?.filterDevice && isEdit;
 
     return (
@@ -437,7 +444,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col">
             <label className="block text-sm font-medium mb-1 text-headerColor">
-              Filter ID 
+              Filter ID
               {isConnected && (
                 <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                   Connected
@@ -455,7 +462,7 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
               placeholder="Enter filter ID for this device"
             />
             <p className="text-xs text-textColor mt-1">
-              {isConnected 
+              {isConnected
                 ? `Connected to filter: ${initialData?.filterDevice?.filterId}`
                 : 'Associate this device with a filter for detection processing'}
             </p>
@@ -759,8 +766,8 @@ const DeviceForm: React.FC<DeviceFormProps> = ({
             {isSubmitting
               ? 'Saving...'
               : isEdit
-              ? 'Update Device'
-              : 'Save Device'}
+                ? 'Update Device'
+                : 'Save Device'}
           </ButtonFromTheme>
         </div>
       </div>
