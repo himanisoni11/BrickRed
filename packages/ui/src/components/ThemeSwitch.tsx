@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'next-i18next';
-import useTheme from '@saas-monorepo/core';
+import { useTheme } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
 import {
   SunIcon,

@@ -27,7 +27,7 @@ export * from './useAPIKeys';
 
 // Theme hooks
 export { default as useColors } from './useColors';
-export * from './useOrgTheme';
+export { default as useOrgTheme } from './useOrgTheme';
 export * from './useLogoFromTheme';
 export * from './useTheme';
 export { default as useTheme } from './useTheme';
@@ -51,7 +51,6 @@ export * from './useVendors';
 export * from './useZoneDevice';
 export * from './useZoneDevicesWithCompliance';
 export * from './useZones';
-export * from './useDownloadCSV';
 
 // Export only specific items from hooks with duplicate exports
 export { useComplianceData } from './useComplianceData';

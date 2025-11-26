@@ -8,13 +8,13 @@ import {
   UserCircleIcon,
 } from '@heroicons/react/24/outline';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import env from '@saas-monorepo/core';
+import { env } from '@saas-monorepo/core';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from 'next-i18next';
 import Brand from './Brand';
 import { useRouter } from 'next/router';
 import ThemeSwitch from '../ThemeSwitch';
-import NotificationBell from '@/components/notifications/NotificationBell';
+import NotificationBell from '../notifications/NotificationBell';
 import { useTheme } from '@saas-monorepo/core';
 
 interface HeaderProps {
@@ -64,7 +64,7 @@ const Header = ({ setSidebarOpen }: HeaderProps) => {
                   className="ml-4 text-sm font-normal leading-6 text-gray-900 dark:text-gray-50"
                   aria-hidden="true"
                 >
-                  {user.name}
+                  {user?.name || ""}
                 </button>
                 <ChevronDownIcon
                   className="ml-2 h-5 w-5 text-gray-400"

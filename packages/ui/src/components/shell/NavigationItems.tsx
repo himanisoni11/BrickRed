@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
-import useOrgTheme from '@saas-monorepo/core';
+import { useOrgTheme } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
 
 export interface MenuItem {
@@ -98,7 +98,7 @@ const NavigationItem = ({ menu, className, isCollapsed = false }: NavigationItem
     </>
   );
 
-  const baseClasses = isCollapsed 
+  const baseClasses = isCollapsed
     ? `group mb-2 flex items-center justify-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 p-2 h-10 w-full`
     : `group mb-2 flex items-center rounded text-sm text-[#8A8A8F] dark:text-gray-100 dark:hover:text-gray-100 dark:hover:bg-gray-800 px-2 p-2 gap-4 ${className}`;
 

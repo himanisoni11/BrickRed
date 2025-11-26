@@ -1,7 +1,7 @@
-import app from '@saas-monorepo/core';
-import useOrgTheme from '@saas-monorepo/core';
+import { app } from '@saas-monorepo/core';
+import { useOrgTheme } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
-import useTeam from '@saas-monorepo/core';
+import { useTeam } from '@saas-monorepo/core';
 // OLD: from '@saas-monorepo/core';
 import Image from 'next/image';
 import { useRouter } from 'next/router';

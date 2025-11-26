@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role } from '@saas-monorepo/database';
 import { prisma } from '@saas-monorepo/database';
 
 
@@ -64,7 +64,7 @@ export function hasAction(actions: number, action: ActionEnumFlags): boolean {
   return (actions & action) !== 0; // Check a flag
 }
 
-export const getPermissions = async (teamRoleId) => {
+export const getPermissions = async (teamRoleId: string) => {
   const rolePermissions = await prisma.rolePermission.findMany({
     where: { teamRoleId },
     select: {
