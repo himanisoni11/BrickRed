@@ -1,6 +1,6 @@
 import React from 'react';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
-import PageHeader from 'components/shared/PageHeader';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
+import PageHeader from '../shared/PageHeader';
 
 interface EventPageHeaderProps {
   teamSlug: string;

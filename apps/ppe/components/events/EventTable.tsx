@@ -1,8 +1,8 @@
 import React from 'react';
-import { Table } from 'components/shared/table/Table';
+import { Table } from '../shared/table/Table';
 import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import EmptyEventState from './EmptyEventState';
-import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+import { ZoneGridPagination } from '../shared/ZoneGridPagination';
 
 interface EventTableProps {
   events: any[];
@@ -86,7 +86,7 @@ const EventTable: React.FC<EventTableProps> = ({
         <div className="bg-white dark:bg-surfaceColor border border-borderColor rounded-[20px] overflow-hidden">
           <div className="p-0">
             {events.length > 0 ? (
-              <Table 
+              <Table
                 cols={cols}
                 body={body}
                 showDropdown={false}

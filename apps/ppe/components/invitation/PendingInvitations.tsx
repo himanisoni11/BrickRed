@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import type { ApiResponse } from '@saas-monorepo/core';
 import ConfirmationDialog from '../shared/ConfirmationDialog';
-import { TeamInvitation } from 'models/invitation';
+import { TeamInvitation } from '../../models/invitation';
 import { Table } from '@/components/shared/table/Table';
 
 const PendingInvitations = ({ team }: { team: Team }) => {

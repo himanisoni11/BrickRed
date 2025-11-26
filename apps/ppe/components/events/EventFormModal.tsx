@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import ModalRightScreen from 'components/shared/ModalRightScreen';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import ModalRightScreen from '../shared/ModalRightScreen';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { AnimalEventType } from '@prisma/client';
 import dynamic from 'next/dynamic';
 
@@ -44,7 +44,7 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   // Add client-side detection to prevent SSR issues
   const [isClient, setIsClient] = useState(false);
-  
+
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -147,7 +147,7 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
           <div className={fieldGroupStyle}>
             <label className={labelStyle}>Notes</label>
             {isClient ? (
-              <VoiceTextArea 
+              <VoiceTextArea
                 placeholder="Enter any notes about this event"
                 label=""
                 rows={3}
@@ -193,7 +193,7 @@ const EventFormModal: React.FC<EventFormModalProps> = ({
               loading={submitting || isLoading}
               className="flex-1"
             >
-            {submitting || isLoading ? 'Saving...' : (initialValues.animalId ? 'Update Event' : 'Add Event')}
+              {submitting || isLoading ? 'Saving...' : (initialValues.animalId ? 'Update Event' : 'Add Event')}
             </ButtonFromTheme>
           </ModalRightScreen.Footer>
         </form>

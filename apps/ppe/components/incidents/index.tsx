@@ -3,7 +3,7 @@ import { IncidentsList } from './IncidentsList';
 import { AlertDetailView } from './AlertDetailView';
 import { useRouter } from 'next/router';
 import { WithLoadingAndError } from '../shared';
-import { useTenantAccess } from 'utils/tenantAccess';
+import { useTenantAccess } from '../../utils/tenantAccess';
 import { useAllAlerts, useResolveAlert } from '@saas-monorepo/core';
 
 // We keep this interface to maintain compatibility with existing components
@@ -23,10 +23,10 @@ export const IncidentsComponent: React.FC = () => {
   const teamSlug = router.query.slug as string;
   const alertId = router.query.id as string | undefined;
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
-  
+
   // Get tenant type information
   const { tenantType } = useTenantAccess();
-  
+
   // Determine terminology based on tenant type
   const getTerminology = () => {
     switch (tenantType) {
@@ -39,7 +39,7 @@ export const IncidentsComponent: React.FC = () => {
       case 'Farm':
         return {
           violationType: 'livestock monitoring violations',
-          sourceDescription: 'automated livestock detection alerts', 
+          sourceDescription: 'automated livestock detection alerts',
           violationContext: 'livestock incidents'
         };
       default:
@@ -54,23 +54,23 @@ export const IncidentsComponent: React.FC = () => {
   const terminology = getTerminology();
 
   // Use the existing useAllAlerts hook to fetch data
-  const { 
-    alerts, 
-    isLoading, 
-    error, 
-    mutate 
+  const {
+    alerts,
+    isLoading,
+    error,
+    mutate
   } = useAllAlerts(teamSlug, {
     limit: 100 // Get a larger list for incidents page
   });
-  
+
   // Convert Alert data to Incident format to maintain compatibility with existing components
   const incidents = React.useMemo(() => {
     if (!alerts) return [];
-    
+
     return alerts.map(alert => {
       // Map severity to priority
       let priority: 'low' | 'medium' | 'high' = 'medium';
-      switch(alert.severity) {
+      switch (alert.severity) {
         case 'LOW':
           priority = 'low';
           break;
@@ -81,7 +81,7 @@ export const IncidentsComponent: React.FC = () => {
         default:
           priority = 'medium';
       }
-      
+
       // Map status from TeamComplianceStatus to simple string status
       let status: 'open' | 'investigating' | 'resolved' = 'open';
       if (alert.status) {
@@ -91,7 +91,7 @@ export const IncidentsComponent: React.FC = () => {
           status = 'investigating';
         }
       }
-      
+
       return {
         id: alert.id,
         title: alert.violations.join(', '),
@@ -100,8 +100,8 @@ export const IncidentsComponent: React.FC = () => {
         dateReported: new Date(alert.timestamp).toISOString(),
         description: `Worker detected with violation: ${alert.violations.join(', ')}`,
         location: `${alert.location} / ${alert.zone}`,
-        assignedTo: alert.comments && alert.comments.length > 0 
-          ? alert.comments[alert.comments.length - 1].user 
+        assignedTo: alert.comments && alert.comments.length > 0
+          ? alert.comments[alert.comments.length - 1].user
           : undefined
       } as Incident;
     });
@@ -123,10 +123,10 @@ export const IncidentsComponent: React.FC = () => {
   if (alertId) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-8">
-        <AlertDetailView 
-          alertId={alertId} 
-          teamSlug={teamSlug} 
-          onBackClick={handleBackToIncidents} 
+        <AlertDetailView
+          alertId={alertId}
+          teamSlug={teamSlug}
+          onBackClick={handleBackToIncidents}
         />
       </div>
     );
@@ -150,8 +150,8 @@ export const IncidentsComponent: React.FC = () => {
         <div className="mt-6">
           {/* Full width incidents list */}
           <div className="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
-            <IncidentsList 
-              incidents={incidents} 
+            <IncidentsList
+              incidents={incidents}
               selectedIncidentId={selectedIncidentId}
               onSelectIncident={handleSelectIncident}
               isLoading={isLoading}

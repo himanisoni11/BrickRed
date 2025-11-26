@@ -4,6 +4,7 @@ import type { ApiResponse } from '../types';
 import { Invitation, TeamMember, User } from '@saas-monorepo/database';
 
 export type TeamInvitation = Invitation & {
+  url: string;
   teamMember: TeamMember & {
     user: User;
   };

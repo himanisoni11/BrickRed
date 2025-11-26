@@ -2,12 +2,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'next-i18next';
 import { FiX, FiAlertCircle, FiMapPin } from 'react-icons/fi';
 import { License, PurchasedLicense } from '@saas-monorepo/core';
-import useLocations, {
+import {
+  useLocations,
   LocationWithAnimalsAndZonesAndVendors,
 } from '@saas-monorepo/core';
 import { toast } from '@/lib/toast';
 import ButtonFromTheme from '../shared/ButtonFromTheme';
-import { useLicenseContext } from 'contexts/LicenseContext';
+import { useLicenseContext } from '@/contexts/LicenseContext';
 
 interface AssignLicenseToLocationModalProps {
   isOpen: boolean;
@@ -103,11 +104,11 @@ export const AssignLicenseToLocationModal = ({
   const availableSelections = Math.max(
     0,
     totalLicenseCount -
-      selectedLocations.filter(
-        (id) =>
-          originalAssignedLocations.includes(id) &&
-          !locationsToUnassign.includes(id)
-      ).length
+    selectedLocations.filter(
+      (id) =>
+        originalAssignedLocations.includes(id) &&
+        !locationsToUnassign.includes(id)
+    ).length
   );
 
   const handleLocationToggle = useCallback(
@@ -211,15 +212,14 @@ export const AssignLicenseToLocationModal = ({
     return (
       <div
         key={location.id}
-        className={`flex items-center p-3 border rounded-lg transition-colors duration-150 ${
-          isOriginallyAssigned && !isMarkedForUnassign
-            ? 'border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/10'
-            : isOriginallyAssigned && isMarkedForUnassign
-              ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
-              : isSelected
-                ? 'border-primary-100 dark:border-primary-900/5 bg-primary-25 dark:bg-primary-900/5'
-                : 'border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/30'
-        }`}
+        className={`flex items-center p-3 border rounded-lg transition-colors duration-150 ${isOriginallyAssigned && !isMarkedForUnassign
+          ? 'border-primary-200 dark:border-primary-800 bg-primary-50 dark:bg-primary-900/10'
+          : isOriginallyAssigned && isMarkedForUnassign
+            ? 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/10'
+            : isSelected
+              ? 'border-primary-100 dark:border-primary-900/5 bg-primary-25 dark:bg-primary-900/5'
+              : 'border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/30'
+          }`}
         onClick={() => handleLocationToggle(location.id)}
         style={{ cursor: 'pointer' }}
       >

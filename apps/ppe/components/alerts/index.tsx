@@ -13,7 +13,7 @@ import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { toast } from '@/lib/toast';
 import { format } from 'date-fns';
-import { useTenantAccess } from 'utils/tenantAccess';
+import { useTenantAccess } from '@/utils/tenantAccess';
 import AlertsFilters from './AlertsFilters';
 import AlertsActiveFilters from './AlertsActiveFilters';
 import AlertsStatusTabs from './AlertsStatusTabs';
@@ -42,7 +42,7 @@ export const AlertsComponent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [limit] = useState(10);
   const [isAddingDefaultStatuses, setIsAddingDefaultStatuses] = useState(false);
-  
+
   // Filter states with persistence
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
@@ -100,7 +100,7 @@ export const AlertsComponent: React.FC = () => {
 
       // Only save if there are actual filters applied
       const hasFilters = startDate || endDate || selectedLocation || selectedZone || selectedStatus || selectedSeverity || activeTab !== 'all';
-      
+
       if (hasFilters) {
         localStorage.setItem(`alerts-filters-${teamSlug}`, JSON.stringify(filtersToSave));
       } else {
@@ -133,16 +133,16 @@ export const AlertsComponent: React.FC = () => {
   }, [defaultStatus]);
 
   // Fetch alerts data with the useAllAlerts hook, including filters
-  const { 
-    alerts, 
-    stats, 
-    total, 
-    zones: rawZones, 
+  const {
+    alerts,
+    stats,
+    total,
+    zones: rawZones,
     statuses,
     severities,
-    isLoading: alertsLoading, 
-    error: alertsError, 
-    mutate 
+    isLoading: alertsLoading,
+    error: alertsError,
+    mutate
   } = useAllAlerts(
     teamSlug,
     {
@@ -155,7 +155,7 @@ export const AlertsComponent: React.FC = () => {
       severity: selectedSeverity || undefined
     }
   );
-  
+
   // Get resolve alert function
   const resolveAlert = useResolveAlert(teamSlug);
 
@@ -165,14 +165,14 @@ export const AlertsComponent: React.FC = () => {
   // Group zones by location - Fix TypeScript error by properly typing rawZones
   const locations = useMemo<Location[]>(() => {
     if (!rawZones?.length) return [];
-    
+
     const locationMap = new Map<string, Location>();
-    
+
     rawZones.forEach((zone: Zone) => {
       // Extract location from zone name or use metadata
       const locationName = zone.locationName || zone.name.split(' - ')[0] || 'Unknown Location';
       const locationId = zone.locationId || locationName;
-      
+
       if (!locationMap.has(locationId)) {
         locationMap.set(locationId, {
           id: locationId,
@@ -180,13 +180,13 @@ export const AlertsComponent: React.FC = () => {
           zones: []
         });
       }
-      
+
       locationMap.get(locationId)?.zones.push({
         id: zone.id,
         name: zone.name.includes(' - ') ? zone.name.split(' - ')[1] : zone.name
       });
     });
-    
+
     return Array.from(locationMap.values());
   }, [rawZones]);
 
@@ -204,7 +204,7 @@ export const AlertsComponent: React.FC = () => {
 
   // Get severity color based on severity level
   const getSeverityColor = (severity: string): string => {
-    switch(severity) {
+    switch (severity) {
       case 'LOW': return '#FBBF24'; // amber-500
       case 'MEDIUM': return '#F97316'; // orange-500
       case 'HIGH': return '#EF4444'; // red-500
@@ -222,10 +222,10 @@ export const AlertsComponent: React.FC = () => {
   // Function to add default statuses when requested by user
   const addDefaultStatuses = async () => {
     if (!teamSlug) return;
-    
+
     try {
       setIsAddingDefaultStatuses(true);
-      
+
       const defaultStatuses = [
         {
           name: t('status-default-pending'),
@@ -255,9 +255,9 @@ export const AlertsComponent: React.FC = () => {
           isDefault: false,
         },
       ];
-      
+
       const success = await createDefaultStatuses(defaultStatuses);
-      
+
       if (success) {
         toast.success(t('default-statuses-created'));
         await mutate(); // Refresh alerts after adding defaults
@@ -287,12 +287,12 @@ export const AlertsComponent: React.FC = () => {
         statusId: nextStatusId,
         comment: comment
       };
-      
+
       // Add severity if provided
       if (severity && severity !== 'NOT_SET') {
         requestBody.severity = severity;
       }
-      
+
       const response = await fetch(
         `/api/teams/${teamSlug}/alerts/${alertId}/update-status`,
         {
@@ -333,13 +333,13 @@ export const AlertsComponent: React.FC = () => {
     setSelectedStatus('');
     setSelectedSeverity('');
     setCurrentPage(1);
-    
+
     // Clear persisted filters
     if (typeof window !== 'undefined' && teamSlug) {
       localStorage.removeItem(`alerts-filters-${teamSlug}`);
     }
   };
-  
+
   // Handle tab change
   const handleTabChange = (statusId: string) => {
     setActiveTab(statusId);
@@ -388,7 +388,7 @@ export const AlertsComponent: React.FC = () => {
 
   // Get tenant type information
   const { tenantType } = useTenantAccess();
-  
+
   // Get terminology based on tenant type
   const getAlertTerminology = () => {
     switch (tenantType) {
@@ -404,34 +404,34 @@ export const AlertsComponent: React.FC = () => {
   // Update empty state message
   const renderAlertsList = () => {
     if (isLoading) {
-      return <Loading/>;
-    } 
-    
+      return <Loading />;
+    }
+
     if (error) {
       return (
         <div className="py-10 text-center text-red-600 dark:text-red-400">
           Error loading alerts: {error.message}
         </div>
       );
-    } 
-    
+    }
+
     if (alerts.length === 0) {
-      const emptyMessage = tenantType === 'PPE' 
+      const emptyMessage = tenantType === 'PPE'
         ? 'No alerts found. All workers are compliant with PPE requirements.'
         : tenantType === 'Farm'
-        ? 'No alerts found. All livestock monitoring is compliant.'
-        : 'No alerts found. All monitoring is compliant.';
-        
+          ? 'No alerts found. All livestock monitoring is compliant.'
+          : 'No alerts found. All monitoring is compliant.';
+
       return (
         <div className="py-10 text-center text-gray-500 dark:text-gray-400">
           {emptyMessage}
         </div>
       );
     }
-    
+
     return (
-      <AlertsList 
-        alerts={alerts} 
+      <AlertsList
+        alerts={alerts}
         onResolveAlert={handleResolveAlert}
         onMoveToNextStatus={moveToNextStatus}
         statuses={sortedStatuses}
@@ -439,7 +439,7 @@ export const AlertsComponent: React.FC = () => {
     );
   };
 
-    // Strengthen the check for empty statuses
+  // Strengthen the check for empty statuses
   if (!isLoading && !isStatusesLoading && !error && !statusesError && Array.isArray(statuses) && statuses.length === 0) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-8">
@@ -526,7 +526,7 @@ export const AlertsComponent: React.FC = () => {
             </p>
           </div>
         </div>
-        
+
         {/* Status Tabs with Filters */}
         <div className="mt-6">
           <AlertsStatusTabs
@@ -534,7 +534,7 @@ export const AlertsComponent: React.FC = () => {
             sortedStatuses={sortedStatuses}
             stats={stats}
             total={total}
-            primaryColor={primaryColor}
+            primaryColor={primaryColor!}
             handleTabChange={handleTabChange}
             // Filter props
             startDate={startDate}
@@ -572,7 +572,7 @@ export const AlertsComponent: React.FC = () => {
           removeFilter={removeFilter}
           resetFilters={resetFilters}
         />
-        
+
         {/* Alerts List */}
         <div className="mt-4 overflow-hidden sm:rounded-md">
           {renderAlertsList()}
@@ -580,7 +580,7 @@ export const AlertsComponent: React.FC = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <AlertsPagination 
+          <AlertsPagination
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={handlePageChange}

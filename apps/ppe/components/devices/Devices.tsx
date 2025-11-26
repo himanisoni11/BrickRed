@@ -13,10 +13,10 @@ import { EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { MdDeleteOutline } from 'react-icons/md';
 import DeleteModal from '../shared/DeleteModal';
 import { useCanAccess } from '@saas-monorepo/core';
-import { useTenantAccess } from 'utils/tenantAccess';
+import { useTenantAccess } from '@/utils/tenantAccess';
 import { toast } from '@/lib/toast';
 import { mutate } from 'swr';
-import { Zone } from 'services/zoneService';
+import { Zone } from '@/services/zoneService';
 
 const Devices: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -24,13 +24,13 @@ const Devices: React.FC = () => {
   const [zoneFilter, setZoneFilter] = useState('All');
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
   const [isFilteringData, setIsFilteringData] = useState(false);
-  
+
   // Delete modal state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deviceToDelete, setDeviceToDelete] = useState<any>(null);
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  
+
   const itemsPerPage = 10;
   const router = useRouter();
   const { slug, location: locationParam, zone: zoneParam } = router.query;
@@ -38,7 +38,7 @@ const Devices: React.FC = () => {
 
   const { canAccess } = useCanAccess();
   const { hasAccess: hasTenantAccess } = useTenantAccess('devices');
-  
+
   // Check both role-based access and tenant feature access
   const isAccessible = canAccess('location', ['delete']) && hasTenantAccess;
 
@@ -60,7 +60,7 @@ const Devices: React.FC = () => {
           setLocationFilter(locationObj.locationName);
         }
       }
-      
+
       // Find the zone name if we have a zone ID
       if (zoneParam) {
         const zoneObj = allZones?.find(zone => zone.id === zoneParam);
@@ -89,9 +89,9 @@ const Devices: React.FC = () => {
   }, []);
 
   // Use the useCamerasFiltered hook to fetch cameras/devices with pagination
-  const { 
-    data: deviceData, 
-    error: camerasError, 
+  const {
+    data: deviceData,
+    error: camerasError,
     isLoading: camerasLoading,
     mutate: mutateDevices // Get the mutate function from the hook
   } = useCamerasFiltered(
@@ -120,10 +120,10 @@ const Devices: React.FC = () => {
     setLocationFilter(location);
     setZoneFilter(zone);
     setCurrentPage(1);
-    
+
     // Update URL query parameters
     const query: any = { slug };
-    
+
     // Find location ID if needed
     if (location !== 'All') {
       const locationObj = locationsWithZones?.find(loc => loc.locationName === location);
@@ -131,16 +131,16 @@ const Devices: React.FC = () => {
         query.location = locationObj.locationId;
       }
     }
-    
+
     // Find zone ID if needed
     if (zone !== 'All') {
-      const zoneObj = allZones?.find(z => z.name === zone && 
+      const zoneObj = allZones?.find(z => z.name === zone &&
         (location === 'All' || z.locationId === query.location));
       if (zoneObj?.id) {
         query.zone = zoneObj.id;
       }
     }
-    
+
     // Update URL without reloading page
     router.push(
       {
@@ -163,7 +163,7 @@ const Devices: React.FC = () => {
     if (!device) return;
 
     setDeviceToDelete(device);
-    
+
     // Handle anchor rect for popover positioning
     if (evtOrRect) {
       const el = evtOrRect.currentTarget as HTMLElement;
@@ -172,7 +172,7 @@ const Devices: React.FC = () => {
     } else {
       setAnchorRect(null);
     }
-    
+
     setShowDeleteModal(true);
   };
 
@@ -194,14 +194,14 @@ const Devices: React.FC = () => {
         setShowDeleteModal(false);
         setDeviceToDelete(null);
         setAnchorRect(null);
-        
+
         // Use the specific mutate function from the hook to refetch devices
         if (mutateDevices) {
           await mutateDevices();
         }
-        
+
         // Also invalidate any related cache keys
-        mutate(key => 
+        mutate(key =>
           typeof key === 'string' && (
             key.includes(`/api/teams/${slug}/devices`) ||
             key.includes(`/api/teams/${slug}/locations`) ||
@@ -231,15 +231,15 @@ const Devices: React.FC = () => {
   const formatDevicesForTable = (): TableBodyType[] => {
     // Fix: handle both array and paginated response structures
     const deviceArray = Array.isArray(deviceData) ? deviceData : deviceData?.data || [];
-    
+
     if (!deviceArray || deviceArray.length === 0) return [];
 
     return deviceArray.map((device) => {
       // Extract location name from nested zone structure
-      const locationName = device.zone?.location?.name || 
-                          (typeof device.location === 'string' ? device.location : device.location?.name) || 
-                          'N/A';
-      
+      const locationName = device.zone?.location?.name ||
+        (typeof device.location === 'string' ? device.location : device.location?.name) ||
+        'N/A';
+
       return {
         id: device.id,
         cells: [
@@ -295,7 +295,7 @@ const Devices: React.FC = () => {
 
   // Remove Filter column from table columns
   const tableColumns = ['Name', 'Zone', 'Location', 'IP Address', 'Status', 'Actions'];
-  
+
   const tableHeading = (
     <div className="flex w-full items-center justify-between">
       <h2 className="text-md font-normal">All Devices</h2>
@@ -304,109 +304,106 @@ const Devices: React.FC = () => {
 
   const tableDropDown = (
     <div className="flex items-center space-x-4">
-        <div className="relative" ref={dropdownRef}>
-          <button
-            className="flex items-center justify-between text-sm text-textColor border border-borderColor rounded-lg px-4 py-2 bg-backgroundColor hover:bg-hoverColor shadow-sm"
-            onClick={() => setShowFilterDropdown(!showFilterDropdown)}
-          >
-            <div className="flex items-center">
-              <FiFilter className="h-4 w-4 mr-2 text-gray-500" />
-              <span>{getFilterDisplayText()}</span>
-            </div>
-            <FiChevronDown
-              className={`ml-2 h-4 w-4 text-textColor transform transition-transform duration-150 ${showFilterDropdown ? 'rotate-180' : ''}`}
-            />
-          </button>
+      <div className="relative" ref={dropdownRef}>
+        <button
+          className="flex items-center justify-between text-sm text-textColor border border-borderColor rounded-lg px-4 py-2 bg-backgroundColor hover:bg-hoverColor shadow-sm"
+          onClick={() => setShowFilterDropdown(!showFilterDropdown)}
+        >
+          <div className="flex items-center">
+            <FiFilter className="h-4 w-4 mr-2 text-gray-500" />
+            <span>{getFilterDisplayText()}</span>
+          </div>
+          <FiChevronDown
+            className={`ml-2 h-4 w-4 text-textColor transform transition-transform duration-150 ${showFilterDropdown ? 'rotate-180' : ''}`}
+          />
+        </button>
 
-          {showFilterDropdown && (
-            <div className="fixed right-9 lg:right-12 mt-2 w-64 rounded-lg shadow-lg bg-white dark:bg-surfaceColor border border-borderColor">
-              <div className="max-h-96 overflow-y-auto py-1">
-                {/* All Devices option */}
-                <button
-                  onClick={() => {
-                    handleFilterChange('All', 'All');
-                    setShowFilterDropdown(false);
-                  }}
-                  className={`block w-full text-left px-4 py-2.5 text-sm ${
-                    locationFilter === 'All' && zoneFilter === 'All'
-                      ? 'bg-gray-100 dark:bg-gray-700 text-primary font-medium'
-                      : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
+        {showFilterDropdown && (
+          <div className="fixed right-9 lg:right-12 mt-2 w-64 rounded-lg shadow-lg bg-white dark:bg-surfaceColor border border-borderColor">
+            <div className="max-h-96 overflow-y-auto py-1">
+              {/* All Devices option */}
+              <button
+                onClick={() => {
+                  handleFilterChange('All', 'All');
+                  setShowFilterDropdown(false);
+                }}
+                className={`block w-full text-left px-4 py-2.5 text-sm ${locationFilter === 'All' && zoneFilter === 'All'
+                    ? 'bg-gray-100 dark:bg-gray-700 text-primary font-medium'
+                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
-                >
-                  All Devices
-                </button>
+              >
+                All Devices
+              </button>
 
-                {safeLocationsWithZones.length > 0 && (
-                  <div className="h-px bg-gray-200 dark:bg-gray-700 my-1"></div>
-                )}
+              {safeLocationsWithZones.length > 0 && (
+                <div className="h-px bg-gray-200 dark:bg-gray-700 my-1"></div>
+              )}
 
-                {/* Location and Zone options */}
-                {safeLocationsWithZones.map((location) => (
-                  <div key={location.locationId || 'unknown'}>
-                    {/* Location header - shows all devices in this location */}
-                    <button
-                      onClick={() => {
-                        handleFilterChange(location.locationName || 'Unknown', 'All');
-                        setShowFilterDropdown(false);
-                      }}
-                      className={`block w-full text-left px-4 py-2 text-sm font-medium ${
-                        locationFilter === location.locationName &&
+              {/* Location and Zone options */}
+              {safeLocationsWithZones.map((location) => (
+                <div key={location.locationId || 'unknown'}>
+                  {/* Location header - shows all devices in this location */}
+                  <button
+                    onClick={() => {
+                      handleFilterChange(location.locationName || 'Unknown', 'All');
+                      setShowFilterDropdown(false);
+                    }}
+                    className={`block w-full text-left px-4 py-2 text-sm font-medium ${locationFilter === location.locationName &&
                         zoneFilter === 'All'
-                          ? 'bg-gray-100 dark:bg-gray-700 text-primary'
-                          : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        ? 'bg-gray-100 dark:bg-gray-700 text-primary'
+                        : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
                       }`}
-                    >
-                      {location.locationName || 'Unknown Location'}
-                    </button>
+                  >
+                    {location.locationName || 'Unknown Location'}
+                  </button>
 
-                    {/* Zone options within this location - only show if zones exist */}
-                    {Array.isArray(location.zones) &&
-                      location.zones.length > 0 && (
-                        <div className="pl-4">
-                          {location.zones.map((zone) => (
-                            <button
-                              key={zone.id || 'unknown'}
-                              onClick={() => {
-                                handleFilterChange(
-                                  location.locationName || 'Unknown',
-                                  zone.name || 'Unknown'
-                                );
-                                setShowFilterDropdown(false);
-                              }}
-                              className={`block w-full text-left px-4 py-2 text-sm ${
-                                locationFilter === location.locationName &&
+                  {/* Zone options within this location - only show if zones exist */}
+                  {Array.isArray(location.zones) &&
+                    location.zones.length > 0 && (
+                      <div className="pl-4">
+                        {location.zones.map((zone) => (
+                          <button
+                            key={zone.id || 'unknown'}
+                            onClick={() => {
+                              handleFilterChange(
+                                location.locationName || 'Unknown',
+                                zone.name || 'Unknown'
+                              );
+                              setShowFilterDropdown(false);
+                            }}
+                            className={`block w-full text-left px-4 py-2 text-sm ${locationFilter === location.locationName &&
                                 zoneFilter === zone.name
-                                  ? 'bg-gray-100 dark:bg-gray-700 text-primary'
-                                  : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
+                                ? 'bg-gray-100 dark:bg-gray-700 text-primary'
+                                : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'
                               }`}
-                            >
-                              {zone.name || 'Unknown Zone'}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                          >
+                            {zone.name || 'Unknown Zone'}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
-                    {/* Add separator between locations unless it's the last one */}
-                    {location !==
-                      safeLocationsWithZones[
-                        safeLocationsWithZones.length - 1
-                      ] && (
+                  {/* Add separator between locations unless it's the last one */}
+                  {location !==
+                    safeLocationsWithZones[
+                    safeLocationsWithZones.length - 1
+                    ] && (
                       <div className="h-px bg-gray-200 dark:bg-gray-700 my-1"></div>
                     )}
-                  </div>
-                ))}
+                </div>
+              ))}
 
-                {/* Show message if no locations or zones are available */}
-                {safeLocationsWithZones.length === 0 && (
-                  <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
-                    No locations found
-                  </div>
-                )}
-              </div>
+              {/* Show message if no locations or zones are available */}
+              {safeLocationsWithZones.length === 0 && (
+                <div className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
+                  No locations found
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+    </div>
   )
 
   // Fix: handle both array and paginated response structures
@@ -441,7 +438,7 @@ const Devices: React.FC = () => {
               </div>
               <div className="relative z-10">{tableDropDown}</div>
             </div>
-            
+
             {/* Beautiful empty state */}
             <div className="flex flex-col items-center justify-center py-16 px-8">
               <div className="text-center max-w-md mx-auto">
@@ -462,22 +459,22 @@ const Devices: React.FC = () => {
                     />
                   </svg>
                 </div>
-                
+
                 {/* Title and description */}
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  {locationFilter === 'All' && zoneFilter === 'All' 
+                  {locationFilter === 'All' && zoneFilter === 'All'
                     ? 'No devices found'
                     : `No devices in ${getFilterDisplayText()}`
                   }
                 </h3>
-                
+
                 <p className="text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">
-                  {locationFilter === 'All' && zoneFilter === 'All' 
+                  {locationFilter === 'All' && zoneFilter === 'All'
                     ? 'Start by adding your first device to monitor your equipment across all locations.'
                     : `There are no devices in the selected ${zoneFilter !== 'All' ? 'zone' : 'location'}. Try selecting a different ${zoneFilter !== 'All' ? 'zone' : 'location'} or add a new device.`
                   }
                 </p>
-                
+
                 {/* Action buttons */}
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <Link href={`/teams/${slug}/devices/new`} passHref>
@@ -488,7 +485,7 @@ const Devices: React.FC = () => {
                       Add Device
                     </ButtonFromTheme>
                   </Link>
-                  
+
                   {(locationFilter !== 'All' || zoneFilter !== 'All') && (
                     <ButtonFromTheme
                       outline={true}
@@ -505,8 +502,8 @@ const Devices: React.FC = () => {
                     </ButtonFromTheme>
                   )}
                 </div>
-                
-                
+
+
               </div>
             </div>
           </div>
@@ -522,7 +519,7 @@ const Devices: React.FC = () => {
                 'Delete Device': shouldShowDeleteAction
               }}
             />
-            
+
             {totalPages > 1 && (
               <div className="flex justify-end w-full mt-4">
                 <ZoneGridPagination

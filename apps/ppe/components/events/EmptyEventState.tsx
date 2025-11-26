@@ -1,6 +1,6 @@
 
 import React from 'react';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import ButtonFromTheme from '../shared/ButtonFromTheme';
 import { TbCalendarEvent } from 'react-icons/tb';
 
 interface EmptyEventStateProps {

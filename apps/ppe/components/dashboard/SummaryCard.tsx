@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import Link from 'next/link';
-import ButtonFromTheme from 'components/shared/ButtonFromTheme';
+import ButtonFromTheme from '@/components/shared/ButtonFromTheme';
 
 interface GridItem {
   title: string;

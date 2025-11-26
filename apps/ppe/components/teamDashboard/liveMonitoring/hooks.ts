@@ -5,6 +5,36 @@ import { DeviceData } from '@saas-monorepo/core';
 import { usePastures } from '@saas-monorepo/core';
 import { Zone } from 'services/zoneService';
 
+export interface Pasture {
+  id: string;
+  name: string;
+  description?: string | null;
+  sizeAcres?: number | null;
+  currentCapacity?: number | null;
+  maxCapacity?: number | null;
+  notes?: string | null;
+  // ...other fields as needed...
+}
+
+export interface ZoneWithPastures {
+  deviceCount: number;
+  id: string;
+  name: string;
+  description?: string | null;
+  locationId: string;
+  createdAt: string;
+  updatedAt: string;
+  devices?: DeviceData[];
+  locationName?: string;
+  pastures?: Pasture[];
+}
+
+export interface LocationWithZones {
+  locationId: string;
+  locationName: string;
+  zones: ZoneWithPastures[];
+}
+
 /**
  * Hook to fetch device status summary
  */
@@ -41,30 +71,6 @@ export const useAllLocationZones = (teamSlug: string | undefined) => {
     return `/api/teams/${teamSlug}/all-location-zones`;
   }, fetcher);
 
-  // Update Zone type to include pastures
-  interface Pasture {
-    id: string;
-    name: string;
-    description?: string | null;
-    sizeAcres?: number | null;
-    currentCapacity?: number | null;
-    maxCapacity?: number | null;
-    notes?: string | null;
-    // ...other fields as needed...
-  }
-  interface ZoneWithPastures {
-    deviceCount: number;
-    id: string;
-    name: string;
-    description?: string | null;
-    locationId: string;
-    createdAt: string;
-    updatedAt: string;
-    devices?: DeviceData[];
-    locationName?: string;
-    pastures?: Pasture[];
-  }
-
   // Extract location data for reference
   const locationsData = locationsResponse?.data || [];
 
@@ -73,10 +79,10 @@ export const useAllLocationZones = (teamSlug: string | undefined) => {
   const allZones: ZoneWithPastures[] = zonesResponse?.data || [];
 
   // Group zones by location for compatibility with existing code
-  const locationsWithZones = React.useMemo(() => {
+  const locationsWithZones: LocationWithZones[] = React.useMemo(() => {
     if (!allZones.length || !locationsData.length) return [];
 
-    return locationsData.map((location) => ({
+    return locationsData.map((location: any) => ({
       locationId: location.id,
       locationName: location.name,
       zones: allZones.filter((zone) => zone.locationId === location.id),
@@ -100,17 +106,7 @@ export const useZoneDetails = (
 ) => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  // Update ZoneDetail type to include pastures
-  interface Pasture {
-    id: string;
-    name: string;
-    description?: string | null;
-    sizeAcres?: number | null;
-    currentCapacity?: number | null;
-    maxCapacity?: number | null;
-    notes?: string | null;
-    // ...other fields as needed...
-  }
+
   interface ZoneDetail {
     id: string;
     name: string;
@@ -412,9 +408,9 @@ export const useCamerasFiltered = (
         meta: result.data.meta,
       };
     }
-    
+
     const devices = Array.isArray(result.data) ? result.data : [];
-    
+
     return {
       data: devices as DeviceData[],
       meta: {
@@ -425,7 +421,7 @@ export const useCamerasFiltered = (
       },
     };
   }, [result.data, isDataLoading, page, pageSize]);
-  
+
 
   return {
     data: transformedData,

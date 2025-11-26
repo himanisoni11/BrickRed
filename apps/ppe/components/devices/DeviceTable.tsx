@@ -1,6 +1,6 @@
 import React from 'react';
-import { Table } from 'components/shared/table/Table';
-import { ZoneGridPagination } from 'components/shared/ZoneGridPagination';
+import { Table } from '@/components/shared/table/Table';
+import { ZoneGridPagination } from '@/components/shared/ZoneGridPagination';
 import { ImPencil } from 'react-icons/im';
 import { MdDeleteOutline } from 'react-icons/md';
 import { BsCameraVideo } from 'react-icons/bs';
@@ -98,12 +98,12 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
           },
           ...(onEditDevice
             ? [
-                {
-                  text: 'Edit Device',
-                  icon: <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />,
-                  onClick: () => onEditDevice(device.id),
-                },
-              ]
+              {
+                text: 'Edit Device',
+                icon: <ImPencil className="text-[#606060] dark:text-textColor text-l ml-1" />,
+                onClick: () => onEditDevice(device.id),
+              },
+            ]
             : []),
           {
             text: 'Delete Device',
@@ -123,9 +123,9 @@ const DeviceTable: React.FC<DeviceTableProps> = ({
         <div className="bg-white dark:bg-surfaceColor rounded-[20px] overflow-hidden">
           <div className="p-0">
             {devices.length > 0 ? (
-              <Table 
-                cols={cols} 
-                body={body} 
+              <Table
+                cols={cols}
+                body={body}
                 showDropdown={false}
                 actionConditions={{
                   'Delete Device': showDeleteAction && isAccessible
