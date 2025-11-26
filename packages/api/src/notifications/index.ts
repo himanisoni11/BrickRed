@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { getTeamNotificationsBySlug } from '@/components/notifications/db';
-import { getSession } from '@/lib/session';
+import { getTeamNotificationsBySlug } from '@../../../components/notifications/db';
+import { getSession } from '../lib/session';
 
 export default async function handler(
   req: NextApiRequest,

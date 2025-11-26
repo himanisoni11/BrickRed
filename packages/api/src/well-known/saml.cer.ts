@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import jackson from '@/lib/jackson';
-import env from '@/lib/env';
+import jackson from '@saas-monorepo/core';
+import env from '@saas-monorepo/core';
 
 export default async function handler(
   req: NextApiRequest,

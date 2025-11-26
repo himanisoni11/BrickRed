@@ -1,5 +1,5 @@
-import { Role } from '@saas-monorepo/database';
-import { prisma } from '@saas-monorepo/database';
+
+import { prisma, Role } from '@saas-monorepo/database';
 
 
 type RoleType = (typeof Role)[keyof typeof Role];

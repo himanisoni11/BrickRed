@@ -1,5 +1,5 @@
-import { ApiError } from '@/lib/errors';
-import jackson from '@/lib/jackson';
+import { ApiError } from '../lib/errors';
+import jackson from '../lib/jackson';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 export default async function handler(

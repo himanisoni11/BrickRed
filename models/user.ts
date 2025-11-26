@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/errors';
 import { Action, permissions } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
-import { Resource, Role, TeamMember } from '@prisma/client';
+import { Resource, Role, TeamMember } from '@saas-monorepo/database';
 import type { Session } from 'next-auth';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';

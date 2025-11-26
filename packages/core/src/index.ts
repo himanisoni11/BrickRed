@@ -11,3 +11,6 @@ export * from './lib';
 
 // Export utils
 export * from './utils';
+
+// Export models
+export * from './models';

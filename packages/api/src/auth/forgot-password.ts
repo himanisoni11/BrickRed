@@ -1,12 +1,12 @@
-import { generateToken, validateEmail } from '@/lib/server-common';
-import { sendPasswordResetEmail } from '@/lib/email/sendPasswordResetEmail';
-import { ApiError } from '@/lib/errors';
+import { generateToken, validateEmail } from '../lib/server-common';
+import { sendPasswordResetEmail } from '../lib/email/sendPasswordResetEmail';
+import { ApiError } from '../lib/errors';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { recordMetric } from '@/lib/metrics';
-import { validateRecaptcha } from '@/lib/recaptcha';
-import { getUser } from 'models/user';
+import { recordMetric } from '@lib/metrics';
+import { validateRecaptcha } from '../lib/recaptcha';
+import { getUser } from '@models/user';
 import { createPasswordReset } from 'models/passwordReset';
-import { forgotPasswordSchema, validateWithSchema } from '@/lib/zod';
+import { forgotPasswordSchema, validateWithSchema } from '../lib/zod';
 
 export default async function handler(
   req: NextApiRequest,
