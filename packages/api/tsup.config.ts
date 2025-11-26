@@ -8,11 +8,8 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   external: [
-    'react',
-    'react-dom',
-    'next-i18next',
-    'i18next',
-    'i18next-fs-backend',
-    '@saas-monorepo/core',
+    'next',
+    '@saas-monorepo/database',
+    'zod',
   ],
 });

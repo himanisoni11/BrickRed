@@ -1,2 +1,2 @@
 // Auth components will be exported here
-export {};
+export { AgreeMessage } from './AgreeMessage';
